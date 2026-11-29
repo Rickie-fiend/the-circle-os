@@ -1,5 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { dirname, relative } from "node:path";
+import { createRequire } from "node:module";
+import { dirname, relative, resolve } from "node:path";
 
 const enabledPreview = process.env.VERCEL === "1" &&
   process.env.VERCEL_ENV === "preview" &&
@@ -8,14 +9,18 @@ const enabledPreview = process.env.VERCEL === "1" &&
 
 if (enabledPreview) {
   const tracePath = ".next/server/app/onboarding-preview/imprint/route.js.nft.json";
-  const packagePath = ".next/package.json";
-  const manifest = JSON.parse(await readFile(packagePath, "utf8"));
-  if (manifest.type !== "commonjs") throw new Error("Expected the Next.js CommonJS package boundary.");
+  const traceDirectory = dirname(tracePath);
   const trace = JSON.parse(await readFile(tracePath, "utf8"));
-  // Turbopack's include globs skip generated files in the build directory.
-  const packageEntry = relative(dirname(tracePath), packagePath).split("\\").join("/");
-  if (!trace.files.includes(packageEntry)) {
-    trace.files.push(packageEntry);
-    await writeFile(tracePath, JSON.stringify(trace));
-  }
+  const require = createRequire(import.meta.url);
+  const sourceMapFiles = [
+    require.resolve("next/dist/compiled/source-map"),
+    require.resolve("next/dist/compiled/source-map/package.json"),
+  ];
+  // Vercel's CommonJS launcher loads the route outside Next's local package
+  // boundary. Drop only the source project's ESM manifest from this trace.
+  trace.files = [...new Set([
+    ...trace.files.filter(file => resolve(traceDirectory, file) !== resolve("package.json")),
+    ...sourceMapFiles.map(file => relative(traceDirectory, file).split("\\").join("/")),
+  ])];
+  await writeFile(tracePath, JSON.stringify(trace));
 }

@@ -16,7 +16,6 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     ...(hostedOnboardingPilot ? {
       "/onboarding-preview/imprint": [
-        "./package.json",
         "./node_modules/next/dist/compiled/source-map/**/*",
         "./scripts/lib/{onboarding-imprint-*,imprint-*}.mjs",
         "./scripts/inspect-imprint-sori.mjs",
