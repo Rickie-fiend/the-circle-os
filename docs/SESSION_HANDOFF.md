@@ -1,5 +1,18 @@
 # Session handoff
 
+## Protected Imprint preview - 2026-11-29
+
+The verified flow is scoped to the `paing-branch` Vercel Preview and a matching
+isolated Supabase project. Both local Next.js builds passed. Browser checks
+covered receipt replay, automatic Home handoff, offline return and two accounts
+in one browser profile. [Journey evidence](USER_JOURNEY_TESTING.md#vercel-imprint-preview-local-verification--2026-11-29).
+
+No isolated target is connected. The Supabase branch creation was declined.
+Next, connect an authorized disposable target and verify the protected hosted
+journey. No production migration or activation was performed. The intended
+production audience is all invited accounts. Day One launch, resume and history
+are retired under Imprint and are outside rollout preservation or recovery.
+
 ## One-tap habit and open Imprint reveal - 2026-11-29
 
 The developer approved one tap to save the habit and open feeling, a reveal

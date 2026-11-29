@@ -5,6 +5,7 @@ import { createContext } from "react";
 import { assertAccountScope, scopedTransaction, type AccountScope } from "./account-scope";
 import type { StrandGroups } from "./home/imprint-strand-growth";
 import type { CircleState } from "./circle-os-shell";
+import { isHostedImprintOnboardingPilot } from "./imprint-onboarding-pilot";
 
 export const setupHabitId = "imprint-setup-habit-v1";
 export type SetupArtwork = { bone: string; coordinates: string; groups: StrandGroups; width: number; height: number };
@@ -75,9 +76,21 @@ export async function setupRequest(client: SupabaseClient, scope: AccountScope, 
 }
 
 export function imprintSetupRpc(client: SupabaseClient, scope: AccountScope, operation: Operation | { kind: "artwork" } | null) {
-  return setupRequest(client, scope, "/os/imprint-setup", {
+  const init: RequestInit = {
     method: "POST", body: JSON.stringify({ owner: scope.accountId, operation }),
-  }).then(response => response.json());
+  };
+  let path = "/os/imprint-setup";
+  if (isHostedImprintOnboardingPilot()) {
+    path = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/rpc/circle_imprint_setup`;
+    init.headers = { apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "" };
+    init.redirect = "error";
+    init.signal = AbortSignal.timeout(20_000);
+  }
+  return setupRequest(client, scope, path, init).then(async response => {
+    const reply = await response.json();
+    assertAccountScope(scope);
+    return reply;
+  });
 }
 
 export async function syncImprintSetup(client: SupabaseClient, scope: AccountScope) {

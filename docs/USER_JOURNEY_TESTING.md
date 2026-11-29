@@ -1,5 +1,22 @@
 # Circle OS user-journey test record
 
+## Vercel Imprint preview local verification - 2026-11-29
+
+The default Next.js build and the Webpack build passed with synthetic Preview
+settings. The deployment trace included the worker, material settings and
+native Sharp dependency. The built route streamed the actual reveal in 69
+chunks and reused Home artwork from temporary storage. The build gate rejected
+production, other branches and mismatched Supabase origins.
+
+Chromium passed in both hosted-config and loopback development modes using
+synthetic sign-in and a disposable PostgreSQL fixture. One tap created the
+habit. After a connection reset following database acknowledgement, retry
+sent the identical completion operation and Home opened automatically.
+Reload with setup and artwork requests blocked restored Home. A second account
+in the same browser profile started its own setup. These checks exercised
+local code and fixtures. Hosted authentication, Linux function runtime and
+physical-phone verification remain pending.
+
 ## One-tap habit and open Imprint reveal - 2026-11-29
 
 The isolated Chromium account journey at 390px confirmed one tap on Create habit

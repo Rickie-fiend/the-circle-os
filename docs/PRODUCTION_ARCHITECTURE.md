@@ -350,10 +350,15 @@ never rewrite a published id@version in place.
 The signed-in [Personal Imprint](PERSONAL_IMPRINT_HOME.md#signed-in-home-imprint--2026-11-23)
 combines saved activity from the owner-scoped writing ledger and Circle state.
 Its strand renderer uses attributed Circle days and timing to display growth
-and fading. The hosted review is configured for production `main` and the
-protected `paing-branch` preview. The latest deployed build still needs journey
-verification. Generating a personal form from onboarding and opening tools from
-Home remain planned. Feeling stays separate from activity state.
+and fading. The earlier hosted artwork review covers production `main` and the
+protected `paing-branch` preview. The separate replacement-onboarding pilot is
+implemented locally and scoped to the protected Preview build with an isolated
+Supabase URL. The browser sends setup operations directly to the authenticated
+RPC. A packaged Node worker uses temporary storage and streams artwork. Setup
+completion needs an exact account receipt and prepared artwork. Feeling stays
+separate from activity state. The live database has the verified-account helper
+and still needs the setup migration. Hosted onboarding verification and
+production activation remain open.
 
 ### Athena access boundary
 

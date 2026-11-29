@@ -1,13 +1,17 @@
-import { createHash } from "node:crypto";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { createHash, randomUUID } from "node:crypto";
+import { mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { Worker } from "node:worker_threads";
 import { validateReliefImprintRecipe } from "../../os/home/imprint-relief-recipe.js";
-import { isVerifiedImprintPilot } from "../../os/imprint-onboarding-pilot";
+import { isHostedImprintOnboardingPilot, isVerifiedImprintPilot } from "../../os/imprint-onboarding-pilot";
 import { catalogAccount } from "../../os/catalog/server";
 
 export const runtime = "nodejs";
-const directory = resolve(".next/cache/circle-onboarding-imprint");
+export const maxDuration = 180;
+const hosted = isHostedImprintOnboardingPilot();
+const directory = hosted ? resolve(tmpdir(), "circle-onboarding-imprint") : resolve(".next/cache/circle-onboarding-imprint");
+const hostedCache = new Set<string>();
 type Recipe = ReturnType<typeof validateReliefImprintRecipe>;
 type WorkerReply = { error?: string; asset?: unknown };
 type Result = { asset: string; queueMs: number };
@@ -19,6 +23,7 @@ const jobs: JobState = preview.onboardingSpacedMaterialJobs ??= { tail: Promise.
 function getWorker() {
   if (jobs.worker) return jobs.worker;
   const worker = new Worker(resolve("scripts/lib/onboarding-imprint-render.mjs"), {
+    workerData: { directory },
     resourceLimits: { maxOldGenerationSizeMb: 4096 },
   });
   worker.on("error", error => console.error("Onboarding Imprint worker failed", error));
@@ -62,9 +67,26 @@ async function cachedAsset(path: string) {
 }
 
 async function writeAsset(path: string, asset: string) {
+  if (hosted && hostedCache.size >= 8) {
+    const oldest = hostedCache.values().next().value;
+    if (oldest) {
+      await unlink(oldest).catch(error => {
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      });
+      hostedCache.delete(oldest);
+    }
+  }
   await mkdir(directory, { recursive: true });
-  await writeFile(`${path}.partial`, asset);
-  await rename(`${path}.partial`, path);
+  const partial = `${path}.${randomUUID()}.partial`;
+  try {
+    await writeFile(partial, asset);
+    await rename(partial, path);
+  } finally {
+    await unlink(partial).catch(error => {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    });
+  }
+  if (hosted) hostedCache.add(path);
 }
 
 export async function POST(request: Request) {
@@ -98,8 +120,18 @@ export async function POST(request: Request) {
   const still = ["home", "still"].includes(request.headers.get("x-circle-imprint") ?? "");
   function reply(bundle: string, timing: string) {
     const asset = JSON.parse(bundle);
-    return Response.json(still ? asset.home : asset.reveal, {
-      headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "Server-Timing": timing },
+    const json = JSON.stringify(still ? asset.home : asset.reveal);
+    let offset = 0;
+    const body = new ReadableStream<string>({
+      pull(controller) {
+        const chunk = json.slice(offset, offset + 64 * 1024);
+        offset += chunk.length;
+        controller.enqueue(chunk);
+        if (offset >= json.length) controller.close();
+      },
+    }).pipeThrough(new TextEncoderStream());
+    return new Response(body, {
+      headers: { "Content-Type": "application/json", "Cache-Control": "private, no-store", "Server-Timing": timing },
     });
   }
   try {

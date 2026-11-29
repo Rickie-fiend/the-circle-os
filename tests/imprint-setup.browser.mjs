@@ -39,6 +39,12 @@ function App() {
 createRoot(document.querySelector("#root")).render(<App />);
 `;
 
+const preview = process.env.CIRCLE_TEST_IMPRINT_PREVIEW === "1";
+const supabaseUrl = "https://pppppppppppppppppppp.supabase.co";
+const publishableKey = "synthetic-publishable-key";
+const directPath = "/rest/v1/rpc/circle_imprint_setup";
+const setupPath = preview ? directPath : "/os/imprint-setup";
+
 test("verified setup keeps Home gated until an exact completion receipt and restores offline", { timeout: 180_000 }, async () => {
   const folder = await mkdtemp(resolve("work", "imprint-setup-"));
   const db = await database();
@@ -51,9 +57,15 @@ test("verified setup keeps Home gated until an exact completion receipt and rest
     await rpc(A, { kind: "draft", id: crypto.randomUUID(), baseRevision: 0, draft });
     await writeFile(join(folder, "entry.tsx"), source);
     await writeFile(join(folder, "index.html"), '<meta name="viewport" content="width=device-width,initial-scale=1"><div id="root"></div><script type="module" src="./entry.tsx"></script>');
+    const mode = preview ? "production" : "development";
     await build({ configFile: false, publicDir: false, logLevel: "error", plugins: [react()],
-      define: { "process.env.NODE_ENV": '"development"', "process.env": JSON.stringify({ NODE_ENV: "development", NEXT_PUBLIC_CIRCLE_AUTH_MODE: "supabase",
-        NEXT_PUBLIC_CIRCLE_IMPRINT_ONBOARDING_PILOT: "1", NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321" }) },
+      define: { "process.env.NODE_ENV": JSON.stringify(mode), "process.env": JSON.stringify({
+        NODE_ENV: mode, NEXT_PUBLIC_CIRCLE_AUTH_MODE: "supabase",
+        NEXT_PUBLIC_CIRCLE_IMPRINT_ONBOARDING_PILOT: "1",
+        CIRCLE_IMPRINT_HOSTED_ONBOARDING: preview ? "enabled" : "disabled",
+        NEXT_PUBLIC_SUPABASE_URL: preview ? supabaseUrl : "http://127.0.0.1:54321",
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: publishableKey,
+      }) },
       build: { outDir: join(folder, "dist"), rollupOptions: { input: join(folder, "index.html") } },
     });
     const html = await readFile(join(folder, "dist", folder.split(sep).slice(-2).join(sep), "index.html"));
@@ -63,11 +75,12 @@ test("verified setup keeps Home gated until an exact completion receipt and rest
     server = createServer(async (request, response) => {
       try {
         const path = new URL(request.url, "http://localhost").pathname;
-        if (path === "/os/imprint-setup") {
+        if (path === setupPath) {
           let contents = "";
           for await (const chunk of request) contents += chunk;
           const { owner, operation } = JSON.parse(contents);
           if (request.headers.authorization !== "Bearer " + owner) return response.writeHead(401).end();
+          if (preview && request.headers.apikey !== publishableKey) return response.writeHead(401).end();
           const result = await rpc(owner, operation);
           if (operation?.kind === "complete") {
             retried.push(operation);
@@ -91,7 +104,24 @@ test("verified setup keeps Home gated until an exact completion receipt and rest
     await new Promise((resolve, reject) => server.once("error", reject).listen(0, "127.0.0.1", resolve));
     const origin = `http://127.0.0.1:${server.address().port}`;
     browser = await chromium.launch();
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+    async function openPage(options, context) {
+      const page = await (context ?? await browser.newContext(options)).newPage();
+      if (preview) {
+        await page.route(supabaseUrl + directPath, async route => {
+          const request = route.request();
+          const response = await fetch(origin + directPath, {
+            method: request.method(), headers: await request.allHeaders(), body: request.postDataBuffer(),
+          });
+          if (response.status === 503) return route.abort("connectionreset");
+          await route.fulfill({ status: response.status, body: await response.text(), headers: {
+            "Content-Type": "application/json", "Access-Control-Allow-Origin": origin,
+          } });
+        });
+        await page.route("**/os/imprint-setup", () => { throw Error("Hosted setup tried the Next.js proxy."); });
+      }
+      return page;
+    }
+    const page = await openPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     await page.goto(`${origin}/?account=${A}`);
@@ -117,7 +147,7 @@ test("verified setup keeps Home gated until an exact completion receipt and rest
     assert.deepEqual(await artwork.boundingBox(), boundsBefore);
     assert.deepEqual(retried[0], retried.at(-1));
     assert.equal((await rpc(A, null)).head.habit.action, "Read one page");
-    await page.route("**/os/imprint-setup", route => route.abort());
+    await page.route(`**${setupPath}`, route => route.abort());
     await page.route("**/onboarding-preview/imprint", route => route.abort());
     await page.reload();
     await expect(page.getByText("Maya’s imprint", { exact: true })).toBeVisible();
@@ -135,12 +165,12 @@ test("verified setup keeps Home gated until an exact completion receipt and rest
         await expect.poll(navSize).toEqual([24, size - 48, 60]);
       }
     }
-    const sameAccount = await browser.newPage({ reducedMotion: "reduce" });
+    const sameAccount = await openPage({ reducedMotion: "reduce" });
     await sameAccount.goto(`${origin}/?account=${A}`);
     await expect(sameAccount.getByText("Maya’s imprint", { exact: true })).toBeVisible();
     await expect(sameAccount.getByTestId("destination")).toHaveText("/os/home");
     await sameAccount.close();
-    const other = await browser.newPage({ reducedMotion: "reduce" });
+    const other = await openPage(undefined, page.context());
     await other.goto(`${origin}/?account=${B}`);
     const name = other.getByRole("textbox", { name: "What should we call you?" });
     await expect(name).toBeVisible();

@@ -39,7 +39,7 @@ Implementation, remote setup and publication need reviewed scopes.
 | Existing tools and histories | Writing, Habit Record, prospective Protocol terms, Log correction/history, read-only Week/chapter/reading history delivered for bounded scopes. Six-tool local visual/interaction evidence is recorded; lived/device acceptance is separate. |
 | Writing cloud foundation | Both writing migrations are applied. Bounded two-account, conflict, reload and production-store recovery checks passed against hosted services. Automatic product sync remains off. |
 | General safe sync and operations | Basic Chapter sync passed on disposable hosted Supabase. Chapter conflict choices and account deletion have local evidence. Log sync and conflict choices passed locally. Local synthetic backup and reconciliation also passed. Production activation, wider domains, personal import, device and operational checks remain open. Hosted backup and restore work is deferred until the Supabase upgrade. |
-| Onboarding/Home | The developer reviewed the implemented signed-in Personal Imprint. Replacement onboarding, personal form generation from its answers and transition rules remain planned. |
+| Onboarding/Home | Invitation-only Imprint setup, a generated personal form and automatic Home handoff pass local pilot checks. The isolated protected Vercel preview still needs a Supabase target and hosted verification. Rollout is intended for all invited accounts after production migration and activation review. |
 | Membership/live Athena | Planned; no provider, live generation or server-enforced paid service is certified. |
 | Beta readiness/release | Not certified or authorized. Historical Phase 1 is not certified either. |
 

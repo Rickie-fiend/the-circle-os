@@ -1,5 +1,14 @@
 # Circle OS decision log
 
+## 2026-11-29 - Imprint rollout for all invited accounts
+
+The approved production audience is all invited accounts. Finish the protected
+preview checks before reviewing the production migration and activation.
+Day One is retired when Imprint onboarding is enabled. Its launch, resume and
+Chapter History entries are hidden. The rollout has no Day One preservation or
+recovery requirement. This decision does not authorize a data-deletion operation
+or public signup.
+
 ## 2026-11-29 - One habit action and an open Imprint reveal
 
 Create habit saves the unchecked habit and opens the feeling question on

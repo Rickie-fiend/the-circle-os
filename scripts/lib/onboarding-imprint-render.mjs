@@ -1,7 +1,8 @@
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { resolve, sep } from "node:path";
-import { parentPort } from "node:worker_threads";
+import { parentPort, workerData } from "node:worker_threads";
 import { deserialize } from "node:v8";
 import { gzipSync } from "node:zlib";
 import { createStrandLayout, PHONE_HEIGHT, PHONE_WIDTH, visibleBends, visibleCourses } from "./imprint-strand-layout.mjs";
@@ -19,7 +20,7 @@ import { evenStrandDepth } from "./onboarding-imprint-crossings.mjs";
 import { rasterDepth } from "./imprint-network-geometry.mjs";
 import { decodeImprintBase, encodeImprintBase } from "./onboarding-imprint-base.mjs";
 
-const directory = resolve(".next/cache/circle-onboarding-imprint");
+const directory = workerData?.directory ?? resolve(".next/cache/circle-onboarding-imprint");
 const report = new URL("../../docs/design/personal-imprint-generator-v1-inspection.json", import.meta.url);
 const { settings } = JSON.parse(await readFile(report, "utf8"));
 const bases = new Map();
@@ -56,9 +57,13 @@ async function familyBase(course, steps) {
     }
     const bytes = encodeImprintBase(legacy ?? buildReliefBase(course, steps));
     await mkdir(directory, { recursive: true });
-    const temporary = `${path}.${process.pid}.partial`;
-    await writeFile(temporary, bytes);
-    await rename(temporary, path);
+    const temporary = `${path}.${randomUUID()}.partial`;
+    try {
+      await writeFile(temporary, bytes);
+      await rename(temporary, path);
+    } finally {
+      await rm(temporary, { force: true });
+    }
     base = decodeImprintBase(bytes, course, steps);
   }
   bases.set(key, base);

@@ -207,16 +207,17 @@ personal evidence. No provider receives database administrator credentials.
 
 ## Replacement onboarding records
 
-[The planned onboarding](ONBOARDING_SPEC.md) replaces the old optional-action
+[Replacement onboarding](ONBOARDING_SPEC.md) supersedes the old optional-action
 plan. Account identity, private birthday, reported situations/experiences,
 wanted changes, usual times, confirmed habit and feeling remain distinct.
 A habit need not serve a stated ambition. Self-reported experience is not a
 measured trait or completed life percentage.
 
-Review owners, revisions/history, correction/deletion/sync, uncertain answers,
-eligibility, existing-user transition and one-time outcome receipts before code.
-One explicitly confirmed daily habit must not duplicate on resume/retry.
-No new record schema or migration is chosen by aligning this target.
+The implemented pilot stores an owner-scoped setup head, artwork and exact
+operation receipts. The phone retains pending changes until acknowledgement.
+One confirmed, initially unchecked habit is reused across resume and retry.
+The setup migration has local verification. Hosted recovery, deployment and
+the separate production migration review remain open.
 
 ## Migration and compatibility
 

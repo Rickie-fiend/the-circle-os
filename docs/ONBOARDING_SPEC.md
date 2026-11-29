@@ -281,6 +281,15 @@ separate decisions.
 
 ## Approved signed-in Imprint pilot
 
+The verified invitation-only flow is implemented locally. The protected Vercel
+pilot requires the `paing-branch` Preview build, explicit opt-in and an isolated
+Supabase project. Hosted verification is pending. Production rollout is
+intended for all invited accounts after the separate migration and activation
+review. Imprint is the sole onboarding path. Day One launch, resume and Chapter
+History entries are hidden when Imprint is enabled. Day One preservation and
+recovery are outside rollout acceptance. See the
+[journey record](USER_JOURNEY_TESTING.md#vercel-imprint-preview-local-verification--2026-11-29).
+
 Approved 2026-11-28. Use an isolated signed-in pilot with the existing
 invitation entry. Follow this order.
 

@@ -1,5 +1,14 @@
 # Current task
 
+## Protected Imprint preview - approved 2026-11-29
+
+Vercel packaging, streamed artwork and direct Supabase saves passed local
+verification. Supabase returned “Branch creation was declined.” A disposable
+Supabase target is needed before configuring and testing the protected preview.
+Production rollout is intended for all invited accounts. Day One is retired
+and outside rollout preservation or recovery checks. Production migration and
+activation remain a separate review after hosted verification.
+
 ## Verified Imprint setup pilot - approved 2026-11-29
 
 The isolated pilot connects local answer saves, exact Supabase receipts, one

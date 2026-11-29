@@ -1,8 +1,8 @@
 import { catalogAccount } from "../catalog/server";
-import { isVerifiedImprintPilot } from "../imprint-onboarding-pilot";
+import { isHostedImprintOnboardingPilot, isVerifiedImprintPilot } from "../imprint-onboarding-pilot";
 
 export async function POST(request: Request) {
-  if (!isVerifiedImprintPilot()) return new Response(null, { status: 404 });
+  if (isHostedImprintOnboardingPilot() || !isVerifiedImprintPilot()) return new Response(null, { status: 404 });
   let connection;
   try {
     connection = await catalogAccount(request);
