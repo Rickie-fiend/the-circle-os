@@ -24,6 +24,7 @@ import {
   summarizeWeek,
 } from "../circle-os-model.js";
 import {
+  ChapterSplash,
   PublishedChapterDelivery,
   useCircleState,
   type CircleState,
@@ -46,6 +47,10 @@ import {
   selectPendingAppPublication,
 } from "../chapters/chapter-publication-store";
 import { chapterAnswerText } from "../chapters/chapter-model.js";
+import { ChapterPlayer } from "../chapters/chapter-player";
+import { publishedChapters } from "../chapters/registry";
+import { saveDayOneProgress } from "../day-one-model.js";
+import { isImprintOnboardingPilot } from "../imprint-onboarding-pilot";
 import { useCatalogDefinitions } from '../catalog/definitions';
 import type { ChapterRun } from "../chapters/chapter-types";
 import { useChapterPublications } from "../chapters/use-chapter-publications";
@@ -491,6 +496,7 @@ export default function CircleOSMirror() {
     recoverProfile,
     updateProfile,
     updateState,
+    updateChapterState,
   } = useCircleState();
   const { publications } = useChapterPublications(ready);
   const catalogDefinitions=useCatalogDefinitions(state.chapters.runs);
@@ -551,7 +557,23 @@ export default function CircleOSMirror() {
    * window ends on the week he is planning rather than the one just lived.
    */
   const [historyChapterId, setHistoryChapterId] = useState<string | null>(null);
-  const savedChapterHistory = chapterHistory(state.chapters.runs, [...catalogDefinitions,...publications.map(normalizeChapterPublication)
+  const [resumeDayOne, setResumeDayOne] = useState<{ id: string; epoch: string } | null>(null);
+  const accountEpoch = getAccountScope().epoch;
+  const imprintPilot = isImprintOnboardingPilot();
+  const dayOneDefinitions = imprintPilot ? [] : publishedChapters.filter(chapter => chapter.id === "day-one");
+  const unfinishedDayOne = Object.values(state.chapters.runs).flatMap(run => {
+    if (run.chapterId !== "day-one" || run.status === "completed" ||
+        !(run.status === "in-progress" || run.startedAt || run.answers.length)) return [];
+    const definition = dayOneDefinitions.find(chapter => chapter.version === run.chapterVersion);
+    return definition ? [{ run, definition }] : [];
+  });
+  const resumedDayOne = resumeDayOne?.epoch === accountEpoch
+    ? unfinishedDayOne.find(({ run }) => run.runId === resumeDayOne.id)
+    : undefined;
+  const historyRuns = imprintPilot
+    ? Object.fromEntries(Object.entries(state.chapters.runs).filter(([, run]) => run.chapterId !== "day-one"))
+    : state.chapters.runs;
+  const savedChapterHistory = chapterHistory(historyRuns, [...dayOneDefinitions, ...catalogDefinitions, ...publications.map(normalizeChapterPublication)
     .filter(item => item.visibility === "public" || item.audienceProfileId === publicationProfileId || item.audienceProfileId === "local")
     .map(item => item.chapter)]);
 
@@ -1098,7 +1120,17 @@ export default function CircleOSMirror() {
           )}
         </section>
 
-        {savedChapterHistory.length > 0 && <section aria-label="Chapter History">
+        {(savedChapterHistory.length > 0 || unfinishedDayOne.length > 0) && <section aria-label="Chapter History">
+          {unfinishedDayOne.length > 0 && (
+            <div className="os-chapter-history-list" aria-label="Unfinished Day One">
+              {unfinishedDayOne.map(({ run }) => (
+                <button key={run.runId} type="button" onClick={() => setResumeDayOne({ id: run.runId, epoch: accountEpoch })}>
+                  <span>Resume Day One</span>
+                  {unfinishedDayOne.length > 1 && <span>Version {run.chapterVersion}</span>}
+                </button>
+              ))}
+            </div>
+          )}
           <ChapterHistoryPage
             records={savedChapterHistory}
             selectedId={historyChapterId}
@@ -1106,6 +1138,23 @@ export default function CircleOSMirror() {
             onSelect={setHistoryChapterId}
           />
         </section>}
+        {resumedDayOne && (
+          <ChapterSplash label="Day One" onDismiss={() => setResumeDayOne(null)}>
+            <ChapterPlayer
+              key={resumedDayOne.run.runId}
+              className="os-day-one-session"
+              definition={resumedDayOne.definition}
+              label="Day One"
+              run={resumedDayOne.run}
+              onDismiss={() => setResumeDayOne(null)}
+              onRunChange={run => updateChapterState(run, current => {
+                const saved = current.chapters.runs[run.runId];
+                if (!saved || saved.status === "completed") return current;
+                return saveDayOneProgress(current, resumedDayOne.definition, run, dateKey);
+              })}
+            />
+          </ChapterSplash>
+        )}
 
         {/* Reflect's deepest layer.
           *

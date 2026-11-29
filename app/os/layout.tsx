@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { CircleStateProvider, OSFrame } from "./circle-os-shell";
+import { ImprintOnboardingFrame } from "./imprint-onboarding-frame";
+import { isImprintOnboardingPilot } from "./imprint-onboarding-pilot";
 import { CircleOSPwa } from "./pwa-register";
 import { CircleAuthBoundary } from "./auth/auth-boundary";
 import "./os-app.css";
 import "./content-glass.css";
+import "../onboarding-preview/onboarding-preview.css";
 
 export const metadata: Metadata = {
   title: "The Circle OS — See how you live",
@@ -47,10 +50,11 @@ export default function CircleOSLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const Frame = isImprintOnboardingPilot() ? ImprintOnboardingFrame : OSFrame;
   return (
     <CircleAuthBoundary><CircleStateProvider>
       <CircleOSPwa />
-      <OSFrame>{children}</OSFrame>
+      <Frame>{children}</Frame>
     </CircleStateProvider></CircleAuthBoundary>
   );
 }

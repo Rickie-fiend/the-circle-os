@@ -6,10 +6,11 @@ import { StrandCanvas } from "./imprint-strand-canvas";
 import type { ImprintDay } from "./imprint-writing-activity";
 import variants from "./imprint-art-variants.json";
 import groups from "./imprint-strand-layout.json";
+import type { SetupArtwork } from "../imprint-setup-store";
 
-type Props = { days: ImprintDay[]; revision: number; claimPulses: () => WritingImprintPulse[] };
+type Props = { days: ImprintDay[]; revision: number; claimPulses: () => WritingImprintPulse[]; artwork?: SetupArtwork };
 
-export default function WritingImprintReview({ days, revision, claimPulses }: Props) {
+export default function WritingImprintReview({ days, revision, claimPulses, artwork }: Props) {
   const [clock, setClock] = useState(() => Date.now());
 
   useEffect(() => {
@@ -30,6 +31,6 @@ export default function WritingImprintReview({ days, revision, claimPulses }: Pr
     return () => window.clearTimeout(timer);
   }, [days, clock]);
 
-  return <StrandCanvas variants={variants} groups={groups}
+  return <StrandCanvas variants={variants} groups={artwork?.groups ?? groups} artwork={artwork}
     days={days} clock={clock} revision={revision} claimPulses={claimPulses} />;
 }

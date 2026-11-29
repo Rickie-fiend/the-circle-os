@@ -899,19 +899,20 @@ for (const width of [360,390,416]) test(`bottom navigation routes and stays visi
     await expect(link.locator("svg")).toHaveCSS("width","22px");
     await expect(link.locator("span")).toHaveCSS("font-size","12px");
   }
-  for(const name of ["Home","Explore"]){
+  for(const name of ["Home","Explore","Reflect","Today"]){
     await nav.getByRole("link",{name,exact:true}).click();
-    await expect(page.getByRole("main",{name,exact:true})).toHaveCount(1);
+    if(name==="Home"||name==="Explore")await expect(page.getByRole("main",{name,exact:true})).toHaveCount(1);
     if(name==="Home")assert.equal(await page.getByRole("main",{name,exact:true}).innerHTML(),"");
-    else {
+    if(name==="Explore"){
       await expect(page.locator('.os-explore-row-title')).toHaveText(['Chapters','Habit/Protocol','Articles']);
       await expect(page.locator('.os-explore-panel')).toHaveCount(6);
     }
     await expect(nav.getByRole("link",{name,exact:true})).toHaveAttribute("aria-current","page");
+    await expect.poll(async()=>{
+      const current=await nav.boundingBox();
+      return [current.x,current.width,current.height];
+    }).toEqual([bounds.x,bounds.width,bounds.height]);
   }
-  await nav.getByRole("link",{name:"Reflect",exact:true}).click();
-  await expect(nav.getByRole("link",{name:"Reflect",exact:true})).toHaveAttribute("aria-current","page");
-  await nav.getByRole("link",{name:"Today",exact:true}).click();
   await openRoutineTool(page);
   await expect(nav).toBeVisible();
   async function paired(selector) {

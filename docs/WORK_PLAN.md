@@ -173,7 +173,7 @@ set of interface proposals. The release dependencies remain in the
 | Before | Review |
 | --- | --- |
 | Sync/recovery | Production adapter/device evidence; live-role/session cases; real lock contention; operation/receipt retention; stale-device and restore suppression; deletion coverage/turnaround; log retention/read auditing |
-| Onboarding | Exact validation/uncertain answers; birthday eligibility; email-link recovery; final terminal placement; existing-user entry and preservation; owner/revision/history/deletion/sync contracts; feeling correction and multi-device prompting |
+| Onboarding | Exact validation and uncertain answers, birthday eligibility, email-link recovery, existing-user entry and recovery, owner/revision/history/deletion/sync contracts, feeling correction and multi-device prompting. [Approved pilot and handoff](ONBOARDING_SPEC.md#approved-signed-in-imprint-pilot). |
 | Home | Replacement-onboarding inputs, unanswered-question treatment and how to carry the current signed-in Imprint forward. The review's current mapping and timing are in the [Home brief](PERSONAL_IMPRINT_HOME.md#signed-in-home-imprint--2026-11-23). |
 | Athena | Wrong/Has changed/Forget scope, undo and recurrence prevention; old-reading qualifications; source invalidation; provider facts, tone/quality and budget |
 | Membership | Allowance/counting, Myanmar reset hour, monthly-cycle/renewal math, retry/no-change accounting, price/payment operations |

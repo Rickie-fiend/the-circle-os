@@ -146,8 +146,12 @@ itself. Reduced motion removes decorative arrival, not the accidental-swipe guar
 
 Published dwell/swipe declarations still validate immutable anatomy/destination;
 they do not create different terminal gestures. Unknown/conflicting endings fail
-the build; session names never select an ending. The new onboarding's final
-terminal placement still requires review against its longer screen sequence.
+the build; session names never select an ending.
+
+Replacement onboarding is the approved exception to the protected ending.
+Saving feeling is the final deliberate action. The finished Imprint reveal
+then opens signed-in Home automatically. Follow the
+[onboarding specification](../../docs/ONBOARDING_SPEC.md#approved-signed-in-imprint-pilot).
 
 Published id@version content is immutable. New wording requires a new version;
 unfinished old runs and completed answer readers retain their original definition.
@@ -170,11 +174,10 @@ Current Day One is to be replaced through the planned onboarding, not edited in 
   Returning to Today restores focus and vertical scroll. If the plus disappears
   after saving, focus returns to the Log panel. The carousel supports Arrow keys,
   Home and End and follows reduced motion.
-- After any completed Day One, enter Home directly. Week/Log setup, weekly review
-  and daily greeting do not interrupt entry. A genuinely unfinished Day One
-  may appear. A newer version alone does not interrupt an older completion.
-- Planned onboarding ends at Home. Existing-user transition and replacement
-  delivery still need review.
+- With Imprint onboarding enabled, every account completes the Imprint setup
+  once, then enters Home directly. This completion also opens Protocol.
+  Week/Log setup, weekly review and daily greeting do not interrupt entry.
+- The current entry rules apply where the isolated Imprint pilot is disabled.
 
 ## Idle rotation
 

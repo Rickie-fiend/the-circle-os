@@ -11,8 +11,8 @@ and Thailand, with accounts, safe sync, redesigned onboarding, manual membership
 and requested paid Athena. iOS/Android follows learning from the web beta.
 
 The replacement onboarding is [ONBOARDING_SPEC.md](ONBOARDING_SPEC.md).
-The optional-action Day One plan is superseded as the future target. Current
-Day One versions and old runs remain intact pending reviewed replacement.
+Creating your Imprint… is the only onboarding in the replacement pilot.
+Existing accounts complete it once even if they have a previous Day One run.
 Public signup is a target; public rollout and beta release are separate choices.
 
 The earlier sequence requiring all stabilization and broad optimization before
@@ -54,7 +54,7 @@ Applied non-idempotent migrations must not be reapplied.
 | --- | --- | --- |
 | 1. Contracts and critical journeys | Agree each bounded slice; resolve data-safety, cross-account or blocked-path defects before affected work | Reproduction or qualified non-reproduction, intended behavior, focused checks and isolated mobile runtime evidence |
 | 2. Records and safe sync | Reviewable histories, durable owner-scoped local/remote writes, exact acknowledgements, chosen conflicts, clearing/deletion and recovery | Production adapters, offline/retry/lost response, two-account denial, device restart, account changes, stale devices and backup/restore checks |
-| 3. Replacement onboarding | Implement the planned flow after records/history and safe-sync prerequisites; preserve old access, versions and runs | Public signup/verification recovery, branching, interruption/offline resume, one habit creation, actual previews, birthday/feeling ownership, no duplicate outcome or AI request |
+| 3. Imprint onboarding | Implement the single onboarding flow after records/history and safe-sync prerequisites; retire Day One entry and tool gating | Public signup/verification recovery, branching, interruption/offline resume, one habit creation, actual previews, birthday/feeling ownership, no duplicate outcome or AI request |
 | 4. Membership/admin | Manual grants/revocation/expiry, audit, usage reservations and spending controls | Server-enforced entitlement, fixed-day renewal, concurrency, failed-request release, free core/old readings after expiry |
 | 5. Requested Athena | Authorized same-owner evidence, requested reading/reply, sourced observations and reviewed correction controls | Grounded multilingual synthetic cases, exclusion/correction propagation, safe failures, no generation on save, observed cost/latency |
 | 6. Beta readiness | Working target journeys, installation/update, privacy/recovery and operations in the chosen environment | Actual phone/browser/region evidence, deletion/restore, feedback/support/rollback, named accepted limits |

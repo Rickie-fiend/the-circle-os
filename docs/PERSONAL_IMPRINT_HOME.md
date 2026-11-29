@@ -1,5 +1,54 @@
 # Personal Imprint: Circle OS Home
 
+## Generated material and open reveal
+
+New pilot artwork uses the shared rounded strand renderer, with directional and
+contact shadows and transparent space between strands. The reveal samples light
+from that render. Home and the still fallback use the finished render directly.
+The activity map is exported from the same visible strands. The reveal and Home
+place the artwork on the app background.
+
+## Generated artwork in the isolated account pilot
+
+The pilot saves the generated form with its six-area strand map. Home paints the
+same activity as the fixed Sori artwork. Today and Reflect crop the same form.
+Setting up the habit and recording the initial feeling add no Orange. The
+first saved check of that habit counts for Routine. The pilot reads qualifying
+activity saved on the current device.
+
+## Sori reference for generated Imprints - 2026-11-28
+
+Use [approved Home Sori](design/personal-imprint-home-sori-bone-strands-390.webp)
+to judge the material. Upper-left light catches the ridges. Overlapping folds
+cast deep shadows, and individual Bone strands remain visible between Orange
+strands. Progress follows parts of each strand and tapers into Bone. Fresh
+and faded Orange should remain distinguishable in both light and shadow.
+[Fresh reference](design/personal-imprint-growth-v1-sori-same-areas-fresh.png) ·
+[Faded reference](design/personal-imprint-growth-v1-sori-same-areas-faded.png).
+
+The standalone study animates the same Sori paths with lighting sampled
+along the strands from the accepted render. The finished progress samples
+use the actual Home painter with synthetic activity. The study compares
+these with the approved Home Bone export. Four physical-phone runs averaged
+30 fps at 992px wide with a prepared asset.
+[Timing and verification](USER_JOURNEY_TESTING.md#sori-reference-phone-reveal--2026-11-28).
+
+## Six forms from current onboarding inputs - 2026-11-28
+
+The standalone comparison uses two forms each from Sweep, Return and Curl.
+Six fixed synthetic answer sets cover short answers, multiple experiences and
+explicit uncertainty. A synthetic identity is selected for each planned
+family before inspecting geometry. The forms use the current version 3
+onboarding input contract and rounded-loop recipes. The study uses the same
+material settings as Sori. Each form has its own sampled strand lighting,
+Bone artwork, and fresh and faded Orange from the Home painter.
+
+The six forms have distinct render hashes and each passed the existing
+geometry gates at 3,072 samples. The developer's phone-size visual review
+is open. A simulated Wanted Change action measures the desktop build
+through the first drawn frame in the browser. Playback timing is separate.
+[Benchmark evidence](USER_JOURNEY_TESTING.md#generated-imprint-comparison--2026-11-28).
+
 ## Signed-in Home Imprint — 2026-11-23
 
 The developer reviewed the Home Imprint changes and confirmed they look good.

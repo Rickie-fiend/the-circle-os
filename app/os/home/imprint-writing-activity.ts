@@ -2,6 +2,7 @@ import { isDevelopmentTestAccount } from "../auth/development-test-session.js";
 import type { AccountScope } from "../account-scope";
 import type { WritingEntry, WritingResult, WritingState } from "../writing-model.js";
 import { imprintFadeAt } from "./imprint-fade-time.js";
+import { isVerifiedImprintPilot } from "../imprint-onboarding-pilot";
 export { imprintFadeAt as writingFadeAt } from "./imprint-fade-time.js";
 
 type Group = "notes" | "thoughts";
@@ -10,7 +11,7 @@ export type ImprintDay = Omit<FirstUse, "group"> & { group: Group | "routine" | 
 export type WritingImprint = { sources: Record<string, string>; days: Record<string, FirstUse> };
 
 export function canReviewWritingImprint(scope: AccountScope) {
-  if (process.env.CIRCLE_IMPRINT_HOSTED_REVIEW === "enabled") return scope.kind === "account";
+  if (process.env.CIRCLE_IMPRINT_HOSTED_REVIEW === "enabled" || isVerifiedImprintPilot()) return scope.kind === "account";
   return process.env.NODE_ENV === "development" && isDevelopmentTestAccount(scope);
 }
 

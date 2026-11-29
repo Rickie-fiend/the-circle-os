@@ -225,6 +225,9 @@ function weekStepEditorId(taskId: string) {
 import { ChapterPlayer } from "./chapters/chapter-player";
 import { applyHabitBuildingCompletion } from "./habit-building-model.js";
 import { selectDayOneChapter, saveDayOneProgress } from "./day-one-model.js";
+import { isImprintOnboardingPilot } from "./imprint-onboarding-pilot";
+import { setupHabitId, SetupHabitSave } from "./imprint-setup-store";
+import type { SetupArtwork } from "./imprint-setup-store";
 import {
   ProtocolKeptPage,
   ProtocolPage,
@@ -2027,7 +2030,6 @@ function useShellGeometry() {
       const rect = shell.getBoundingClientRect();
       // Keep the fixed navigation on the same visible edges as the active frame.
       const box = shell.querySelector<HTMLElement>(".os-routine-open .os-habit-session, .os-note-open .os-checkin-session, .os-log-open .os-log-session");
-      const main = shell.querySelector<HTMLElement>("main");
       if (box) {
         const bounds = box.getBoundingClientRect();
         shell.style.setProperty("--os-nav-left", `${bounds.left}px`);
@@ -2038,12 +2040,8 @@ function useShellGeometry() {
         for (let element: HTMLElement | null = tool; element; element = element.offsetParent as HTMLElement | null) top += element.offsetTop + element.clientTop;
         shell.style.setProperty("--os-tool-document-top", `${top}px`);
       } else {
-        const bounds = main?.getBoundingClientRect() ?? rect;
-        const style = main ? getComputedStyle(main) : null;
-        const left = parseFloat(style?.paddingLeft ?? "0") || 24;
-        const right = parseFloat(style?.paddingRight ?? "0") || 24;
-        shell.style.setProperty("--os-nav-left", `${bounds.left + left}px`);
-        shell.style.setProperty("--os-nav-width", `${bounds.width - left - right}px`);
+        shell.style.setProperty("--os-nav-left", `calc(${rect.left + shell.clientLeft}px + var(--space-6))`);
+        shell.style.setProperty("--os-nav-width", `calc(${shell.clientWidth}px - 2 * var(--space-6))`);
       }
     };
     const schedule = () => {
@@ -2070,8 +2068,16 @@ function useShellGeometry() {
 
 export function OSFrame({
   children,
+  onboardingSurface,
+  hideApp = false,
+  usePilotArtwork = false,
+  setupArtwork,
 }: {
   children: ReactNode;
+  onboardingSurface?: ReactNode;
+  hideApp?: boolean;
+  usePilotArtwork?: boolean;
+  setupArtwork?: SetupArtwork;
 }) {
   const { ready, localImprint } = useCircleState();
   const shellRef = useShellGeometry();
@@ -2128,8 +2134,8 @@ export function OSFrame({
     <div className="circle-os">
       <div className="os-future-room-background" aria-hidden="true" />
       <div ref={shellRef} className="os-app-shell">
-        {ready && imprintView && writing?.imprint ? <ImprintBackground
-          key={writing.owner} view={imprintView} local={localImprint} {...writing.imprint} /> : null}
+        {ready && imprintView && writing?.imprint && !usePilotArtwork ? <ImprintBackground
+          key={writing.owner} view={imprintView} local={localImprint} {...writing.imprint} artwork={setupArtwork} /> : null}
         <header className="os-header">
           <Link className="os-wordmark" href="/" aria-label="The Circle website">
             <span className="os-brand-mark" aria-hidden="true" />
@@ -2142,7 +2148,8 @@ export function OSFrame({
           className={`os-route-stage ${ready ? "is-ready" : "is-opening"}`}
         >
           <div aria-hidden={!ready}>
-            <RouteCrossfade pathname={pathname}>{children}</RouteCrossfade>
+            {onboardingSurface}
+            {!hideApp && <RouteCrossfade pathname={pathname}>{children}</RouteCrossfade>}
           </div>
           {!ready ? (
             <div className="os-route-opening" aria-label="Opening Circle OS">
@@ -2150,7 +2157,7 @@ export function OSFrame({
             </div>
           ) : null}
         </div>
-        <BottomNavigation onNavigate={moveToRoute} />
+        {!hideApp && <BottomNavigation onNavigate={moveToRoute} />}
       </div>
     </div>
   );
@@ -2169,6 +2176,7 @@ function hourFromTime(value: string, fallback: number) {
 }
 
 export function TodayExperience({ launch = false }: { launch?: boolean }) {
+  const saveSetupHabit = useContext(SetupHabitSave);
   const { state, today, ready, dateKey, updateState, updateToday, updateChapterState, toggleRoutineHabit, changeTaskCompletion, sealProtocolForDay, trackLogImprint, saveLogChange, logConflicts, savedLogCopies, resolveLogCopy } =
     useCircleState();
   const writing = useWriting();
@@ -3102,7 +3110,9 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
    * Its run is the chapter's own, so a step answered here counts everywhere:
    * in the Quest's progress, in the setup gates, in the record.
    */
-  const pinnedCandidate = getPublishedChapter(pinnedChapterId(pinned) || "");
+  const pinnedId = pinnedChapterId(pinned);
+  const retiredDayOne = isImprintOnboardingPilot() && (pinned === "day-one" || pinnedId === "day-one");
+  const pinnedCandidate = retiredDayOne ? undefined : getPublishedChapter(pinnedId || "");
   const pinnedStepDone = Boolean(pinnedCandidate && questStepStatus(pinnedCandidate.id, state.chapters.runs, { state, publications }).done);
   const pinnedChapter = pinnedStepDone ? null : pinnedCandidate;
   // Chosen setup/review chapters use their existing seeded runs and domain
@@ -3122,7 +3132,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
     );
   }, [pinnedChapter, state.chapters.runs]);
 
-  const doorKind = pinnedChapter ? pinnedSetupDoor || "chapter" : pinnedChapterId(pinned) ? null : pinned;
+  const doorKind = pinnedChapter ? pinnedSetupDoor || "chapter" : retiredDayOne || pinnedId ? null : pinned;
 
   useEffect(() => {
     if (!launch || !ready || !onTheClient || window.location.pathname !== "/os") return;
@@ -3366,6 +3376,15 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
   }
 
   function finishHabitEdit(id: string, leavingRow = false) {
+    if (id === setupHabitId && saveSetupHabit) {
+      const habit = state.habits.definitions[id];
+      if (!habit || (!leavingRow && !habit.action.trim())) return;
+      const committed = discardEmptyHabit(updateHabitDefinition(state, id, habit.action), id).habits.definitions[id];
+      if (!committed.action.trim()) {
+        saveSetupHabit({ ...habit, status: "archived" });
+      } else saveSetupHabit({ ...committed, status: committed.status === "archived" ? "archived" : "active" });
+      return;
+    }
     updateState((current) => {
       const habit = current.habits.definitions[id];
       if (!habit) return current;
@@ -3396,7 +3415,9 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
 
   function clearHabit(id: string) {
     retainClearingRoutineRow(`habit:${id}`);
-    updateState((current) => archiveHabitDefinition(current, id));
+    const habit = state.habits.definitions[id];
+    if (id === setupHabitId && saveSetupHabit && habit) saveSetupHabit({ ...habit, status: "archived" });
+    else updateState((current) => archiveHabitDefinition(current, id));
     setEditingHabitId((current) => current === id ? null : current);
     setNewHabitId((current) => current === id ? null : current);
   }
@@ -5072,7 +5093,12 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
                                 </button>
                               ) : null}
                             </HabitCopySwap>
-                            <RoutineScheduleControl day={dateKey} schedule={habit.schedule} defaultMode="ongoing" onChange={(mode, days) => updateState(current => setRoutineSchedule(current, 'habit', habit.id, mode, days, dateKey))} />
+                            <RoutineScheduleControl day={dateKey} schedule={habit.schedule} defaultMode="ongoing" onChange={(mode, days) => {
+                              if (habit.id === setupHabitId && saveSetupHabit) {
+                                const next = setRoutineSchedule(state, 'habit', habit.id, mode, days, dateKey).habits.definitions[habit.id];
+                                if (next !== habit) saveSetupHabit({ ...next, status: "active" });
+                              } else updateState(current => setRoutineSchedule(current, 'habit', habit.id, mode, days, dateKey));
+                            }} />
                             <TemplateSource source={habit.templateAdoptionId ? state.templateAdoptions[habit.templateAdoptionId] : undefined} />
                             <CreativeButton
                               aria-label={`${completed ? "Undo" : "Mark done"}: ${action || "New Habit"}`}

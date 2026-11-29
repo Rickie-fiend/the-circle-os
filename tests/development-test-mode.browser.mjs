@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
 import { chromium, expect } from "@playwright/test";
+import { createEmptyState } from "../app/os/circle-os-model.js";
+import { advanceChapterRun, createChapterRun } from "../app/os/chapters/chapter-model.js";
 
 const origin = process.env.CIRCLE_TEST_ORIGIN || "http://127.0.0.1:3222";
 const productionOrigin = process.env.CIRCLE_PRODUCTION_TEST_MODE_ORIGIN;
@@ -43,7 +46,7 @@ async function isolated(width, base, work) {
 async function snapshot(page) {
   return page.evaluate(key => {
     const scope = JSON.parse(localStorage.getItem(key));
-    const record = JSON.parse(localStorage.getItem(`circle-os-state-v2:account:${scope.accountId}`) || "null");
+    const record = scope && JSON.parse(localStorage.getItem(`circle-os-state-v2:account:${scope.accountId}`) || "null");
     return { scope, state: record?.state };
   }, testMarkerKey);
 }
@@ -80,6 +83,48 @@ for (const width of [390, 360]) {
     await expect(priority).toHaveValue("");
   }));
 }
+for (const width of [360, 390]) {
+  test(`Day One history preserves completed answers and original resume at ${width}px`, { timeout: 120_000 }, async () => isolated(width, origin, async page => {
+    const { chapters } = JSON.parse(await readFile(new URL("../app/os/chapters/published/index.json", import.meta.url), "utf8"));
+    const original = chapters.find(chapter => chapter.id === "day-one" && chapter.version === 1);
+    const newer = chapters.find(chapter => chapter.id === "day-one" && chapter.version === 2);
+    const state = createEmptyState();
+    const completed = advanceChapterRun(original, createChapterRun(original), { page: original.pages[1], value: "A saved Day One answer." });
+    const draft = advanceChapterRun(newer, createChapterRun(newer), { page: newer.pages[0] });
+    state.chapters.runs[completed.runId] = { ...completed, status: "completed", completedAt: completed.updatedAt };
+    state.chapters.runs[draft.runId] = draft;
+    await page.goto(`${origin}/os/mirror`);
+    await expect(page.getByRole("button", { name: "New test session" })).toBeVisible();
+    await expect.poll(async () => (await snapshot(page)).scope?.accountId).toMatch(/^dev-test-/);
+    const owner = (await snapshot(page)).scope.accountId;
+    await page.evaluate(({ owner, state }) => {
+      localStorage.setItem(`circle-os-state-v2:account:${owner}`, JSON.stringify({ savedAt: "2099-01-01T00:00:00.000Z", state }));
+    }, { owner, state });
+    await page.reload();
+
+    const history = page.getByRole("region", { name: "Chapter History", exact: true });
+    await history.getByRole("button", { name: /Start with who you are becoming/ }).click();
+    await expect(history.getByText("A saved Day One answer.")).toBeVisible();
+    await history.getByRole("button", { name: "History", exact: true }).click();
+    await history.getByRole("button", { name: "Resume Day One", exact: true }).click();
+    const player = page.locator(".os-day-one-session");
+    await player.getByRole("textbox", { name: newer.pages[1].question }).fill("A saved resumed answer.");
+    await player.getByRole("button", { name: "Continue", exact: true }).click();
+    await expect.poll(async () => (await snapshot(page)).state?.chapters.runs[draft.runId]?.answers[0]?.value)
+      .toBe("A saved resumed answer.");
+    await page.reload();
+    await history.getByRole("button", { name: "Resume Day One", exact: true }).click();
+    await expect(player.getByRole("heading", { name: newer.pages[2].title })).toBeVisible();
+    const sheet = page.getByRole("dialog", { name: "Day One", exact: true });
+    await sheet.dispatchEvent("pointerdown", { clientX: 40, clientY: 45 });
+    await sheet.dispatchEvent("pointerup", { clientX: 40, clientY: 190 });
+    await expect(sheet).toHaveCount(0);
+    await page.getByRole("button", { name: "New test session" }).click();
+    await expect.poll(async () => (await snapshot(page)).scope.accountId).not.toBe(owner);
+    await expect(history).toHaveCount(0);
+  }));
+}
+
 test("a production build with test mode configured stays locked", { timeout: 60_000, skip: !productionOrigin }, async () => isolated(360, productionOrigin, async page => {
   await expect(page.getByRole("heading", { name: "Sign-in is not ready." })).toBeVisible();
   assert.equal(await page.getByRole("button", { name: "New test session" }).count(), 0);

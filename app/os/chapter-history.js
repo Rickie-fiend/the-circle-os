@@ -4,7 +4,7 @@ import { chapterAnswerText, renderChapterTemplate } from "./chapters/chapter-mod
  * @param {import("./chapters/chapter-types").ChapterDefinition} [definition] */
 export function savedChapterAnswers(run, definition) {
   const original = definition?.id === run.chapterId && definition.version === run.chapterVersion ? definition : undefined;
-  return run.answers.map((answer, index) => {
+  return (run.answers ?? []).map((answer, index) => {
     const page = original?.pages.find(item => item.id === answer.pageId && item.answerKey === answer.answerKey);
     return {
       id: `${answer.pageId}:${answer.answerKey}:${index}`,
@@ -19,7 +19,8 @@ export function savedChapterAnswers(run, definition) {
  * @param {import("./chapters/chapter-types").ChapterDefinition[]} definitions
  */
 export function chapterHistory(runs = {}, definitions = []) {
-  return Object.entries(runs).filter(([, run]) => run?.status === "completed" && run.answers?.length)
+  return Object.entries(runs).filter(([, run]) =>
+    run?.status === "completed" && (run.chapterId === "day-one" || run.answers?.length))
     .map(([id, run]) => {
       const matches = definitions.filter(definition => definition.id === run.chapterId && definition.version === run.chapterVersion);
       // Conflicting definitions cannot establish which original wording was used.
