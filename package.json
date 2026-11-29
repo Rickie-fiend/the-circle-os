@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "vinext dev",
     "build": "vinext build",
-    "build:vercel": "next build",
+    "build:vercel": "next build && node scripts/trace-imprint-preview.mjs",
     "start": "vinext start",
     "ai": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File local-ai/start-local-ai.ps1",
     "ai:phone": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File local-ai/setup-phone-ai.ps1",

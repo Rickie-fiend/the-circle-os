@@ -17,8 +17,6 @@ const nextConfig: NextConfig = {
     ...(hostedOnboardingPilot ? {
       "/onboarding-preview/imprint": [
         "./package.json",
-        // Next emits a CommonJS boundary for its compiled route and chunks.
-        "./.next/package.json",
         "./node_modules/next/dist/compiled/source-map/**/*",
         "./scripts/lib/{onboarding-imprint-*,imprint-*}.mjs",
         "./scripts/inspect-imprint-sori.mjs",
