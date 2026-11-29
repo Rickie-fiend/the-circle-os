@@ -1,6 +1,29 @@
 # Circle OS user-journey test record
 
-## Vercel Imprint preview local verification - 2026-11-29
+## Protected Vercel Imprint preview — 2026-11-29
+
+Commit `c715a95` passed on the
+[protected deployment](https://the-circle-2vvtwmlg5-circle-os.vercel.app/os).
+The branch-scoped settings point to a separate Free Plan Supabase project
+with the repository migrations applied. Two confirmed synthetic accounts
+signed in through hosted Auth. The second had an empty setup and was
+denied access to the first account's artwork.
+
+Chromium at 390px verified one-tap habit creation, two live artwork responses,
+a completed save of about 4.21 MB, exact replay after dropping the first
+response, automatic Home handoff, and cached Home after reload with the setup
+RPC and artwork requests blocked. The test started from a synthetic draft at
+the habit step and used password sign-in. The two fixture accounts were removed.
+Invitation links, a full journey from the first question, existing Day One
+fixtures and a physical phone remain unverified on this deployment.
+
+Early hosted runs exposed Next.js route packaging errors. The preview build
+now excludes the source ESM package boundary from the renderer function trace
+and retains the Next.js source-map dependency. Artwork transfers use a longer
+timeout after the first hosted replay failed to reach Home. The local preview
+browser regression check passed after the timeout change.
+
+## Vercel Imprint preview local verification — 2026-11-29
 
 The default Next.js build and the Webpack build passed with synthetic Preview
 settings. The deployment trace included the worker, material settings and

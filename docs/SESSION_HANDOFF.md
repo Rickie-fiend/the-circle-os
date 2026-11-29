@@ -7,10 +7,11 @@ isolated Supabase project. Both local Next.js builds passed. Browser checks
 covered receipt replay, automatic Home handoff, offline return and two accounts
 in one browser profile. [Journey evidence](USER_JOURNEY_TESTING.md#vercel-imprint-preview-local-verification--2026-11-29).
 
-The protected Preview deployment for `1e100ec` is Ready. It points to a
-separate Free Plan Supabase project with the setup schema applied. Next,
-finish the hosted journey and record physical-phone coverage. No production
-migration or activation was performed. The intended
+The protected Preview deployment for `c715a95` passed the core hosted
+Chromium journey using a separate Free Plan Supabase project. Two synthetic
+accounts verified authenticated writes and owner denial and were removed
+after testing. Physical-phone, invite-link and old Day One fixture checks
+remain open. Production migration and activation remain pending. The intended
 production audience is all invited accounts. Day One launch, resume and history
 are retired under Imprint and are outside rollout preservation or recovery.
 

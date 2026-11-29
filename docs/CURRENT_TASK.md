@@ -2,10 +2,12 @@
 
 ## Protected Imprint preview - approved 2026-11-29
 
-Vercel packaging, streamed artwork and direct Supabase saves passed local
-verification. The protected preview builds commit `1e100ec` on
-`paing-branch` with a separate Free Plan Supabase project and the setup
-migrations applied. Hosted journey verification is in progress.
+The protected Vercel preview for `c715a95` on `paing-branch` uses a
+separate Free Plan Supabase project. Hosted Chromium verified password
+sign-in, one-tap habit creation, real artwork, exact retry after a dropped
+response, and Home return with setup and artwork requests blocked. Hosted
+owner denial also passed. Physical-phone, invitation-link and old Day One
+fixture checks remain open. [Hosted evidence](USER_JOURNEY_TESTING.md#protected-vercel-imprint-preview--2026-11-29).
 Production rollout is intended for all invited accounts. Day One is retired
 and outside rollout preservation or recovery checks. Production migration and
 activation remain a separate review after hosted verification.

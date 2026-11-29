@@ -283,7 +283,7 @@ separate decisions.
 
 The verified invitation-only flow is implemented locally. The protected Vercel
 pilot requires the `paing-branch` Preview build, explicit opt-in and an isolated
-Supabase project. Hosted verification is pending. Production rollout is
+Supabase project. The core hosted Chromium journey has passed. Production rollout is
 intended for all invited accounts after the separate migration and activation
 review. Imprint is the sole onboarding path. Day One launch, resume and Chapter
 History entries are hidden when Imprint is enabled. Day One preservation and
