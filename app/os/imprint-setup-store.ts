@@ -84,7 +84,8 @@ export function imprintSetupRpc(client: SupabaseClient, scope: AccountScope, ope
     path = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/rpc/circle_imprint_setup`;
     init.headers = { apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "" };
     init.redirect = "error";
-    init.signal = AbortSignal.timeout(20_000);
+    const transfersArtwork = operation?.kind === "complete" || operation?.kind === "artwork";
+    init.signal = AbortSignal.timeout(transfersArtwork ? 90_000 : 20_000);
   }
   return setupRequest(client, scope, path, init).then(async response => {
     const reply = await response.json();
