@@ -3,8 +3,9 @@
 ## Protected Imprint preview - approved 2026-11-29
 
 Vercel packaging, streamed artwork and direct Supabase saves passed local
-verification. Supabase returned “Branch creation was declined.” A disposable
-Supabase target is needed before configuring and testing the protected preview.
+verification. The protected preview builds commit `1e100ec` on
+`paing-branch` with a separate Free Plan Supabase project and the setup
+migrations applied. Hosted journey verification is in progress.
 Production rollout is intended for all invited accounts. Day One is retired
 and outside rollout preservation or recovery checks. Production migration and
 activation remain a separate review after hosted verification.

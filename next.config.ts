@@ -16,7 +16,6 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     ...(hostedOnboardingPilot ? {
       "/onboarding-preview/imprint": [
-        "./package.json",
         "./scripts/lib/{onboarding-imprint-*,imprint-*}.mjs",
         "./scripts/inspect-imprint-sori.mjs",
         "./app/os/home/imprint-*.js",
@@ -34,6 +33,10 @@ const nextConfig: NextConfig = {
         .map(file => `./docs/design/${file}`),
     ],
   },
+  outputFileTracingExcludes: hostedOnboardingPilot ? {
+    // Keep the Vercel launcher in its generated CommonJS package scope.
+    "/onboarding-preview/imprint": ["./package.json"],
+  } : undefined,
   typescript: {
     tsconfigPath: "tsconfig.vercel.json",
   },

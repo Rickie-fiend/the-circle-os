@@ -7,9 +7,10 @@ isolated Supabase project. Both local Next.js builds passed. Browser checks
 covered receipt replay, automatic Home handoff, offline return and two accounts
 in one browser profile. [Journey evidence](USER_JOURNEY_TESTING.md#vercel-imprint-preview-local-verification--2026-11-29).
 
-No isolated target is connected. The Supabase branch creation was declined.
-Next, connect an authorized disposable target and verify the protected hosted
-journey. No production migration or activation was performed. The intended
+The protected Preview deployment for `1e100ec` is Ready. It points to a
+separate Free Plan Supabase project with the setup schema applied. Next,
+finish the hosted journey and record physical-phone coverage. No production
+migration or activation was performed. The intended
 production audience is all invited accounts. Day One launch, resume and history
 are retired under Imprint and are outside rollout preservation or recovery.
 
