@@ -206,7 +206,7 @@ for (const [width, reducedMotion] of [[360, "no-preference"], [390, "reduce"]]) 
         experienceAnswers: [{ category: "", description: "", status: "" }], beforeWantedChange: 3,
         direction: { selected: [], details: {}, focus: "", wake: "", bed: "" },
         habit: { path: "", suggestion: "", customAction: "", existingAction: "", cue: "", customCue: "", confirmed: null },
-        feeling: null, feelingSaved: false, imprintRecipe: null, imprintFinished: false,
+        feeling: null, feelingSaved: false, imprintRecipe: null, imprintFinished: false, feelingAttribution: null,
       });
 
       await page.evaluate((key) => {
@@ -237,7 +237,7 @@ for (const [width, reducedMotion] of [[360, "no-preference"], [390, "reduce"]]) 
       }), { markerKey, realKey, firstKey });
       assert.notEqual(freshOwner, first);
       assert.equal(retained.owner, first);
-      assert.deepEqual(JSON.parse(retained.firstDraft), JSON.parse(firstDraft));
+      assert.deepEqual({ feelingAttribution: null, ...JSON.parse(retained.firstDraft) }, JSON.parse(firstDraft));
       assert.deepEqual([retained.realMarker, retained.realRecord], [realMarker, "real account sentinel"]);
 
       const back = page.getByRole("button", { name: "Back", exact: true });

@@ -18,6 +18,10 @@ Chromium replay passed with no Day One, unfinished Day One and completed Day
 One, including direct tool links and the same artwork across root routes. The
 hosted invite, installed-app update and physical-phone checks remain open.
 
+The full local question flow passed at 390px, including legacy draft resume,
+branching, retry and a fresh browser. The fixture treats an omitted feeling
+attribution as empty when checking older saved drafts.
+
 ## Protected Vercel Imprint preview — 2026-11-29
 
 Commit `c715a95` passed on the
