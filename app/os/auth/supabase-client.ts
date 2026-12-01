@@ -137,11 +137,16 @@ export function createSupabaseAdapter(config: AuthConfig) {
     },
     async consumeLink(link) {
       if (!navigator.onLine) throw new Error("Connect to the internet to open this link.");
-      await forget(); const attempt = revision;
-      localStorage.setItem(flowKey, link.type);
-      const { error } = await client.auth.verifyOtp(link);
+      const cleared = forget();
+      const attempt = revision;
+      await cleared;
+      assertCurrent(attempt);
+      const { data, error } = "token_hash" in link ? await client.auth.verifyOtp(link) :
+        await client.auth.setSession({ access_token: link.access_token, refresh_token: link.refresh_token });
       assertCurrent(attempt);
       if (error) throw error;
+      if (!data.session || !data.user?.email_confirmed_at) throw new Error("Please request a new password link.");
+      localStorage.setItem(flowKey, link.type);
     },
     async setPassword(password) {
       if (!navigator.onLine) throw new Error("Connect to the internet to save your password.");

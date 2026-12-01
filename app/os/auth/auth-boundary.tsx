@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { getAccountScope, getServerAccountScope, subscribeAccountScope } from "../account-scope";
-import { createAuthController } from "./auth-controller";
+import { createAuthController, readAuthLink } from "./auth-controller";
 import { createSupabaseAdapter, readAuthConfig, type AuthConfig } from "./supabase-client";
 import { DevelopmentTestBoundary } from "./development-test-boundary";
 import { SupabaseConnection } from "./supabase-context";
@@ -38,9 +38,8 @@ export function SupabaseAuthBoundary({ config, children }: { config: AuthConfig;
     // Hash links work across devices and keep the one-use secret out of HTTP,
     // access logs, and the existing navigation service-worker cache.
     const params = new URLSearchParams(location.hash.slice(1));
-    const token_hash = params.get("token_hash");
-    const type = params.get("type");
-    const link = token_hash && (type === "invite" || type === "recovery") ? { token_hash, type } as const : null;
+    const link = readAuthLink(params, process.env.CIRCLE_IMPRINT_PREVIEW_INVITES === "enabled" &&
+      location.pathname === "/os/auth/confirm");
     let active = true;
     const restore = () => { if (active && ["ready", "signed-out"].includes(controller.getSnapshot().phase)) void controller.restore(); };
     const { data } = client.auth.onAuthStateChange((event) => {
@@ -58,9 +57,14 @@ export function SupabaseAuthBoundary({ config, children }: { config: AuthConfig;
     document.addEventListener("visibilitychange", focus);
     queueMicrotask(() => {
       if (!active) return;
-      if (token_hash || params.has("error")) history.replaceState(null, "", location.pathname);
+      if (params.has("token_hash") || params.has("access_token") || params.has("refresh_token") || params.has("error")) {
+        history.replaceState(null, "", location.pathname);
+      }
       if (link) void controller.consumeLink(link);
-      else if (params.has("error")) controller.revoked();
+      else if (params.has("error")) {
+        controller.revoked();
+        setNotice("This link has expired or was already used. Ask for a new one.");
+      }
       else void controller.restore();
     });
     return () => {

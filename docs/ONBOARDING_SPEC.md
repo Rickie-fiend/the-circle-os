@@ -350,6 +350,12 @@ of the verified-account integration.
 
 ## Invited-account rollout
 
+The isolated Preview can use Supabase's default invitation email. Set its
+Auth Site URL to the stable Preview branch URL with `/os/auth/confirm`.
+The Preview callback removes credentials from the URL and keeps personal
+records locked until password setup. The existing signed-link format still
+works through the same gate.
+
 `CIRCLE_IMPRINT_PRODUCTION_ONBOARDING=1` enables the entry gate and artwork
 renderer in a Vercel Production build from `main` with live Supabase auth.
 An invalid opted-in build fails. Protected Preview uses `paing-branch`, its

@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
   env: {
     CIRCLE_IMPRINT_HOSTED_REVIEW: hostedImprintReview ? "enabled" : "disabled",
     CIRCLE_IMPRINT_HOSTED_ONBOARDING: hostedImprintOnboarding ? "enabled" : "disabled",
+    CIRCLE_IMPRINT_PREVIEW_INVITES: hostedImprintOnboarding && deployment === "preview" ? "enabled" : "disabled",
   },
   outputFileTracingIncludes: {
     ...(hostedImprintOnboarding ? {

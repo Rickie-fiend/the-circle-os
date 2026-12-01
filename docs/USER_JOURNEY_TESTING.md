@@ -1,5 +1,16 @@
 # Circle OS user-journey test record
 
+## Default Supabase invite in Imprint Preview
+
+The first hosted email landed on the isolated project's localhost Site URL.
+The default template used Supabase's verification link, and the account had
+already been confirmed by the time the expired-link error was reported.
+The Preview callback now accepts the default invitation session at
+`/os/auth/confirm` and clears the fragment. The existing password gate
+continues across reload. The 15 focused unit checks, four Chromium Auth
+journeys, TypeScript and focused lint passed. A fresh email on a physical
+phone still needs verification.
+
 ## Required Imprint onboarding release candidate - 2026-12-01
 
 The local Next.js Webpack build passed with production configuration and a

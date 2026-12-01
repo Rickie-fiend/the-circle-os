@@ -62,7 +62,8 @@ before(async () => {
   await writeFile("work/auth-browser/entry.tsx", harness);
   await writeFile("work/auth-browser/index.html", '<meta name="viewport" content="width=device-width,initial-scale=1"><div id="root"></div><script type="module" src="./entry.tsx"></script>');
   await build({ configFile: false, publicDir: false, logLevel: "warn", plugins: [react()],
-    define: { "process.env": JSON.stringify({ NODE_ENV: "production", NEXT_PUBLIC_CIRCLE_AUTH_MODE: "supabase", NEXT_PUBLIC_SUPABASE_URL: "invalid-url" }) },
+    define: { "process.env": JSON.stringify({ NODE_ENV: "production", NEXT_PUBLIC_CIRCLE_AUTH_MODE: "supabase", NEXT_PUBLIC_SUPABASE_URL: "invalid-url",
+      CIRCLE_IMPRINT_PREVIEW_INVITES: "enabled" }) },
     build: { outDir: "work/auth-browser-dist", emptyOutDir: true, rollupOptions: { input: resolve("work/auth-browser/index.html") } },
   });
   const html = await readFile("work/auth-browser-dist/work/auth-browser/index.html");
@@ -435,6 +436,25 @@ test("invite link is scrubbed, password and alias are required, and reload resum
   await ready(page); await expect(page.getByRole("button", { name: "Open account" })).toHaveText("⋯");
   assert.equal(fixture.alias, "Moon");
   assert.equal(fixture.verifyRequests, 1);
+}));
+test("default Preview invite is scrubbed and requires a password across reload", { timeout: 120_000 }, async () => isolated(390, async ({ page, fixture, session }) => {
+  const { access_token, refresh_token } = await session(accountA);
+  const fragment = new URLSearchParams({ access_token, refresh_token, type: "invite" }).toString();
+  await open(page, `#${fragment}`);
+  await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
+  assert.equal(new URL(page.url()).hash, "");
+
+  await open(page, `/auth/confirm#${fragment}`);
+  await expect(page.getByRole("heading", { name: "Set your password." })).toBeVisible();
+  assert.equal(new URL(page.url()).hash, "");
+  await expect(page.getByTestId("evidence")).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Set your password." })).toBeVisible();
+  await page.getByLabel("New password", { exact: true }).fill("synthetic-password");
+  await page.getByLabel("Repeat password").fill("synthetic-password");
+  await page.getByRole("button", { name: "Save password" }).click();
+  await ready(page);
+  assert.equal(fixture.verifyRequests, 0);
 }));
 test("wrong password, unverified email, reset request, and expired recovery link stay locked", { timeout: 120_000 }, async () => isolated(390, async ({ page, fixture }) => {
   await open(page);
