@@ -1,5 +1,60 @@
 # Session handoff
 
+## Rickie-fiend main integration — 2026-12-01
+
+The developer approved a fast-forward push to Rickie-fiend `main` with the
+published `paing-branch` commits through `c4bbcce` and project changes from
+both local worktrees. The integration checkout preserves the signed-in glass
+header and includes the Routine creation, birthday, Log, Week and Explore
+changes. The original worktrees retain their working copies. Chat attachments,
+the runtime log changes and local Supabase scratch files were excluded.
+
+The combined Next.js Webpack build and TypeScript check passed. Five focused
+Chromium tests passed for root swipes and Routine creation, including save
+retry, account-scoped drafts and recovery of earlier Habit drafts. All 29
+focused button, Imprint build gate and Auth assertions passed after updating
+the Dreamline assertion to follow the shared Routine version constant.
+Physical-phone and hosted onboarding release checks remain open.
+
+## Birthday and shared app UI — 2026-11-30
+
+The developer reviewed both implementation passes and approved this docs-only
+update. Work is on `paing-branch` at `44cb9f1` with uncommitted code, tests and
+docs. The branch has one prior local commit over `fork/paing-branch`.
+
+**Verified locally.** The Year wheel fits four digits. Log rows use 8px
+vertical padding, one activity alignment and 44px controls. Log and Week
+Back restore focus and scroll. Week opens new goal steps, handles the Sunday
+rollover, fades offscreen dates and shows Bone hours. Today shows saved
+Habit actions and **All done for today**. The checked Routine row still
+uses the user's **Who this makes you** wording. Explore loads without a
+visible loading message and offers retry after failure. The root header
+uses an 8px mark-to-text gap and 24px mobile gutters.
+
+Chromium covered 360–416px across the two passes. The Routine frame measured
+670px with a 24px content anchor at 360px and 390px in the six-tool fixture.
+Focused lint, Vercel TypeScript and model selections passed. Two design
+source assertions also fail at the committed baseline. Vite emitted existing
+ResizeObserver notices. The [journey entry](USER_JOURNEY_TESTING.md#birthday-and-shared-app-ui--2026-11-30)
+records the checks and limits.
+
+**Release.** Hosted evidence is from the earlier protected Preview, revision
+`c715a95`, beginning at the habit step. The full invitation-to-Home journey,
+an existing Day One fixture, and physical-phone review remain open for the
+new build. The production gate excludes `main` and the live Supabase project
+lacks the Imprint setup table and save function. The invited test still
+requires safe sync, recovery and manual deletion. Review production migration
+and activation separately. [Roadmap](ROADMAP.md#release-gates).
+
+**Next action.** Review the Routine creation panel proposal. The panel still
+needs an approved choice for schedule and cue fields and draft behavior.
+
+## Earlier handoff snapshots
+
+The entries below preserve the original test evidence and scope at each date.
+
+## Protected Imprint preview - 2026-11-29
+
 ## Home glass and Ether background - 2026-12-01
 
 The developer approved a shared glass panel below the alias heading on

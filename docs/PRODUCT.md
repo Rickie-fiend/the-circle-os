@@ -80,7 +80,7 @@ Burmese responses are planned later. Thai is outside this scope.
 | Writing sync | Both writing migrations applied. Bounded hosted checks cover access, conflicts and production-store recovery in an isolated build. | Automatic product activation remains off. Physical-device recovery and operational gates remain open. |
 | Other lifestyle sync | Published Chapters and Log have opt-in test pilots for new account records. Legacy mode can use the file-based profile server. | Live activation, wider domain sync and personal migration remain pending. |
 | Athena | Prepared readings, immutable editions/history and local calculations | Live requested generation, membership enforcement and new memory controls remain planned. |
-| Onboarding | Existing Day One versions/runs | Replace with the planned onboarding below. |
+| Onboarding | Production uses existing entry. The protected Preview uses invitation-based Imprint setup and opens Home after the reveal. | Finish hosted journey checks and review the production migration and activation separately. |
 | Hidden tools | Dreamline and The Four retained behind disabled flags | No activation or data removal is implied. |
 
 Implementation details and evidence limits belong in [architecture](PRODUCTION_ARCHITECTURE.md),
@@ -132,10 +132,10 @@ Saving, browsing or answering does not request an AI reply.
 
 ### Replacement onboarding
 
-The developer confirmed on 2026-11-11 that the
-[planned onboarding](ONBOARDING_SPEC.md) will replace the implemented flow.
-It supersedes the older optional Try once / Make a habit / Keep for later plan
-as the future onboarding target.
+The [replacement onboarding](ONBOARDING_SPEC.md) is available on the
+protected Preview for invited accounts. It replaces Day One entry in that
+pilot and opens Home after the Imprint reveal. Production activation requires
+its own migration and rollout review.
 
 The target includes public signup with verified email; one chosen name or
 nickname; private full birthday; current situations and repeated past experiences;
@@ -150,12 +150,11 @@ ambition from an unrelated habit. Later Home feeling check-ins are available;
 automatic daily popups are off by default and require Ask me each day opt-in.
 The onboarding answer counts for its local Circle day, preventing a duplicate.
 
-Implement after record/history and safe-sync prerequisites, before beta
-readiness. Signup availability does not grant paid Athena or decide public
-rollout. Existing-user entry/migration, final completion placement and record
-contracts require review. Existing completed access, published versions,
-unfinished old runs and personal records remain preserved until that reviewed
-replacement is implemented. The current direct-entry rule remains in force.
+The invited test follows the records/history and safe-sync prerequisites.
+Existing invited accounts complete Imprint once, including accounts with a
+Day One run. Imprint retires the Day One entry, resume and Chapter History
+links. Published chapter versions remain immutable. Public signup and public
+rollout are separate future decisions.
 
 ### Current daily tools
 
@@ -178,7 +177,10 @@ replacement is implemented. The current direct-entry rule remains in force.
 - **Routine:** habits and tasks share existing completion/undo and archive
   actions. An Orange clear cross archives a row without erasing prior evidence.
   Record combines today with Undo and read-only earlier days. Saved name,
-  time/location and result stay distinct; omit empty fields and invented prefixes.
+  time/location and result stay distinct. A checked habit shows the person's
+  **Who this makes you** wording when provided. Today shows the saved action in
+  completed habit previews and **All done for today** after all due items are
+  complete and at least one item was checked off.
 - **Protocol:** draft/running phases keep their agreed terms and dated seals.
   Only the checkbox toggles a term; words are passive, remain visible and fill
   Orange without strikethrough. Editing is separate; changed agreements begin

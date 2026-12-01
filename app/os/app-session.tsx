@@ -36,6 +36,14 @@ const seenAttentionKeys = new Set<string>();
  * arrival curve, so everything in an App Box moves the same way. */
 const GROWTH_MS = 260;
 const GROWTH_EASE = "cubic-bezier(0.22, 0.72, 0.22, 1)";
+
+export function animateFrameHeight(
+  frame: HTMLElement, from: number, to: number, previous: Animation | null, options: KeyframeAnimationOptions,
+) {
+  const visibleHeight = previous?.playState === "running" ? frame.getBoundingClientRect().height : from;
+  previous?.cancel();
+  return frame.animate([{ height: `${visibleHeight}px` }, { height: `${to}px` }], options);
+}
 /* Below a line of text the box just follows: that is typing, not expanding. */
 const GROWTH_MIN_PX = 40;
 
@@ -176,12 +184,9 @@ export function SwipeSession({
       }
       if (distance < 0.5 || (!toolGrowth && distance <= GROWTH_MIN_PX && !continuingGrowth)) return;
       // Retarget rapid additions from the edge currently on screen.
-      const visibleFrom = continuingGrowth
-        ? frame.getBoundingClientRect().height
-        : from;
-      growth.current?.cancel();
-      growth.current = frame.animate(
-        [{ height: `${visibleFrom}px` }, { height: `${nextHeight}px` }],
+      if (!continuingGrowth) growth.current?.cancel();
+      growth.current = animateFrameHeight(
+        frame, from, nextHeight, continuingGrowth ? growth.current : null,
         {
           duration: toolGrowth ? toolDuration : GROWTH_MS,
           easing: toolGrowth

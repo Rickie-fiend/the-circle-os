@@ -332,9 +332,9 @@ optional public summaries, source revisions and derived memory.
 Local writes stay durable until exact server acknowledgement. Existing writing
 protocol is one bounded implementation, not a blanket protocol for every domain.
 Review schemas, policies, transaction/receipt/retention and migration per domain.
-Manual deletion and account/session recovery are part of the friends-and-family
-test architecture. Hosted backups and restore suppression follow the test
-with the Supabase upgrade.
+Manual deletion, stale-device suppression and account/session recovery
+require verification for the invited test. Hosted backup and restore
+verification follows the test and the planned Supabase upgrade.
 
 ### Replacement onboarding and Home
 
@@ -343,10 +343,10 @@ target. Public signup, chosen name, private birthday, reported experiences,
 wanted changes, usual times, one confirmed habit and feeling are distinct data.
 Do not mix identity, self-report, intention, behavior or inferred progress.
 
-Reuse current account/local/domain engines. Review new record/revision/history/
-deletion/sync contracts, uncertain answers, age eligibility and existing-user
-transition before implementation. Preserve immutable old runs, access and records;
-never rewrite a published id@version in place.
+The pilot uses the invitation account flow. Existing invited accounts also
+complete Imprint once. When enabled, Imprint hides Day One entry, resume and
+Chapter History links. Published chapter versions are immutable. The
+production migration and activation have their own review.
 
 The signed-in [Personal Imprint](PERSONAL_IMPRINT_HOME.md#signed-in-home-imprint--2026-11-23)
 combines saved activity from the owner-scoped writing ledger and Circle state.

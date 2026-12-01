@@ -13,6 +13,11 @@ function dateLabel(key: string, options: Intl.DateTimeFormatOptions) {
   return Number.isFinite(date.getTime()) ? date.toLocaleDateString("en-US", options) : "Date not recorded";
 }
 
+function updateRailFades(strip: HTMLDivElement) {
+  strip.toggleAttribute("data-overflow-left", strip.scrollLeft > 1);
+  strip.toggleAttribute("data-overflow-right", strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 1);
+}
+
 export function WeekPage({
   weekKey, goals, days, selectedDay, todayKey, newEditorId, leavingGoalIds, fadingGoalIds,
   onSelectDay, onHistory, onBack, onLog, onAddGoal, onAddStep, onGoalText,
@@ -89,7 +94,22 @@ export function WeekPage({
     if (chosen.offsetLeft < strip.scrollLeft || chosen.offsetLeft + chosen.offsetWidth > strip.scrollLeft + strip.clientWidth) {
       strip.scrollLeft = chosen.offsetLeft - (strip.clientWidth - chosen.offsetWidth) / 2;
     }
+    updateRailFades(strip);
   }, [selectedDay.dateKey, weekKey]);
+
+  useLayoutEffect(() => {
+    const strip = rail.current;
+    if (!strip) return;
+    const observer = new ResizeObserver(() => updateRailFades(strip));
+    observer.observe(strip);
+    return () => observer.disconnect();
+  }, []);
+
+  function addGoal() {
+    const goalId = onAddGoal();
+    setExpanded(current => [...current.filter(id => openGoals.some(goal => goal.id === id)), goalId]);
+    if (selectedDay.isToday && selectedDay.dateKey < weekKey) onSelectDay(weekKey);
+  }
 
   function renderGoal(goal: GoalView) {
     const editing = goal.steps.some(step => newEditorId === `week-step-${step.taskId}`);
@@ -144,6 +164,7 @@ export function WeekPage({
     footer={review} footerNavigation={<RoutineSwipeCue back label="Log" onClick={onLog} />}>
     <div className="os-week-overview-body" ref={body}>
       <div className="os-week-date-rail" role="group" aria-label="Days of this week" ref={rail}
+        onScroll={event => updateRailFades(event.currentTarget)}
         onPointerDown={event => event.stopPropagation()} onWheel={event => event.stopPropagation()}>
         {days.map(day => <button className={`os-week-date-button${day.isToday ? " is-today" : ""}`}
           type="button" key={day.dateKey} data-date-key={day.dateKey} aria-pressed={day.dateKey === selectedDay.dateKey}
@@ -156,7 +177,7 @@ export function WeekPage({
       <div className="os-week-open-goals" aria-label="This week’s goals">
         {openGoals.map(goal => renderGoal(goal))}
         {!openGoals.length ? <p className="os-week-empty">What matters to you this week?</p> : null}
-        <button className="os-week-text-action os-week-add-action" aria-label="+ Add goal" type="button" onClick={onAddGoal}><span>+</span><span>Add goal</span></button>
+        <button className="os-week-text-action os-week-add-action" aria-label="+ Add goal" type="button" onClick={addGoal}><span>+</span><span>Add goal</span></button>
       </div>
       <details key={selectedDay.dateKey} className="os-week-record" aria-label={`Record for ${selectedDay.dateKey}`}>
         <summary><span>Day’s record<span className="os-week-inline-arrow" aria-hidden="true">›</span></span></summary>

@@ -222,6 +222,15 @@ Preview copy stays brief, and empty sections take up no room.
   at the same left edge. The current time and the empty current-hour plus are
   Orange, and the plus has a 44px tap target.
 
+The shared app header has an 8px gap between the mark and **CIRCLE OS**.
+The visible mark and three-dot account icon align to the 24px mobile shell
+gutters. Both controls have at least 44px tap targets.
+
+The opened Log timeline uses 8px vertical row padding. Its fixed hour column
+keeps activity text aligned when the current hour is Orange and bold. In
+Week, date cards fade at the edges where the rail clips them. Times in
+Day's Record use Bone.
+
 The bottom navigation spans the tool frame's width and is 60px tall. Today,
 Home and Reflect share one glass pill. A matching 60px Explore circle sits
 8px to its right. All links have 22px icons, 12px labels and a 4px gap between

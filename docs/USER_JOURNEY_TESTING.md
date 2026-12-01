@@ -230,6 +230,60 @@ The full local question flow passed at 390px, including legacy draft resume,
 branching, retry and a fresh browser. The fixture treats an omitted feeling
 attribution as empty when checking older saved drafts.
 
+## Birthday and shared app UI — 2026-11-30
+
+Both UI passes were checked with local Chromium on the `paing-branch`
+worktree at `44cb9f1` plus uncommitted changes. The tests used synthetic
+accounts and local fixtures. The hosted and physical-phone checks for these
+edits remain open.
+
+### Birthday, Week and Log
+
+- In `tests/onboarding-preview.browser.mjs`, both **onboarding preview
+  branches** cases passed at 360px and 390px against local Next in test auth
+  mode. The first and last four-digit years fit inside the wheel. The cases
+  covered touch, keyboard selection, invalid dates and return to a saved
+  birthday.
+- In `tests/writing.browser.mjs`, all six **Week day-filtered** and **Week
+  compact rows** cases passed at 360px, 390px and 416px. A new goal exposed
+  Add step after text entry. Past days kept their record view. The date rail
+  only faded at the edge with more dates beyond it, and Day's Record times
+  used Bone. The visual check at 390px showed the fade at the clipped edge.
+  The **Today Log plus follows** case passed with the Sunday-to-Monday
+  planning rollover and the 06:00 Circle-day boundary.
+- **Log quiet hour** passed at 360px and 390px. Row padding was 8px, current
+  and other activity starts aligned, and controls kept 44px targets.
+  **Today previews share** passed at 360px, 390px and 416px and verified
+  both Back arrows, keyboard and pointer return, focus and scroll.
+- `node --test tests/week-refinement.test.mjs tests/week-planning.test.mjs
+  tests/week-history.test.mjs tests/log-history.test.mjs
+  tests/imprint-preview-gate.test.mjs` passed 30 of 30.
+
+### Routine, Explore and header
+
+- The focused `tests/writing.browser.mjs` run passed all eight cases
+  selected by **Today shows a plain**, **completed Habit restores**, **Habit
+  result fades**, **tool consistency across six** and **shared App Box
+  geometry**. It covered an empty day, both item types checked off,
+  **All done for today** after reload, Undo, and the user's Habit result.
+- In `tests/explore.browser.mjs`, the three **Shared app header** cases
+  passed across all four root routes at 360px, 390px and 416px. Measurements
+  found an 8px logo gap, visible ink within 2px of the 24px gutters, and
+  at least 44px targets. Enter opened the account menu and Escape returned
+  focus. The delayed-load and retry case passed. The glass rows stayed
+  visible during loading and the failure exposed **Try again**.
+- Routine measured 670px high with a 24px content anchor at 360px and
+  390px in the six-tool fixture. Notes, Deep Thoughts and the short
+  Protocol frame matched that reference. Longer content could grow.
+  `node --test tests/habit-identity.test.mjs tests/routine-schedule.test.mjs`
+  passed 22 of 22. Focused ESLint, Vercel TypeScript and diff checks passed.
+
+The two app design source assertions also fail against the committed
+baseline. One rejects an existing Today heading font shorthand and the
+other rejects an existing literal `8px` Routine schedule gap. The final
+browser passes ran separately after parallel fixtures interfered through
+Vite's dependency cache. Existing ResizeObserver notices remain.
+
 ## Protected Vercel Imprint preview — 2026-11-29
 
 Commit `c715a95` passed on the

@@ -1,5 +1,24 @@
 # Current task
 
+## Rickie-fiend main integration — 2026-12-01
+
+The developer approved combining both local worktrees and the published
+`paing-branch` commits for `Rickie-fiend/the-circle-os` `main`. The combined
+candidate includes the Home glass and Ether work, the shared app refinements,
+and the Routine creation panel. The Imprint production migration and activation
+retain their separate review under the [onboarding rollout](ONBOARDING_SPEC.md#invited-account-rollout).
+
+## Routine creation panel proposal — 2026-11-30
+
+The next design review is the glass panel for creating a standalone Habit or
+Task. Settle the type choice, start and repeat options, time or cue, and how
+Save and dismissal handle a draft. Panel implementation awaits review.
+
+The two locally approved UI passes are complete on `paing-branch` at
+`44cb9f1` with uncommitted changes.
+[Local checks](USER_JOURNEY_TESTING.md#birthday-and-shared-app-ui--2026-11-30) ·
+[Current handoff](SESSION_HANDOFF.md#birthday-and-shared-app-ui--2026-11-30).
+
 ## Ether background review - approved 2026-12-01
 
 The developer approved the shared glass Home Imprint panel and matching

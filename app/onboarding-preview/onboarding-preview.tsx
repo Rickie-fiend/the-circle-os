@@ -547,7 +547,7 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
   ];
 
   function textField(step: number, id: string, label: string, value: string, onChange: (text: string) => void, autoComplete?: string, placeholder?: string) {
-    return <form id={id} className="onboarding-name-field" onSubmit={(event) => {
+    return <form id={id} className="onboarding-name-field os-focus-underline" onSubmit={(event) => {
       event.preventDefault();
       if (draft.step === step) advance();
     }}>

@@ -22,7 +22,16 @@ as well as values. Catalog revisions never rewrite adopted records.
 
 ## Routine schedule records — 2026-11-13
 
-Standalone definitions may carry a schedule (mode, start Circle day, inclusive end or no end, chosen days). Changing the mode or period starts the new schedule today; unchanged saves do nothing. Old completion records remain untouched. Repeating task completions live in tasks.completions, keyed by Circle day and task ID, with saved wording and explicit dated undo values. Normalization and the existing record merge retain these records independently of the current definition. This is bounded local behavior, not certification of other-domain hosted sync. Week steps retain their existing one-task ownership.
+Standalone definitions may carry a schedule with a mode and a starting
+Circle day. **Daily for a period** records a whole number of consecutive
+Circle days and an inclusive end date. **Once** stays pending until completed
+or archived. **Daily until stopped** has no end date. The current editor
+starts a changed mode or period on the current Circle day. An identical
+save writes nothing. Repeating task completions live in `tasks.completions`,
+keyed by Circle day and task ID, with saved wording and dated Undo values.
+Normalization and the existing record merge keep these historical records
+independent of the current definition. This is local behavior. Week steps
+use the existing goal-to-task link and their assigned dates.
 
 
 Updated: 2026-11-11, Asia/Bangkok. This owns source, revision, time, correction,
