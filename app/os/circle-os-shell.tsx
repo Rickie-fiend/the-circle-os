@@ -2029,7 +2029,6 @@ function useShellGeometry() {
     const measure = () => {
       const rect = shell.getBoundingClientRect();
       shell.style.setProperty("--os-shell-document-top", `${rect.top + window.scrollY}px`);
-      shell.style.setProperty("--os-shell-width", `${shell.clientWidth}px`);
       // Keep the fixed navigation on the same visible edges as the active frame.
       const box = shell.querySelector<HTMLElement>(".os-routine-open .os-habit-session, .os-note-open .os-checkin-session, .os-log-open .os-log-session");
       if (box) {
@@ -2095,8 +2094,6 @@ export function OSFrame({
     : pathname === "/os/mirror" ? "reflect"
     : pathname === "/os/today" || pathname === "/os" ? "today" : null;
   const imprintHome = imprintView === "home" && usePilotArtwork && !hideApp;
-  const etherView = hideApp ? undefined : rootDestinations.find(({ href }) => href === pathname)?.id ??
-    (pathname === "/os" ? "today" : undefined);
 
   function moveToRoute(
     event: ReactMouseEvent<HTMLAnchorElement>,
@@ -2119,6 +2116,10 @@ export function OSFrame({
     ) {
       return;
     }
+
+    // The Imprint is shared across roots. Use the route crossfade so only
+    // the page content transitions while the artwork and navigation stay live.
+    if (usePilotArtwork) return;
 
     const transitionDocument = document as Document & {
       startViewTransition?: (
@@ -2178,7 +2179,6 @@ export function OSFrame({
       <div ref={shellRef} className="os-app-shell"
         onTouchStart={startRootTouch} onTouchMove={trackRootTouch}
         onTouchEnd={finishRootTouch} onTouchCancel={() => { rootTouch.current = null; }}>
-        {etherView ? <div className="os-ether-background" data-ether-view={etherView} aria-hidden="true" /> : null}
         {ready && imprintView && writing?.imprint && !usePilotArtwork ? <ImprintBackground
           key={writing.owner} view={imprintView} local={localImprint} {...writing.imprint} /> : null}
         <header className="os-header">

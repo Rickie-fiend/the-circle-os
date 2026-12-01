@@ -340,48 +340,6 @@
   z-index: 1;
 }
 
-.os-ether-background {
-  --os-ether-position: 0%;
-  --os-ether-inset: 0px;
-  background-color: var(--c-ink);
-  background-image:
-    radial-gradient(ellipse 15% 42% at 11% 68%, rgb(25 24 19 / 0.2), transparent),
-    radial-gradient(ellipse 15% 45% at 62.5% 55%, rgb(25 24 19 / 0.2), transparent),
-    url('/os-ether.webp');
-  background-position: var(--os-ether-position) center;
-  background-repeat: no-repeat;
-  background-size: max(400%, calc((100dvh - 2 * var(--os-ether-inset)) * 1.841)) auto;
-  height: calc(100dvh - 2 * var(--os-ether-inset));
-  left: 50%;
-  pointer-events: none;
-  position: fixed;
-  top: var(--os-ether-inset);
-  transform: translateX(-50%);
-  transition: background-position 360ms ease;
-  width: var(--os-shell-width, min(100%, 480px));
-  z-index: -2;
-}
-
-.os-ether-background[data-ether-view="home"] { --os-ether-position: 33.3333%; }
-.os-ether-background[data-ether-view="reflect"] { --os-ether-position: 66.6667%; }
-.os-ether-background[data-ether-view="explore"] { --os-ether-position: 100%; }
-
-@media (min-width: 900px) {
-  .os-ether-background {
-    --os-ether-inset: var(--space-6);
-    border-radius: var(--r-box);
-    max-width: calc(100% - 2 * var(--os-ether-inset));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .os-ether-background { transition: none; }
-}
-
-@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-  .os-ether-background { display: none; }
-}
-
 .circle-os .os-header {
   align-items: center;
   background: transparent;

@@ -8,8 +8,15 @@ and generated CommonJS manifest were present. The selected 10 model and
 database tests and focused lint passed. Local Chromium with the disposable
 database confirmed the exact setup receipt, one habit, retry, second-browser
 return, owner isolation and cached offline Home. The local Turbopack build was
-stopped after it stalled during compilation. The hosted candidate still needs
-the full invite, old Day One, installed-app and physical-phone checks.
+stopped after it stalled during compilation. The first Preview build compiled
+with Turbopack and served `/os` and `/os/auth/confirm`. The standalone
+development preview returned 404.
+
+The local app journey reproduced a dropped Reflect tap after Home and Today.
+The shared Imprint shell now uses the existing page crossfade. The local
+Chromium replay passed with no Day One, unfinished Day One and completed Day
+One, including direct tool links and the same artwork across root routes. The
+hosted invite, installed-app update and physical-phone checks remain open.
 
 ## Protected Vercel Imprint preview — 2026-11-29
 
