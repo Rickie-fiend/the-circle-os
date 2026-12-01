@@ -70,3 +70,21 @@ test('packed coverage round-trips and Bone appears only when both neighbors have
   assert.deepEqual([...renderStrandFrame(base, map, firstDay, indices).slice(4, 8)], [...base.slice(4, 8)]);
   assert.ok(renderStrandFrame(base, map, secondDay, indices)[4] > 100);
 });
+
+test('past experiences start a settled patch that the first Chapter extends', () => {
+  const starting = Array.from({ length: 7 }, (_, id) => ({ id, length: 5300 }));
+  const layout = { ...groups, starting, notes: [], routine: [] };
+  const chapter = day(0, ['chapter:one'], 'starting');
+  const blank = strandPaint(layout, [], first);
+  const one = strandPaint(layout, [], first, undefined, 1);
+  const two = strandPaint(layout, [], first, undefined, 2);
+  const finished = strandPaint(layout, [chapter], first, undefined, 1);
+  const grows = (from, to) => to.coverage.some((value, index) => value > from.coverage[index]);
+  assert.equal(blank.hasColor, false);
+  assert.equal(one.coverage[3 * STRAND_STEPS], 255);
+  assert.equal(one.fresh.some(Boolean), false);
+  assert.ok(grows(one, two));
+  assert.ok(grows(one, finished));
+  assert.ok(finished.fresh.some(Boolean));
+  assert.deepEqual(strandPaint(layout, [chapter], first, new Set(chapter.sources), 1), one);
+});

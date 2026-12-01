@@ -4,15 +4,14 @@ Flow reviewed: 2026-11-08. Replacement direction reaffirmed: 2026-11-11, Asia/Ba
 
 ## Status and approved scope
 
-This is the planned replacement for the implemented onboarding. The developer
-confirmed that direction and approved aligning the active documents on 2026-11-11.
-The older optional-action Day One plan is superseded as the future target.
+Creating your Imprint… is the approved replacement onboarding. Every
+invited account completes it once, including accounts with unfinished or
+completed Day One. When Imprint onboarding is enabled, Day One retires from
+entry, resume, history and tool access decisions. Its saved records stay in
+storage. Public signup remains a separate release decision.
 
-The reviewed flow below remains a target, not implemented screens. Preserve
-published old versions, completed access and unfinished runs until the reviewed
-replacement is built. Public signup does not authorize activation or public rollout.
-Implementation, new records/sync, personal migration and deployment need their
-own bounded scopes.
+The verified-account flow is implemented. See the [rollout check](#invited-account-rollout)
+for the Production setting, verification and remaining release work.
 
 Use [Product](PRODUCT.md), [Roadmap](ROADMAP.md),
 [record contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md), [Design](../DESIGN.md)
@@ -42,25 +41,24 @@ a connection or treat the habit as evidence of progress toward that ambition.
 
 | Area | Agreed target |
 | --- | --- |
-| Entry | Anyone can create an account. Verify email before account use. |
-| Name | Ask what the person wants to be called; a name or nickname is enough. Do not ask separately for a full name and alias. |
+| Entry | Anyone can create an account. Verify email before account use. The replacement onboarding is required once for every account, including existing accounts. Resume an interrupted run at its saved question. |
+| Name | Use the signed-in account's chosen alias as the answer to what the person wants to be called. Ask once through the account entry flow. |
 | Birthday | Collect day, month and year with vertical scrolling wheels. Store it as private user data for future Athena use. No new birthday feature or live AI capability is implied. |
 | Required answers | No Skip actions during onboarding. Keep questions easy and use choices where helpful. Wake-up and bedtime require actual selected times, with no variable-time alternative. |
 | Current situation | Multiple selections are allowed, including overlapping work and study situations. |
-| Life right now | Ask a separate question about their current position, such as exploring interests or choosing a direction. |
-| Follow-ups | Add them when needed for dashboard/tool setup. Exploring interests alone does not trigger an interest-detail question. |
+| Follow-ups | Add them when needed for Home or tool setup. |
 | Past effort | Allow several distinct experiences, each with its own description and ongoing, finished or stopped status. |
 | Wanted Change | Allow several answers, remove Follow through on things I choose, and use the shorter Work toward something label. Ask which matters most when several were chosen. |
 | Daily rhythm | Ask wake-up time and bedtime on separate screens, then show a read-only Log preview. |
-| Habit | Everyone creates one daily habit. Support both starting a new habit and continuing one they already do. Editing remains available from the main Habit page later. |
+| Habit | Everyone creates one new daily habit record, including existing users. Keep both starting a new habit and continuing one they already do. Either choice starts unchecked with its own tracking history. Editing remains available from the main Habit page later. |
 | Habit suggestions | Offer suggestions plus Write My Own. Remove Write a few lines. Do not add the separate What will you do each day? detail screen. |
 | Habit cue | Offer After I wake up, After lunch, Before bed, and Another time. Another time opens a custom cue field. |
-| Habit preview | Show the created habit in the actual layout, unchecked and read-only. Remove This is where you'll mark your habit done. |
+| Habit preview | Confirm the habit on Your Habit page. Show the habit and cue in the actual layout, with a bold Habits label and an unchecked, read-only box. |
 | Feeling check-in | Include How do you feel right now? in onboarding after the Habit preview. Use a circular finger-controlled 0-10 dial. |
 | Scale explanation | Explain once during onboarding: 0 feels worst. 10 feels best. Do not keep endpoint labels on the normal dial face. |
 | Later check-ins | Available from Home. Automatic daily popups are off by default; Ask me each day opts into a dismissible first-open popup. |
 | Daily boundary | Use the Circle day beginning at local 06:00. The onboarding answer counts for that day, avoiding an immediate duplicate prompt. |
-| Finish | Show Creating your Circle... while actual setup finishes saving, then open Home. |
+| Finish | Saving the feeling answer is the final deliberate action. Show Creating your Imprint… during preparation and the reveal. When the animation finishes, automatically open signed-in Home with the title `{alias}’s imprint`. |
 
 Public registration does not grant paid Athena access. No new consent wording,
 membership entitlement, provider integration or evidence-retrieval system is
@@ -75,38 +73,35 @@ there are several wanted changes. Each question remains its own screen.
 | Screen | Heading or question | Content and result |
 | --- | --- | --- |
 | 1 | Start your Circle. | Email, password and repeat password; Create account. Existing users can choose Sign in. Public signup is a target, not current functionality. |
-| 2 | Check your email. | Show the supplied email; support resending and changing it. Verified entry continues to Name. Exact expired-link/error recovery still needs implementation review. |
-| 3 | What should we call you? | One required name field, accepting the name or nickname they choose; Continue. Reuse the account display-name concept. |
-| 4 | When were you born? | Vertical Day, Month and Year wheels; Continue. |
-| 5 | What do you do these days? | Multiple-choice, multiple selections; Continue. |
-| 6 | Which fits you right now? | A separate life-situation question; Continue. |
-| 7 | What have you tried or done? | Select a past-effort category. |
-| 8 | What did you do? | Supply a short description for this experience. |
-| 9 | Are you still doing it? | Still doing it, Finished or Stopped. After saving the entry, offer Add another experience or Continue; another entry returns to experience selection. |
-| 10 | What would you like to change? | Multiple selections; Continue. |
-| 11, conditional | Relevant detail question | Ask only where needed to make the Home direction useful; proposed branches below. |
-| 12, conditional | Which matters most right now? | Choose among the supplied wanted changes when several were selected. |
-| 13 | When do you usually wake up? | Required time; Continue. Proposed support: Choose your usual time. Your best estimate is fine. |
-| 14 | When do you usually go to bed? | Required time; Continue. No My times change option. |
-| 15 | Your usual day. | Read-only preview of the actual Log layout using their times; Continue. Proposed support: You can change these times later. |
-| 16 | Start a habit or keep one? | Start a new habit or Keep a habit I already do. |
-| 17, new habit | What would you like to start? | Suggestions or Write My Own. Selecting a suggestion supplies the habit wording directly. |
-| 17, existing habit | What do you want to keep doing? | Enter the habit in their own words. |
-| 18 | When will you do it? | After I wake up, After lunch, Before bed, Another time. The custom field uses When? with an example such as After I get home. |
-| 19 | Your daily habit | Show the exact habit and cue, with Every day. Allow return to edit. Create habit confirms one record. |
-| 20 | Your Habit page | Actual Habit layout, showing the created daily habit unchecked. Read-only, with no explanatory sentence. Continue to the feeling question. |
-| 21 | How do you feel right now? | Required circular 0-10 dial. Explain the scale once. An unanswered state is not a saved midpoint. |
-| 22 | Creating your Circle... | A real save/finalization state. Open Home after successful local setup. Retain answers and offer Try again if saving fails. |
-| Destination | Home | Present reported experiences, current wanted change and the habit as separate information. The exact main visual remains open. |
+| 2 | Check your email. | Show the supplied email; support resending and changing it. After verification, use the saved alias or ask for one in account entry. Exact expired-link/error recovery still needs implementation review. |
+| 3, if no alias is saved | What should we call you? | Use the account entry's required alias field. Continue to birthday once the alias is saved. |
+| 4 | When were you born? | Vertical Day, Month and Year wheels. Show “Your birthday stays private.” below the wheels, then Continue. |
+| 5 | What do you do these days? | Multiple selections. Show “Choose all that fit.” directly above the choices, then Continue. |
+| 6 | What have you tried or done? | Select a past-effort category. |
+| 7 | What did you do? | Supply a short description for this experience. |
+| 8 | Are you still doing it? | Still doing it, Finished or Stopped. After saving the entry, offer Add another experience or Continue; another entry returns to experience selection. |
+| 9 | What would you like to change? | Multiple selections; Continue. |
+| 10, conditional | Relevant detail question | Ask only where needed to make the Home direction useful; proposed branches below. |
+| 11, conditional | Which matters most right now? | Choose among the supplied wanted changes when several were selected. |
+| 12 | When do you usually wake up? | Required time; Continue. Your best estimate is fine. |
+| 13 | When do you usually go to bed? | Required time; Continue. No My times change option. |
+| 14 | Your usual day. | Read-only preview of the actual Log layout using their times; Continue. Proposed support: You can change these times later. |
+| 15 | Start a habit or keep one? | Start a new habit or Keep a habit I already do. |
+| 16, new habit | What would you like to start? | Suggestions or Write My Own. Selecting a suggestion supplies the habit wording directly. |
+| 16, existing habit | What do you want to keep doing? | Enter the habit in their own words. |
+| 17 | When will you do it? | After I wake up, After lunch, Before bed, Another time. The custom field uses When? with an example such as After I get home. |
+| 18 | Your Habit page | Show the chosen habit and cue in the actual Habit layout, under a bold Habits label with an unchecked, read-only box. Back allows edits. Create habit saves one record and directly opens the feeling question. |
+| 19 | How do you feel right now? | Required circular 0-10 dial. Explain the scale once. An unanswered state is not a saved midpoint. |
+| 20 | Creating your Imprint… | Finish saving and play the reveal on the app background. The heading and artwork are visible, with status text available to screen readers. Open Home automatically after the animation finishes. When using the finished still, open Home once the still is drawn and the save has succeeded. Retain answers and offer Try again if saving or generation fails. |
+| Destination | `{alias}’s imprint` | Open signed-in Home at `/os/home`. Keep the personal artwork in place through the handoff. Show the title with the current account alias on later visits. Keep reported experiences, wanted change and the habit distinct. |
 
 The earlier proposed habit-detail screen, What will you do each day?, is
 removed. Generic suggestions are accepted as the selected habit wording;
 optional later edits happen in the main Habit page. Do not reintroduce that
 question as an automatic follow-up to Practise a skill.
 
-The final protected completion interaction still needs placement review: the
-Habit preview now precedes another question, so its earlier proposed terminal
-swipe cannot silently finish onboarding. See the compatibility section below.
+The Habit preview leads to feeling. The feeling save is the final deliberate
+action before the Imprint reveal and automatic Home handoff.
 
 ## Response choices retained for wording review
 
@@ -129,19 +124,6 @@ Choose all that fit:
 Do not ask for school, employer or job title automatically. Handling overlapping
 and contradictory selections, and the Something else field, needs review.
 
-### Life right now
-
-Proposed single choice:
-
-- Finding out what interests me
-- Deciding what to do next
-- Working toward something I want
-- Starting again
-- Feeling stuck
-- I'm not sure yet
-
-These are descriptions of the person's current situation, not permanent traits.
-
 ### Past effort
 
 - School or study
@@ -158,10 +140,9 @@ status. A stopped attempt remains an attempt; a finished project does not prove
 a current habit. No experience-date question is included in the reviewed flow.
 Do not invent dates, order or duration to fill a historical chart.
 
-Nothing comes to mind yet was proposed as an honest answer, rather than a Skip
-action or a mandatory achievement. Its exact representation and route past the
-experience-detail screens remain open. Do not resolve this by fabricating an
-experience or forcing the person to claim an achievement.
+Nothing comes to mind yet is an honest answer. The localhost preview records
+that choice in its draft and goes straight to the Wanted Change question.
+The production record representation still needs review.
 
 ### Wanted Change
 
@@ -174,17 +155,17 @@ experience or forcing the person to claim an achievement.
 - Something else
 - I'm not sure yet
 
-Proposed useful follow-ups:
+Approved localhost follow-ups:
 
 | Choice | Question |
 | --- | --- |
-| Learn or get better at something | What would you like to learn? |
+| Learn or get better at something | What would you like to learn or get better at? |
 | Work toward something | What would you like to work toward? |
-| Something else | What would you like to change? |
+| Something else | What else would you like to change? |
 
-Other choices can stand on their own. An unsure answer does not produce an
-invented direction. Exact handling of unsure alongside concrete selections and
-the primary-focus choice remains review work.
+Other choices stand on their own. I’m not sure yet is exclusive and goes to
+wake-up time with no focus. One specific choice becomes the focus. With several,
+the person chooses one, using their own wording for a choice with a follow-up.
 
 ### New-habit suggestions
 
@@ -201,17 +182,23 @@ Personalized suggestion selection has not been specified or implemented.
 ## Preview and feeling behavior
 
 Log and Habit previews should use their actual app layouts, populated from
-the person's setup. They introduce the tools through recognition. They are
-read-only: interacting with a preview does not record activity or complete a
-habit. Usual wake-up and bedtime are setup information, not actual sleep records.
+the person's setup. The preview rows are read-only. Create habit confirms the
+chosen habit on Your Habit page, with its checkbox still unchecked. Usual
+wake-up and bedtime are setup information, not actual sleep records.
 The early-bird/night-owl personality response is replaced by the Log preview.
 
-The feeling interaction is a circular drag control with the chosen number in
-its center. Proposed visual details are an Orange filled arc, whole-number
-steps, and a small bottom gap separating 0 from 10 to avoid accidental wrap.
-Exact arc geometry, finger/keyboard interaction and accessible alternatives
-remain to be reviewed and verified. Preserve the Circle palette, Geist and
-comfortable touch targets; no new visual assets are approved here.
+The onboarding feeling dial uses the approved circular braid with a centered
+whole number and a bottom gap between 0 and 10. The 21 smooth strands follow
+slightly different paths through shallow pinches and wider sections. Fifteen
+Bone strands take Orange behind the current position. Six interspersed grey
+strands keep their colour. The Orange brightens and gains a faint glow near 10.
+
+When the unanswered Page opens, short Orange highlights travel along Bone
+strands at slightly different speeds and fade. The cue stops when the person
+uses the dial. Reduced motion starts with still strands. An existing answer
+opens on its selected value. The dial supports drag, tap and keyboard controls.
+Forced colours use a high-contrast track and fill. Continue is enabled by a
+chosen answer, and a save error retains that answer for retry.
 
 The agreed daily direction is:
 
@@ -231,6 +218,11 @@ open. Automatic daily prompts are not enabled merely by completing onboarding.
 
 ## Evidence, ownership and compatibility
 
+The completed setup's substantive past-experience answers add settled Orange
+to the Starting/Chapters area. Blank and uncertain answers add no color.
+Chapter finishes grow that same area. See the
+[Home rules](PERSONAL_IMPRINT_HOME.md#shared-pilot-background-and-starting-color--2026-11-29).
+
 The implementation must distinguish account identity, self-reported background,
 experiences, wanted changes, usual times, habit commitments and feeling answers.
 They have different meanings even if supplied in one journey. Exact records,
@@ -238,15 +230,17 @@ schemas, identifiers and sync operations have not been selected by this document
 
 Preserve these requirements when preparing the implementation proposal:
 
-- Account-scoped local recovery and resumable progress; no account crossover.
+- Save the current question and answers under the active account. Resume that
+  account's interrupted run at its saved question.
 - Keep source wording and actual recording time separate from any reported
   historical date. Unknown historical dates stay unknown.
 - Save birthday as a date rather than a permanently stored age. Validate actual
   calendar dates, including leap years; do not accept a future birth date or
   silently save an untouched default. Age eligibility/ranges still need review.
-- Confirm one durable daily habit. A suggestion, draft, preview or history view
-  must not create another habit or mark one done. Retries, reloads and interrupted
-  setup must recover the same confirmation and record.
+- Confirm one new, durable daily habit record for every account. A suggestion,
+  draft, preview or history view must not create another habit or mark one done.
+  Retries, reloads and interrupted setup must recover the same confirmation and
+  record.
 - Keep created commitments separate from statements that the person already
   did something. Do not backfill completions for an existing reported habit.
 - Keep phone evidence until exact server acknowledgement; preserve explicit
@@ -254,13 +248,14 @@ Preserve these requirements when preparing the implementation proposal:
   migrate real records through this documentation task.
 - Define correction, deletion and current Home projections without rewriting
   immutable old chapter versions, answers or readings.
-- Preserve completed users' access and unfinished older runs. How existing users
-  can choose supplemental onboarding still needs review; do not reset them.
+- Existing accounts also complete Imprint onboarding once. Pilot entry uses
+  Imprint completion for access. The approved retirement removes old Day One
+  screens from the pilot. Deleting stored account data requires a separate review.
 - Use the existing App Box, Page, editing, gesture and domain engines. Any new
   publication needs an immutable version. Do not change day-one@1, @2 or @3.
-- Keep the Page standard's protected terminal behavior unless the developer
-  reviews a replacement. Review where its separate completion Page belongs after
-  the new feeling question. The Creating state is not a replacement ending engine.
+- Replacement onboarding uses the approved automatic Imprint handoff after the
+  final feeling save and reveal. Published Chapter endings keep their protected
+  terminal behavior.
 - Onboarding, confirmations, visits and feeling saves make no Athena request.
   Future authorized Athena use must distinguish wishes, self-report, current
   commitments, recorded actions and inference. Drafts remain excluded.
@@ -278,9 +273,9 @@ replacement target. The older optional-action/explicit-skip plan is historical;
 it must not drive the new implementation unchanged.
 
 Remaining choices are exact uncertain-answer routes, suggestion/custom-field
-validation, email/link recovery, birthday eligibility, existing-user discovery
-and transition, owner/revision/history/deletion/sync contracts, final protected
-completion placement, feeling corrections and multi-device popup handling.
+validation, email/link recovery, birthday eligibility, existing-account entry,
+owner/revision/history/deletion/sync
+contracts, feeling corrections and multi-device popup handling.
 Existing users and unfinished old runs must not be reset by an assumed migration.
 
 Home's exact main visual/data mapping remains open. Reported experiences can
@@ -293,17 +288,169 @@ Keep record/history and safe-sync prerequisites before implementation and beta
 readiness. Signup target, release audience/rollout and paid Athena access are
 separate decisions.
 
+## Approved signed-in Imprint pilot
+
+Approved 2026-11-28. Use an isolated signed-in pilot with the existing
+invitation entry. Follow this order.
+
+1. **Settle ownership and compatibility.** Review the exact owner, revision,
+   history, correction, deletion and sync rules. Retire Day One from pilot
+   entry, resume, Chapter History and Protocol access. Follow the
+   records/history and safe-sync prerequisites in the
+   [roadmap](ROADMAP.md#dependency-sequence).
+2. **Save onboarding under the active account.** Use its existing alias,
+   save each question on the device and resume there after interruption.
+   Confirm exactly one new unchecked habit and save the feeling for the
+   correct 06:00 Circle day. Retry uses the same saved draft and outcome.
+3. **Generate and keep the same personal artwork.** Start from the saved
+   Wanted Change recipe. Protect its versioned recipe and prepared artwork
+   under the verified account, and cache the prepared artwork on the device.
+   Failed or interrupted generation retains the saved setup and can retry with
+   the same recipe. The person's alias can change independently of the recipe.
+4. **Open the real Home.** After feeling saves, play the reveal on Creating
+   your Imprint…. When it finishes, open `/os/home` automatically and change
+   the visible heading to `{alias}’s imprint`, for example **Maya’s imprint**.
+   Keep the artwork in place and reveal the Home controls. Use the same form
+   for Home's Orange activity and for the existing Today and Reflect crops.
+5. **Verify before hosted activation.** Use two disposable signed-in accounts
+   on an isolated Supabase stack. Test owner isolation, reload, offline
+   return with cached artwork, a blocked or failed generation, one habit after
+   retry, and the same Imprint entry for fresh accounts and accounts with
+   unfinished or completed Day One. On a physical phone, record time to the first frame, test the
+   still paths, and measure the artwork bounds as the heading changes.
+   Review hosted activation separately after the pilot passes.
+
+### Approved retry behavior
+
+Replacement onboarding has one resumable run per account. The phone keeps
+each saved answer until the server acknowledges that exact revision. A stable
+setup ID links the confirmed habit, the feeling for its Circle day, and the
+versioned Imprint. Retry reuses the same ID. When two devices have different
+unfinished drafts, keep both available for the person to choose from. Once
+setup is complete, another device opens the existing Imprint.
+
+Creating your Imprint… waits for Supabase to acknowledge the exact completed
+setup and for the artwork to be ready. If the connection drops, the phone
+keeps the answers and the pending save. The reveal then opens Home
+automatically. Completed Home can use downloaded artwork offline.
+
+The isolated verified-account build pairs the saved draft and pending
+operation in browser storage. Supabase keeps one completed setup, one
+onboarding habit definition, and the versioned artwork under the verified
+account. The habit starts unchecked. Routine can edit or archive that
+definition using the same identity. Habit checkmarks stay device-local.
+Turn on the pilot in development with Supabase auth, a loopback Supabase URL,
+and `NEXT_PUBLIC_CIRCLE_IMPRINT_ONBOARDING_PILOT=1`.
+
+The local UI pilot runs in development account mode with
+`NEXT_PUBLIC_CIRCLE_IMPRINT_ONBOARDING_PILOT=1` and
+`NEXT_PUBLIC_CIRCLE_AUTH_MODE=test`. It exercises the app routes and
+account-separated test drafts. See the journey record for separate verification
+of the verified-account integration.
+
+## Invited-account rollout
+
+The isolated Preview can use Supabase's default invitation email. Set its
+Auth Site URL to the stable Preview branch URL with `/os/auth/confirm`.
+The Preview callback removes credentials from the URL and keeps personal
+records locked until password setup. The existing signed-link format still
+works through the same gate.
+
+The build enables both the app entry gate and artwork renderer in Production
+when `CIRCLE_IMPRINT_PRODUCTION_ONBOARDING=1` is set for Vercel Production.
+An opted-in build requires `main`, Supabase auth, a publishable key and the
+live Supabase URL. Protected Preview uses `paing-branch`, its own opt-in and
+the matching isolated Supabase project.
+
+Before production review, use the exact release candidate on protected Preview
+to check a new invite from the email through Home, existing-account entry with
+unfinished and completed Day One, a direct tool link, and an installed web app
+receiving the update. Verify restart and retry, one habit, retained existing
+tool records, a second device, cached offline Home and owner isolation. Check
+the artwork and Home handoff on a physical phone.
+
+After the Preview checks and production review, apply
+`20261129120000_imprint_setup.sql` to live Supabase and verify the authenticated
+read, save and owner denial. Set the Production flag before building `main`.
+On the live domain check an existing account and a new invite. If verified
+entry, saving or Home handoff fails, roll back to the previous Vercel
+deployment and retain the additive schema and any saved setup records.
+
+## Localhost preview
+
+Open `http://127.0.0.1:3224/onboarding-preview` on the development server with
+`NEXT_PUBLIC_CIRCLE_AUTH_MODE=test`. The preview starts at the name question and
+stops at the read-only Habit preview. It uses one stable glass App Box, shared
+Page travel, and a thin Orange progress bar above the box. The bar holds at
+the past-experience stage while someone describes, gives a status for, or adds
+another experience.
+
+The progress bar also holds through Wanted Change details and focus. Wake-up
+and bedtime are separate questions using the existing Hour, Minute, and AM/PM
+wheels. Interact with a wheel to confirm the displayed time. The Log excerpt
+shows Wake up and Bedtime in the hourly rows for their selected times, in
+06:00 Circle-day order. Each row shows its hour at the left and the activity
+label on its own. The preview writes no Log entries.
+
+Continue from Your usual day to Start a habit or keep one? The new-habit path
+offers the reviewed suggestions and opens an inline field for Write My Own. The
+keep path asks for the habit in the person's own words. Another time opens an
+inline cue field. Continue requires a nonblank habit or cue on its respective
+screen. Progress holds through the habit and cue questions and advances on
+Your Habit page.
+
+Your Habit page shows a bold Habits label and the selected wording and cue in
+the Routine row, with an unchecked, read-only box. Create habit saves one
+confirmation and opens How do you feel right now?
+Back allows edits. Reconfirmation replaces the single draft confirmation. Drafts
+saved at the former confirmation or final preview resume on this page. A failed
+confirmation keeps both answers in view for retry. The preview's circular dial requires a whole
+number from 0 to 10 and shows the scale below it. Saving records the answer in
+the synthetic draft and shows Feeling saved. Account habit creation remains a
+later step.
+
+Completing Wanted Change saves a versioned numeric Imprint recipe using name,
+birthday, current situation, past experiences and Wanted Change answers.
+Usual times, habit and feeling are separate setup answers. The standalone
+Sori reveal uses prepared artwork. The preview currently ends with Feeling
+saved. Finalization, artwork preparation from a fresh recipe and the Home
+transition remain open.
+
+Choose a category, write a short description and select a status. Add another
+experience saves the entry and opens the next picker. Continue saves it and
+moves to Wanted Change. Nothing comes to mind yet goes to Wanted Change with
+no experience details required. Back from Wanted Change returns to the question
+that led there. Revisiting an entry and moving forward updates its place in the
+draft. The preview accepts drafts from the original four-screen version.
+
+Continue and the Back arrow save the current step and answers to the synthetic
+account's local draft. Reload resumes at that step. Open a private browser
+session to start fresh. The compact birthday wheels open on 1 Jan 2026 until a
+date is saved. Interact with a wheel to confirm the displayed date before
+continuing. Actual calendar dates are saved as dates. Age eligibility remains
+a product decision.
+
+The name and experience fields share a thin underline that fills Orange from
+the center on focus. Choice labels, typed answers and centered birthday values use Geist
+Bold (700). The Orange Back arrow shares the heading's 24px inset from the
+inner App Box border and has a 44px by 44px touch target. Choices and primary
+actions use the App Box glass finish with neutral shadows. The outer frame
+carries the Orange shadow. Selected choices stay pressed with Orange text.
+The preview uses 220 ms press and 450 ms release timings for actions.
+Reduced motion uses immediate visual states.
+
 ## Verification and next action
 
-No runtime verification is claimed by this specification. Before code, review
-the remaining contracts and exact source/publication/configuration/test scope.
+See the [onboarding preview checks](USER_JOURNEY_TESTING.md#onboarding-preview--2026-11-28)
+for the initial browser pass, later visual and geometry checks, and remaining
+mobile automation and physical phone coverage.
 
 Future checks must cover signup/verification recovery, multi-select branching,
 repeated experiences, dates, interruption/offline resume, account isolation,
-one-time habit creation, truthful read-only previews, retained old runs/access,
-the 06:00 boundary and no AI request on save/completion. Measure affected frames
+one-time habit creation, truthful read-only previews, entry regardless of
+old Day One status, the 06:00 boundary and no AI request on save/completion. Measure affected frames
 and verify dial touch/keyboard behavior and optional prompting on target devices.
 
-Next: settle the blocking compatibility/record/Home choices for a bounded
-implementation proposal. The planned flow is settled direction; the open details
-are not reasons to restore the old optional-action onboarding.
+Before connecting real accounts, settle the remaining compatibility, record
+and Home choices. The [current task](CURRENT_TASK.md) tracks the proposed
+generated Imprint comparison and outstanding phone checks.

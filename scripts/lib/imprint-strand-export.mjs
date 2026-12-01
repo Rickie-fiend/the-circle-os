@@ -162,12 +162,12 @@ function boneRecords(base, width, height, courses, keys) {
   return records;
 }
 
-export async function exportStrands(scene, width, coordinates, courses, keys) {
+export async function exportStrands(scene, width, coordinates, courses, keys, { transparent = false } = {}) {
   const height = width * 3 / 2;
   const base = await sharp(scene.rgba, { raw: { width: scene.width, height: scene.height, channels: 4 } })
     .resize({ width, kernel: 'linear' }).raw().toBuffer();
   const orange = orangeRecords(scene, base, width, height, densityByPosition(coordinates), keys);
-  const bone = boneRecords(base, width, height, courses, keys);
+  const bone = transparent ? new Uint32Array(0) : boneRecords(base, width, height, courses, keys);
   const packed = new Uint32Array(4 + orange.length + bone.length);
   packed.set([width, height, orange.length / 4, bone.length / 4]);
   packed.set(orange, 4);

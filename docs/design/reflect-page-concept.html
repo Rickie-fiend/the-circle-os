@@ -1845,6 +1845,7 @@ html&gt;body{padding:0}&lt;/style&gt;
 &lt;/script&gt;
 &lt;div id=&quot;circle-reflect-concept&quot; class=&quot;viz-dotted-background&quot;&gt;
   &lt;div class=&quot;concept-label&quot;&gt;Layout proposal · fictional example&lt;/div&gt;
+  &lt;label class=&quot;concept-mode&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;reflect-first-visit&quot;&gt; Preview first visit&lt;/label&gt;
   &lt;div class=&quot;phone&quot; aria-label=&quot;Circle OS Reflect concept&quot;&gt;
     &lt;div class=&quot;phone-camera&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
     &lt;div class=&quot;screen&quot;&gt;
@@ -1853,10 +1854,12 @@ html&gt;body{padding:0}&lt;/style&gt;
         &lt;div id=&quot;reflect-content&quot;&gt;&lt;/div&gt;
       &lt;/main&gt;
       &lt;nav class=&quot;bottom-nav&quot; aria-label=&quot;Main navigation&quot;&gt;
-        &lt;span&gt;&lt;i data-lucide=&quot;house&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;Home&lt;/span&gt;
-        &lt;span&gt;&lt;i data-lucide=&quot;circle&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;Today&lt;/span&gt;
-        &lt;span class=&quot;active&quot; aria-current=&quot;page&quot;&gt;&lt;i data-lucide=&quot;blend&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;Reflect&lt;/span&gt;
-        &lt;span&gt;&lt;i data-lucide=&quot;compass&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;Explore&lt;/span&gt;
+        &lt;div class=&quot;bottom-nav-pill&quot;&gt;
+          &lt;span&gt;&lt;svg aria-hidden=&quot;true&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;8&quot;/&gt;&lt;/svg&gt;Today&lt;/span&gt;
+          &lt;span&gt;&lt;svg aria-hidden=&quot;true&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M4 10 12 3 20 10v10H4Z&quot;/&gt;&lt;/svg&gt;Home&lt;/span&gt;
+          &lt;span class=&quot;active&quot; aria-current=&quot;page&quot;&gt;&lt;svg aria-hidden=&quot;true&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;circle cx=&quot;9.5&quot; cy=&quot;9.5&quot; r=&quot;5.5&quot;/&gt;&lt;circle cx=&quot;14.5&quot; cy=&quot;14.5&quot; r=&quot;5.5&quot;/&gt;&lt;/svg&gt;Reflect&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;span class=&quot;bottom-nav-explore&quot;&gt;&lt;svg aria-hidden=&quot;true&quot; viewBox=&quot;0 0 32 32&quot;&gt;&lt;path stroke=&quot;none&quot; fill=&quot;currentColor&quot; fill-rule=&quot;evenodd&quot; d=&quot;M16 1 18.6 12.3 23.5 8.5 19.7 13.4 31 16 19.7 18.6 23.5 23.5 18.6 19.7 16 31 13.4 19.7 8.5 23.5 12.3 18.6 1 16 12.3 13.4 8.5 8.5 13.4 12.3Z M16 6 14.45 13 17.55 13Z M26 16 19 14.45 19 17.55Z M16 26 17.55 19 14.45 19Z M6 16 13 17.55 13 14.45Z M18.15 16A2.15 2.15 0 1 0 13.85 16A2.15 2.15 0 1 0 18.15 16Z&quot;/&gt;&lt;/svg&gt;Explore&lt;/span&gt;
       &lt;/nav&gt;
       &lt;div class=&quot;phone-home&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
     &lt;/div&gt;
@@ -1868,27 +1871,44 @@ html&gt;body{padding:0}&lt;/style&gt;
   #circle-reflect-concept { --c-bone:#F1EFE8; --c-ink:#191813; --c-orange:#E36B37; --c-charcoal:#403E35; padding:18px 8px 24px; }
   #circle-reflect-concept * { box-sizing:border-box; }
   #circle-reflect-concept .concept-label { text-align:center; margin-bottom:16px; font:400 12px/1.5 Geist,Arial,sans-serif; color:light-dark(#5a574f,#c7c4bb); }
+  #circle-reflect-concept .concept-mode { display:flex; align-items:center; justify-content:center; gap:8px; width:max-content; min-height:44px; margin:0 auto 8px; font:400 14px/1.5 Geist,Arial,sans-serif; }
+  #circle-reflect-concept .concept-mode input { accent-color:var(--c-orange); }
   #circle-reflect-concept .phone { width:min(100%,390px); margin-inline:auto; padding:9px; border:1px solid #77746b; border-radius:48px; background:#272620; box-shadow:0 12px 35px #0003; position:relative; }
   #circle-reflect-concept .phone-camera { position:absolute; top:15px; left:50%; transform:translateX(-50%); width:88px; height:23px; border-radius:20px; background:#10100e; z-index:2; }
-  #circle-reflect-concept .screen { position:relative; overflow:hidden; border-radius:39px; padding:53px 12px 13px; color:var(--c-bone); background:var(--c-ink); font-family:Geist,Arial,sans-serif; font-size:18px; line-height:1.5; isolation:isolate; }
+  #circle-reflect-concept .screen { --screen-gutter:12px; position:relative; overflow:hidden; border-radius:39px; padding:53px var(--screen-gutter) 13px; color:var(--c-bone); background:var(--c-ink); font-family:Geist,Arial,sans-serif; font-size:18px; line-height:1.5; isolation:isolate; }
   #circle-reflect-concept .ribbons { position:absolute; inset:-70px -90px; z-index:-1; opacity:.28; pointer-events:none; background:repeating-radial-gradient(ellipse at 3% 38%,transparent 0 11px,#E36B374f 11.7px 12px,transparent 12.7px 19px); transform:rotate(-21deg); }
-  #circle-reflect-concept .app-frame { padding:24px; min-height:648px; border:1px solid #F1EFE85c; border-radius:36px; background:linear-gradient(150deg,#403E35eb,#191813f7 55%); box-shadow:inset 0 1px 1px #F1EFE84d, inset 0 -1px 0 #E36B3729,0 4px 20px #0003; backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); }
-  #circle-reflect-concept h1 { font-size:28px; font-weight:700; letter-spacing:-.015em; line-height:1.2; margin:0 0 32px; }
+  #circle-reflect-concept .app-frame:not(.is-overview) { padding:24px; min-height:648px; border:1px solid #F1EFE85c; border-radius:36px; background:linear-gradient(150deg,#403E35eb,#191813f7 55%); box-shadow:inset 0 1px 1px #F1EFE84d, inset 0 -1px 0 #E36B3729,0 4px 20px #0003; backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); }
+  #circle-reflect-concept .is-overview { padding:12px calc(24px - var(--screen-gutter)) 0; }
+  #circle-reflect-concept .is-overview #reflect-content { display:grid; gap:16px; }
+  #circle-reflect-concept .overview-panel {
+    min-width:0;
+    border:1px solid rgb(241 239 232 / 0.16);
+    border-radius:36px;
+    background:linear-gradient(125deg,rgb(241 239 232 / 0.03),rgb(64 62 53 / 0.05) 32%,rgb(25 24 19 / 0.08) 70%,rgb(64 62 53 / 0.06)),rgb(64 62 53 / 0.03);
+    box-shadow:inset 1px 1px 1px rgb(241 239 232 / 0.2),inset -1px -1px 1px rgb(241 239 232 / 0.09),0 12px 32px rgb(25 24 19 / 0.16),0 6px 18px rgb(227 107 55 / 0.04);
+    backdrop-filter:blur(12px) saturate(1.2);
+    -webkit-backdrop-filter:blur(12px) saturate(1.2);
+  }
+  #circle-reflect-concept .personal-panel { padding:24px; }
   #circle-reflect-concept h2 { font-size:28px; font-weight:700; letter-spacing:-.015em; line-height:1.2; margin:22px 0 24px; }
   #circle-reflect-concept p { margin:0; }
   #circle-reflect-concept button { font:inherit; color:inherit; -webkit-tap-highlight-color:transparent; }
-  #circle-reflect-concept .preview { display:block; width:100%; border:0; background:transparent; padding:0; text-align:left; border-radius:4px; }
+  #circle-reflect-concept .preview { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px; width:100%; min-height:44px; border:0; background:transparent; padding:0; text-align:left; border-radius:4px; }
   #circle-reflect-concept button:focus-visible { outline:2px solid var(--c-orange); outline-offset:6px; }
-  #circle-reflect-concept .preview + .preview { margin-top:36px; }
-  #circle-reflect-concept .preview-label { display:block; font-size:16px; line-height:1.4; font-weight:700; margin-bottom:12px; }
-  #circle-reflect-concept .preview-title { display:block; font-size:18px; line-height:1.5; font-weight:700; }
+  #circle-reflect-concept .reading-panel .preview { padding:24px; border-radius:inherit; }
+  #circle-reflect-concept .reading-panel .preview:focus-visible { outline-offset:-6px; }
+  #circle-reflect-concept .preview + .preview { margin-top:16px; padding-top:12px; border-top:1px solid var(--c-orange); border-radius:0; }
+  #circle-reflect-concept .preview-label { display:block; margin-bottom:4px; font-size:18px; line-height:1.3; font-weight:700; }
+  #circle-reflect-concept .reading-panel .preview-label { margin-bottom:24px; font-size:28px; line-height:1.2; letter-spacing:-.015em; }
   #circle-reflect-concept .preview-quote { display:block; font-size:18px; line-height:1.5; font-weight:400; }
+  #circle-reflect-concept .preview .meta { font-size:16px; line-height:1.4; }
   #circle-reflect-concept .meta { display:block; margin-top:8px; color:#c0bdb3; font-size:12px; font-weight:400; line-height:1.5; }
-  #circle-reflect-concept .open-cue { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:12px; color:var(--c-orange); font-size:16px; font-weight:400; min-height:24px; }
-  #circle-reflect-concept .open-cue span:last-child { font-size:24px; line-height:1; }
-  #circle-reflect-concept .bottom-nav { margin-top:16px; min-height:70px; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:center; gap:4px; border:1px solid #F1EFE850; border-radius:25px; background:linear-gradient(160deg,#403E35f0,#191813); box-shadow:inset 0 1px 1px #F1EFE83d; }
-  #circle-reflect-concept .bottom-nav &gt; span { display:grid; justify-items:center; gap:5px; color:var(--c-bone); font-size:12px; font-weight:700; }
-  #circle-reflect-concept .bottom-nav i,#circle-reflect-concept .bottom-nav svg { width:20px; height:20px; }
+  #circle-reflect-concept .open-cue { color:var(--c-orange); font-size:24px; line-height:1; }
+  #circle-reflect-concept .bottom-nav { display:grid; grid-template-columns:minmax(0,1fr) 60px; gap:8px; margin-top:16px; }
+  #circle-reflect-concept .bottom-nav-pill,#circle-reflect-concept .bottom-nav-explore { min-height:60px; border:1px solid #F1EFE850; border-radius:30px; background:linear-gradient(160deg,#403E35f0,#191813); box-shadow:inset 0 1px 1px #F1EFE83d; }
+  #circle-reflect-concept .bottom-nav-pill { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center; }
+  #circle-reflect-concept .bottom-nav span { display:grid; place-content:center; justify-items:center; gap:4px; color:var(--c-bone); font-size:12px; font-weight:700; }
+  #circle-reflect-concept .bottom-nav svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; }
   #circle-reflect-concept .bottom-nav .active { color:var(--c-orange); }
   #circle-reflect-concept .phone-home { height:4px; width:90px; margin:16px auto 0; border-radius:4px; background:#F1EFE8a6; }
   #circle-reflect-concept .detail-header { display:flex; justify-content:space-between; gap:16px; align-items:center; margin:-10px 0 0; }
@@ -1906,34 +1926,47 @@ html&gt;body{padding:0}&lt;/style&gt;
   #circle-reflect-concept .question { margin-top:32px; padding-top:24px; border-top:1px solid #F1EFE833; }
   #circle-reflect-concept .empty-note { color:#c0bdb3; font-size:16px; }
   #circle-reflect-concept .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-  @media(max-width:374px) { #circle-reflect-concept { padding-inline:0; } #circle-reflect-concept .phone { padding:6px; border-radius:38px; } #circle-reflect-concept .screen { padding-inline:8px; border-radius:31px; } #circle-reflect-concept .app-frame { padding:24px; border-radius:30px; } }
-  @media(prefers-reduced-transparency:reduce) { #circle-reflect-concept .app-frame { background:var(--c-ink); backdrop-filter:none; -webkit-backdrop-filter:none; } }
+  @media(max-width:374px) { #circle-reflect-concept { padding-inline:0; } #circle-reflect-concept .phone { padding:6px; border-radius:38px; } #circle-reflect-concept .screen { --screen-gutter:8px; border-radius:31px; } #circle-reflect-concept .app-frame:not(.is-overview) { border-radius:30px; } }
+  @media(prefers-reduced-transparency:reduce) { #circle-reflect-concept :is(.app-frame:not(.is-overview),.overview-panel) { background:var(--c-ink); backdrop-filter:none; -webkit-backdrop-filter:none; } }
+  @media(forced-colors:active) { #circle-reflect-concept .overview-panel { background:Canvas; color:CanvasText; border-color:CanvasText; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; } }
 &lt;/style&gt;
 &lt;script&gt;
 (() =&gt; {
   const root = document.getElementById(&#x27;circle-reflect-concept&#x27;);
+  const frame = root.querySelector(&#x27;.app-frame&#x27;);
   const content = root.querySelector(&#x27;#reflect-content&#x27;);
   const announcement = root.querySelector(&#x27;#reflect-announcement&#x27;);
   const saved = window.openai?.widgetState?.privateContent;
-  const state = { page:[&#x27;overview&#x27;,&#x27;direction&#x27;,&#x27;discovery&#x27;,&#x27;reading&#x27;,&#x27;history&#x27;].includes(saved?.page) ? saved.page : &#x27;overview&#x27;, section:[&#x27;direction&#x27;,&#x27;discovery&#x27;,&#x27;reading&#x27;].includes(saved?.section) ? saved.section : &#x27;reading&#x27;, firstVisit:!!saved?.firstVisit };
-  const header = title =&gt; `&lt;div class=&quot;detail-header&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;text-action&quot; data-open=&quot;overview&quot;&gt;‹ Back&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;text-action&quot; data-history=&quot;${title}&quot;&gt;History&lt;/button&gt;&lt;/div&gt;`;
-  const cue = text =&gt; `&lt;span class=&quot;open-cue&quot;&gt;&lt;span&gt;${text}&lt;/span&gt;&lt;span aria-hidden=&quot;true&quot;&gt;›&lt;/span&gt;&lt;/span&gt;`;
+  const firstVisit = root.querySelector(&#x27;#reflect-first-visit&#x27;);
+  const sections = [&#x27;reading&#x27;,&#x27;direction&#x27;,&#x27;discovery&#x27;];
+  const state = { page:[&#x27;overview&#x27;,...sections,&#x27;history&#x27;].includes(saved?.page) ? saved.page : &#x27;overview&#x27;, section:sections.includes(saved?.section) ? saved.section : &#x27;reading&#x27;, firstVisit:!!saved?.firstVisit };
+  if (state.firstVisit &amp;&amp; state.page === &#x27;history&#x27;) state.page = state.section;
+  firstVisit.checked = state.firstVisit;
+  const heading = { reading:&#x27;Athena’s readings&#x27;, direction:&#x27;My direction&#x27;, discovery:&#x27;My discoveries&#x27; };
+  const empty = { reading:&#x27;No readings yet.&#x27;, direction:&#x27;No direction chosen yet.&#x27;, discovery:&#x27;No discoveries saved yet.&#x27; };
+  const header = section =&gt; `&lt;div class=&quot;detail-header&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;text-action orange&quot; data-open=&quot;overview&quot; aria-label=&quot;Back&quot;&gt;←&lt;/button&gt;${state.firstVisit ? &#x27;&#x27; : `&lt;button type=&quot;button&quot; class=&quot;text-action&quot; data-history=&quot;${section}&quot;&gt;History&lt;/button&gt;`}&lt;/div&gt;`;
+  const preview = (section, label, quote, date = &#x27;&#x27;) =&gt; `&lt;button type=&quot;button&quot; class=&quot;preview&quot; data-open=&quot;${section}&quot;&gt;&lt;span&gt;&lt;span class=&quot;preview-label&quot;&gt;${label}&lt;/span&gt;&lt;span class=&quot;preview-quote&quot;&gt;${state.firstVisit ? empty[section] : quote}&lt;/span&gt;${!state.firstVisit &amp;&amp; date ? `&lt;span class=&quot;meta&quot;&gt;${date}&lt;/span&gt;` : &#x27;&#x27;}&lt;/span&gt;&lt;span class=&quot;open-cue&quot; aria-hidden=&quot;true&quot;&gt;›&lt;/span&gt;&lt;/button&gt;`;
   function render() {
-    root.querySelector(&#x27;.app-frame&#x27;).setAttribute(&#x27;aria-label&#x27;, state.page === &#x27;overview&#x27; ? &#x27;Reflect page&#x27; : state.page === &#x27;history&#x27; ? &#x27;Reflect history&#x27; : `${state.page} full page`);
+    frame.classList.toggle(&#x27;is-overview&#x27;, state.page === &#x27;overview&#x27;);
+    frame.setAttribute(&#x27;aria-label&#x27;, state.page === &#x27;overview&#x27; ? &#x27;Reflect page&#x27; : state.page === &#x27;history&#x27; ? &#x27;Reflect history&#x27; : `${state.page} full page`);
     if (state.page === &#x27;overview&#x27;) {
-      content.innerHTML = `&lt;h1&gt;Reflect&lt;/h1&gt;
-        &lt;button type=&quot;button&quot; class=&quot;preview&quot; data-open=&quot;direction&quot;&gt;&lt;span class=&quot;preview-label&quot;&gt;What matters to me&lt;/span&gt;&lt;span class=&quot;preview-title&quot;&gt;Find a direction&lt;/span&gt;&lt;span class=&quot;preview-quote&quot;&gt;I want to explore creative work.&lt;/span&gt;${cue(&#x27;My direction&#x27;)}&lt;/button&gt;
-        &lt;button type=&quot;button&quot; class=&quot;preview&quot; data-open=&quot;discovery&quot;&gt;&lt;span class=&quot;preview-label&quot;&gt;What I’m learning&lt;/span&gt;${state.firstVisit ? &#x27;&lt;span class=&quot;preview-quote&quot;&gt;What have you learned about yourself lately?&lt;/span&gt;&#x27; : &#x27;&lt;span class=&quot;preview-quote&quot;&gt;“Starting feels easier when I choose one small thing.”&lt;/span&gt;&lt;span class=&quot;meta&quot;&gt;Your words · Nov 10&lt;/span&gt;&#x27;}${cue(state.firstVisit ? &#x27;Take a moment&#x27; : &#x27;My discoveries&#x27;)}&lt;/button&gt;
-        &lt;button type=&quot;button&quot; class=&quot;preview&quot; data-open=&quot;reading&quot;&gt;&lt;span class=&quot;preview-label&quot;&gt;Athena’s reading&lt;/span&gt;${state.firstVisit ? &#x27;&lt;span class=&quot;preview-quote&quot;&gt;Your readings will appear here.&lt;/span&gt;&#x27; : &#x27;&lt;span class=&quot;preview-quote&quot;&gt;You returned to drawing after a difficult day.&lt;/span&gt;&lt;span class=&quot;meta&quot;&gt;Nov 11&lt;/span&gt;&#x27;}${cue(state.firstVisit ? &#x27;About readings&#x27; : &#x27;Read more&#x27;)}&lt;/button&gt;`;
+      content.innerHTML = `&lt;div class=&quot;overview-panel reading-panel&quot;&gt;
+        ${preview(&#x27;reading&#x27;, heading.reading, &#x27;You returned to drawing after a difficult day.&#x27;, &#x27;Nov 11&#x27;)}
+      &lt;/div&gt;&lt;div class=&quot;overview-panel personal-panel&quot;&gt;
+        ${preview(&#x27;direction&#x27;, &#x27;What matters to me&#x27;, &#x27;“I want to explore creative work.”&#x27;)}
+        ${preview(&#x27;discovery&#x27;, &#x27;What I’m learning&#x27;, &#x27;“Starting feels easier when I choose one small thing.”&#x27;, &#x27;Your words · Nov 10&#x27;)}
+      &lt;/div&gt;`;
+    } else if (state.firstVisit) {
+      content.innerHTML = `${header(state.page)}&lt;h2&gt;${heading[state.page]}&lt;/h2&gt;&lt;p class=&quot;empty-note&quot;&gt;${empty[state.page]}&lt;/p&gt;`;
     } else if (state.page === &#x27;direction&#x27;) {
       content.innerHTML = `${header(&#x27;direction&#x27;)}&lt;h2&gt;My direction&lt;/h2&gt;&lt;p class=&quot;prose&quot;&gt;Find a direction&lt;/p&gt;&lt;p class=&quot;detail-label&quot;&gt;What I want to explore&lt;/p&gt;&lt;p class=&quot;prose&quot;&gt;I want to explore creative work. Drawing is one thing I’m curious about.&lt;/p&gt;&lt;p class=&quot;meta&quot;&gt;Your words · Nov 8&lt;/p&gt;&lt;details&gt;&lt;summary&gt;Explore your direction&lt;/summary&gt;&lt;div class=&quot;link-list&quot;&gt;${[&#x27;Vision&#x27;,&#x27;Character&#x27;,&#x27;Mission&#x27;,&#x27;Typical Tuesday&#x27;,&#x27;Six months&#x27;].map(label =&gt; `&lt;p class=&quot;list-item&quot;&gt;&lt;span&gt;${label}&lt;/span&gt;&lt;/p&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;&lt;/details&gt;`;
     } else if (state.page === &#x27;discovery&#x27;) {
-      content.innerHTML = `${header(&#x27;discovery&#x27;)}&lt;h2&gt;My discoveries&lt;/h2&gt;${state.firstVisit ? &#x27;&lt;p class=&quot;prose&quot;&gt;What have you learned about yourself lately?&lt;/p&gt;&lt;p class=&quot;empty-note&quot; style=&quot;margin-top:24px&quot;&gt;No saved discoveries yet.&lt;/p&gt;&#x27; : &#x27;&lt;p class=&quot;meta&quot; style=&quot;margin-bottom:24px&quot;&gt;Your words · Nov 10&lt;/p&gt;&lt;p class=&quot;prose&quot;&gt;Starting feels easier when I choose one small thing.&lt;/p&gt;&lt;p class=&quot;prose&quot;&gt;Yesterday I kept putting off drawing. Today I chose to draw just one object, and getting started felt easier.&lt;/p&gt;&#x27;}`;
+      content.innerHTML = `${header(&#x27;discovery&#x27;)}&lt;h2&gt;${heading.discovery}&lt;/h2&gt;&lt;p class=&quot;meta&quot; style=&quot;margin-bottom:24px&quot;&gt;Your words · Nov 10&lt;/p&gt;&lt;p class=&quot;prose&quot;&gt;Starting feels easier when I choose one small thing.&lt;/p&gt;&lt;p class=&quot;prose&quot;&gt;Yesterday I kept putting off drawing. Today I chose to draw just one object, and getting started felt easier.&lt;/p&gt;`;
     } else if (state.page === &#x27;reading&#x27;) {
-      content.innerHTML = `${header(&#x27;reading&#x27;)}&lt;h2&gt;Athena’s reading&lt;/h2&gt;${state.firstVisit ? &#x27;&lt;p class=&quot;prose&quot;&gt;No saved readings yet.&lt;/p&gt;&lt;p class=&quot;prose&quot;&gt;Future readings will begin when you ask Athena.&lt;/p&gt;&#x27; : &#x27;&lt;p class=&quot;meta&quot; style=&quot;margin-bottom:24px&quot;&gt;Nov 11 · Example reading&lt;/p&gt;&lt;p class=&quot;prose&quot;&gt;You returned to drawing after a difficult day. You also wrote that you were curious about creative work.&lt;/p&gt;&lt;p class=&quot;prose&quot;&gt;That gives you an experience to explore. It does not mean you have to choose a career in it.&lt;/p&gt;&lt;div class=&quot;question&quot;&gt;&lt;p class=&quot;prose&quot;&gt;What did you enjoy about drawing?&lt;/p&gt;&lt;/div&gt;&lt;details&gt;&lt;summary&gt;View sources&lt;/summary&gt;&lt;p class=&quot;detail-label&quot;&gt;Your records&lt;/p&gt;&lt;p class=&quot;prose&quot;&gt;Log · Drawing · Nov 9 and Nov 11&lt;/p&gt;&lt;p class=&quot;prose&quot;&gt;My direction · Nov 8&lt;/p&gt;&lt;/details&gt;&#x27;}`;
+      content.innerHTML = `${header(&#x27;reading&#x27;)}&lt;h2&gt;${heading.reading}&lt;/h2&gt;&lt;p class=&quot;meta&quot; style=&quot;margin-bottom:24px&quot;&gt;Nov 11 · Example reading&lt;/p&gt;&lt;p class=&quot;prose&quot;&gt;You returned to drawing after a difficult day. You also wrote that you were curious about creative work.&lt;/p&gt;&lt;p class=&quot;prose&quot;&gt;That gives you an experience to explore at your own pace.&lt;/p&gt;&lt;div class=&quot;question&quot;&gt;&lt;p class=&quot;prose&quot;&gt;What did you enjoy about drawing?&lt;/p&gt;&lt;/div&gt;&lt;details&gt;&lt;summary&gt;View sources&lt;/summary&gt;&lt;p class=&quot;detail-label&quot;&gt;Your records&lt;/p&gt;&lt;p class=&quot;prose&quot;&gt;Log · Drawing · Nov 9 and Nov 11&lt;/p&gt;&lt;p class=&quot;prose&quot;&gt;My direction · Nov 8&lt;/p&gt;&lt;/details&gt;`;
     } else {
       const label = state.section === &#x27;direction&#x27; ? &#x27;Direction history&#x27; : state.section === &#x27;discovery&#x27; ? &#x27;Discoveries&#x27; : &#x27;Reading history&#x27;;
-      content.innerHTML = `&lt;div class=&quot;detail-header&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;text-action&quot; data-open=&quot;${state.section}&quot;&gt;‹ Back&lt;/button&gt;&lt;/div&gt;&lt;h2&gt;${label}&lt;/h2&gt;${state.firstVisit ? &#x27;&lt;p class=&quot;prose&quot;&gt;No earlier entries.&lt;/p&gt;&#x27; : `&lt;button type=&quot;button&quot; class=&quot;list-item&quot; data-open=&quot;${state.section}&quot;&gt;&lt;span&gt;${state.section === &#x27;direction&#x27; ? &#x27;Find a direction&#x27; : state.section === &#x27;discovery&#x27; ? &#x27;Choosing a small beginning&#x27; : &#x27;Returning to drawing&#x27;}&lt;small class=&quot;meta&quot;&gt;${state.section === &#x27;direction&#x27; ? &#x27;Nov 8&#x27; : state.section === &#x27;discovery&#x27; ? &#x27;Nov 10&#x27; : &#x27;Nov 11&#x27;}&lt;/small&gt;&lt;/span&gt;&lt;span aria-hidden=&quot;true&quot;&gt;›&lt;/span&gt;&lt;/button&gt;`}`;
+      content.innerHTML = `&lt;div class=&quot;detail-header&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;text-action orange&quot; data-open=&quot;${state.section}&quot; aria-label=&quot;Back&quot;&gt;←&lt;/button&gt;&lt;/div&gt;&lt;h2&gt;${label}&lt;/h2&gt;&lt;button type=&quot;button&quot; class=&quot;list-item&quot; data-open=&quot;${state.section}&quot;&gt;&lt;span&gt;${state.section === &#x27;direction&#x27; ? &#x27;Find a direction&#x27; : state.section === &#x27;discovery&#x27; ? &#x27;Choosing a small beginning&#x27; : &#x27;Returning to drawing&#x27;}&lt;small class=&quot;meta&quot;&gt;${state.section === &#x27;direction&#x27; ? &#x27;Nov 8&#x27; : state.section === &#x27;discovery&#x27; ? &#x27;Nov 10&#x27; : &#x27;Nov 11&#x27;}&lt;/small&gt;&lt;/span&gt;&lt;span aria-hidden=&quot;true&quot;&gt;›&lt;/span&gt;&lt;/button&gt;`;
     }
   }
   function persist() {
@@ -1942,18 +1975,23 @@ html&gt;body{padding:0}&lt;/style&gt;
   root.addEventListener(&#x27;click&#x27;, event =&gt; {
     const trigger = event.target.closest(&#x27;button[data-open],button[data-history]&#x27;);
     if (!trigger || !root.contains(trigger)) return;
+    const previousPage = state.page;
     if (trigger.dataset.history) { state.section = trigger.dataset.history; state.page = &#x27;history&#x27;; }
     else state.page = trigger.dataset.open;
     render();
     announcement.textContent = state.page === &#x27;overview&#x27; ? &#x27;Reflect overview&#x27; : `${state.page} opened`;
-    content.querySelector(&#x27;button&#x27;)?.focus({preventScroll:true});
+    const focusTarget = state.page === &#x27;overview&#x27; ? `.preview[data-open=&quot;${previousPage}&quot;]` : &#x27;button&#x27;;
+    content.querySelector(focusTarget)?.focus();
+    persist();
+  });
+  firstVisit.addEventListener(&#x27;change&#x27;, () =&gt; {
+    state.firstVisit = firstVisit.checked;
+    state.page = &#x27;overview&#x27;;
+    render();
+    announcement.textContent = state.firstVisit ? &#x27;First visit preview&#x27; : &#x27;Example records preview&#x27;;
     persist();
   });
   render();
-  if (globalThis.Tweak) {
-    const tweak = new Tweak({container:root.querySelector(&#x27;.phone&#x27;),onChange:() =&gt; { state.page=&#x27;overview&#x27;; render(); persist(); }});
-    tweak.addToggle(state,&#x27;firstVisit&#x27;,{label:&#x27;First visit&#x27;});
-  }
 })();
 &lt;/script&gt;
 

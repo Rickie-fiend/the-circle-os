@@ -36,7 +36,6 @@ test("every pressable thing is built from one key recipe", () => {
     "--os-key-light",
     "--os-key-light-soft",
     "--os-key-unlit",
-    "--os-key-leg-orange",
     "--os-key-leg-ink",
     "--os-key-sunk",
     "--os-key-press-ms",

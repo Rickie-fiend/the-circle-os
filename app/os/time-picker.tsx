@@ -5,7 +5,7 @@ const hours=Array.from({length:12},(_,i)=>String(i+1));
 const minutes=Array.from({length:60},(_,i)=>String(i).padStart(2,'0'));
 const periods=['AM','PM'];
 
-function Wheel({label,options,value,answered,onChoose,wrap=true}:{label:string;options:string[];value:string;answered:boolean;onChoose:(value:string)=>void;wrap?:boolean}) {
+export function Wheel({label,options,value,answered,onChoose,wrap=true}:{label:string;options:string[];value:string;answered:boolean;onChoose:(value:string)=>void;wrap?:boolean}) {
   const id=useId(),frame=useRef<HTMLDivElement>(null);
   const timer=useRef<ReturnType<typeof setTimeout>|null>(null),interacted=useRef(false),choose=useRef(onChoose);
   const index=options.indexOf(value),offset=wrap?options.length:0,centre=offset+index;

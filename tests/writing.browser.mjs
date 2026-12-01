@@ -17,6 +17,19 @@ const productionStylePaths=useProductionCSS?[...new Set([...readFileSync(".next/
 if(useProductionCSS)assert.ok(productionStylePaths.length,"build Next before production-CSS checks");
 const productionStyles=productionStylePaths.map(path=>readFileSync(`.next${path.slice("/_next".length)}`,"utf8")).join("\n");
 
+async function expectPanelGlassCheckbox(button) {
+  const face = button.locator('.os-checkbox-face');
+  await expect(face).toHaveCSS('border-color', 'rgba(241, 239, 232, 0.16)');
+  await expect(face).toHaveCSS('backdrop-filter', 'blur(12px) saturate(1.2)');
+  await expect(face).toHaveCSS('box-shadow', /rgba\(25, 24, 19, 0\.16\) 0px 12px 32px/);
+  const { shadow, width, height } = await button.evaluate(el => {
+    const { width, height } = el.getBoundingClientRect();
+    return { shadow: getComputedStyle(el.querySelector('.os-checkbox-face')).boxShadow, width, height };
+  });
+  assert.doesNotMatch(shadow, /227, 107, 55/);
+  assert.ok(width >= 44 && height >= 44);
+}
+
 // Actual product components/CSS/stores with a test-only router and synthetic
 // account boundary. This is not a hosted Supabase sign-in certification.
 const harness = `
@@ -28,6 +41,7 @@ import {CircleStateProvider,OSFrame,TodayExperience,useCircleState} from "/app/o
 import Mirror from "/app/os/mirror/page.tsx";
 import Home from "/app/os/home/page.tsx";
 import Explore from "/app/os/explore/page.tsx";
+import {FeelingStudy} from "/app/onboarding-preview/feeling-study/feeling-study.tsx";
 import {ChapterEditor} from "/app/os/admin/chapter-editor.tsx";
 import {ChapterPlayer} from "/app/os/chapters/chapter-player.tsx";
 import * as scopes from "/app/os/account-scope.js";
@@ -45,6 +59,7 @@ import {publishedChapters} from "/app/os/chapters/registry.ts";
 import "/app/globals.css";
 import "/app/os/os-app.css";
 import "/app/os/content-glass.css";
+import "/app/onboarding-preview/onboarding-preview.css";
 window.backendCalls=[];const nativeFetch=window.fetch.bind(window);window.fetch=(input,...args)=>{const url=new URL(typeof input==="string"?input:input.url,location.origin);if(url.pathname.startsWith("/profiles")){window.backendCalls.push(url.pathname);return Promise.resolve(new Response("Synthetic legacy transport disabled",{status:503}));}return nativeFetch(input,...args);};
 function fixture(){let s=circle.ensureDay(circle.createEmptyState(),circle.getDateKey());s.ai.baseUrl=location.origin;s.profile.name="Synthetic writer";s.profile.age=30;
  s.athenaMemory.reading={cover:"Synthetic reading.",days:[],alive:[],shape:[{heading:"A question",paragraphs:["What would you like to notice today?"]}]};s.athenaMemory.updatedAt=new Date().toISOString();
@@ -61,7 +76,7 @@ function TypeChapterFixture(){const config=window.typeChapter;const original=pub
 function Root(){const [path,setPath]=useState(location.pathname);const move=next=>{history.replaceState(history.state,"",next);setPath(location.pathname);};window.goto=setPath;window.navigate=move;const router={push:move,replace:move,prefetch:()=>Promise.resolve(),refresh(){},back(){setPath("/os");},forward(){}};
  const launch=path==="/os" && new URLSearchParams(location.search).has("launch-fixture");
  return React.createElement(AppRouterContext.Provider,{value:router},React.createElement(PathnameContext.Provider,{value:path},
- React.createElement(CircleStateProvider,null,React.createElement(Probe),React.createElement(OSFrame,null,path==="/os/home"?React.createElement(Home):path==="/os/explore"?React.createElement(Explore):path==="/os/type-chapter"?React.createElement(TypeChapterFixture):path==="/os/mirror"?React.createElement(Mirror):path==="/os/admin"?React.createElement(ChapterEditor):React.createElement(TodayExperience,{key:launch?"launch":"today",launch})))));}
+React.createElement(CircleStateProvider,null,React.createElement(Probe),path==="/onboarding-preview/feeling-study"?React.createElement(FeelingStudy):React.createElement(OSFrame,null,path==="/os/home"?React.createElement(Home):path==="/os/explore"?React.createElement(Explore):path==="/os/type-chapter"?React.createElement(TypeChapterFixture):path==="/os/mirror"?React.createElement(Mirror):path==="/os/admin"?React.createElement(ChapterEditor):React.createElement(TodayExperience,{key:launch?"launch":"today",launch})))));}
 const root=createRoot(document.getElementById("root"));
 window.api={...scopes,...circle,...logHistory,...circleStore,...writingStore,...writingModel,...chapterPublications,createChapterRun,chapterRunId,publishedChapters,fixture,writePinnedChapter,readPinnedDoor,openDevelopmentTestSession,
  async init(account=true){if(account==="imprint")openDevelopmentTestSession();else if(account)scopes.activateAccountScope("synthetic-writer-a");if(account!=="fresh-imprint")await circleStore.saveCircleState(scopes.getAccountScope(),fixture());sessionStorage.setItem("writing-fixture-ready",account==="imprint"?"imprint":"yes");root.render(React.createElement(Root));},
@@ -232,6 +247,138 @@ async function isolated(width,work,{account=true,reducedMotion="reduce",height=8
   await context.route("**/*",route=>{if(new URL(route.request().url()).origin===baseURL)return route.continue();external.push(route.request().url());return route.abort();});
   try{const page=await context.newPage();page.setDefaultTimeout(30_000);if(clock)await page.clock.install();await open(page);await page.evaluate(account=>window.api.init(account),account);await ready(page);await work(page,context);await auditAppType(page);assert.deepEqual(errors,[],"no uncaught errors");assert.deepEqual(external,[],"no external backend/model traffic");if(account)assert.deepEqual(await page.evaluate(()=>window.backendCalls),[],"account writing never calls the legacy transport");}
   finally{await context.close();}
+}
+
+async function touchTravel(session, points, cancelled = false) {
+  await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [points[0]] });
+  for (const point of points.slice(1)) {
+    await session.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [point] });
+  }
+  await session.send("Input.dispatchTouchEvent", { type: cancelled ? "touchCancel" : "touchEnd", touchPoints: [] });
+}
+
+for (const width of [360, 390, 416]) {
+  test(`root swipes respect local gestures at ${width}px`, { timeout: 120_000 }, () => isolated(width, async (page, context) => {
+    const touch = await context.newCDPSession(page);
+    const nav = page.getByRole("navigation", { name: "Circle OS" });
+    const active = name => expect(nav.getByRole("link", { name, exact: true })).toHaveAttribute("aria-current", "page");
+    const horizontal = (x, y, direction, distance = 145) => touchTravel(touch,
+      Array.from({ length: 7 }, (_, step) => ({ x: x + direction * distance * step / 6, y })));
+    async function rootSwipe(direction) {
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      const header = await page.locator(".os-header").boundingBox();
+      const home = await page.locator(".os-route-layer.is-current main[aria-label='Home']").count();
+      const brand = await page.locator(".os-header-brand").boundingBox();
+      // The glass around the wordmark link is open space inside the header.
+      await horizontal(home ? width / 2 : brand.x + brand.width - 16,
+        home ? 290 : header.y + header.height / 2, direction, home ? 120 : 80);
+    }
+    async function swipeRows(root, direction) {
+      const rows = page.locator(`${root} .os-explore-carousel`);
+      await expect(rows).toHaveCount(3);
+      for (const row of await rows.all()) {
+        await row.scrollIntoViewIfNeeded();
+        const box = await row.boundingBox();
+        await horizontal(box.x + box.width * .74, box.y + 68, -1, 210);
+        await expect.poll(() => row.evaluate(element => element.scrollLeft)).toBeGreaterThan(50);
+        const panels = row.locator(".os-explore-panel");
+        await expect(panels.last()).toHaveClass(/is-selected/);
+        if (direction > 0) await row.evaluate(element => element.scrollTo({ left: 0, behavior: "instant" }));
+        await expect(direction < 0 ? panels.last() : panels.first()).toHaveClass(/is-selected/);
+        await horizontal(box.x + box.width * (direction < 0 ? .74 : .26), box.y + 68, direction);
+        await active(root === ".os-today-previews" ? "Today" : "Explore");
+      }
+    }
+
+    await rootSwipe(1);
+    await active("Today");
+    await swipeRows(".os-today-previews", -1);
+    await rootSwipe(-1);
+    await active("Home");
+    await rootSwipe(-1);
+    await active("Reflect");
+    await page.getByRole("button", { name: "What matters to me", exact: true }).press("Enter");
+    const session = page.locator(".vision-life-apps");
+    await session.scrollIntoViewIfNeeded();
+    const declaration = session.locator(".os-app-page.current");
+    const firstDeclaration = await declaration.innerText();
+    const box = await session.boundingBox();
+    await horizontal(box.x + box.width * .76, box.y + 93, -1);
+    await expect.poll(() => declaration.innerText()).not.toBe(firstDeclaration);
+    await active("Reflect");
+    await rootSwipe(-1);
+    await active("Explore");
+    await swipeRows(".os-explore", 1);
+    await rootSwipe(-1);
+    await active("Explore");
+    for (const name of ["Reflect", "Home", "Today"]) {
+      await rootSwipe(1);
+      await active(name);
+    }
+    const header = await page.locator(".os-header").boundingBox();
+    const x = width / 2, y = header.y + header.height / 2;
+    await touchTravel(touch, [{ x, y }, { x: x - 8, y: y + 36 }, { x: x - 110, y: y + 44 }]);
+    await active("Today");
+    const firstRow = await page.locator(".os-today-previews .os-explore-carousel").first().boundingBox();
+    await touchTravel(touch, [260, 230, 200, 170, 140].map(offset => ({ x, y: firstRow.y + offset })));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(20);
+    await active("Today");
+    await nav.getByRole("link", { name: "Home", exact: true }).press("Enter");
+    await active("Home");
+    await touch.detach();
+  }, { reducedMotion: width === 390 ? "no-preference" : "reduce" }));
+
+  test(`feeling strand study handles selection and cancellation at ${width}px`, { timeout: 90_000 }, () => isolated(width, async (page, context) => {
+    await page.evaluate(() => window.navigate("/onboarding-preview/feeling-study"));
+    const dial = page.getByRole("radiogroup");
+    const value = dial.locator(".onboarding-feeling-value");
+    await expect(value).toHaveText("–");
+    const strands = dial.locator(".onboarding-feeling-strands");
+    await expect(strands).toBeVisible();
+    const drawing = () => strands.evaluate(canvas => canvas.toDataURL());
+    await expect.poll(() => strands.evaluate(canvas => canvas.getContext("2d").getImageData(278, 66, 5, 28)
+      .data.some((channel, index) => index % 4 === 3 && channel > 0))).toBe(true);
+    const blank = await drawing();
+    if (width === 360) {
+      await expect.poll(drawing).not.toBe(blank);
+      await expect(value).toHaveText("–");
+    } else {
+      await page.waitForTimeout(850);
+      assert.equal(await drawing(), blank);
+    }
+    const box = await dial.locator("svg").boundingBox();
+    const circlePoint = degrees => ({
+      x: box.x + box.width / 2 + box.width * .4 * Math.sin(degrees * Math.PI / 180),
+      y: box.y + box.height / 2 - box.height * .4 * Math.cos(degrees * Math.PI / 180),
+    });
+    const touch = await context.newCDPSession(page);
+    const low = circlePoint(-160);
+    const hit = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.getAttribute("class"), low);
+    assert.equal(hit, "onboarding-feeling-hit", JSON.stringify({ box, low, hit }));
+    await touchTravel(touch, [low]);
+    await expect(dial.getByRole("radio", { name: "0 out of 10", exact: true })).toBeChecked();
+    const half = [-145, -120, -95, -70, -45, -20, 0].map(circlePoint);
+    await touchTravel(touch, half);
+    await expect(value).toHaveText("5");
+    await expect.poll(drawing).not.toBe(blank);
+    const halfFill = await drawing();
+    await touchTravel(touch, [0, 25, 50, 75, 100, 125, 160].map(circlePoint), true);
+    await expect(value).toHaveText("5");
+    await expect.poll(drawing).toBe(halfFill);
+    const middle = dial.getByRole("radio", { name: "5 out of 10" });
+    await middle.press("ArrowRight");
+    const sixth = dial.getByRole("radio", { name: "6 out of 10" });
+    await expect(sixth).toBeChecked();
+    await sixth.press("End");
+    await expect(dial.getByRole("radio", { name: "10 out of 10" })).toBeChecked();
+    await expect.poll(drawing).not.toBe(halfFill);
+    if (width === 390) await page.screenshot({ path: "outputs/feeling-dial-study-390.png" });
+    await page.emulateMedia({ forcedColors: "active" });
+    await expect(strands).toBeHidden();
+    await expect(dial.locator(".onboarding-feeling-fill")).toBeVisible();
+    await touch.detach();
+    await page.evaluate(() => window.navigate("/os/today"));
+  }, { reducedMotion: width === 360 ? "no-preference" : "reduce" }));
 }
 
 for(const [width,height] of [[360,740],[390,844],[416,844]]) test(`writing pair shares glass, cues and action spacing at ${width}x${height}`,{timeout:90_000},async()=>isolated(width,async(page,context)=>{
@@ -431,17 +578,30 @@ for (const width of [360, 390, 416]) test(`Today previews share Explore glass an
   const question = await preview("Deep Thoughts").locator("p").textContent();
   for (const [name, selector] of destinations) {
     const entry = overview.getByRole("button", { name, exact: true });
+    let returnScroll;
     if (width === 390 && name === "Deep Thoughts") {
       const bounds = await firstRow.boundingBox();
       await page.touchscreen.tap(bounds.x + bounds.width - 6, bounds.y + 100);
     } else {
       await entry.focus();
+      returnScroll = await page.evaluate(() => window.scrollY);
       await entry.press("Enter");
     }
     await expect(page.locator(selector)).toBeVisible();
     if (name === "Deep Thoughts") await expect(page.locator(selector)).toHaveText(question);
     await expect(overview).toBeHidden();
-    await nav.getByRole("link", { name: "Today", exact: true }).click();
+    if (name === "Log" || name === "Week") {
+      const back = page.locator(".os-log-open .os-page-header-left").getByRole("button", { name: "Back", exact: true }).filter({ visible: true });
+      await expect(back).toHaveText("←");
+      const target = await back.boundingBox();
+      assert.ok(target.width >= 44 && target.height >= 44);
+      if (name === "Log") await back.press("Enter");
+      else await back.click();
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(returnScroll);
+      assert.equal(await page.evaluate(() => location.hash), "");
+    } else {
+      await nav.getByRole("link", { name: "Today", exact: true }).click();
+    }
     await expect(overview).toBeVisible();
     await expect(entry).toBeFocused();
   }
@@ -579,7 +739,7 @@ test("Today Log plus follows 06:00 and Week shows the planned date range", { tim
   const overview = page.locator(".os-today-previews");
   const log = overview.getByRole("group", { name: "Log", exact: true });
   const week = overview.getByRole("group", { name: "Week", exact: true });
-  const today = page.getByRole("navigation", { name: "Circle OS" }).getByRole("link", { name: "Today" });
+  const back = page.locator(".os-log-open .os-log-page:not(.os-log-week)").getByRole("button", { name: "Back", exact: true });
   await page.clock.setSystemTime(new Date("2026-11-29T19:59:30+07:00"));
   await page.reload();
   await ready(page);
@@ -600,12 +760,15 @@ test("Today Log plus follows 06:00 and Week shows the planned date range", { tim
   await closing.fill("Before sunrise");
   await closing.press("Enter");
   await expect(closing).toBeHidden();
-  await today.click();
+  await back.click();
   await expect(log.getByRole("button", { name: "Log", exact: true })).toBeFocused();
   await page.clock.fastForward(60_000);
   await expect(log.locator('li:has(time[datetime="05:00"])')).toContainText("Before sunrise");
-  await log.getByRole("button", { name: "Add activity at 06:00" }).click();
+  const newHour = log.getByRole("button", { name: "Add activity at 06:00" });
+  await newHour.click();
   await expect(page.getByRole("textbox", { name: "Main activity at 06:00" })).toBeVisible();
+  await back.click();
+  await expect(newHour).toBeFocused();
 }, { clock: true }));
 
 test("Today Log preview crosses 06:00 live and reads the closing day's entry", { timeout: 90_000 }, async () => isolated(390, async page => {
@@ -806,6 +969,7 @@ for(const width of [360,390,416]) test(`Week compact rows and folded records at 
 test('Week tasks fade immediately with the shared checkbox response',{timeout:90_000},async()=>isolated(390,async page=>{
   await page.getByRole('button',{name:'Log',exact:true}).click();await page.getByRole('button',{name:'Open Week',exact:true}).click();const week=page.locator('.os-week-overview');await week.getByRole('button',{name:'+ Add goal',exact:true}).click();const goal=week.getByRole('textbox',{name:'Goal for this week',exact:true});await goal.fill('A small start');await goal.blur();await week.getByRole('button',{name:'Show steps for A small start',exact:true}).click();await week.getByRole('button',{name:'+ Add step',exact:true}).click();const text=week.getByRole('textbox',{name:'One step toward this goal',exact:true});await text.fill('Take one step');await text.blur();
   const button=week.getByRole('button',{name:'Complete step: Take one step',exact:true});await expect(button).toHaveAttribute('aria-busy','false');
+  await expectPanelGlassCheckbox(button);
   const samples=await button.evaluate(async el=>{const row=el.closest('.os-week-step'),text=row.querySelector('textarea'),liquid=el.querySelector('.os-checkbox-liquid'),out=[],start=performance.now();el.click();for(let i=0;i<70&&row.isConnected;i++){await new Promise(requestAnimationFrame);out.push({checked:el.getAttribute('aria-pressed'),t:performance.now()-start,fill:Math.min(1,Number(liquid.getAnimations()[0]?.currentTime??300)/300),text:Number(getComputedStyle(text).opacity)});}return out;});
   assert.ok(samples.some(s=>s.checked==='true'&&s.fill>0&&s.fill<1&&s.text>0&&s.text<1),'checkbox and wording animate together');assert.ok(samples.some(s=>s.t<220&&s.text<0.95),'no checkbox-first text delay');assert.ok(samples.at(-1).t<600,'row leaves after the shared 300ms response');await expect(text).toHaveCount(0);assert.equal(await page.evaluate(()=>Object.values(window.circle.state.tasks.items)[0].status),'completed');console.log('Week completion samples',JSON.stringify(samples));
 },{reducedMotion:'no-preference'}));
@@ -899,19 +1063,20 @@ for (const width of [360,390,416]) test(`bottom navigation routes and stays visi
     await expect(link.locator("svg")).toHaveCSS("width","22px");
     await expect(link.locator("span")).toHaveCSS("font-size","12px");
   }
-  for(const name of ["Home","Explore"]){
+  for(const name of ["Home","Explore","Reflect","Today"]){
     await nav.getByRole("link",{name,exact:true}).click();
-    await expect(page.getByRole("main",{name,exact:true})).toHaveCount(1);
+    if(name==="Home"||name==="Explore")await expect(page.getByRole("main",{name,exact:true})).toHaveCount(1);
     if(name==="Home")assert.equal(await page.getByRole("main",{name,exact:true}).innerHTML(),"");
-    else {
+    if(name==="Explore"){
       await expect(page.locator('.os-explore-row-title')).toHaveText(['Chapters','Habit/Protocol','Articles']);
       await expect(page.locator('.os-explore-panel')).toHaveCount(6);
     }
     await expect(nav.getByRole("link",{name,exact:true})).toHaveAttribute("aria-current","page");
+    await expect.poll(async()=>{
+      const current=await nav.boundingBox();
+      return [current.x,current.width,current.height];
+    }).toEqual([bounds.x,bounds.width,bounds.height]);
   }
-  await nav.getByRole("link",{name:"Reflect",exact:true}).click();
-  await expect(nav.getByRole("link",{name:"Reflect",exact:true})).toHaveAttribute("aria-current","page");
-  await nav.getByRole("link",{name:"Today",exact:true}).click();
   await openRoutineTool(page);
   await expect(nav).toBeVisible();
   async function paired(selector) {
@@ -986,6 +1151,7 @@ test('Protocol interaction audit retains term records through toggle and reload'
   await box.getByRole('button',{name:'Add a negotiable',exact:true}).click();await box.locator('.os-protocol-block-edit').last().fill('Read a line');
   await box.getByRole('button',{name:'Begin 7 days',exact:true}).click();await logSettled(box);
   const term=box.getByRole('button',{name:'Keep: Walk outside',exact:true});await expect(term).toHaveAttribute('aria-busy','false');
+  await expectPanelGlassCheckbox(term);
   const rect=await term.boundingBox();await page.mouse.move(rect.x+rect.width/2,rect.y+rect.height/2);await page.mouse.down();await page.waitForTimeout(180);
   const pressScale=await term.locator('.os-checkbox-face').evaluate(el=>new DOMMatrix(getComputedStyle(el).transform).m11);
   assert.ok(Math.abs(pressScale-.86)<.01,'Protocol uses shared checkbox press feedback');
@@ -1008,7 +1174,7 @@ for(const deviceScaleFactor of [1,2,3])test(`checkbox endpoints have no liquid s
   await page.evaluate(()=>window.circle.updateState(s=>window.api.updateHabitDefinitionParts(window.api.addHabitDefinition(s,'edge-test').state,'edge-test',{action:'Read a line',cue:'',identity:''})));
   await openRoutineTool(page);
   await page.evaluate(()=>{
-    const probe=document.createElement('div');probe.id='checkbox-edge-probe';probe.style.cssText='position:fixed;left:32.5px;top:32.5px;z-index:9999;';
+    const probe=document.createElement('div');probe.id='checkbox-edge-probe';probe.className='os-routine-open';probe.style.cssText='position:fixed;left:32.5px;top:32.5px;z-index:9999;';
     const owner=document.createElement('button');owner.type='button';owner.append(document.querySelector('.os-row-tick .os-checkbox-face').cloneNode(true));probe.append(owner);
     const native=document.createElement('input');native.type='checkbox';native.style.margin='0';probe.append(native);document.querySelector('.circle-os').append(probe);
   });
@@ -1030,7 +1196,8 @@ test('shared checkbox glass, immediate Log tick and 300ms liquid response',{time
   const tick=page.getByRole('button',{name:'Mark done: Read a line',exact:true});
   await expect(tick).toHaveAttribute('aria-busy','false');
   const face=tick.locator('.os-checkbox-face'),liquid=face.locator('.os-checkbox-liquid'),mark=face.locator('.os-checkbox-mark');
-  await expect(face).toHaveCSS('border-color','rgb(227, 107, 55)');await expect(face).toHaveCSS('width','28px');await expect(liquid).toHaveCSS('width','22px');
+  await expectPanelGlassCheckbox(tick);
+  await expect(face).toHaveCSS('width','28px');await expect(liquid).toHaveCSS('width','22px');
   await expect(liquid).toHaveCSS('transition-duration','0.3s');await expect(mark).toHaveText('✓');await expect(mark).toHaveCSS('font-size','16px');await expect(mark).toHaveCSS('font-weight','400');
   await expect(mark).toHaveCSS('color','rgb(255, 255, 255)');await expect(mark).toHaveCSS('opacity','0');
   const samples=await tick.evaluate(async el=>{const fill=el.querySelector('.os-checkbox-liquid'),mark=el.querySelector('.os-checkbox-mark'),out=[];el.click();for(let i=0;i<25;i++){await new Promise(requestAnimationFrame);out.push({clip:getComputedStyle(fill).clipPath,tick:getComputedStyle(mark).opacity});}return out;});
@@ -1240,7 +1407,7 @@ for (const width of [360,390]) test(`Record matches Habits and clear glyph spaci
   assert.equal(await page.evaluate(()=>JSON.stringify(window.circle.state.habits)),evidence,"Record does not rewrite saved or current words");
   for(const control of await box.locator(".os-record-row .os-row-tick").all()) {
     await expect(control).toHaveCSS("opacity","1");
-    assert.match(await control.locator('.os-checkbox-face').evaluate(el=>getComputedStyle(el).boxShadow), /rgba\(227, 107, 55, 0\.12\) 0px 3px 9px/);
+    await expectPanelGlassCheckbox(control);
     assert.ok(await control.evaluate(el=>{const r=el.getBoundingClientRect();return document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest("button")===el;}),"Record Undo remains hittable");
   }
   await page.waitForTimeout(500);
@@ -3435,6 +3602,110 @@ test("Chapter history is isolated, reads offline and handles empty/long records"
   await box.getByRole("button",{name:"View history",exact:true}).click();await logSettled(box);await box.getByLabel("Completed chapters").locator("button").first().click();await logSettled(box);await expect(box).toContainText("No chapter answers were saved.");await expect(box).not.toContainText(/Version \d/);
 }));
 
+for (const width of [360,390,416]) test(`Reflect overview opens its two panels at ${width}px`, {timeout:90_000}, () => isolated(width, async page => {
+  await page.evaluate(() => window.goto("/os/mirror"));
+  await ready(page);
+  const overview = page.locator(".os-reflect-panels");
+  const panels = overview.locator(".os-reflect-panel");
+  await expect(panels).toHaveCount(2);
+  await expect(overview.getByRole("button")).toHaveText([/Athena’s readings/, /What matters to me/, /What I’m learning/]);
+  await expect(panels.first()).toContainText("Synthetic reading.");
+  await expect(panels.first().locator("time")).toHaveCount(1);
+  await expect(panels.last()).toContainText("No direction chosen yet.");
+  await expect(overview).toHaveCSS("row-gap", "16px");
+  await expect(panels.last()).toHaveCSS("padding-left", "24px");
+  await expect(panels.last().locator("button").last()).toHaveCSS("border-top-color", "rgb(227, 107, 55)");
+  const back = page.locator(".os-reflect-back").getByRole("button", {name:"Back", exact:true});
+  for (const [label, target] of [["Athena’s readings", ".athena-reader-session"], ["What matters to me", ".vision-life-apps"], ["What I’m learning", ".os-reflect-empty"]]) {
+    const opener = overview.getByRole("button", {name:label, exact:true});
+    await opener.press("Enter");
+    await expect(page.locator(target)).toBeVisible();
+    await expect(back).toBeFocused();
+    await back.click();
+    await expect(opener).toBeFocused();
+  }
+  await page.evaluate(() => window.circle.updateState(state => ({ ...state, athenaMemory: {
+    ...state.athenaMemory, reading:{cover:"",days:[],alive:[],shape:[]}, editions:[],
+  }})));
+  await expect(panels.first()).toContainText("No readings yet.");
+  await expect(panels.first().locator("time")).toHaveCount(0);
+  await expect(page.getByRole("heading", {name:"What should be better?"})).toHaveCount(0);
+  await expect(page.getByRole("region", {name:"Chapter History", exact:true})).toHaveCount(0);
+  const completedAt = "2026-11-30T08:00:00.000Z";
+  await page.evaluate(completedAt => {
+    const chapter = window.api.publishedChapters.find(item => item.id === "day-one");
+    const run = { ...window.api.createChapterRun(chapter), runId:"reflect-history-fixture", status:"completed", completedAt,
+      answers:[{pageId:"example",answerKey:"example",questionSnapshot:"What did you notice?",displaySnapshot:"A saved answer.",value:"A saved answer."}] };
+    const unfinished = { ...window.api.createChapterRun(chapter), runId:"reflect-draft-fixture", status:"in-progress" };
+    window.circle.updateState(state => ({ ...state, chapters:{...state.chapters, runs:{...state.chapters.runs,[run.runId]:run,[unfinished.runId]:unfinished}} }));
+  }, completedAt);
+  const runs = () => page.evaluate(() => window.circle.state.chapters.runs);
+  await expect.poll(async () => (await runs())["reflect-history-fixture"]?.answers[0]?.value).toBe("A saved answer.");
+  await page.reload();
+  await ready(page);
+  await page.evaluate(() => window.goto("/os/mirror"));
+  await ready(page);
+  await expect(panels).toHaveCount(2);
+  await expect(page.getByRole("region", {name:"Chapter History", exact:true})).toHaveCount(0);
+  await expect(page.getByRole("button", {name:"Resume Day One", exact:true})).toHaveCount(0);
+  await expect(page.getByRole("heading", {name:"What should be better?"})).toHaveCount(0);
+  const saved = await runs();
+  assert.equal(saved["reflect-history-fixture"].answers[0].value,"A saved answer.");
+  assert.equal(saved["reflect-draft-fixture"].status,"in-progress");
+}));
+
+test("Reflect glass matches Today and blurs the live backdrop", {timeout:90_000}, () => isolated(390, async page => {
+  const glassStyles = panel => panel.evaluate(node => {
+    const properties = ["backdropFilter", "backgroundImage", "backgroundColor", "borderColor", "borderRadius", "boxShadow"];
+    const style = getComputedStyle(node);
+    const edge = getComputedStyle(node, "::after");
+    return { ...Object.fromEntries(properties.map(key => [key, style[key]])), edge:edge.backgroundImage, edgeWidth:edge.width };
+  });
+  const today = page.locator(".os-today-previews .os-explore-panel").first();
+  const todayGlass = await glassStyles(today);
+  delete todayGlass.edgeWidth;
+  await page.evaluate(() => window.goto("/os/mirror"));
+  await ready(page);
+  const panels = page.locator(".os-reflect-panels .os-reflect-panel");
+  for (const panel of await panels.all()) {
+    const glass = await glassStyles(panel);
+    const width = await panel.evaluate(node => node.clientWidth);
+    assert.equal(parseFloat(glass.edgeWidth),width);
+    delete glass.edgeWidth;
+    assert.deepEqual(glass,todayGlass);
+    assert.equal(glass.backdropFilter,"blur(12px) saturate(1.2)");
+  }
+  const panel = panels.first();
+  const bounds = await panel.boundingBox();
+  const clip = {x:Math.floor(bounds.x)+48,y:Math.floor(bounds.y+bounds.height/2),width:80,height:2};
+  await page.addStyleTag({content:`
+    .os-app-shell::before { content:""; position:fixed; inset:0; pointer-events:none; background:repeating-linear-gradient(to right,#000 0 4px,#fff 4px 8px); }
+    .os-reflect-reading .os-reflect-row { visibility:hidden; }
+  `});
+  async function contrast() {
+    const shot = await page.screenshot({clip,scale:"css"});
+    return page.evaluate(async base64 => {
+      const photo = new Image();
+      photo.src = `data:image/png;base64,${base64}`;
+      await photo.decode();
+      const surface = document.createElement("canvas");
+      surface.width = photo.width;
+      surface.height = photo.height;
+      const context = surface.getContext("2d");
+      context.drawImage(photo,0,0);
+      const values = context.getImageData(0,0,photo.width,1).data.filter((_,index)=>index%4===0);
+      return Math.max(...values)-Math.min(...values);
+    }, shot.toString("base64"));
+  }
+  const blurred = await contrast();
+  await page.addStyleTag({content:".circle-os .os-reflect-reading { backdrop-filter:none; }"});
+  const sharp = await contrast();
+  assert.ok(sharp > 150 && blurred < sharp / 3, `backdrop pixel contrast with blur ${blurred}, without blur ${sharp}`);
+  console.log(`Reflect backdrop contrast ${blurred} blurred, ${sharp} sharp`);
+  await page.emulateMedia({forcedColors:"active"});
+  await expect(panels.last()).toHaveCSS("backdrop-filter","none");
+}, {reducedMotion:"no-preference"}));
+
 async function readingHistory(page,{empty=false,long=false}={}) {
   await page.evaluate(({empty,long})=>window.circle.updateState(s=>({...s,athenaMemory:{...s.athenaMemory,
     reading:empty?{cover:"",days:[],alive:[],shape:[]}:s.athenaMemory.reading,
@@ -3445,6 +3716,7 @@ async function readingHistory(page,{empty=false,long=false}={}) {
     ]}})),{empty,long});
   await expect.poll(()=>page.evaluate(()=>window.writing?.memory?.editions?.some(e=>e.id==="old-reading")||false)).toBe(!empty);
   await page.evaluate(()=>window.goto("/os/mirror"));await ready(page);
+  await page.getByRole("button",{name:"Athena’s readings",exact:true}).click();
   const box=page.locator(".athena-reader-session");await box.scrollIntoViewIfNeeded();await logSettled(box);
   const opener=box.getByRole("button",{name:"Athena's Reading",exact:true});await expect(opener).toBeVisible();
   await expect.poll(async()=>Math.round((await opener.boundingBox()).height)).toBe(44);
@@ -3465,12 +3737,12 @@ for(const [width,height]of[[360,667],[390,844]])test(`Athena history reads immut
   await box.getByRole("button",{name:"History",exact:true}).click();await logSettled(box);await list.getByRole("button",{name:/An undated saved reading/}).click();await logSettled(box);await expect(detail).toContainText("Date not recorded");await expect(detail).toContainText("An old saved question?");await expect(box.locator("input,textarea,form")).toHaveCount(0);
   await box.getByRole("button",{name:"History",exact:true}).click();await logSettled(box);assert.equal(await snapshot(),before,"browsing changes no saved records or writing");
   await box.getByRole("button",{name:"Athena’s Reading",exact:true}).click();await logSettled(box);await expect(box.locator(".gap-cover")).toBeVisible();
-  await page.reload();await ready(page);await page.evaluate(()=>window.goto("/os/mirror"));await ready(page);await box.getByRole("button",{name:"Athena's Reading",exact:true}).click();await logSettled(box);await expect(list.locator("button")).toHaveCount(3);
+  await page.reload();await ready(page);await page.evaluate(()=>window.goto("/os/mirror"));await ready(page);await page.getByRole("button",{name:"Athena’s readings",exact:true}).click();await box.getByRole("button",{name:"Athena's Reading",exact:true}).click();await logSettled(box);await expect(list.locator("button")).toHaveCount(3);
 },{height,reducedMotion:width===390?"no-preference":"reduce"}));
 
 test("Athena history reads offline and closes across account changes",{timeout:90_000},async()=>isolated(390,async(page,context)=>{
   const box=await readingHistory(page);await context.setOffline(true);await box.getByRole("button",{name:/An older saved reading/}).click();await expect(box).toContainText("Exact old words.");await context.setOffline(false);
-  await page.evaluate(async()=>{const scope=window.api.activateAccountScope("synthetic-reading-b");await window.api.saveCircleState(scope,window.api.fixture());});await expect.poll(()=>page.evaluate(()=>window.writing?.owner)).toBe("account:synthetic-reading-b");await expect(box).not.toContainText("Exact old words.");await expect(box.locator(".gap-cover")).toBeVisible();
+  await page.evaluate(async()=>{const scope=window.api.activateAccountScope("synthetic-reading-b");await window.api.saveCircleState(scope,window.api.fixture());});await expect.poll(()=>page.evaluate(()=>window.writing?.owner)).toBe("account:synthetic-reading-b");await expect(box).toHaveCount(0);await page.getByRole("button",{name:"Athena’s readings",exact:true}).click();await expect(box.locator(".gap-cover")).toBeVisible();
   await box.getByRole("button",{name:"Athena's Reading",exact:true}).click();await logSettled(box);await expect(box.getByLabel("Saved readings").locator("button")).toHaveCount(1);await expect(box).not.toContainText("An older saved reading");
 }));
 
@@ -3485,6 +3757,7 @@ test("Athena history shows an empty archive and long editions grow through resiz
 
 test("real Reflect reading reply uses the shared ledger and edition source",{timeout:90_000},async()=>isolated(390,async page=>{
   await page.evaluate(()=>window.goto("/os/mirror"));await ready(page);
+  await page.getByRole("button",{name:"Athena’s readings",exact:true}).click();
   const session=page.locator(".athena-reader-session");
   for(let i=0;i<3;i++){await session.evaluate(element=>element.dispatchEvent(new WheelEvent("wheel",{deltaX:500,deltaY:0,bubbles:true,cancelable:true})));await page.waitForTimeout(450);}
   const reply=page.locator(".os-writing-embedded");await expect(reply).toBeVisible();
@@ -3877,10 +4150,12 @@ test("normal-motion Deep Thoughts waits for durable acceptance and retains the a
 
 for(const width of [360,390])test(`Page spacing across Today and Reflect at ${width}px`,{timeout:90_000},async()=>isolated(width,async page=>{
   const measurements=[];
-  for(const route of ["/os","/os/mirror"]){
+  const reflectBack=page.locator(".os-reflect-back").getByRole("button",{name:"Back",exact:true});
+  for(const [route, opener] of [["/os",null],["/os/mirror","What matters to me"],["/os/mirror","Athena’s readings"]]){
     await page.evaluate(path=>window.goto(path),route);await ready(page);
     await auditAppType(page);
-    await expect(page.locator(route==="/os"?".os-checkin-session":".vision-life-apps")).toBeVisible();
+    if(opener)await page.getByRole("button",{name:opener,exact:true}).click();
+    await expect(page.locator(opener==="What matters to me"?".vision-life-apps":opener?".athena-reader-session":".os-checkin-session")).toBeVisible();
     if(route==="/os/mirror")await expect(page.locator(".os-checkin-session")).toHaveCount(0);
     const sessions=page.locator(".os-swipe-session:visible");
     for(let s=0;s<await sessions.count();s++){
@@ -3899,10 +4174,7 @@ for(const width of [360,390])test(`Page spacing across Today and Reflect at ${wi
         await session.evaluate(el=>el.dispatchEvent(new WheelEvent("wheel",{deltaX:500,deltaY:0,bubbles:true,cancelable:true})));await page.waitForTimeout(450);
       }
     }
-    if(route==="/os/mirror"){
-      const gap=await page.locator(".vision-suggestion-app").evaluate(el=>el.querySelector("h2").getBoundingClientRect().top-el.querySelector(".os-card-label").getBoundingClientRect().bottom);
-      measurements.push({route,label:"Suggestion",gap});assert.ok(Math.abs(gap-48)<=1);
-    }
+    if(route==="/os/mirror")await reflectBack.click();
   }
   console.log("Page spacing audit",width,JSON.stringify(measurements));assert.ok(measurements.length>=10);
 }));
@@ -3926,13 +4198,17 @@ for(const type of ["short-text","long-text"])for(const edit of [false,true])test
 
 for(const width of [360,390])test(`Vision and Week read and write sizes at ${width}px`,{timeout:90_000},async()=>isolated(width,async page=>{
   await page.evaluate(()=>{window.circle.updateState(state=>window.api.declareLife(state,"vision",{life:"A quiet life",why:"Time with my family"}));window.goto("/os/mirror");});await ready(page);
+  await page.getByRole("button",{name:"What matters to me",exact:true}).click();
   const vision=page.locator(".vision-life-apps .vision-declaration-page");await expect(vision).toBeVisible();
   await expect(vision.locator(".os-page-main .vision-declaration-field p")).toHaveCSS("font-size","28px");await expect(vision.locator(".os-page-sub .vision-declaration-field p")).toHaveCSS("font-size","18px");
   await vision.locator(".vision-declaration-copy").click();const main=vision.getByRole("textbox",{name:"Edit Vision: The life",exact:true}),sub=vision.getByRole("textbox",{name:"Edit Vision: Why it is worth wanting",exact:true});
   await expect(main).toHaveCSS("font-size","28px");await expect(sub).toHaveCSS("font-size","18px");await sub.fill("Time to notice my family");await vision.getByRole("button",{name:"Save declaration",exact:true}).click();await expect(vision.locator(".os-page-sub .vision-declaration-field p")).toHaveText("Time to notice my family");
-  await page.evaluate(()=>window.goto("/os"));await ready(page);const log=page.locator(".os-log-session");await log.scrollIntoViewIfNeeded();await log.evaluate(el=>el.dispatchEvent(new WheelEvent("wheel",{deltaX:500,deltaY:0,bubbles:true,cancelable:true})));
-  await log.getByRole("button",{name:"Add Goal",exact:true}).click();const goal=log.getByRole("textbox",{name:"Goal for this week",exact:true});await expect(goal).toHaveCSS("font-size","28px");await goal.fill("An editable week goal");await goal.blur();
-  await log.getByRole("button",{name:"Add Step",exact:true}).click();const step=log.getByRole("textbox",{name:"One step toward this goal",exact:true});await expect(step).toHaveCSS("font-size","18px");await step.fill("An editable step");await expect(step).toHaveValue("An editable step");
+  await page.evaluate(()=>window.goto("/os"));await ready(page);
+  await page.getByRole("button",{name:"Log",exact:true}).click();await page.getByRole("button",{name:"Open Week",exact:true}).click();
+  const week=page.locator(".os-week-overview");
+  await week.getByRole("button",{name:"+ Add goal",exact:true}).click();const goal=week.getByRole("textbox",{name:"Goal for this week",exact:true});await expect(goal).toHaveCSS("font-size","18px");await goal.fill("An editable week goal");await goal.blur();
+  await week.getByRole("button",{name:"Show steps for An editable week goal",exact:true}).click();
+  await week.getByRole("button",{name:"+ Add step",exact:true}).click();const step=week.getByRole("textbox",{name:"One step toward this goal",exact:true});await expect(step).toHaveCSS("font-size","18px");await step.fill("An editable step");await expect(step).toHaveValue("An editable step");
 }));
 
 for(const type of ["cover","info"])test(`reading-only Chapter ${type} keeps its type scale`,{timeout:90_000},async()=>isolated(390,async page=>{

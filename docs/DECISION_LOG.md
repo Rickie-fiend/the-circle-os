@@ -1,5 +1,148 @@
 # Circle OS decision log
 
+## 2026-12-01 - Reflect glass and panel removals
+
+The developer approved removing the suggestion box, completed Chapter History,
+and Resume Day One from Reflect while retaining saved chapter runs. The two
+panels use the same glass as Today, including the blur and edge highlights.
+[Reflect design](../DESIGN.md) · [Checks](USER_JOURNEY_TESTING.md#reflect-glass-and-panel-removals--2026-12-01).
+
+## 2026-12-01 - Imprint on plain Ink
+
+The developer approved retiring the development museum gallery and giving Home
+the full shared Imprint area on plain Ink. On a phone, the floor reflections,
+plinth rim and wave competed with the strand silhouette. The archive preserves
+the artwork and preview implementation for later reference.
+[Gallery archive](archive/2026-12-01-museum-gallery/README.md).
+
+## 2026-11-29 - Shared Home artwork and past-experience color
+
+The developer approved keeping the generated Imprint in the app shell
+background across Home, Today and Reflect, with the alias heading and whole
+artwork visible on Home. Each substantive past experience adds to an initial
+multi-strand Orange patch. Chapter finishes extend that same area.
+[Home rules](PERSONAL_IMPRINT_HOME.md#shared-pilot-background-and-starting-color--2026-11-29).
+
+## 2026-11-29 - Friends-and-family test scope
+
+The invited test uses accounts, safe sync, Imprint onboarding and a simple
+English UI. Burmese and English writing remain supported. Paid membership,
+live Athena, Burmese UI translation, and the Supabase upgrade and hosted
+backup work follow the test. The test still requires manual deletion,
+account recovery, owner isolation and safe handling of stale device copies.
+The planned hosted backup work retains restore safeguards, the 24-hour
+maximum loss window for synced edits and the 30-day deleted-backup limit.
+[Roadmap](ROADMAP.md).
+
+## 2026-11-29 - One habit action and an open Imprint reveal
+
+Create habit saves the unchecked habit and opens the feeling question on
+success. The Creating your Imprint… heading and artwork sit on the app
+background through the handoff to Home. Status messages remain available
+to screen readers, and Try again is available if preparation or saving fails.
+
+## 2026-11-29 - Confirm the account save before the first Home
+
+The developer approved waiting on Creating your Imprint… until Supabase
+acknowledges the exact completed setup and the artwork is ready. Answers stay
+on the phone while it reconnects. The reveal then opens Home automatically.
+Returning Home can use the cached artwork offline.
+[Signed-in pilot](ONBOARDING_SPEC.md#approved-signed-in-imprint-pilot).
+
+## 2026-11-29 - Creating your Imprint is the only onboarding
+
+Every account completes Imprint onboarding once. Day One status has no role
+in pilot entry or Protocol access. The pilot hides the old launch, resume and
+Chapter History entries. Completion opens Home as `{alias}’s imprint`.
+[Pilot steps](ONBOARDING_SPEC.md#approved-signed-in-imprint-pilot).
+
+## 2026-11-28 - Automatic handoff to the alias's Imprint
+
+The developer approved using the account's existing alias and opening
+signed-in Home automatically after the Imprint animation finishes. The
+finished heading is `{alias}’s imprint`, for example **Maya’s imprint**.
+The artwork stays in place as Home opens. Saving feeling is the final
+deliberate action in replacement onboarding.
+[Approved implementation steps](ONBOARDING_SPEC.md#approved-signed-in-imprint-pilot).
+
+## 2026-11-28 - Home Sori is the visual reference for generated Imprints
+
+The developer chose the approved Home Sori artwork as the reference for fold
+shadows, upper-left lighting and the way Bone and Orange share the strands.
+They approved a standalone study using the same Sori form, lighting sampled
+from its accepted render and the Home progress renderer for finished samples.
+Each generated family keeps its own shape. Applying this treatment to forms
+from the current onboarding inputs remains a proposed comparison.
+[Visual reference](PERSONAL_IMPRINT_HOME.md#sori-reference-for-generated-imprints--2026-11-28) ·
+[Phone checks](USER_JOURNEY_TESTING.md#sori-reference-phone-reveal--2026-11-28).
+
+## 2026-11-28 - Confirm directly on Your Habit page
+
+The developer approved removing the separate Your daily habit screen. Your
+Habit page shows a bold Habits label and holds the Create habit action. In the
+localhost preview, successful confirmation shows Habit created on the same
+page. [Onboarding specification](ONBOARDING_SPEC.md#localhost-preview).
+
+## 2026-11-28 - Habit setup preview
+
+The developer approved the localhost habit setup from Your usual day through
+the unchecked Habit preview. Custom habit wording and custom cues use inline
+fields. Progress holds during setup and advances on the preview. Create habit
+stores one confirmation in the synthetic draft. Back allows edits and
+reconfirmation updates that single entry.
+[Onboarding specification](ONBOARDING_SPEC.md#localhost-preview).
+
+## 2026-11-28 - Wanted Change and usual times preview
+
+The developer approved a multi-choice Wanted Change question with three
+conditional text follow-ups. One concrete choice becomes the focus. Several
+choices prompt for one focus. I’m not sure yet clears the other choices and
+goes to wake-up time. The progress bar holds through the conditional questions.
+Wake-up and bedtime each use the shared wheels. In the read-only Log excerpt,
+the developer approved showing Wake up and Bedtime on their own, with hour
+labels on the left. The rows follow Circle-day order, and the draft keeps the
+exact selected times.
+[Onboarding specification](ONBOARDING_SPEC.md#localhost-preview).
+
+## 2026-11-28 - Past-experience preview
+
+The developer approved a description and a status question for each experience.
+Add another experience saves the current entry and opens the next picker.
+Continue saves the entry and opens the Wanted Change heading. Nothing comes to
+mind yet goes directly to that heading. The progress bar holds within the past-
+experience section. The new pages use the first four screens' glass frame,
+type, spacing, controls and Page motion.
+[Onboarding specification](ONBOARDING_SPEC.md#localhost-preview).
+
+## 2026-11-28 - Onboarding preview controls and App Box shadows
+
+The developer approved the four-screen localhost preview with a thin Orange
+progress bar above the stable glass frame. The name underline fills from the
+center, compact birthday wheels start on 1 Jan 2026 and require interaction,
+and choice labels, typed names and centered birthday values use Geist Bold.
+Selected choices stay pressed with Orange text. The Back arrow aligns with
+the 24px heading inset. A private browser session starts fresh. Action press
+and release timings of 220 ms and 450 ms are for trial in the preview.
+The past-experience progress rule is recorded above.
+[Onboarding specification](ONBOARDING_SPEC.md#localhost-preview).
+
+The developer approved neutral button shadows across Circle OS App Boxes.
+The Orange shadow belongs to the outer frame. Focus indicators, selection
+colors and press feedback retain their roles. [Design guide](../DESIGN.md).
+
+## 2026-11-28 - Replacement onboarding entry and habit creation
+
+The developer confirmed that every account, including both existing accounts,
+completes replacement onboarding once. An interrupted run resumes at its saved
+question. When Personal Imprint generation is connected, both existing users
+will have their completed answers available for their own starting form.
+
+Everyone creates one new daily habit record. Keep both habit choices, including
+Keep a habit I already do. The new record starts unchecked with its own tracking
+history. A retry recovers the same confirmed habit. Implementation review still
+needs to resolve how to preserve older Day One runs alongside the current
+bundled-run filtering. [Onboarding specification](ONBOARDING_SPEC.md).
+
 ## 2026-11-27 — Today panel refinements
 
 The developer approved adding useful details inside the three existing glass
@@ -84,6 +227,11 @@ empty collection has no explanatory copy.
 [Notes evidence](USER_JOURNEY_TESTING.md#notes-collection--2026-11-26).
 
 ## 2026-11-25 — Home Imprint and compact navigation
+
+December 1 follow-up. The developer approved a shared glass panel under the
+completed Home Imprint, a matching 60px header pill and separate 60px account
+circle, and the Ether panorama at 50% with coverage behind the header.
+[Design](../DESIGN.md#navigation-and-materials).
 
 The developer approved Home as the normal app entry, with the whole Imprint
 at its existing size. Today shows the left half from its right edge. Reflect
@@ -622,17 +770,17 @@ outside that approval. See [prepared implementation and limits](CONTENT_ADMIN_SE
 | Decision | Current rule and reason | Owning reference |
 | --- | --- | --- |
 | Product and audience | Support chosen action/reflection without scoring a person's worth. Founder audience assumptions remain hypotheses, not research. | [Product](PRODUCT.md), [audience](AUDIENCE_AND_PURPOSE.md) |
-| Delivery | Web beta includes accounts, safe sync, replacement onboarding, membership and requested Athena; native follows. Supersedes core-first/Athena-later. | [Roadmap](ROADMAP.md) |
+| Delivery | The invited web test includes accounts, safe sync, Imprint onboarding and English UI. Paid membership, live Athena, Burmese UI and hosted backup work follow. Native follows web learning. | [Roadmap](ROADMAP.md) |
 | Work cycle | Critical safety/blocked journeys before dependent work; optimize only a named measured problem, then reverify. Broad optimization is not a blanket prerequisite. | [Workflow](DEVELOPMENT_WORKFLOW.md) |
 | Document authority | Repository-owned documents replace unavailable external product notes. Runtime external files still require deliberate migration. | [AGENTS](../AGENTS.md), [architecture](PRODUCTION_ARCHITECTURE.md) |
 | Manual review | Developer reviews the behavior, exact scope and checks before edits; approval covers that scope. Neither agent approves the other. | [AGENTS](../AGENTS.md) |
-| Onboarding | Planned required-answer flow replaces current onboarding: public signup/verification, chosen name, private birthday, background/experience/wanted change, times, one chosen daily habit, previews and feeling. Reason: recognize the person's starting point and create a usable beginning. | [Onboarding](ONBOARDING_SPEC.md) |
-| Onboarding preservation | Old published versions, unfinished runs, completed access and records remain intact until reviewed replacement. Never rewrite immutable content to simplify migration. | [Record contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md) |
+| Onboarding | Planned required-answer flow for every account once, with saved-question resume. It includes public signup/verification, chosen name, private birthday, background/experience/wanted change, times, one new daily habit record, previews and feeling. Reason: recognize the person's starting point and create a usable beginning. | [Onboarding](ONBOARDING_SPEC.md) |
+| Onboarding preservation | Preserve old published versions, unfinished runs, completed access and account records. Resolving current bundled-run filtering is part of the implementation review. | [Onboarding](ONBOARDING_SPEC.md#evidence-ownership-and-compatibility) |
 | Identity | Name/nickname is enough; no required public real name or second alias field in the target. Current auth alias remains distinct from personal evidence. | [Product](PRODUCT.md#privacy-and-identity) |
 | Home | Signed-in Personal Imprint uses strand artwork and six areas of saved activity. The artwork reflects use without scoring a person's worth. | [Home brief](PERSONAL_IMPRINT_HOME.md#signed-in-home-imprint--2026-11-23) |
-| Reflect | Today/Reflect previews serve different purposes. Replacement layout, discoveries and Keep in Reflect remain saved proposals; implementation deferred. | [Reflect proposal](REFLECT_PAGE_POTENTIAL_IMPLEMENTATION.md) |
+| Reflect | Today and Reflect previews serve different purposes. Approved two-panel overview with Athena first, using completed Imprint direction when present. Discovery records and Keep in Reflect remain open. | [Reflect plan](REFLECT_PAGE_POTENTIAL_IMPLEMENTATION.md) |
 | Tool family | Six opened tools/supporting views use Routine's shared visual/motion engines, 24px anchors, full-page floor and natural growth. Reason: measurable consistency and reusable behavior. | [Design](../DESIGN.md#shared-tool-contract---2026-11-11), [Page standard](../app/os/APP_SESSION_STANDARD.md) |
-| Checkboxes | Shared Orange glass/liquid and immediate white Log ✓. Protocol toggles only through its checkbox; passive kept words fill Orange without strikethrough. Earlier whole-row action/no-tick rules are retired. | [Design](../DESIGN.md#frame-and-controls) |
+| Checkboxes | Routine, its onboarding preview, Week, and Protocol use the shared App Box glass with neutral shadows. The press animation, Orange liquid, and immediate white Log ✓ remain. The onboarding preview stays read-only. Protocol toggles only through its checkbox and kept words fill Orange. | [Design](../DESIGN.md#frame-and-controls) |
 | Completion timing | Shared immediate 300ms response; retire Week's checkbox-first and three-second waits. Structural change is 600ms; typing immediate. | [Page standard](../app/os/APP_SESSION_STANDARD.md#shared-tool-interaction-contract---2026-11-11) |
 | Entry/navigation | Four-root navigation. Normal entry through `/os` opens Home. Eligible signed-in accounts see the Imprint. Today has its own route and older tool links remain usable. Unfinished Day One can still resume. Opened tools stay selected. | [Page standard](../app/os/APP_SESSION_STANDARD.md#navigation-and-entry) |
 | Content pause | Note Line entry hidden and automatic writing Sparks paused; retain content, versions and progress. Reason: developer's explicit temporary pause while designs are reviewed. | [Product](PRODUCT.md#current-daily-tools) |
@@ -650,7 +798,7 @@ outside that approval. See [prepared implementation and limits](CONTENT_ADMIN_SE
 | Athena evidence | Relevant same-owner history with sources/corrections; no drafts/Trash/deleted/login/payment context, model calls on save or background profiling. No administrator credentials for a model. | [Record contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md#athena-evidence-and-user-controls) |
 | Paid boundary | Core/history/sync and received readings stay free/available after expiry; only new generation is paid. | [Product](PRODUCT.md#membership) |
 | Membership time | Manual 30/90/180/365-day grants, active renewals from expiry, expired renewals from grant, local expiry display. Myanmar daily carry clears at membership monthly reset; failed requests use no allowance. | [Product](PRODUCT.md#membership) |
-| Language | Simple English UI/responses at launch; Burmese/English input. Burmese/English UI/responses after launch, no Thai requirement. | [Product](PRODUCT.md#purpose-and-destination) |
+| Language | Simple English UI and Burmese/English input in the invited test. Burmese UI follows the test. When live Athena arrives, responses start in simple English. | [Product](PRODUCT.md#purpose-and-destination) |
 | Privacy/operations | Verified email/reset, manual lost-email recovery; Singapore target; admin read-only writing, admin-only writing-bearing logs, manual account deletion, deleted backups at most 30 days, no beta user export. Actual procedures/provider disclosures need evidence. | [Product](PRODUCT.md#privacy-and-identity) |
 | Deployment | Explicit developer request only; no release authority from a plan or another agent's review. | [AGENTS](../AGENTS.md) |
 
@@ -664,7 +812,7 @@ outside that approval. See [prepared implementation and limits](CONTENT_ADMIN_SE
 | O-05 | Privacy/operations | Log retention/read audit, deletion coverage/turnaround, backup/restore suppression and published data-use wording |
 | O-06 | Trial/release | 10–20 testers remain the recorded scope; devices/browsers, regional checks, duration/success criteria and public rollout are open |
 | O-07 | Native | Framework and distribution deferred until web learning |
-| O-08 | Replacement onboarding | Validation/uncertain answers, age eligibility, exact new record contracts, final completion and existing-user transition |
+| O-08 | Replacement onboarding | Validation/uncertain answers, age eligibility, exact new record contracts, final completion, existing-account entry mechanics and preservation of older Day One runs |
 | O-09 | Home | Personal form inputs, uncertain answers, transition from the signed-in review, and tool shortcuts from Home |
 
 Do not treat an unresolved detail as permission to revive an older rejected

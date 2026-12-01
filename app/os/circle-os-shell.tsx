@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BottomNavigation } from "./bottom-navigation";
+import { BottomNavigation, rootDestinations } from "./bottom-navigation";
 import { ImprintBackground } from "./home/imprint-background";
 import { TodayPreviews, type TodayTool } from "./today/today-previews";
 import { RoutineHeaderButton, RoutineSwipeCue } from "./routine-controls";
@@ -23,6 +23,7 @@ import {
   useSyncExternalStore,
   type FormEvent,
   type MouseEvent as ReactMouseEvent,
+  type TouchEvent as ReactTouchEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
@@ -225,6 +226,8 @@ function weekStepEditorId(taskId: string) {
 import { ChapterPlayer } from "./chapters/chapter-player";
 import { applyHabitBuildingCompletion } from "./habit-building-model.js";
 import { selectDayOneChapter, saveDayOneProgress } from "./day-one-model.js";
+import { isImprintOnboardingPilot } from "./imprint-onboarding-pilot";
+import { setupHabitId, SetupHabitSave } from "./imprint-setup-store";
 import {
   ProtocolKeptPage,
   ProtocolPage,
@@ -2025,12 +2028,14 @@ function useShellGeometry() {
     let frame = 0;
     const measure = () => {
       const rect = shell.getBoundingClientRect();
+      shell.style.setProperty("--os-shell-document-top", `${rect.top + window.scrollY}px`);
+      shell.style.setProperty("--os-shell-width", `${shell.clientWidth}px`);
       // Keep the fixed navigation on the same visible edges as the active frame.
       const box = shell.querySelector<HTMLElement>(".os-routine-open .os-habit-session, .os-note-open .os-checkin-session, .os-log-open .os-log-session");
-      const main = shell.querySelector<HTMLElement>("main");
       if (box) {
         const bounds = box.getBoundingClientRect();
         shell.style.setProperty("--os-nav-left", `${bounds.left}px`);
+        shell.style.setProperty("--os-nav-inset", `${bounds.left - rect.left - shell.clientLeft}px`);
         shell.style.setProperty("--os-nav-width", `${bounds.width}px`);
         // Layout offsets exclude the route arrival's temporary translateY.
         let top = 0;
@@ -2038,12 +2043,9 @@ function useShellGeometry() {
         for (let element: HTMLElement | null = tool; element; element = element.offsetParent as HTMLElement | null) top += element.offsetTop + element.clientTop;
         shell.style.setProperty("--os-tool-document-top", `${top}px`);
       } else {
-        const bounds = main?.getBoundingClientRect() ?? rect;
-        const style = main ? getComputedStyle(main) : null;
-        const left = parseFloat(style?.paddingLeft ?? "0") || 24;
-        const right = parseFloat(style?.paddingRight ?? "0") || 24;
-        shell.style.setProperty("--os-nav-left", `${bounds.left + left}px`);
-        shell.style.setProperty("--os-nav-width", `${bounds.width - left - right}px`);
+        shell.style.removeProperty("--os-nav-inset");
+        shell.style.setProperty("--os-nav-left", `calc(${rect.left + shell.clientLeft}px + var(--space-6))`);
+        shell.style.setProperty("--os-nav-width", `calc(${shell.clientWidth}px - 2 * var(--space-6))`);
       }
     };
     const schedule = () => {
@@ -2068,19 +2070,35 @@ function useShellGeometry() {
   return ref;
 }
 
+const localSwipeTargets = [
+  ".os-explore-carousel", ".os-swipe-session", ".os-bottom-nav",
+  "a", "button", "input", "textarea", "select", "label", "summary", "[contenteditable]",
+  "[role='slider']", "[role='dialog']", ".os-route-layer.is-outgoing",
+].join(",");
+
 export function OSFrame({
   children,
+  onboardingSurface,
+  hideApp = false,
+  usePilotArtwork = false,
 }: {
   children: ReactNode;
+  onboardingSurface?: ReactNode;
+  hideApp?: boolean;
+  usePilotArtwork?: boolean;
 }) {
   const { ready, localImprint } = useCircleState();
   const shellRef = useShellGeometry();
   const writing = useWriting();
   const pathname = usePathname();
   const router = useRouter();
+  const rootTouch = useRef<{ id: number; x: number; y: number; path: string } | null>(null);
   const imprintView = pathname === "/os/home" ? "home"
     : pathname === "/os/mirror" ? "reflect"
     : pathname === "/os/today" || pathname === "/os" ? "today" : null;
+  const imprintHome = imprintView === "home" && usePilotArtwork && !hideApp;
+  const etherView = hideApp ? undefined : rootDestinations.find(({ href }) => href === pathname)?.id ??
+    (pathname === "/os" ? "today" : undefined);
 
   function moveToRoute(
     event: ReactMouseEvent<HTMLAnchorElement>,
@@ -2104,37 +2122,78 @@ export function OSFrame({
       return;
     }
 
+    // The Imprint is shared across roots. Use the route crossfade so only
+    // the page content transitions while the artwork and navigation stay live.
+    if (usePilotArtwork) return;
+
     const transitionDocument = document as Document & {
       startViewTransition?: (
         update: () => Promise<void> | void,
       ) => { finished: Promise<void> };
     };
 
-    if (!transitionDocument.startViewTransition) {
-      return;
-    }
+    if (!transitionDocument.startViewTransition) return;
 
     event.preventDefault();
     document.documentElement.dataset.osRouteTransition = "native";
     const transition = transitionDocument.startViewTransition(() => {
       router.push(nextPathname);
     });
-    transition.finished.finally(() => {
+    const clearTransition = () => {
       delete document.documentElement.dataset.osRouteTransition;
-    });
+    };
+    void transition.finished.then(clearTransition, clearTransition);
+  }
+
+  function startRootTouch(event: ReactTouchEvent<HTMLDivElement>) {
+    rootTouch.current = null;
+    const touch = event.touches[0];
+    if (!ready || hideApp || !rootDestinations.some(({ href }) => href === pathname) ||
+      event.touches.length !== 1 || window.location.hash ||
+      touch.clientX < 20 || touch.clientX > window.innerWidth - 20 ||
+      event.currentTarget.querySelector(".os-note-open, .os-routine-open, .os-log-open, [aria-modal=true]") ||
+      !(event.target instanceof Element) || event.target.closest(localSwipeTargets)) return;
+    rootTouch.current = { id: touch.identifier, x: touch.clientX, y: touch.clientY, path: pathname };
+  }
+
+  function trackRootTouch(event: ReactTouchEvent<HTMLDivElement>) {
+    const start = rootTouch.current;
+    const touch = event.touches[0];
+    if (!start || !touch) return;
+    const distanceY = Math.abs(touch.clientY - start.y);
+    if (event.touches.length !== 1 ||
+      (distanceY >= 12 && distanceY >= Math.abs(touch.clientX - start.x))) rootTouch.current = null;
+  }
+
+  function finishRootTouch(event: ReactTouchEvent<HTMLDivElement>) {
+    const start = rootTouch.current;
+    rootTouch.current = null;
+    if (!start || start.path !== pathname || event.touches.length || window.location.hash) return;
+    const touch = Array.from(event.changedTouches).find(item => item.identifier === start.id);
+    if (!touch) return;
+    const distanceX = touch.clientX - start.x;
+    if (Math.abs(distanceX) < 48 || Math.abs(distanceX) < 1.5 * Math.abs(touch.clientY - start.y)) return;
+    const index = rootDestinations.findIndex(({ href }) => href === pathname);
+    const destination = rootDestinations[index + (distanceX < 0 ? 1 : -1)];
+    if (destination) router.push(destination.href);
   }
 
   return (
-    <div className="circle-os">
+    <div className={`circle-os${imprintHome ? " os-imprint-home" : ""}`}>
       <div className="os-future-room-background" aria-hidden="true" />
-      <div ref={shellRef} className="os-app-shell">
-        {ready && imprintView && writing?.imprint ? <ImprintBackground
+      <div ref={shellRef} className="os-app-shell"
+        onTouchStart={startRootTouch} onTouchMove={trackRootTouch}
+        onTouchEnd={finishRootTouch} onTouchCancel={() => { rootTouch.current = null; }}>
+        {etherView ? <div className="os-ether-background" data-ether-view={etherView} aria-hidden="true" /> : null}
+        {ready && imprintView && writing?.imprint && !usePilotArtwork ? <ImprintBackground
           key={writing.owner} view={imprintView} local={localImprint} {...writing.imprint} /> : null}
-        <header className="os-header">
-          <Link className="os-wordmark" href="/" aria-label="The Circle website">
-            <span className="os-brand-mark" aria-hidden="true" />
-            <span>CIRCLE OS</span>
-          </Link>
+        <header className={`os-header${!hideApp ? " os-header-glass" : ""}`}>
+          <div className="os-header-brand">
+            <Link className="os-wordmark" href="/" aria-label="The Circle website">
+              <span className="os-brand-mark" aria-hidden="true" />
+              <span>CIRCLE OS</span>
+            </Link>
+          </div>
           <AccountMenu />
         </header>
         <div
@@ -2142,7 +2201,8 @@ export function OSFrame({
           className={`os-route-stage ${ready ? "is-ready" : "is-opening"}`}
         >
           <div aria-hidden={!ready}>
-            <RouteCrossfade pathname={pathname}>{children}</RouteCrossfade>
+            {onboardingSurface}
+            {!hideApp && <RouteCrossfade pathname={pathname}>{children}</RouteCrossfade>}
           </div>
           {!ready ? (
             <div className="os-route-opening" aria-label="Opening Circle OS">
@@ -2150,7 +2210,7 @@ export function OSFrame({
             </div>
           ) : null}
         </div>
-        <BottomNavigation onNavigate={moveToRoute} />
+        {!hideApp && <BottomNavigation onNavigate={moveToRoute} />}
       </div>
     </div>
   );
@@ -2169,6 +2229,7 @@ function hourFromTime(value: string, fallback: number) {
 }
 
 export function TodayExperience({ launch = false }: { launch?: boolean }) {
+  const saveSetupHabit = useContext(SetupHabitSave);
   const { state, today, ready, dateKey, updateState, updateToday, updateChapterState, toggleRoutineHabit, changeTaskCompletion, sealProtocolForDay, trackLogImprint, saveLogChange, logConflicts, savedLogCopies, resolveLogCopy } =
     useCircleState();
   const writing = useWriting();
@@ -3102,7 +3163,9 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
    * Its run is the chapter's own, so a step answered here counts everywhere:
    * in the Quest's progress, in the setup gates, in the record.
    */
-  const pinnedCandidate = getPublishedChapter(pinnedChapterId(pinned) || "");
+  const pinnedId = pinnedChapterId(pinned);
+  const retiredDayOne = isImprintOnboardingPilot() && (pinned === "day-one" || pinnedId === "day-one");
+  const pinnedCandidate = retiredDayOne ? undefined : getPublishedChapter(pinnedId || "");
   const pinnedStepDone = Boolean(pinnedCandidate && questStepStatus(pinnedCandidate.id, state.chapters.runs, { state, publications }).done);
   const pinnedChapter = pinnedStepDone ? null : pinnedCandidate;
   // Chosen setup/review chapters use their existing seeded runs and domain
@@ -3122,7 +3185,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
     );
   }, [pinnedChapter, state.chapters.runs]);
 
-  const doorKind = pinnedChapter ? pinnedSetupDoor || "chapter" : pinnedChapterId(pinned) ? null : pinned;
+  const doorKind = pinnedChapter ? pinnedSetupDoor || "chapter" : retiredDayOne || pinnedId ? null : pinned;
 
   useEffect(() => {
     if (!launch || !ready || !onTheClient || window.location.pathname !== "/os") return;
@@ -3366,6 +3429,15 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
   }
 
   function finishHabitEdit(id: string, leavingRow = false) {
+    if (id === setupHabitId && saveSetupHabit) {
+      const habit = state.habits.definitions[id];
+      if (!habit || (!leavingRow && !habit.action.trim())) return;
+      const committed = discardEmptyHabit(updateHabitDefinition(state, id, habit.action), id).habits.definitions[id];
+      if (!committed.action.trim()) {
+        saveSetupHabit({ ...habit, status: "archived" });
+      } else saveSetupHabit({ ...committed, status: committed.status === "archived" ? "archived" : "active" });
+      return;
+    }
     updateState((current) => {
       const habit = current.habits.definitions[id];
       if (!habit) return current;
@@ -3396,7 +3468,9 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
 
   function clearHabit(id: string) {
     retainClearingRoutineRow(`habit:${id}`);
-    updateState((current) => archiveHabitDefinition(current, id));
+    const habit = state.habits.definitions[id];
+    if (id === setupHabitId && saveSetupHabit && habit) saveSetupHabit({ ...habit, status: "archived" });
+    else updateState((current) => archiveHabitDefinition(current, id));
     setEditingHabitId((current) => current === id ? null : current);
     setNewHabitId((current) => current === id ? null : current);
   }
@@ -3644,6 +3718,12 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
       routineEntryRef.current?.focus({ preventScroll: true });
       window.scrollTo(0, routineReturnScroll.current);
     });
+  }
+
+  function closeLogTool() {
+    window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    setLogToolOpen(false);
+    if (!restoreTodayPreview()) window.requestAnimationFrame(() => window.scrollTo(0, 0));
   }
 
   function toggleHabitMode(event: ReactMouseEvent<HTMLButtonElement>) {
@@ -5072,7 +5152,12 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
                                 </button>
                               ) : null}
                             </HabitCopySwap>
-                            <RoutineScheduleControl day={dateKey} schedule={habit.schedule} defaultMode="ongoing" onChange={(mode, days) => updateState(current => setRoutineSchedule(current, 'habit', habit.id, mode, days, dateKey))} />
+                            <RoutineScheduleControl day={dateKey} schedule={habit.schedule} defaultMode="ongoing" onChange={(mode, days) => {
+                              if (habit.id === setupHabitId && saveSetupHabit) {
+                                const next = setRoutineSchedule(state, 'habit', habit.id, mode, days, dateKey).habits.definitions[habit.id];
+                                if (next !== habit) saveSetupHabit({ ...next, status: "active" });
+                              } else updateState(current => setRoutineSchedule(current, 'habit', habit.id, mode, days, dateKey));
+                            }} />
                             <TemplateSource source={habit.templateAdoptionId ? state.templateAdoptions[habit.templateAdoptionId] : undefined} />
                             <CreativeButton
                               aria-label={`${completed ? "Undo" : "Mark done"}: ${action || "New Habit"}`}
@@ -5420,6 +5505,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
             ) : (
             <PageLayout
               className="os-log-page"
+              headerLeft={<RoutineHeaderButton className="os-card-label" onClick={closeLogTool}>Back</RoutineHeaderButton>}
               headerRight={
                 <RoutineHeaderButton className="os-new-habit" onClick={(event) => logBack.flip("history", undefined, event.currentTarget)}>
                   History
@@ -5638,6 +5724,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
               onClearStep={clearTask}
               onSelectDay={setLogChosenDayKey}
               onHistory={event => weekBack.flip("history", undefined, event.currentTarget)}
+              onBack={closeLogTool}
               onLog={() => saveLogAppIndex(0)}
               onAddGoal={() => addGoalToWeek(logWeekKey)}
               onAddStep={addStepToGoal}

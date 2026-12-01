@@ -2,7 +2,21 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { generateKeyPair, exportJWK, SignJWT } from "jose";
 import { verifyOfflineProof } from "../app/os/auth/offline-proof.js";
-import { createAuthController } from "../app/os/auth/auth-controller.js";
+import { createAuthController, readAuthLink } from "../app/os/auth/auth-controller.js";
+
+test("default invitation credentials are read only on the enabled Preview path", () => {
+  const params = new URLSearchParams("access_token=access&refresh_token=refresh&type=invite");
+  assert.equal(readAuthLink(params, false), null);
+  assert.deepEqual(readAuthLink(params, true), { access_token: "access", refresh_token: "refresh", type: "invite" });
+  params.set("type", "recovery");
+  assert.equal(readAuthLink(params, true), null);
+  params.set("token_hash", "one-use");
+  assert.deepEqual(readAuthLink(params, false), { token_hash: "one-use", type: "recovery" });
+  params.set("type", "invite");
+  params.delete("token_hash");
+  params.delete("refresh_token");
+  assert.equal(readAuthLink(params, true), null);
+});
 
 function fixture() {
   let owner = null;

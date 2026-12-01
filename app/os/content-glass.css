@@ -41,6 +41,10 @@
   -webkit-backdrop-filter: blur(var(--os-glass-panel-blur)) saturate(1.2);
   backdrop-filter: blur(var(--os-glass-panel-blur)) saturate(1.2);
 }
+.circle-os .os-content-glass-window {
+  position: relative;
+  background: var(--os-glass-window-background), var(--os-glass-panel-background);
+}
 .circle-os .os-chapter-session.os-content-glass { background: var(--os-glass-panel-background); }
 .circle-os .os-content-glass > .os-app-window { background: var(--os-glass-window-background); }
 .circle-os .os-content-glass .os-page-layout { background: transparent; color: inherit; border: 0; box-shadow: none; }
@@ -75,6 +79,7 @@
 }
 @media (forced-colors: active) {
   .circle-os :is(.os-content-glass, .os-chapter-session.os-content-glass) { background: Canvas; color: CanvasText; border-color: CanvasText; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .circle-os .os-content-glass-window { box-shadow: none; }
   .circle-os .os-content-glass > .os-app-window { background: transparent; }
 }
 .circle-os .os-template-result-row { display: grid; grid-template-columns: minmax(0, 1fr) 28px; gap: var(--space-3); margin-block: var(--space-4); }

@@ -1,3 +1,13 @@
+export function readAuthLink(params, acceptPreviewInvite) {
+  const type = params.get("type");
+  const token_hash = params.get("token_hash");
+  if (token_hash && (type === "invite" || type === "recovery")) return { token_hash, type };
+  if (!acceptPreviewInvite || type !== "invite") return null;
+  const access_token = params.get("access_token");
+  const refresh_token = params.get("refresh_token");
+  return access_token && refresh_token ? { access_token, refresh_token, type } : null;
+}
+
 // Framework-independent lifecycle: every asynchronous result belongs to an
 // attempt. Logout, a link, or a newer attempt makes older results harmless.
 export function createAuthController(adapter) {

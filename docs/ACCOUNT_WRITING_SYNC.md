@@ -309,9 +309,11 @@ Do not apply an already-applied migration to satisfy an outdated checklist.
 
 Setting NEXT_PUBLIC_CIRCLE_WRITING_SYNC=enabled requires a separately approved
 environment/build change. No activation is authorized by this documentation.
-Real-device cold restart/offline load/eviction, true lock contention,
-manual account deletion, protected admin/log access, backup/restore and 30-day
-deleted-backup retention remain open release work.
+Real-device cold restart/offline load/eviction, true lock contention, manual
+account deletion and protected admin/log access remain open for the invited
+test. Hosted backup/restore and verification of the 30-day deleted-backup
+limit follow the test with the Supabase upgrade. See the
+[roadmap](ROADMAP.md#release-gates) and [backup runbook](BACKUP_RESTORE_RUNBOOK.md).
 
 The protocol's live-table scrubbing does not certify deletion from backups,
 disconnected devices, logs, external services or future AI indexes.

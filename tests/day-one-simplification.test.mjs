@@ -42,7 +42,7 @@ for (const action of ["", "Walk outside"]) {
     }
     assert.deepEqual(dayOneSummary(run), ["I am not sure yet", "I am still thinking", ...(action ? [action] : [])]);
     assert.equal(appIsOpen("protocol", next.chapters.runs), true);
-    assert.equal(appIsOpen("week", next.chapters.runs), false);
+    assert.equal(appIsOpen("week", next.chapters.runs), true);
     const twice = saveDayOneProgress(next, chapter, run, day);
     assert.deepEqual(twice.habits, next.habits);
     assert.deepEqual(twice.chapters.runs, next.chapters.runs);

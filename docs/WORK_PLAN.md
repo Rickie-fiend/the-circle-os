@@ -1,6 +1,6 @@
 # Circle OS work plan
 
-Updated 2026-11-27, Asia/Bangkok. This is the working queue under
+Updated 2026-11-29, Asia/Bangkok. This is the working queue under
 [Roadmap](ROADMAP.md). A queued item is not approval to edit, provision, migrate,
 activate sync or deploy.
 
@@ -21,14 +21,13 @@ Chapter and Protocol reports remain unrecorded. Replacement
 [onboarding](ONBOARDING_SPEC.md) and [Reflect redesign](REFLECT_PAGE_POTENTIAL_IMPLEMENTATION.md)
 remain future work.
 
-## Backup work deferred — 2026-11-23
+## Hosted backup work after the friends-and-family test
 
-The developer approved a maximum loss window of 24 hours for synced edits in
-the friends-and-family beta. Defer hosted backup work and spending until after
-the planned Supabase upgrade. Resume by checking the upgraded plan's database
-backup schedule and retention, then separately review media coverage, deletion
-and revocation safeguards, and an isolated hosted restore. Safe restore and the
-30-day deleted-backup limit remain beta requirements. [Backup runbook](BACKUP_RESTORE_RUNBOOK.md).
+The Supabase upgrade and hosted backup work follow the friends-and-family
+test. The planned backup work retains the 24-hour maximum loss window for
+synced edits and the 30-day deleted-backup limit. After upgrading, verify the
+backup schedule and retention, media coverage, deletion and revocation
+safeguards, and an isolated hosted restore. [Backup runbook](BACKUP_RESTORE_RUNBOOK.md).
 
 ## Local synthetic backup and restore — 2026-11-15
 
@@ -106,15 +105,12 @@ this bounded evidence. See [results and limits](USER_JOURNEY_TESTING.md#storage-
 | 0 | Content Admin/catalog/media | Habit/Protocol authoring, Explore and local adoption are implemented. Migration 004 is applied. Synthetic hosted/browser acceptance passed with exact cleanup. Second invitation, operational and device gaps remain open. [Template evidence](USER_JOURNEY_TESTING.md#approved-hosted-template-acceptance--2026-11-14) |
 | 1 | Critical journey and current-tool acceptance | Home Imprint review is complete. The developer reported checking published Chapters and reported Protocol working. Build and device details remain open, alongside broader phone/browser coverage and ResizeObserver notices. [Current gaps](../bugs.md#current-gaps) |
 | 2 | Production writing recovery and activation readiness | Both migrations and bounded hosted checks passed, including production-store recovery and session cases at mobile Chromium widths. Real-device restart, offline load and eviction, true lock contention and operational safeguards remain open. Automatic sync stays off. [Writing evidence and gates](ACCOUNT_WRITING_SYNC.md#verification-and-activation-gates) |
-| 3 | Remaining record sync and operating recovery | Chapter and Log pilots have bounded local and hosted evidence. Hosted checks of the later Chapter changes, wider domains, device recovery and operating checks remain pending. Personal import needs its own owner mapping, backup and rollback approval. |
+| 3 | Remaining record sync and operating recovery | Chapter and Log pilots have bounded local and hosted evidence. Hosted checks of the later Chapter changes, wider domains, device recovery and operating checks remain pending. Personal import needs its own owner mapping, backup and rollback approval. The hosted backup project follows the test. |
 | 4 | Replacement onboarding and needed Home behavior | Use the planned required-answer/one-habit flow, replacing the old optional-action plan. Resolve records, existing-user transition, uncertain answers, final completion and Home mapping. Keep records/history and safe-sync prerequisites. |
-| 5 | Membership/admin | Server-enforced fixed-day grants, renewal/expiry/revocation, audit and usage reservations. Set actual amounts, reset math, spending/alert/pause controls and operations. |
-| 6 | Requested Athena | Provider/model, relevant same-owner evidence, English response/Burmese-input quality, short Reflect readings, optional question, separate replies and sourced correction controls. |
-| 7 | Beta readiness and authorized release | Real devices, installation/update, regions, privacy/deletion/recovery, support, feedback and rollback. Agree duration/devices/success criteria; release only on request. |
+| 5 | Friends-and-family readiness and authorized release | Real devices, installation/update, regions, privacy, manual deletion and account recovery, support, feedback and rollback. Agree duration/devices/success criteria; release only on request. |
 
 A newly found data-safety or blocked-launch defect interrupts dependent work.
-Membership/Athena and onboarding scheduling can be refined within
-[Roadmap's dependencies](ROADMAP.md#dependency-sequence). No broad optimization
+Follow [Roadmap's dependencies](ROADMAP.md#dependency-sequence). No broad optimization
 or cosmetic checklist must finish before all other work. Each optimization
 needs a named measured problem and verification before/after.
 
@@ -172,11 +168,11 @@ set of interface proposals. The release dependencies remain in the
 
 | Before | Review |
 | --- | --- |
-| Sync/recovery | Production adapter/device evidence; live-role/session cases; real lock contention; operation/receipt retention; stale-device and restore suppression; deletion coverage/turnaround; log retention/read auditing |
-| Onboarding | Exact validation/uncertain answers; birthday eligibility; email-link recovery; final terminal placement; existing-user entry and preservation; owner/revision/history/deletion/sync contracts; feeling correction and multi-device prompting |
+| Sync/recovery | Production adapter/device evidence; live-role/session cases; real lock contention; operation/receipt retention; stale-device suppression; deletion coverage/turnaround; log retention/read auditing |
+| Onboarding | Exact validation and uncertain answers, birthday eligibility, email-link recovery, existing-user entry and recovery, owner/revision/history/deletion/sync contracts, feeling correction and multi-device prompting. [Approved pilot and handoff](ONBOARDING_SPEC.md#approved-signed-in-imprint-pilot). |
 | Home | Replacement-onboarding inputs, unanswered-question treatment and how to carry the current signed-in Imprint forward. The review's current mapping and timing are in the [Home brief](PERSONAL_IMPRINT_HOME.md#signed-in-home-imprint--2026-11-23). |
-| Athena | Wrong/Has changed/Forget scope, undo and recurrence prevention; old-reading qualifications; source invalidation; provider facts, tone/quality and budget |
-| Membership | Allowance/counting, Myanmar reset hour, monthly-cycle/renewal math, retry/no-change accounting, price/payment operations |
+| Athena, after the test | Wrong/Has changed/Forget scope, undo and recurrence prevention; old-reading qualifications; source invalidation; provider facts, tone/quality and budget |
+| Membership, after the test | Allowance/counting, Myanmar reset hour, monthly-cycle/renewal math, retry/no-change accounting, price/payment operations |
 | Release | Public signup rollout versus limited tester release; supported phones/browsers; Myanmar/Thailand connections; duration/success criteria; lost-email proof, data-use wording, support/feedback/rollback |
 
 Do not reopen settled choices merely because implementation is unfinished.
@@ -186,7 +182,9 @@ are still open. A chosen name need not be a real name.
 
 ## Deferred work
 
-- Reflect replacement layout, direct discovery writing and Keep in Reflect:
+- After the friends-and-family test: paid membership, requested live Athena,
+  Burmese UI translation, and the Supabase upgrade and hosted backup work.
+- Reflect discovery sources, direct discovery writing and Keep in Reflect:
   [saved proposal](REFLECT_PAGE_POTENTIAL_IMPLEMENTATION.md).
 - Personal form generation from replacement-onboarding answers and Home tool
   shortcuts. [Home brief](PERSONAL_IMPRINT_HOME.md).

@@ -195,6 +195,7 @@ for (const width of [390, 360]) {
         await reload(page);
         await expect(page.getByRole("button", { name: activity, exact: true })).toBeVisible();
         await page.getByRole("link", { name: "Reflect", exact: true }).click();
+        await page.getByRole("button", { name: "Athena’s readings", exact: true }).click();
         const reading = page.getByRole("region", { name: "Athena's Reading", exact: true });
         if (mode === "empty") {
           await expect(reading.getByRole("heading", { name: "Athena is still learning.", exact: true })).toBeVisible();

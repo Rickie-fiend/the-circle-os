@@ -34,14 +34,26 @@ export function validateReliefImprintRecipe(recipe) {
     throw new Error("The rounded-loop construction settings are invalid.");
   }
   validateLoopImprintRecipe(recipe.course);
-  if (JSON.stringify(recipe.course) !== JSON.stringify(roundedCourses[recipe.course.family])) {
+  const course = roundedCourses[recipe.course.family];
+  if (!course || Object.keys(course).length !== Object.keys(recipe.course).length ||
+      Object.keys(course).some(key => JSON.stringify(recipe.course[key]) !== JSON.stringify(course[key]))) {
     throw new Error("The rounded-loop course needs its retained supported construction.");
   }
   for (const [key, [low, high]] of Object.entries(RELIEF_DEFORMATION_LIMITS)) {
     const value = recipe.deformation[key];
     if (!Number.isFinite(value) || value < low || value > high || key === "mirror" && ![-1, 1].includes(value)) throw new Error("The personal form is outside its supported deformation limits.");
   }
-  return recipe;
+  // JSONB changes object key order. Reuse the retained course and restore
+  // recipe order so a cloud round trip also reuses the generator's cache.
+  if (JSON.stringify(recipe.course) === JSON.stringify(course) &&
+      Object.keys(recipe).join() === "kind,version,method,course,relief,deformation" &&
+      Object.keys(recipe.relief).join() === "method,amplitude" &&
+      Object.keys(recipe.deformation).join() === Object.keys(RELIEF_DEFORMATION_LIMITS).join()) return recipe;
+  return {
+    kind: recipe.kind, version: recipe.version, method: recipe.method, course,
+    relief: { method: recipe.relief.method, amplitude: recipe.relief.amplitude },
+    deformation: Object.fromEntries(Object.keys(RELIEF_DEFORMATION_LIMITS).map(key => [key, recipe.deformation[key]])),
+  };
 }
 
 export async function retainReliefImprintRecipe(existing, input) {

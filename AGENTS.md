@@ -23,22 +23,26 @@ This file governs the whole repository. Circle OS is the live product at
   will change, why, which files are involved, the intended result, and how it
   will be checked. Ask for the developer's manual review and explicit approval,
   then wait before editing. This includes code, tests, documentation, and handoffs.
-- For a behavior change, explain what the developer will see and identify
-  assumptions before requesting approval. Give concrete expected outcomes for
-  normal, empty, or failure cases where relevant.
+- For a behavior change, explain what the developer will see and resolve any
+  uncertainty with the developer before requesting approval. Give concrete
+  expected outcomes for normal, empty, or failure cases where relevant.
 - Approval covers the reviewed scope. A general roadmap, bug priority, or request
   to discuss an idea is not approval to edit. Obtain approval for changes outside
   the agreed scope. Read-only investigation may prepare the concrete proposal.
   Once approved, continue through implementation, focused tests, fixes, and
   verification without repeatedly requesting approval for work within that scope.
   Ask again if the intended outcome or scope needs to change.
-- If the intended outcome, context, or acceptance criteria are unclear, ask
-  focused questions and resolve them before making dependent changes. Do not
-  invent the developer's intent to keep moving.
+- Whenever any part of the request is unclear, ask focused questions and wait
+  for answers before proceeding with the affected work.
+- Do not assume or infer what the developer wants beyond what they explicitly
+  state or describe. Ask for confirmation before acting on an interpretation.
 - Verify every code change against its intended behavior. Write or update
   meaningful tests when necessary and use runtime/browser checks when appropriate.
   Reverify after subsequent fixes or optimizations. Report the checks and results;
   an unverified change remains explicitly unverified and is not declared done.
+- After every task the developer approves, update the relevant repository
+  documents before marking the task complete. Include those updates in the scope
+  submitted for approval.
 
 ## Required preflight
 
@@ -115,9 +119,10 @@ if verification is blocked, record the gap and remind the developer.
   activation or public rollout.
 - The current delivery goal is a web MVP for friends and family. iOS/Android
   and Supabase-backed personalized Athena are the long-term direction.
-- The invited friends-and-family web beta includes accounts, safe sync and
-  requested paid Athena under `docs/ROADMAP.md`. This supersedes the earlier
-  core-first/Athena-after route. Audit existing prepared content separately.
+- The invited friends-and-family web test includes accounts, safe sync and
+  Imprint onboarding in English under `docs/ROADMAP.md`. Paid membership,
+  live Athena, Burmese UI translation and the Supabase upgrade for hosted
+  backups are planned for after this test. Audit existing prepared content separately.
 - Fix data-safety and blocked launch journeys before dependent expansion.
   Broad optimization remains deferred; each approved slice follows code, test,
   fix, verify, measured optimization when justified, then test and verify again.

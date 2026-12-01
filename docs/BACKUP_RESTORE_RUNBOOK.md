@@ -1,21 +1,20 @@
 # Backup and restore runbook
 
-Updated: 2026-11-23, Asia/Bangkok.
+Updated: 2026-11-29, Asia/Bangkok.
 
-## Deferred until the Supabase upgrade
+## Hosted backup work after the friends-and-family test
 
-The developer approved a maximum loss window of 24 hours for synced edits in
-the friends-and-family beta and deferred hosted backup work and spending until
-after the planned Supabase upgrade. Keep the hosted drill on hold. Supabase Pro
-lists daily database backups retained for seven days. After upgrading, verify
-the project's actual backup schedule and retention against the 24-hour target.
-Supabase database backups contain Storage metadata, so plan separate coverage
-for the actual media files. [Supabase backup documentation](https://supabase.com/docs/guides/platform/backups).
+The Supabase upgrade, hosted backup spending and hosted restore drill follow
+the friends-and-family test. After upgrading, verify the project's actual
+backup schedule and retention against the 24-hour maximum loss window for
+synced edits. Plan separate coverage for the actual media files.
+[Supabase backup documentation](https://supabase.com/docs/guides/platform/backups).
 
-The beta still requires a verified hosted restore, protection against reviving
-deleted writing, deleted accounts or revoked access, and expiry of backups
-containing deleted data within 30 days. The approved loss window applies to
-synced edits. Device-only records have no server backup in this scope.
+The planned hosted backup work requires a verified restore, protection against
+reviving deleted writing, deleted accounts or revoked access, and expiry of
+backups containing deleted data within 30 days. The invited test still
+requires manual deletion, account recovery and protection against stale
+device copies. Device-only records have no server backup in this scope.
 
 ## Local reconciliation follow-up
 
