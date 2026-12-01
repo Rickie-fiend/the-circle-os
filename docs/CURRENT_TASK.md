@@ -1,5 +1,12 @@
 # Current task
 
+## Required Imprint onboarding rollout - approved 2026-12-01
+
+The release candidate combines the newer local onboarding and Home code with
+the hosted packaging and save path. The Production opt-in is implemented.
+Use the [rollout checks](ONBOARDING_SPEC.md#invited-account-rollout) on the
+exact protected Preview before separate production review.
+
 ## Protected Imprint preview - approved 2026-11-29
 
 The protected Vercel preview for `c715a95` on `paing-branch` uses a

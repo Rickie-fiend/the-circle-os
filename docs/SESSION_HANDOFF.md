@@ -1,5 +1,13 @@
 # Session handoff
 
+## Required Imprint onboarding rollout - 2026-12-01
+
+The isolated Preview candidate combines the current onboarding and Home
+flow, hosted renderer packaging and direct account saves. A separate
+Production opt-in checks `main` and the live Supabase target. Production
+migration and activation follow hosted verification and separate review.
+[Rollout](ONBOARDING_SPEC.md#invited-account-rollout)
+
 ## Protected Imprint preview - 2026-11-29
 
 The verified flow is scoped to the `paing-branch` Vercel Preview and a matching

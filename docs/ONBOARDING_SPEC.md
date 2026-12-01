@@ -348,6 +348,26 @@ The local UI pilot runs in development account mode with
 account-separated test drafts. See the journey record for separate verification
 of the verified-account integration.
 
+## Invited-account rollout
+
+`CIRCLE_IMPRINT_PRODUCTION_ONBOARDING=1` enables the entry gate and artwork
+renderer in a Vercel Production build from `main` with live Supabase auth.
+An invalid opted-in build fails. Protected Preview uses `paing-branch`, its
+own opt-in and a separate Supabase project.
+
+Verify the exact protected Preview candidate from a real invite through
+Home. Check unfinished and completed Day One accounts, direct tool links,
+the installed web app update, saved records, interrupted setup, one habit
+after retry, a second device, offline Home and owner isolation. Review the
+artwork handoff on a physical phone.
+
+After Preview and the separate production review, apply
+`20261129120000_imprint_setup.sql` to live Supabase and verify authenticated
+reads, saves and owner denial. Set the Production flag before deploying
+`main`. Check an existing account and a new invite on the live domain.
+For a failed release, restore the previous Vercel deployment and keep the
+additive schema and saved setup.
+
 ## Localhost preview
 
 Open `http://127.0.0.1:3224/onboarding-preview` on the development server with

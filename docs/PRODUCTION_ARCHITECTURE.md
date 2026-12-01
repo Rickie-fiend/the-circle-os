@@ -357,10 +357,12 @@ Supabase URL. The browser sends setup operations directly to the authenticated
 RPC. A packaged Node worker uses temporary storage and streams artwork. Setup
 completion needs an exact account receipt and prepared artwork. Feeling stays
 separate from activity state. The live database has the verified-account helper
-and still needs the setup migration. The protected preview passed the core
-hosted Chromium journey on a separate Free Plan project. Physical-phone,
-invitation-link and existing Day One fixture checks and production activation
-remain open.
+and still needs the setup migration. The earlier protected Preview passed the
+core hosted Chromium journey on a separate Free Plan project. The release
+candidate adds a Production opt-in guarded by the Vercel environment, `main`
+and the live Supabase URL. The same build check enables renderer packaging.
+See the [rollout checks](ONBOARDING_SPEC.md#invited-account-rollout) before
+production activation.
 
 ### Athena access boundary
 

@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { PageLayout } from "../os/app-session";
+import type { SetupArtwork } from "../os/imprint-setup-store";
 import { duration, prepareRenderer, type ImprintAsset } from "./imprint-renderer.js";
 
-type Artwork = ImprintAsset | { bone: string; timings?: ImprintAsset["timings"] };
+type Artwork = ImprintAsset | SetupArtwork | { bone: string; timings?: ImprintAsset["timings"] };
+export type ImprintView = "home" | "today" | "reflect" | "hidden";
 
 async function assetCacheKey(parts: string[]) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(parts)));
@@ -42,14 +45,14 @@ async function loadAsset(recipe: string, owner: string, kind: "still" | "reveal"
   const copy = cache && key ? response.clone() : undefined;
   const asset = await response.json() as Artwork;
   performance.measure("onboarding-imprint-response-and-decode", { start: requested, end: performance.now(),
-    detail: { server: response.headers.get("Server-Timing"), ...asset.timings } });
+    detail: { server: response.headers.get("Server-Timing"), ...("timings" in asset ? asset.timings : undefined) } });
   performance.measure("onboarding-imprint-transfer-and-decode", { start: receivedHeaders, end: performance.now() });
   if (cache && key && copy) void cache.put(key, copy).catch(() => {});
   return asset;
 }
 
 export function ImprintCreation({ recipe, owner, visible, savedAt, complete, completedTitle = "Home", showCompletedTitle = complete, saveFailed, onDone,
-  mayReveal = true, waiting, load, finishedArt, retrySave }: {
+  mayReveal = true, waiting, load, finishedArt, retrySave, sharedView, paintHome }: {
   recipe: string;
   owner: string;
   visible: boolean;
@@ -64,6 +67,8 @@ export function ImprintCreation({ recipe, owner, visible, savedAt, complete, com
   load?: (recipe: string, kind: "still" | "reveal", signal: AbortSignal) => Promise<Artwork>;
   finishedArt?: ReactNode;
   retrySave?: () => void;
+  sharedView?: ImprintView;
+  paintHome?: (artwork: SetupArtwork) => ReactNode;
 }) {
   const [asset, setAsset] = useState<Artwork>();
   const [attempt, setAttempt] = useState(0);
@@ -73,12 +78,28 @@ export function ImprintCreation({ recipe, owner, visible, savedAt, complete, com
   const started = useRef<number | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const surface = useRef<HTMLDivElement>(null);
+  const [background, setBackground] = useState<Element | null>(null);
+  const [homeArtwork, setHomeArtwork] = useState<SetupArtwork>();
   const finish = useRef(onDone);
   const completed = useRef(complete);
   useLayoutEffect(() => {
     finish.current = onDone;
     completed.current = complete;
   }, [complete, onDone]);
+
+  useLayoutEffect(() => {
+    if (sharedView) setBackground(surface.current?.closest(".os-app-shell") ?? null);
+  }, [sharedView]);
+
+  useEffect(() => {
+    if (!complete || !paintHome || finishedArt || homeArtwork || (asset && "groups" in asset)) return;
+    const controller = new AbortController();
+    void loadAsset(recipe, owner, "still", controller.signal).then(artwork => {
+      if (!controller.signal.aborted && "groups" in artwork) setHomeArtwork(artwork);
+    }).catch(() => {});
+    return () => controller.abort();
+  }, [asset, complete, finishedArt, homeArtwork, owner, paintHome, recipe]);
 
   useEffect(() => {
     if (finishedArt || (asset && (!still || asset.bone))) return;
@@ -169,35 +190,47 @@ export function ImprintCreation({ recipe, owner, visible, savedAt, complete, com
     finish.current();
   }
 
-  if (!visible) return null;
   const stillImage = mayReveal && still ? asset?.bone : undefined;
   const showCanvas = mayReveal && !still && asset && "routes" in asset;
+  const prepared = asset && "groups" in asset ? asset : homeArtwork;
+  const painted = finishedArt ?? (complete && prepared && paintHome?.(prepared));
+  const art = (
+    <div className="onboarding-imprint-art" aria-busy={!painted && !stillImage && !showCanvas && !buildFailed}>
+      {painted || (stillImage ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={stillImage} alt="Your Imprint" onLoad={imageLoaded} />
+      ) : showCanvas ? <canvas ref={canvas} role="img" aria-label={complete ? "Your Imprint" : "Your Imprint reveal"} /> : null)}
+    </div>
+  );
+  if (!visible && !sharedView) return null;
+  const title = <h2 ref={heading} tabIndex={-1} className="onboarding-imprint-heading">
+    <span aria-hidden={showCompletedTitle} className={showCompletedTitle ? "onboarding-imprint-title-hidden" : undefined}>Creating your Imprint…</span>
+    <span aria-hidden={!showCompletedTitle} className={!showCompletedTitle ? "onboarding-imprint-title-hidden" : undefined}>{completedTitle}</span>
+  </h2>;
+  const retry = (buildFailed || saveFailed) && <button type="button" className="os-chapter-continue os-page-primary-action onboarding-action" onClick={() => {
+    if (saveFailed) (retrySave ?? onDone)();
+    else {
+      setBuildFailed(false);
+      setAttempt(attempt + 1);
+    }
+  }}>Try again</button>;
+  const status = <>
+    <span className="onboarding-imprint-status" role="alert">
+      {buildFailed ? "Couldn’t create your Imprint." : saveFailed ? "Couldn’t save your Imprint." : ""}
+    </span>
+    <span className="onboarding-imprint-status" role="status">{waiting}</span>
+  </>;
   return (
-    <div className="os-content-glass onboarding-glass onboarding-imprint-surface" data-imprint-wait-ms={waitMs}>
-      <PageLayout className="onboarding-preview-page onboarding-imprint-page" theme="dark" placement="content-flow"
-        heading={<h2 ref={heading} tabIndex={-1} className="onboarding-imprint-heading">
-          <span aria-hidden={showCompletedTitle} className={showCompletedTitle ? "onboarding-imprint-title-hidden" : undefined}>Creating your Imprint…</span>
-          <span aria-hidden={!showCompletedTitle} className={!showCompletedTitle ? "onboarding-imprint-title-hidden" : undefined}>{completedTitle}</span>
-        </h2>}
-        footer={(buildFailed || saveFailed) && <button type="button" className="os-chapter-continue os-page-primary-action onboarding-action" onClick={() => {
-          if (saveFailed) (retrySave ?? onDone)();
-          else {
-            setBuildFailed(false);
-            setAttempt(attempt + 1);
-          }
-        }}>Try again</button>}>
-        <div className="onboarding-imprint-art" aria-busy={!finishedArt && !stillImage && !showCanvas && !buildFailed}>
-          {finishedArt ?? (stillImage ? (
-            // The renderer returns a local, immutable data URL for this recipe.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={stillImage} alt="Your Imprint" onLoad={imageLoaded} />
-          ) : showCanvas ? <canvas ref={canvas} role="img" aria-label={complete ? "Your Imprint" : "Your Imprint reveal"} /> : null)}
-        </div>
-        <span className="onboarding-imprint-status" role="alert">
-          {buildFailed ? "Couldn’t create your Imprint." : saveFailed ? "Couldn’t save your Imprint." : ""}
-        </span>
-        <span className="onboarding-imprint-status" role="status">{waiting}</span>
-      </PageLayout>
+    <div ref={surface} className={sharedView ? "onboarding-imprint-surface onboarding-imprint-shared"
+      : "os-content-glass onboarding-glass onboarding-imprint-surface"} hidden={!visible} data-imprint-wait-ms={waitMs}>
+      {sharedView ? <>{title}{retry}{status}</> :
+        <PageLayout className="onboarding-preview-page onboarding-imprint-page" theme="dark" placement="content-flow"
+          heading={title} footer={retry}>{art}{status}</PageLayout>}
+      {sharedView && background && createPortal(
+        <div className="os-imprint-background os-shared-imprint" data-imprint-view={sharedView}
+          hidden={sharedView === "hidden" || (!complete && !visible)} aria-hidden={sharedView !== "home" || undefined}>{art}</div>,
+        background,
+      )}
     </div>
   );
 }

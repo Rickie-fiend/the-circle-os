@@ -1,20 +1,20 @@
 import type { NextConfig } from "next";
 import imprintVariants from "./app/os/home/imprint-art-variants.json";
-import { canBuildHostedImprintPilot } from "./app/os/imprint-onboarding-pilot";
+import { isHostedImprintBuildEnabled } from "./app/os/imprint-onboarding-build.js";
 
 const deployment = process.env.VERCEL_ENV;
 const branch = process.env.VERCEL_GIT_COMMIT_REF;
 const hostedImprintReview = (deployment === "production" && branch === "main") ||
   (deployment === "preview" && branch === "paing-branch");
-const hostedOnboardingPilot = canBuildHostedImprintPilot(process.env);
+const hostedImprintOnboarding = isHostedImprintBuildEnabled(process.env);
 
 const nextConfig: NextConfig = {
   env: {
     CIRCLE_IMPRINT_HOSTED_REVIEW: hostedImprintReview ? "enabled" : "disabled",
-    CIRCLE_IMPRINT_HOSTED_ONBOARDING: hostedOnboardingPilot ? "enabled" : "disabled",
+    CIRCLE_IMPRINT_HOSTED_ONBOARDING: hostedImprintOnboarding ? "enabled" : "disabled",
   },
   outputFileTracingIncludes: {
-    ...(hostedOnboardingPilot ? {
+    ...(hostedImprintOnboarding ? {
       "/onboarding-preview/imprint": [
         "./node_modules/next/dist/compiled/source-map/**/*",
         "./scripts/lib/{onboarding-imprint-*,imprint-*}.mjs",

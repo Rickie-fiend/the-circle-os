@@ -40,7 +40,6 @@
 }
 
 .circle-os .os-explore-panel {
-  position: relative;
   box-sizing: border-box;
   flex: 0 0 calc(100cqw - 72px);
   min-width: 0;
@@ -49,7 +48,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
-  background: var(--os-glass-window-background), var(--os-glass-panel-background);
   scroll-snap-align: center;
   scroll-snap-stop: always;
   transform: scale(var(--os-explore-neighbour-scale));
@@ -78,12 +76,4 @@
 
 @media (prefers-reduced-motion: reduce) {
   .circle-os .os-explore-panel { transition: none; }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .circle-os .os-explore-panel { background: var(--c-ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
-}
-
-@media (forced-colors: active) {
-  .circle-os .os-explore-panel { background: Canvas; color: CanvasText; border-color: CanvasText; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }

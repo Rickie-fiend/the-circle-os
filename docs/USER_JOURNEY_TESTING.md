@@ -1,5 +1,16 @@
 # Circle OS user-journey test record
 
+## Required Imprint onboarding release candidate - 2026-12-01
+
+The local Next.js Webpack build passed with production configuration and a
+synthetic key. The packaged worker, native Sharp binary, source-map dependency
+and generated CommonJS manifest were present. The selected 10 model and
+database tests and focused lint passed. Local Chromium with the disposable
+database confirmed the exact setup receipt, one habit, retry, second-browser
+return, owner isolation and cached offline Home. The local Turbopack build was
+stopped after it stalled during compilation. The hosted candidate still needs
+the full invite, old Day One, installed-app and physical-phone checks.
+
 ## Protected Vercel Imprint preview — 2026-11-29
 
 Commit `c715a95` passed on the

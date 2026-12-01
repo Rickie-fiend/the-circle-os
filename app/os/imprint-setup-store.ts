@@ -5,7 +5,7 @@ import { createContext } from "react";
 import { assertAccountScope, scopedTransaction, type AccountScope } from "./account-scope";
 import type { StrandGroups } from "./home/imprint-strand-growth";
 import type { CircleState } from "./circle-os-shell";
-import { isHostedImprintOnboardingPilot } from "./imprint-onboarding-pilot";
+import { isHostedImprintOnboarding } from "./imprint-onboarding-pilot";
 
 export const setupHabitId = "imprint-setup-habit-v1";
 export type SetupArtwork = { bone: string; coordinates: string; groups: StrandGroups; width: number; height: number };
@@ -22,6 +22,7 @@ export type SetupDraft = {
   direction?: { selected: string[]; focus: string; details: Record<string, string>; wake: string; bed: string };
   feeling?: number | null;
 };
+export const ImprintSetupDirection = createContext<SetupDraft["direction"]>(undefined);
 type Head = { revision: number; draft: SetupDraft; habit: SetupHabit | null; completed: boolean };
 type Operation =
   | { id: string; baseRevision: number; kind: "draft"; draft: SetupDraft }
@@ -80,7 +81,7 @@ export function imprintSetupRpc(client: SupabaseClient, scope: AccountScope, ope
     method: "POST", body: JSON.stringify({ owner: scope.accountId, operation }),
   };
   let path = "/os/imprint-setup";
-  if (isHostedImprintOnboardingPilot()) {
+  if (isHostedImprintOnboarding()) {
     path = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/rpc/circle_imprint_setup`;
     init.headers = { apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "" };
     init.redirect = "error";

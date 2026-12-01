@@ -20,6 +20,7 @@ type Props = {
   revision: number;
   claimPulses: () => WritingImprintPulse[];
   artwork?: SetupArtwork;
+  startingExperiences?: number;
 };
 
 const RISE_MS = 500;
@@ -85,7 +86,7 @@ async function loadSetupScene(artwork: SetupArtwork) {
   return { art, map: decodeStrandMap(bytes, art.width, art.height) };
 }
 
-export function StrandCanvas({ variants, groups, days, clock, revision, claimPulses, artwork }: Props) {
+export function StrandCanvas({ variants, groups, days, clock, revision, claimPulses, artwork, startingExperiences }: Props) {
   const element = useRef<HTMLCanvasElement>(null);
   const [scene, setScene] = useState<Scene | null>(null);
   const [colorFailed, setColorFailed] = useState(false);
@@ -130,7 +131,7 @@ export function StrandCanvas({ variants, groups, days, clock, revision, claimPul
       }
       const events = claimPulses();
       const now = Math.max(clock, Date.now());
-      const current = strandPaint(groups, days, now);
+      const current = strandPaint(groups, days, now, undefined, startingExperiences);
       const index = strandGroupIndices(groups);
       const rest = renderStrandFrame(data, map, current, index);
       const settled = new ImageData(rest, width, height);
@@ -147,7 +148,7 @@ export function StrandCanvas({ variants, groups, days, clock, revision, claimPul
       }
       const names = new Set(events.map(({ group }) => group as ImprintDay["group"]));
       const sources = new Set(events.flatMap(event => event.sources));
-      const before = renderStrandFrame(data, map, strandPaint(groups, days, now, sources), index);
+      const before = renderStrandFrame(data, map, strandPaint(groups, days, now, sources, startingExperiences), index);
       const peak = renderStrandFrame(data, map, current, index, names);
       const moved = movingPixels(before, peak, rest, width, height);
       if (!moved.indices.length) {
@@ -188,7 +189,7 @@ export function StrandCanvas({ variants, groups, days, clock, revision, claimPul
       cancelAnimationFrame(request);
       document.removeEventListener("visibilitychange", resume);
     };
-  }, [scene, days, groups, clock, revision, claimPulses, artwork]);
+  }, [scene, days, groups, clock, revision, claimPulses, artwork, startingExperiences]);
 
   return <>
     <canvas ref={element} width={390} height={585} className="imprint-loop-reference" role="img" aria-label="Activity colors on the accepted shape" />

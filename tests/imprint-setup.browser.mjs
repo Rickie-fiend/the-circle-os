@@ -39,11 +39,11 @@ function App() {
 createRoot(document.querySelector("#root")).render(<App />);
 `;
 
-const preview = process.env.CIRCLE_TEST_IMPRINT_PREVIEW === "1";
+const hosted = process.env.CIRCLE_TEST_IMPRINT_PREVIEW === "1";
 const supabaseUrl = "https://pppppppppppppppppppp.supabase.co";
 const publishableKey = "synthetic-publishable-key";
 const directPath = "/rest/v1/rpc/circle_imprint_setup";
-const setupPath = preview ? directPath : "/os/imprint-setup";
+const setupPath = hosted ? directPath : "/os/imprint-setup";
 
 test("verified setup keeps Home gated until an exact completion receipt and restores offline", { timeout: 180_000 }, async () => {
   const folder = await mkdtemp(resolve("work", "imprint-setup-"));
@@ -57,13 +57,13 @@ test("verified setup keeps Home gated until an exact completion receipt and rest
     await rpc(A, { kind: "draft", id: crypto.randomUUID(), baseRevision: 0, draft });
     await writeFile(join(folder, "entry.tsx"), source);
     await writeFile(join(folder, "index.html"), '<meta name="viewport" content="width=device-width,initial-scale=1"><div id="root"></div><script type="module" src="./entry.tsx"></script>');
-    const mode = preview ? "production" : "development";
+    const mode = hosted ? "production" : "development";
     await build({ configFile: false, publicDir: false, logLevel: "error", plugins: [react()],
       define: { "process.env.NODE_ENV": JSON.stringify(mode), "process.env": JSON.stringify({
         NODE_ENV: mode, NEXT_PUBLIC_CIRCLE_AUTH_MODE: "supabase",
         NEXT_PUBLIC_CIRCLE_IMPRINT_ONBOARDING_PILOT: "1",
-        CIRCLE_IMPRINT_HOSTED_ONBOARDING: preview ? "enabled" : "disabled",
-        NEXT_PUBLIC_SUPABASE_URL: preview ? supabaseUrl : "http://127.0.0.1:54321",
+        CIRCLE_IMPRINT_HOSTED_ONBOARDING: hosted ? "enabled" : "disabled",
+        NEXT_PUBLIC_SUPABASE_URL: hosted ? supabaseUrl : "http://127.0.0.1:54321",
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: publishableKey,
       }) },
       build: { outDir: join(folder, "dist"), rollupOptions: { input: join(folder, "index.html") } },
@@ -80,7 +80,7 @@ test("verified setup keeps Home gated until an exact completion receipt and rest
           for await (const chunk of request) contents += chunk;
           const { owner, operation } = JSON.parse(contents);
           if (request.headers.authorization !== "Bearer " + owner) return response.writeHead(401).end();
-          if (preview && request.headers.apikey !== publishableKey) return response.writeHead(401).end();
+          if (hosted && request.headers.apikey !== publishableKey) return response.writeHead(401).end();
           const result = await rpc(owner, operation);
           if (operation?.kind === "complete") {
             retried.push(operation);
@@ -106,7 +106,7 @@ test("verified setup keeps Home gated until an exact completion receipt and rest
     browser = await chromium.launch();
     async function openPage(options, context) {
       const page = await (context ?? await browser.newContext(options)).newPage();
-      if (preview) {
+      if (hosted) {
         await page.route(supabaseUrl + directPath, async route => {
           const request = route.request();
           const response = await fetch(origin + directPath, {

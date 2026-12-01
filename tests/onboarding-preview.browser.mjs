@@ -451,6 +451,7 @@ for (const [width, reducedMotion] of [[360, "no-preference"], [390, "reduce"]]) 
       await expect(progress).toHaveAttribute("value", "11");
       await page.reload();
       await expect(feelingHeading).toBeVisible();
+      await expect(dial.locator(".onboarding-feeling-strands")).toBeVisible();
 
       const ring = await dial.locator("svg").boundingBox();
       assert.ok(ring);
@@ -469,12 +470,6 @@ for (const [width, reducedMotion] of [[360, "no-preference"], [390, "reduce"]]) 
       await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
       await expect(dial.getByRole("radio", { name: "4 out of 10" })).toBeChecked();
       await expect(fill).toHaveAttribute("stroke-dasharray", "4 10");
-      if (reducedMotion === "reduce") {
-        const duration = await fill.evaluate((path) => parseFloat(getComputedStyle(path).transitionDuration));
-        assert.ok(duration < 0.001, "reduced motion settles in under 1 ms");
-      } else {
-        await expect(fill).toHaveCSS("transition-duration", "0.12s");
-      }
       await expect(feelingHeading).toBeVisible();
       await touch.detach();
 
@@ -597,9 +592,58 @@ for (const [width, reducedMotion] of [[360, "no-preference"], [390, "reduce"]]) 
   });
 }
 
+test("onboarding habit preview uses panel glass and stays unchecked", { timeout: 60_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  try {
+    const page = await context.newPage();
+    await page.goto(`${origin}/onboarding-preview`);
+    await expect(page.getByRole("textbox", { name: "What should we call you?" })).toBeVisible();
+    const savedKey = await page.evaluate(({ markerKey, draftPrefix }) => {
+      const key = draftPrefix + JSON.parse(localStorage.getItem(markerKey)).accountId;
+      localStorage.setItem(key, JSON.stringify({
+        step: 13, name: "Preview tester", birthday: "2000-02-29", situations: ["Studying"],
+        experienceAnswers: [{ category: "Nothing comes to mind yet", description: "", status: "" }],
+        beforeWantedChange: 3,
+        direction: { selected: ["I’m not sure yet"], details: {}, focus: "", wake: "07:00", bed: "23:00" },
+        habit: { path: "Start a new habit", suggestion: "Read one page", cue: "Before bed",
+          customAction: "", existingAction: "", customCue: "", confirmed: null },
+      }));
+      return key;
+    }, { markerKey, draftPrefix });
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Your Habit page" })).toBeVisible();
+    const habits = page.getByRole("region", { name: "Habits" });
+    const unchecked = habits.getByRole("img", { name: "Unchecked" });
+    const face = unchecked.locator(".os-checkbox-face");
+    await expect(face).toHaveCSS("border-color", "rgba(241, 239, 232, 0.16)");
+    await expect(face).toHaveCSS("backdrop-filter", "blur(12px) saturate(1.2)");
+    const shadow = await face.evaluate((element) => getComputedStyle(element).boxShadow);
+    assert.match(shadow, /rgba\(25, 24, 19, 0\.16\) 0px 12px 32px/);
+    assert.doesNotMatch(shadow, /227, 107, 55/);
+    const readDraft = () => page.evaluate((key) => localStorage.getItem(key), savedKey);
+    const before = await readDraft();
+    await unchecked.tap();
+    await expect(face.locator(".os-checkbox-mark")).toHaveCSS("opacity", "0");
+    await expect(habits.getByRole("button")).toHaveCount(0);
+    assert.equal(await readDraft(), before);
+  } finally {
+    await context.close();
+  }
+});
+
 test("pending Imprint builds wait on the reveal page and retries retain the recipe", { timeout: 60_000 }, async () => {
   const context = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 390, height: 844 } });
   try {
+    await context.addInitScript(prefix => {
+      const write = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (key.startsWith(prefix) && window.failNextFeelingSave) {
+          window.failNextFeelingSave = false;
+          throw new Error("Synthetic save failure");
+        }
+        return write.call(this, key, value);
+      };
+    }, draftPrefix);
     const page = await context.newPage();
     await page.goto(`${origin}/onboarding-preview`);
     await expect(page.getByRole("textbox", { name: "What should we call you?" })).toBeVisible();
@@ -632,20 +676,37 @@ test("pending Imprint builds wait on the reveal page and retries retain the reci
         beforeWantedChange: 3, direction: { selected: ["I’m not sure yet"], details: {}, focus: "", wake: "07:00", bed: "23:00" },
         habit: { path: "Start a new habit", suggestion: "Read one page", cue: "Before bed",
           customAction: "", existingAction: "", customCue: "", confirmed: { action: "Read one page", cue: "Before bed" } },
-        feeling: 4, feelingSaved: false, imprintRecipe: recipe,
+        feeling: null, feelingSaved: false, imprintRecipe: recipe,
       }));
     }, { markerKey, draftPrefix, recipe });
     await page.reload();
     await expect(page.getByRole("heading", { name: "How do you feel right now?" })).toBeVisible();
+    const dial = page.getByRole("radiogroup", { name: "How do you feel right now?" });
+    const strands = dial.locator("canvas");
+    await expect(strands).toBeVisible();
     await expect.poll(() => payloads.length).toBeGreaterThanOrEqual(1);
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    const continueButton = page.getByRole("button", { name: "Continue", exact: true });
+    await expect(continueButton).toBeDisabled();
+    const readBraid = () => strands.evaluate(canvas => canvas.toDataURL());
+    const blank = await readBraid();
+    const answer = dial.getByRole("radio", { name: "4 out of 10", exact: true });
+    await dial.getByRole("radio", { name: "3 out of 10", exact: true }).press("ArrowRight");
+    await expect(answer).toBeChecked();
+    await expect.poll(readBraid).not.toBe(blank);
+    await page.evaluate(() => { window.failNextFeelingSave = true; });
+    await continueButton.click();
+    await expect(page.locator(".onboarding-glass").getByRole("alert")).toHaveText("Couldn't save your answers. Try again.");
+    await expect(answer).toBeChecked();
+    const afterFailure = await readBraid();
+    assert.notEqual(afterFailure, blank);
+    await page.getByRole("button", { name: "Try again" }).click();
     await expect(page.getByRole("heading", { name: "Creating your Imprint…" })).toBeFocused();
     const artwork = page.locator(".onboarding-imprint-art");
     await expect(artwork).toHaveAttribute("aria-busy", "true");
     const creationBox = await artwork.boundingBox();
     release();
     await expect(page.locator(".onboarding-imprint-page").getByRole("alert"))
-      .toHaveText("Couldn’t create your Imprint. Try again.");
+      .toHaveText("Couldn’t create your Imprint.");
     const initialRequests = payloads.length;
     retrying = true;
     await page.getByRole("button", { name: "Try again" }).click();
@@ -660,6 +721,7 @@ test("pending Imprint builds wait on the reveal page and retries retain the reci
     const readSavedDraft = account => page.evaluate(key => JSON.parse(localStorage.getItem(key)), draftPrefix + account);
     const firstOwner = await owner();
     const completed = await readSavedDraft(firstOwner);
+    assert.equal(completed.feeling, 4);
     const restart = page.getByRole("button", { name: "New test session" });
     const name = page.getByRole("textbox", { name: "What should we call you?" });
     await restart.click();

@@ -1,22 +1,22 @@
 "use client";
 
 import { useId, useRef, useState, type PointerEvent } from "react";
+import { FeelingStrands } from "./feeling-strands";
 
 const start = -160;
 const sweep = 320;
 const max = 10;
 const center = 120;
-const radius = 96;
+const radius = 90;
 const values = Array.from({ length: max + 1 }, (_, value) => value);
 const arrowOffsets: Partial<Record<string, number>> = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 };
 
-function point(angle: number) {
+function point(angle: number, distance = radius) {
   const radians = angle * Math.PI / 180;
-  return [center + radius * Math.sin(radians), center - radius * Math.cos(radians)];
+  return [center + distance * Math.sin(radians), center - distance * Math.cos(radians)];
 }
 
 const arc = `M ${point(start).join(" ")} A ${radius} ${radius} 0 1 1 ${point(start + sweep).join(" ")}`;
-const [markerX, markerY] = point(start);
 
 function angleAt(event: PointerEvent<SVGPathElement>) {
   const bounds = event.currentTarget.ownerSVGElement!.getBoundingClientRect();
@@ -28,9 +28,14 @@ function positionAt(angle: number) {
   return Math.max(0, Math.min(max, (angle - start) * max / sweep));
 }
 
-export function FeelingDial({ value, onChange }: { value: number | null; onChange: (value: number) => void }) {
+export function FeelingDial({ value, onChange, active = true }: {
+  value: number | null;
+  onChange: (value: number) => void;
+  active?: boolean;
+}) {
   const id = useId();
   const [dragPosition, setDragPosition] = useState<number | null>(null);
+  const [interacted, setInteracted] = useState(false);
   const drag = useRef<{ id: number; angle: number; unwrapped: number } | null>(null);
   const position = dragPosition ?? value;
   const displayed = position === null ? "–" : Math.round(position);
@@ -38,6 +43,7 @@ export function FeelingDial({ value, onChange }: { value: number | null; onChang
   function begin(event: PointerEvent<SVGPathElement>) {
     if (event.button !== 0 || drag.current) return;
     event.stopPropagation();
+    setInteracted(true);
     const angle = angleAt(event);
     drag.current = { id: event.pointerId, angle, unwrapped: angle };
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -87,15 +93,13 @@ export function FeelingDial({ value, onChange }: { value: number | null; onChang
               onChange(next);
             }} />
         ))}
+        <FeelingStrands progress={position === null ? null : position / max}
+          cue={active && value === null && !interacted} />
         <svg viewBox="0 0 240 240" aria-hidden="true">
           <path className="onboarding-feeling-track" d={arc} />
           {position !== null && (
-            <g>
-              <path className="onboarding-feeling-fill" d={arc} pathLength={max}
-                strokeDasharray={`${position} ${max}`} />
-              <circle className="onboarding-feeling-marker" cx={markerX} cy={markerY} r="8"
-                style={{ transform: `rotate(${position * sweep / max}deg)` }} />
-            </g>
+            <path className="onboarding-feeling-fill" d={arc} pathLength={max}
+              strokeDasharray={`${position} ${max}`} />
           )}
           <path className="onboarding-feeling-hit" d={arc} onPointerDown={begin} onPointerMove={move}
             onPointerUp={release} onPointerCancel={cancel} onLostPointerCapture={cancel} />

@@ -12,10 +12,11 @@ const WritingImprintReview = dynamic(() => import("./imprint-writing-review"));
 const plain = variants[1].bone;
 type ImprintActivity = NonNullable<WritingContextValue["imprint"]>;
 
-export function ImprintBackground({ view, days, pulseRevision, takePulses, local, artwork, inline = false }: ImprintActivity & {
+export function ImprintBackground({ view, days, pulseRevision, takePulses, local, artwork, startingExperiences, inline = false }: ImprintActivity & {
   view: "home" | "today" | "reflect";
   local: { days: ImprintDay[]; takePulses: ImprintActivity["takePulses"] };
   artwork?: SetupArtwork;
+  startingExperiences?: number;
   inline?: boolean;
 }) {
   const { days: localDays, takePulses: takeLocalPulses } = local;
@@ -31,7 +32,8 @@ export function ImprintBackground({ view, days, pulseRevision, takePulses, local
       {plainFailed ? null :
         // eslint-disable-next-line @next/next/no-img-element
         <img src={artwork?.bone ?? `/${plain.path}?v=${plain.hash}`} width={390} height={585} alt="" onError={() => setPlainFailed(true)} />}
-      <WritingImprintReview days={allDays} revision={pulseRevision} claimPulses={claimPulses} artwork={artwork} />
+      <WritingImprintReview days={allDays} revision={pulseRevision} claimPulses={claimPulses}
+        artwork={artwork} startingExperiences={startingExperiences} />
     </>;
   if (inline) return <div className="imprint-home-art">{layers}</div>;
   return <div className="os-imprint-background" data-imprint-view={view} aria-hidden={view !== "home" || undefined}>

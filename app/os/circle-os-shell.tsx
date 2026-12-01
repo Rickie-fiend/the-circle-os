@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BottomNavigation } from "./bottom-navigation";
+import { BottomNavigation, rootDestinations } from "./bottom-navigation";
 import { ImprintBackground } from "./home/imprint-background";
 import { TodayPreviews, type TodayTool } from "./today/today-previews";
 import { RoutineHeaderButton, RoutineSwipeCue } from "./routine-controls";
@@ -23,6 +23,7 @@ import {
   useSyncExternalStore,
   type FormEvent,
   type MouseEvent as ReactMouseEvent,
+  type TouchEvent as ReactTouchEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
@@ -227,7 +228,6 @@ import { applyHabitBuildingCompletion } from "./habit-building-model.js";
 import { selectDayOneChapter, saveDayOneProgress } from "./day-one-model.js";
 import { isImprintOnboardingPilot } from "./imprint-onboarding-pilot";
 import { setupHabitId, SetupHabitSave } from "./imprint-setup-store";
-import type { SetupArtwork } from "./imprint-setup-store";
 import {
   ProtocolKeptPage,
   ProtocolPage,
@@ -2028,6 +2028,8 @@ function useShellGeometry() {
     let frame = 0;
     const measure = () => {
       const rect = shell.getBoundingClientRect();
+      shell.style.setProperty("--os-shell-document-top", `${rect.top + window.scrollY}px`);
+      shell.style.setProperty("--os-shell-width", `${shell.clientWidth}px`);
       // Keep the fixed navigation on the same visible edges as the active frame.
       const box = shell.querySelector<HTMLElement>(".os-routine-open .os-habit-session, .os-note-open .os-checkin-session, .os-log-open .os-log-session");
       if (box) {
@@ -2066,27 +2068,35 @@ function useShellGeometry() {
   return ref;
 }
 
+const localSwipeTargets = [
+  ".os-explore-carousel", ".os-swipe-session", ".os-bottom-nav",
+  "a", "button", "input", "textarea", "select", "label", "summary", "[contenteditable]",
+  "[role='slider']", "[role='dialog']", ".os-route-layer.is-outgoing",
+].join(",");
+
 export function OSFrame({
   children,
   onboardingSurface,
   hideApp = false,
   usePilotArtwork = false,
-  setupArtwork,
 }: {
   children: ReactNode;
   onboardingSurface?: ReactNode;
   hideApp?: boolean;
   usePilotArtwork?: boolean;
-  setupArtwork?: SetupArtwork;
 }) {
   const { ready, localImprint } = useCircleState();
   const shellRef = useShellGeometry();
   const writing = useWriting();
   const pathname = usePathname();
   const router = useRouter();
+  const rootTouch = useRef<{ id: number; x: number; y: number; path: string } | null>(null);
   const imprintView = pathname === "/os/home" ? "home"
     : pathname === "/os/mirror" ? "reflect"
     : pathname === "/os/today" || pathname === "/os" ? "today" : null;
+  const imprintHome = imprintView === "home" && usePilotArtwork && !hideApp;
+  const etherView = hideApp ? undefined : rootDestinations.find(({ href }) => href === pathname)?.id ??
+    (pathname === "/os" ? "today" : undefined);
 
   function moveToRoute(
     event: ReactMouseEvent<HTMLAnchorElement>,
@@ -2116,26 +2126,61 @@ export function OSFrame({
       ) => { finished: Promise<void> };
     };
 
-    if (!transitionDocument.startViewTransition) {
-      return;
-    }
+    if (!transitionDocument.startViewTransition) return;
 
     event.preventDefault();
     document.documentElement.dataset.osRouteTransition = "native";
     const transition = transitionDocument.startViewTransition(() => {
       router.push(nextPathname);
     });
-    transition.finished.finally(() => {
+    const clearTransition = () => {
       delete document.documentElement.dataset.osRouteTransition;
-    });
+    };
+    void transition.finished.then(clearTransition, clearTransition);
+  }
+
+  function startRootTouch(event: ReactTouchEvent<HTMLDivElement>) {
+    rootTouch.current = null;
+    const touch = event.touches[0];
+    if (!ready || hideApp || !rootDestinations.some(({ href }) => href === pathname) ||
+      event.touches.length !== 1 || window.location.hash ||
+      touch.clientX < 20 || touch.clientX > window.innerWidth - 20 ||
+      event.currentTarget.querySelector(".os-note-open, .os-routine-open, .os-log-open, [aria-modal=true]") ||
+      !(event.target instanceof Element) || event.target.closest(localSwipeTargets)) return;
+    rootTouch.current = { id: touch.identifier, x: touch.clientX, y: touch.clientY, path: pathname };
+  }
+
+  function trackRootTouch(event: ReactTouchEvent<HTMLDivElement>) {
+    const start = rootTouch.current;
+    const touch = event.touches[0];
+    if (!start || !touch) return;
+    const distanceY = Math.abs(touch.clientY - start.y);
+    if (event.touches.length !== 1 ||
+      (distanceY >= 12 && distanceY >= Math.abs(touch.clientX - start.x))) rootTouch.current = null;
+  }
+
+  function finishRootTouch(event: ReactTouchEvent<HTMLDivElement>) {
+    const start = rootTouch.current;
+    rootTouch.current = null;
+    if (!start || start.path !== pathname || event.touches.length || window.location.hash) return;
+    const touch = Array.from(event.changedTouches).find(item => item.identifier === start.id);
+    if (!touch) return;
+    const distanceX = touch.clientX - start.x;
+    if (Math.abs(distanceX) < 48 || Math.abs(distanceX) < 1.5 * Math.abs(touch.clientY - start.y)) return;
+    const index = rootDestinations.findIndex(({ href }) => href === pathname);
+    const destination = rootDestinations[index + (distanceX < 0 ? 1 : -1)];
+    if (destination) router.push(destination.href);
   }
 
   return (
-    <div className="circle-os">
+    <div className={`circle-os${imprintHome ? " os-imprint-home" : ""}`}>
       <div className="os-future-room-background" aria-hidden="true" />
-      <div ref={shellRef} className="os-app-shell">
+      <div ref={shellRef} className="os-app-shell"
+        onTouchStart={startRootTouch} onTouchMove={trackRootTouch}
+        onTouchEnd={finishRootTouch} onTouchCancel={() => { rootTouch.current = null; }}>
+        {etherView ? <div className="os-ether-background" data-ether-view={etherView} aria-hidden="true" /> : null}
         {ready && imprintView && writing?.imprint && !usePilotArtwork ? <ImprintBackground
-          key={writing.owner} view={imprintView} local={localImprint} {...writing.imprint} artwork={setupArtwork} /> : null}
+          key={writing.owner} view={imprintView} local={localImprint} {...writing.imprint} /> : null}
         <header className="os-header">
           <Link className="os-wordmark" href="/" aria-label="The Circle website">
             <span className="os-brand-mark" aria-hidden="true" />
@@ -3665,6 +3710,12 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
       routineEntryRef.current?.focus({ preventScroll: true });
       window.scrollTo(0, routineReturnScroll.current);
     });
+  }
+
+  function closeLogTool() {
+    window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    setLogToolOpen(false);
+    if (!restoreTodayPreview()) window.requestAnimationFrame(() => window.scrollTo(0, 0));
   }
 
   function toggleHabitMode(event: ReactMouseEvent<HTMLButtonElement>) {
@@ -5446,6 +5497,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
             ) : (
             <PageLayout
               className="os-log-page"
+              headerLeft={<RoutineHeaderButton className="os-card-label" onClick={closeLogTool}>Back</RoutineHeaderButton>}
               headerRight={
                 <RoutineHeaderButton className="os-new-habit" onClick={(event) => logBack.flip("history", undefined, event.currentTarget)}>
                   History
@@ -5664,6 +5716,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
               onClearStep={clearTask}
               onSelectDay={setLogChosenDayKey}
               onHistory={event => weekBack.flip("history", undefined, event.currentTarget)}
+              onBack={closeLogTool}
               onLog={() => saveLogAppIndex(0)}
               onAddGoal={() => addGoalToWeek(logWeekKey)}
               onAddStep={addStepToGoal}

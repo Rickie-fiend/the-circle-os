@@ -161,7 +161,7 @@
   --os-glass-control-blur: 8px;
   --os-completion-rim-background: radial-gradient(circle at 32% 10%, rgb(241 239 232 / 0.28), rgb(64 62 53 / 0.06) 60%);
   --os-completion-rim-border: rgb(241 239 232 / 0.9);
-  --os-completion-rim-shadow: inset 0 1px 1px rgb(241 239 232 / 0.9), inset 0 -1px 2px rgb(25 24 19 / 0.45), 0 2px 4px rgb(25 24 19 / 0.18), 0 3px 9px rgb(227 107 55 / 0.1);
+  --os-completion-rim-shadow: inset 0 1px 1px rgb(241 239 232 / 0.9), inset 0 -1px 2px rgb(25 24 19 / 0.45), 0 2px 4px rgb(25 24 19 / 0.18);
   --os-glass-panel-background: rgb(64 62 53 / 0.03);
   --os-glass-panel-border: rgb(241 239 232 / 0.16);
   --os-glass-panel-neutral-shadow: inset 1px 1px 1px rgb(241 239 232 / 0.2), inset -1px -1px 1px rgb(241 239 232 / 0.09), 0 12px 32px rgb(25 24 19 / 0.16);
@@ -169,8 +169,8 @@
   --os-glass-window-background: linear-gradient(125deg, rgb(241 239 232 / 0.03), rgb(64 62 53 / 0.05) 32%, rgb(25 24 19 / 0.08) 70%, rgb(64 62 53 / 0.06));
   --os-glass-action-background: linear-gradient(160deg, rgb(241 239 232 / 0.28), rgb(64 62 53 / 0.08) 48%, rgb(241 239 232 / 0.1));
   --os-glass-action-border: rgb(241 239 232 / 0.72);
-  --os-glass-action-shadow: inset 0 1px 1px rgb(241 239 232 / 0.85), inset 0 -1px 2px rgb(25 24 19 / 0.4), 0 3px 8px rgb(25 24 19 / 0.18), 0 3px 9px rgb(227 107 55 / 0.1);
-  --os-glass-action-pressed-shadow: inset 0 1px 2px rgb(25 24 19 / 0.3), inset 0 1px 1px rgb(241 239 232 / 0.15), 0 1px 3px rgb(227 107 55 / 0.06);
+  --os-glass-action-shadow: inset 0 1px 1px rgb(241 239 232 / 0.85), inset 0 -1px 2px rgb(25 24 19 / 0.4), 0 3px 8px rgb(25 24 19 / 0.18);
+  --os-glass-action-pressed-shadow: inset 0 1px 2px rgb(25 24 19 / 0.3), inset 0 1px 1px rgb(241 239 232 / 0.15);
   --text-2xs: var(--os-type-meta);
   --text-xs: var(--os-type-meta);
   --text-sm: var(--os-type-meta);
@@ -293,7 +293,6 @@
   --os-key-unlit: inset 0 0 0 rgb(255 248 241 / 0);
   /* The leg. Never blurred: a blur under a control reads as floating, and
    * these are seated in the App Box. */
-  --os-key-leg-orange: var(--c-orange-900);
   --os-key-leg-ink: rgb(25 24 19 / 0.34);
   /* Pressed and held-down states. The face is in the surface now, so the light
    * comes from inside the hole rather than off the top edge. */
@@ -341,6 +340,48 @@
   z-index: 1;
 }
 
+.os-ether-background {
+  --os-ether-position: 0%;
+  --os-ether-inset: 0px;
+  background-color: var(--c-ink);
+  background-image:
+    radial-gradient(ellipse 15% 42% at 11% 68%, rgb(25 24 19 / 0.2), transparent),
+    radial-gradient(ellipse 15% 45% at 62.5% 55%, rgb(25 24 19 / 0.2), transparent),
+    url('/os-ether.webp');
+  background-position: var(--os-ether-position) center;
+  background-repeat: no-repeat;
+  background-size: max(400%, calc((100dvh - 2 * var(--os-ether-inset)) * 1.841)) auto;
+  height: calc(100dvh - 2 * var(--os-ether-inset));
+  left: 50%;
+  pointer-events: none;
+  position: fixed;
+  top: var(--os-ether-inset);
+  transform: translateX(-50%);
+  transition: background-position 360ms ease;
+  width: var(--os-shell-width, min(100%, 480px));
+  z-index: -2;
+}
+
+.os-ether-background[data-ether-view="home"] { --os-ether-position: 33.3333%; }
+.os-ether-background[data-ether-view="reflect"] { --os-ether-position: 66.6667%; }
+.os-ether-background[data-ether-view="explore"] { --os-ether-position: 100%; }
+
+@media (min-width: 900px) {
+  .os-ether-background {
+    --os-ether-inset: var(--space-6);
+    border-radius: var(--r-box);
+    max-width: calc(100% - 2 * var(--os-ether-inset));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .os-ether-background { transition: none; }
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .os-ether-background { display: none; }
+}
+
 .circle-os .os-header {
   align-items: center;
   background: transparent;
@@ -350,6 +391,7 @@
   justify-content: space-between;
   padding: 0 var(--space-4);
   position: relative;
+  touch-action: pan-y pinch-zoom;
 }
 
 .circle-os .os-wordmark {
@@ -435,6 +477,16 @@
   view-transition-name: circle-os-route;
 }
 
+html:has(.os-imprint-home) { overscroll-behavior-y: none; }
+.circle-os.os-imprint-home { min-height: 0; }
+.circle-os.os-imprint-home > .os-app-shell {
+  min-height: calc(100dvh - var(--os-shell-document-top, 0px) - var(--os-home-outer-gutter, 0px));
+}
+.circle-os.os-imprint-home .os-route-stage { min-height: 0; }
+@media (min-width: 900px) {
+  .circle-os.os-imprint-home { --os-home-outer-gutter: var(--space-6); }
+}
+
 .circle-os .os-route-content {
   opacity: 1;
   position: relative;
@@ -518,6 +570,44 @@
 .circle-os .os-today.os-today-overview {
   display: block;
   padding: var(--space-3) 0 var(--space-6);
+}
+.circle-os .os-mirror.os-reflect-overview { display: block; padding: var(--space-3) var(--space-6) var(--space-22); }
+.circle-os .os-reflect-panels { display: grid; gap: var(--os-app-box-gap); }
+.circle-os .os-reflect-panel { min-width: 0; }
+.circle-os:has(.os-route-layer.is-current .os-reflect-panel) .os-route-stage { view-transition-name: none; }
+.circle-os:has(.os-route-layer.is-current .os-reflect-panel) .os-route-stage.is-ready > div > .os-route-content {
+  /* Release the arrival opacity layer so glass can sample the live Imprint. */
+  animation-fill-mode: none;
+}
+.circle-os .os-reflect-personal { padding: var(--space-6); }
+.circle-os .os-reflect-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.circle-os .os-reflect-reading .os-reflect-row { padding: var(--space-6); border-radius: inherit; }
+.circle-os .os-reflect-row + .os-reflect-row { margin-top: var(--space-4); border-top: 1px solid var(--c-orange); padding-top: var(--space-3); }
+.circle-os .os-reflect-row-copy { display: grid; gap: var(--space-1); min-width: 0; overflow-wrap: anywhere; }
+.circle-os .os-reflect-row-copy strong { font: var(--os-weight-bold) var(--os-type-body)/1.3 var(--font-sans), sans-serif; }
+.circle-os .os-reflect-reading strong { margin-bottom: var(--space-5); font-size: var(--os-type-heading); line-height: 1.2; letter-spacing: -0.015em; }
+.circle-os .os-reflect-excerpt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font: var(--os-weight-normal) var(--os-type-body)/1.5 var(--font-sans), sans-serif; }
+.circle-os .os-reflect-row-copy time { font-size: var(--os-type-secondary); line-height: 1.4; }
+.circle-os .os-reflect-cue { color: var(--c-orange); font-size: var(--os-type-body); line-height: 1; }
+.circle-os .os-reflect-row:focus-visible { outline: 2px solid var(--c-orange); outline-offset: 3px; }
+.circle-os .os-reflect-reading .os-reflect-row:focus-visible { outline-offset: -6px; }
+.circle-os .os-reflect-back, .circle-os .os-reflect-empty { grid-column: 1 / -1; }
+.circle-os .os-reflect-back button { background: transparent; border: 0; cursor: pointer; }
+@media (forced-colors: active) {
+  .circle-os .os-reflect-row + .os-reflect-row { border-color: CanvasText; }
 }
 .circle-os .os-today-overview > .os-checkin { padding: var(--space-2) var(--space-6) 0; }
 .circle-os .os-today-overview .os-context-row { margin-inline: 0; padding: 0; }
@@ -1345,7 +1435,7 @@
   .os-row-tick-habit.os-creative-button {
   box-shadow:
     var(--os-key-light),
-    0 var(--os-key-lift-lg) 0 var(--os-key-leg-orange);
+    0 var(--os-key-lift-lg) 0 var(--os-key-leg-ink);
   transform: translateY(calc(-1 * var(--os-key-lift-lg)));
 }
 
@@ -1353,7 +1443,7 @@
   .os-row-tick-task.os-creative-button {
   box-shadow:
     var(--os-key-light),
-    0 var(--os-key-lift-md) 0 var(--os-key-leg-orange);
+    0 var(--os-key-lift-md) 0 var(--os-key-leg-ink);
   transform: translateY(calc(-1 * var(--os-key-lift-md)));
 }
 
@@ -2522,15 +2612,14 @@
   cursor: pointer;
 }
 
-/* A Bone face on an orange App Box stands on the deep orange every other
- * control there stands on; on a dark one it stands on the App Box itself.
+/* A Bone face on an orange App Box stands on an Ink leg.
+ * On a dark one it stands on the App Box itself.
  * Neither is lit, because nothing on the Page is lighter than the face.
  *
  * The unlit value is a transparent shadow rather than `none`: `none` is only
  * legal as a whole box-shadow, so substituting it into the list voided the leg
  * as well and left a face floating three pixels above nothing. */
 .circle-os .theme-orange :is(.os-page-primary-action, .os-chapter-continue) {
-  --os-key-leg: var(--os-key-leg-orange);
   --os-key-top: var(--os-key-unlit);
 }
 
@@ -2538,12 +2627,6 @@
 .circle-os .os-log-add-current {
   --os-key-leg: var(--c-ink-deep);
   --os-key-top: var(--os-key-unlit);
-}
-
-/* Protocol's Begin is an Ink face on the orange App Box, so it keeps the light
- * and stands on the same deep orange as the terms above it. */
-.circle-os .os-protocol-begin {
-  --os-key-leg: var(--os-key-leg-orange);
 }
 
 /* A latch is never drawn up again once it has been pressed.
@@ -3766,7 +3849,7 @@
 .circle-os .os-dreamline-step-row.is-active .os-dreamline-step-mark {
   background: var(--c-warm-50);
   border-color: var(--c-warm-50);
-  box-shadow: 0 3px 0 var(--c-orange-900);
+  box-shadow: 0 3px 0 var(--os-key-leg-ink);
   color: var(--c-ink);
   transform: translateY(-3px);
 }
@@ -5005,7 +5088,7 @@
   /* The leg is what makes a key a key. Without it the colours are a flat
      rectangle. Sai: "Review now button should be in the footer and lifted 3d
      button." */
-  --os-key-leg: var(--os-key-leg-orange);
+  --os-key-leg: var(--os-key-leg-ink);
 }
 
 .circle-os .os-week-review-open.os-creative-button {
@@ -5461,8 +5544,6 @@
 
 .circle-os .os-chapter-history-back { background: transparent; border: 0; padding: 0; min-height: 44px; cursor: pointer; display: inline-flex; gap: var(--space-1); align-items: flex-start; position: absolute; top: 0; left: 0; }
 .circle-os .os-chapter-history-page { overflow-wrap: anywhere; }
-.circle-os .os-chapter-history-list { display: grid; width: 100%; }
-.circle-os .os-chapter-history-list > button { background: transparent; border: 0; border-bottom: 1px solid rgb(241 239 232 / 0.14); color: inherit; cursor: pointer; display: grid; font: inherit; gap: var(--space-3); padding: var(--space-3) 0; min-height: 44px; text-align: left; width: 100%; }
 .circle-os .os-chapter-history-detail { display: grid; gap: var(--space-6); width: 100%; }
 .circle-os .os-chapter-history-detail h3 { font: inherit; font-weight: var(--os-weight-bold); margin: 0 0 var(--space-3); }
 .circle-os .os-chapter-history-detail p { margin: 0; white-space: pre-wrap; }
@@ -5858,70 +5939,6 @@
   list-style: none;
   margin: var(--space-1) 0 0;
   padding: 0;
-}
-
-.circle-os .vision-suggestion-session {
-  margin-top: var(--os-app-box-gap);
-  padding: 0 !important;
-}
-
-.circle-os .vision-suggestion-app {
-  background: var(--c-neutral-950);
-  border: 1px solid rgb(241 239 232 / 0.08);
-  border-radius: var(--r-box);
-  color: var(--c-bone);
-  min-height: var(--os-app-box-min-height);
-  padding:
-    var(--os-app-box-padding-top)
-    var(--os-app-box-padding-x)
-    var(--os-app-box-padding-bottom);
-}
-
-.circle-os .vision-suggestion-app h2 {
-  font-size: var(--text-2xl);
-  font-weight: var(--os-weight-bold);
-  letter-spacing: -0.035em;
-  line-height: 1.05;
-  margin: var(--os-label-gap) 0 var(--space-6);
-}
-
-.circle-os .vision-suggestion-app form {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.circle-os .vision-suggestion-app textarea {
-  background: var(--c-ink);
-  border: 1px solid rgb(241 239 232 / 0.1);
-  border-radius: var(--r-lg);
-  color: var(--c-bone);
-  font: inherit;
-  font-size: var(--text-base);
-  line-height: 1.5;
-  min-height: 112px;
-  outline: 0;
-  padding: var(--space-4);
-  resize: vertical;
-}
-
-.circle-os .vision-suggestion-app textarea:focus {
-  border-color: var(--c-orange);
-}
-
-.circle-os .vision-suggestion-app button {
-  background: var(--c-orange);
-  border: 0;
-  border-radius: var(--r-lg);
-  color: var(--c-warm-50);
-  font-size: var(--text-sm);
-  font-weight: var(--os-weight-bold);
-  min-height: 48px;
-}
-
-.circle-os .vision-suggestion-saved {
-  color: rgb(241 239 232 / 0.58);
-  font-size: var(--text-xs);
-  margin: var(--space-3) 0 0;
 }
 
 .circle-os .os-connect {
@@ -6472,8 +6489,7 @@ body:has(.os-splash) .os-header .os-account-control { visibility: hidden; }
   .circle-os .vision-analysis,
   .circle-os .mirror-week-intro,
   .circle-os .between-intro,
-  .circle-os .vision-between-session,
-  .circle-os .vision-suggestion-session {
+  .circle-os .vision-between-session {
     grid-column: 1 / -1;
   }
 
@@ -8091,7 +8107,7 @@ body:has(.os-splash) .os-header .os-account-control { visibility: hidden; }
 }
 
 .circle-os .os-habit .os-survey-choices .os-creative-button {
-  --os-key-leg: var(--os-key-leg-orange);
+  --os-key-leg: var(--os-key-leg-ink);
   --os-key-top: var(--os-key-light-soft);
 }
 
@@ -9198,7 +9214,7 @@ body:has(.os-splash) .os-header .os-account-control { visibility: hidden; }
 }
 
 /* The current phase is a key, drawn like a Protocol term: the same Ink stroke,
- * the same lit top edge, standing on the same deep orange. Sai: "the current
+ * the same lit top edge and Ink leg. Sai: "the current
  * phase, might be good to have a black border. or start a phase button like
  * design." It presses like one too, so opening a phase feels like keeping one. */
 .circle-os .os-protocol-current {
@@ -9208,7 +9224,7 @@ body:has(.os-splash) .os-header .os-account-control { visibility: hidden; }
   border-radius: var(--r-md);
   box-shadow:
     var(--os-key-light),
-    0 var(--os-key-lift-md) 0 var(--os-key-leg-orange);
+    0 var(--os-key-lift-md) 0 var(--os-key-leg-ink);
   color: var(--c-warm-50);
   cursor: pointer;
   display: flex;
@@ -9412,7 +9428,7 @@ body:has(.os-splash) .os-header .os-account-control { visibility: hidden; }
   .os-protocol-block.os-creative-button {
   box-shadow:
     var(--os-key-light),
-    0 var(--os-key-lift-md) 0 var(--os-key-leg-orange);
+    0 var(--os-key-lift-md) 0 var(--os-key-leg-ink);
 }
 
 .circle-os .os-creative-button-shell.style-soft-clay
@@ -9988,7 +10004,7 @@ body:has(.os-splash) .os-header .os-account-control { visibility: hidden; }
   background: linear-gradient(160deg, rgb(241 239 232 / 0.22), rgb(64 62 53 / 0.3) 52%, rgb(241 239 232 / 0.12));
   border: 1px solid rgb(241 239 232 / 0.38);
   border-radius: 24px;
-  box-shadow: inset 0 1px 1px rgb(241 239 232 / 0.45), inset 0 -1px 3px rgb(241 239 232 / 0.1), 0 3px 9px rgb(227 107 55 / 0.1);
+  box-shadow: inset 0 1px 1px rgb(241 239 232 / 0.45), inset 0 -1px 3px rgb(241 239 232 / 0.1);
   color: var(--c-bone);
   cursor: pointer;
   font: inherit;
@@ -10528,7 +10544,7 @@ body:has(.os-splash) .os-header .os-account-control { visibility: hidden; }
 .circle-os :is(.os-routine-open, .os-week-overview) .os-creative-button-shell.role-habit .os-row-tick.os-creative-button:active::before,
 .circle-os :is(.os-routine-open, .os-week-overview) .os-creative-button-shell.role-habit.phase-pressed .os-row-tick.os-creative-button::before {
   transform: scale(0.86);
-  box-shadow: inset 0 1px 2px rgb(25 24 19 / 0.35), 0 1px 3px rgb(227 107 55 / 0.06);
+  box-shadow: inset 0 1px 2px rgb(25 24 19 / 0.35);
   transition-duration: 150ms;
 }
 /* Animate the face, keeping the completion control's 44px hit area fixed. */
@@ -10987,10 +11003,17 @@ body:has(.os-splash) .os-header .os-account-control { visibility: hidden; }
   width: 28px; height: 28px; min-width: 28px; min-height: 28px;
   border: 1px solid var(--c-orange); border-radius: 50%;
   background: radial-gradient(circle at 32% 10%, rgb(241 239 232 / .24), rgb(64 62 53 / .1) 60%), var(--c-ink);
-  box-shadow: inset 0 1px 1px rgb(241 239 232 / .42), inset 0 -1px 2px rgb(25 24 19 / .6), 0 2px 5px rgb(25 24 19 / .3), 0 3px 9px rgb(227 107 55 / .12);
+  box-shadow: inset 0 1px 1px rgb(241 239 232 / .42), inset 0 -1px 2px rgb(25 24 19 / .6), 0 2px 5px rgb(25 24 19 / .3);
   -webkit-backdrop-filter: blur(8px) saturate(1.2); backdrop-filter: blur(8px) saturate(1.2);
   pointer-events: none;
   transition: transform 400ms var(--ease-out);
+}
+.circle-os :where(.os-routine-open, .os-week-overview, .os-protocol) .os-checkbox-face.os-checkbox-face.os-checkbox-face {
+  border-color: var(--os-glass-panel-border);
+  background: var(--os-glass-window-background), var(--os-glass-panel-background);
+  box-shadow: var(--os-glass-panel-neutral-shadow);
+  -webkit-backdrop-filter: blur(var(--os-glass-panel-blur)) saturate(1.2);
+  backdrop-filter: blur(var(--os-glass-panel-blur)) saturate(1.2);
 }
 .circle-os .os-row-tick:active > .os-checkbox-face,
 .circle-os .phase-pressed .os-row-tick > .os-checkbox-face { transform: scale(.86); transition-duration: 150ms; }

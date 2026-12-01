@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { accountStorageKey, getAccountScope, getServerAccountScope, subscribeAccountScope, type AccountScope } from "../os/account-scope";
 import { PageLayout, SwipeSession } from "../os/app-session";
 import { isDevelopmentTestAccount } from "../os/auth/development-test-session";
@@ -10,11 +10,11 @@ import { RoutineBody, RoutineItemCopy } from "../os/routine-presentation";
 import { TimePicker } from "../os/time-picker";
 import { BirthdayPicker, birthdayParts, getBirthdayDate } from "./birthday-picker";
 import { FeelingDial } from "./feeling-dial";
-import { ImprintCreation } from "./imprint-creation";
+import { ImprintCreation, type ImprintView } from "./imprint-creation";
 import { createReliefImprintRecipe, validateReliefImprintRecipe, type ReliefImprintRecipe } from "../os/home/imprint-relief-recipe.js";
 import type { OnboardingImprintInput } from "../os/home/imprint-personal-recipe.js";
 import { writingAttribution } from "../os/writing-model.js";
-import type { SetupDraft } from "../os/imprint-setup-store";
+import type { SetupArtwork, SetupDraft } from "../os/imprint-setup-store";
 
 const questions = ["What should we call you?", "When were you born?", "What do you do these days?"];
 const situations = [
@@ -233,23 +233,29 @@ export function OnboardingPreview() {
   return <PreviewSession key={scope.epoch} scope={scope} />;
 }
 
-export function hasFinishedImprintPilot(scope: AccountScope) {
+export function readFinishedImprintPilotDraft(scope: AccountScope) {
   try {
     const { draft, failed } = loadDraft(scope, pilotDraftKey);
-    return !failed && draft.imprintFinished && draft.step === wakeStep(draft) + 7 &&
-      Boolean(draft.name.trim() && draft.habit.confirmed);
+    if (!failed && draft.imprintFinished && draft.step === wakeStep(draft) + 7 &&
+        draft.name.trim() && draft.habit.confirmed) return draft;
   } catch {
-    return false;
+    return undefined;
   }
 }
 
-export function PreviewSession({ scope, pilot = false, homeReady = false, onFinished, visible = true, account, finishedArt }: {
+export function hasFinishedImprintPilot(scope: AccountScope) {
+  return Boolean(readFinishedImprintPilotDraft(scope));
+}
+
+export function PreviewSession({ scope, pilot = false, homeReady = false, onFinished, visible = true, account, sharedView, artwork, paintHome }: {
   scope: AccountScope;
   pilot?: boolean;
   homeReady?: boolean;
   onFinished?: () => void;
   visible?: boolean;
-  finishedArt?: ReactNode;
+  sharedView?: ImprintView;
+  artwork?: SetupArtwork;
+  paintHome?: (artwork: SetupArtwork, experiences: number) => ReactNode;
   account?: {
     alias: string;
     initial?: SetupDraft;
@@ -269,6 +275,10 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
     catch { return { draft: emptyDraft, failed: true }; }
   });
   const [draft, setDraft] = useState(loaded.draft);
+  const pastEffort = draft.imprintFinished ? imprintInput(draft).answers.pastEffort : null;
+  const experienceCount = pastEffort?.kind === "reported"
+    ? pastEffort.items?.filter(item => item.category && item.description.trim() && item.status).length ?? 0 : 0;
+  const paint = useCallback((prepared: SetupArtwork) => paintHome?.(prepared, experienceCount), [paintHome, experienceCount]);
   const [birth, setBirth] = useState(() => birthdayParts(loaded.draft.birthday));
   const [birthdayConfirmed, setBirthdayConfirmed] = useState(Boolean(loaded.draft.birthday));
   const [failedAction, setFailedAction] = useState<"back" | "continue" | "add" | "imprint" | "complete" | null>(null);
@@ -530,7 +540,7 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
         </RoutineBody>
       </div> },
     { key: "feeling", question: "How do you feel right now?", enabled: draft.feeling !== null && !finishing,
-      body: <FeelingDial value={draft.feeling} onChange={(feeling) => {
+      body: <FeelingDial value={draft.feeling} active={visible && draft.step === feelingIndex} onChange={(feeling) => {
         if (!finishPending.current) setDraft((current) =>
           current.feeling === feeling ? current : { ...current, feeling, feelingSaved: false });
       }} /> },
@@ -557,10 +567,11 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
         {activeRecipe && <ImprintCreation key={activeRecipe} recipe={activeRecipe}
           owner={accountStorageKey(scope, key)} visible={setupSaved}
           savedAt={setupSaved ? feelingSavedAt : null}
-          complete={draft.imprintFinished || !!finishedArt} saveFailed={failedAction === "complete" || !!account?.error && !account.durable}
+          complete={draft.imprintFinished || !!artwork} saveFailed={failedAction === "complete" || !!account?.error && !account.durable}
           completedTitle={pilot ? `${account?.alias || draft.name.trim()}’s imprint` : undefined}
           showCompletedTitle={draft.imprintFinished && (!pilot || homeReady)}
-          load={account?.load} mayReveal={!account || account.durable} finishedArt={finishedArt}
+          load={account?.load} mayReveal={!account || account.durable}
+          sharedView={sharedView} paintHome={paintHome ? paint : undefined} finishedArt={artwork && paint(artwork)}
           waiting={account && setupSaved && !account.durable ? "Your answers are saved on this device. Waiting for your account…" : undefined}
           retrySave={failedAction === "complete" ? undefined : account?.retry}
           onDone={() => void save({ ...draft, imprintFinished: true }, "complete")} />}

@@ -85,6 +85,55 @@
   margin-inline: auto;
 }
 .circle-os .onboarding-imprint-art > .imprint-home-art { margin: 0; }
+.circle-os .onboarding-imprint-shared .onboarding-imprint-heading {
+  margin: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+  font-size: clamp(21px, 6vw, 26px);
+  line-height: 1.15;
+  font-weight: var(--os-weight-bold);
+}
+.circle-os .onboarding-imprint-shared .onboarding-imprint-title-hidden { display: none; }
+.circle-os.os-imprint-home .onboarding-preview {
+  min-height: 0;
+  padding-inline: var(--space-6);
+}
+.circle-os.os-imprint-home .onboarding-preview-frame { width: 100%; }
+.circle-os.os-imprint-home .onboarding-imprint-heading { text-align: start; }
+.circle-os .os-shared-imprint.os-imprint-background {
+  --imprint-top: clamp(184px, 25dvh, 214px);
+  --imprint-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  position: fixed;
+  inset: 0 auto auto 50%;
+  width: min(100%, 480px);
+  height: 100dvh;
+  transform: translateX(-50%);
+}
+@media (min-width: 900px) {
+  .circle-os .os-shared-imprint.os-imprint-background {
+    width: min(calc(100% - 48px), 1440px);
+  }
+}
+.circle-os .os-shared-imprint .onboarding-imprint-art {
+  position: absolute;
+  top: var(--imprint-top);
+  left: 50%;
+  width: min(calc(100% - 32px), 390px, max(120px, calc((100dvh - var(--imprint-top) - var(--imprint-bottom)) * 2 / 3)));
+  transform: translateX(-50%);
+  transition: left 220ms ease-out;
+}
+.circle-os .os-shared-imprint[data-imprint-view="today"] .onboarding-imprint-art { left: 100%; }
+.circle-os .os-shared-imprint[data-imprint-view="reflect"] .onboarding-imprint-art { left: 0; }
+.circle-os .os-shared-imprint .onboarding-imprint-art > .imprint-home-art {
+  position: relative;
+  inset: auto;
+  transform: none;
+  clip-path: none;
+}
+.circle-os .os-app-shell:has(.os-shared-imprint) .onboarding-preview { background: transparent; }
+@media (prefers-reduced-motion: reduce) {
+  .circle-os .os-shared-imprint .onboarding-imprint-art { transition: none; }
+}
 .circle-os .onboarding-imprint-art canvas,
 .circle-os .onboarding-imprint-art img {
   display: block;
@@ -135,21 +184,27 @@
   clip-path: inset(50%);
 }
 
-.onboarding-feeling-control svg { display: block; width: 100%; touch-action: none; }
+.onboarding-feeling-control svg { position: relative; display: block; width: 100%; touch-action: none; }
+.onboarding-feeling-strands { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 .onboarding-feeling-control path { fill: none; }
 .onboarding-feeling-track,
-.onboarding-feeling-fill { stroke-width: 8; }
-.onboarding-feeling-track { stroke: var(--c-charcoal); stroke-linecap: round; }
-.onboarding-feeling-fill { stroke: var(--c-orange); }
-.onboarding-feeling-marker {
-  fill: var(--c-orange);
-  transform-origin: 120px 120px;
+.onboarding-feeling-fill { stroke-width: 8; visibility: hidden; }
+
+.circle-os.feeling-dial-study {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 100dvh;
+  padding: var(--space-6);
 }
+.feeling-dial-study h1 { margin: 0 0 var(--space-6); text-align: center; font-size: var(--os-type-heading); }
+.feeling-dial-study .onboarding-feeling { width: min(100%, 248px); }
 
 .onboarding-feeling-hit {
   stroke: transparent;
   stroke-width: 44px;
+  stroke-linecap: round;
   vector-effect: non-scaling-stroke;
   pointer-events: stroke;
   touch-action: none;
@@ -167,20 +222,11 @@
   pointer-events: none;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .onboarding-feeling-control[data-dragging="false"] .onboarding-feeling-fill {
-    transition: stroke-dasharray 120ms var(--ease-out);
-  }
-  .onboarding-feeling-control[data-dragging="false"] .onboarding-feeling-marker {
-    transition: transform 120ms var(--ease-out);
-  }
-}
-
 @media (forced-colors: active) {
   .onboarding-feeling-control:has(input:focus-visible) { outline-color: Highlight; }
-  .onboarding-feeling-track { stroke: GrayText; }
-  .onboarding-feeling-fill { stroke: Highlight; }
-  .onboarding-feeling-marker { fill: Highlight; }
+  .onboarding-feeling-strands { display: none; }
+  .onboarding-feeling-track { stroke: GrayText; stroke-linecap: round; visibility: visible; }
+  .onboarding-feeling-fill { stroke: Highlight; visibility: visible; }
 }
 
 .circle-os .onboarding-preview-page .onboarding-name-field {

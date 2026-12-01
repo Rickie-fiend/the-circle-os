@@ -84,7 +84,7 @@ for (const width of [390, 360]) {
   }));
 }
 for (const width of [360, 390]) {
-  test(`Day One history preserves completed answers and original resume at ${width}px`, { timeout: 120_000 }, async () => isolated(width, origin, async page => {
+  test(`Reflect hides Day One controls and preserves saved runs at ${width}px`, { timeout: 120_000 }, async () => isolated(width, origin, async page => {
     const { chapters } = JSON.parse(await readFile(new URL("../app/os/chapters/published/index.json", import.meta.url), "utf8"));
     const original = chapters.find(chapter => chapter.id === "day-one" && chapter.version === 1);
     const newer = chapters.find(chapter => chapter.id === "day-one" && chapter.version === 2);
@@ -102,26 +102,18 @@ for (const width of [360, 390]) {
     }, { owner, state });
     await page.reload();
 
-    const history = page.getByRole("region", { name: "Chapter History", exact: true });
-    await history.getByRole("button", { name: /Start with who you are becoming/ }).click();
-    await expect(history.getByText("A saved Day One answer.")).toBeVisible();
-    await history.getByRole("button", { name: "History", exact: true }).click();
-    await history.getByRole("button", { name: "Resume Day One", exact: true }).click();
-    const player = page.locator(".os-day-one-session");
-    await player.getByRole("textbox", { name: newer.pages[1].question }).fill("A saved resumed answer.");
-    await player.getByRole("button", { name: "Continue", exact: true }).click();
-    await expect.poll(async () => (await snapshot(page)).state?.chapters.runs[draft.runId]?.answers[0]?.value)
-      .toBe("A saved resumed answer.");
-    await page.reload();
-    await history.getByRole("button", { name: "Resume Day One", exact: true }).click();
-    await expect(player.getByRole("heading", { name: newer.pages[2].title })).toBeVisible();
-    const sheet = page.getByRole("dialog", { name: "Day One", exact: true });
-    await sheet.dispatchEvent("pointerdown", { clientX: 40, clientY: 45 });
-    await sheet.dispatchEvent("pointerup", { clientX: 40, clientY: 190 });
-    await expect(sheet).toHaveCount(0);
+    await expect(page.locator(".os-reflect-panels")).toBeVisible();
+    await expect(page.getByRole("region", { name: "Chapter History", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Resume Day One", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "What should be better?" })).toHaveCount(0);
+    const runs = (await snapshot(page)).state.chapters.runs;
+    assert.equal(runs[completed.runId].answers[0].value, "A saved Day One answer.");
+    assert.equal(runs[draft.runId].currentPageId, draft.currentPageId);
     await page.getByRole("button", { name: "New test session" }).click();
     await expect.poll(async () => (await snapshot(page)).scope.accountId).not.toBe(owner);
-    await expect(history).toHaveCount(0);
+    const saved = await page.evaluate(id => JSON.parse(localStorage.getItem(`circle-os-state-v2:account:${id}`)).state.chapters.runs, owner);
+    assert.equal(saved[completed.runId].answers[0].value, "A saved Day One answer.");
+    assert.equal(saved[draft.runId].currentPageId, draft.currentPageId);
   }));
 }
 

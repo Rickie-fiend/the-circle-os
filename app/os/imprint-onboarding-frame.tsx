@@ -2,7 +2,7 @@
 
 import { useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { hasFinishedImprintPilot, PreviewSession } from "../onboarding-preview/onboarding-preview";
+import { hasFinishedImprintPilot, PreviewSession, readFinishedImprintPilotDraft } from "../onboarding-preview/onboarding-preview";
 import { getAccountScope, getServerAccountScope, subscribeAccountScope, type AccountScope } from "./account-scope";
 import { isDevelopmentTestAccount } from "./auth/development-test-session";
 import { OSFrame, useCircleState } from "./circle-os-shell";
@@ -10,12 +10,23 @@ import { isImprintOnboardingPilot, isVerifiedImprintPilot } from "./imprint-onbo
 import { SupabaseConnection } from "./auth/supabase-context";
 import { useAccountIdentity } from "./auth/account-context";
 import { composeHabitText } from "./circle-os-model.js";
-import { imprintSetupRpc, setupHabitId, SetupHabitSave, setupRequest, setupTransaction, syncImprintSetup,
+import { ImprintSetupDirection, imprintSetupRpc, setupHabitId, SetupHabitSave, setupRequest, setupTransaction, syncImprintSetup,
   type SetupArtwork, type SetupDraft, type SetupHabit, type SetupLedger } from "./imprint-setup-store";
 import { ImprintBackground } from "./home/imprint-background";
 import { useWriting } from "./writing-provider";
 
 const toolLinks = new Set(["#routine", "#protocol", "#note", "#thoughts", "#log"]);
+const imprintView = (path: string) => path === "/os/today" ? "today" : path === "/os/mirror" ? "reflect"
+  : path === "/os/home" || path === "/os" ? "home" : "hidden";
+
+function useImprintPainter(view: ReturnType<typeof imprintView>) {
+  const { localImprint } = useCircleState();
+  const activity = useWriting()?.imprint;
+  return useCallback((artwork: SetupArtwork, startingExperiences: number) => activity && (
+    <ImprintBackground view={view === "hidden" ? "today" : view} local={localImprint} {...activity}
+      artwork={artwork} startingExperiences={startingExperiences} inline />
+  ), [activity, localImprint, view]);
+}
 
 export function ImprintOnboardingFrame({ children }: { children: ReactNode }) {
   const scope = useSyncExternalStore(subscribeAccountScope, getAccountScope, getServerAccountScope);
@@ -27,10 +38,9 @@ export function ImprintOnboardingFrame({ children }: { children: ReactNode }) {
 function VerifiedFrame({ scope, children }: { scope: AccountScope; children: ReactNode }) {
   const client = useContext(SupabaseConnection)?.client;
   const account = useAccountIdentity();
-  const { ready, updateState, localImprint } = useCircleState();
+  const { ready, updateState } = useCircleState();
   const updateCircle = useRef(updateState);
   useEffect(() => { updateCircle.current = updateState; }, [updateState]);
-  const writing = useWriting();
   const pathname = usePathname();
   const router = useRouter();
   const [ledger, setLedger] = useState<SetupLedger>();
@@ -199,13 +209,11 @@ function VerifiedFrame({ scope, children }: { scope: AccountScope; children: Rea
   const load = useCallback((recipe: string, kind: "still" | "reveal", signal: AbortSignal) =>
     kind === "still" && artwork ? Promise.resolve(artwork) : requestArtwork(recipe, kind, signal)
       .catch(error => { if (artwork && !signal.aborted) return artwork; throw error; }), [artwork, requestArtwork]);
-  const completedHome = complete && home;
-  const finishedArt = (completedHome || (complete && handoff)) && artwork && writing?.imprint
-    ? <ImprintBackground view="home" local={localImprint} {...writing.imprint} artwork={artwork} inline /> : undefined;
+  const view = complete && !handoff ? imprintView(pathname) : "home";
+  const paintHome = useImprintPainter(view);
   return <SetupHabitSave.Provider value={saveHabit}><OSFrame
     hideApp={!complete || (handoff && !home) || pathname === "/os"}
-    usePilotArtwork={!complete || home}
-    setupArtwork={complete ? artwork : undefined}
+    usePilotArtwork
     onboardingSurface={<>
       {ledger?.conflict && <section aria-label="Choose which changes to keep">
         <p>{ledger.conflict.completed ? "Your account has a saved setup." : "You have different answers on two devices."}</p>
@@ -219,7 +227,8 @@ function VerifiedFrame({ scope, children }: { scope: AccountScope; children: Rea
           <button type="button" onClick={() => void choose(true)}>Use this device’s copy</button>}
       </section>}
       {ledger ? <PreviewSession key={sessionVersion} scope={scope} pilot homeReady={home}
-        visible={(!complete || home || handoff) && (!ledger.conflict || !!ledger.conflict.completed)} finishedArt={finishedArt}
+        visible={(!complete || home || handoff) && (!ledger.conflict || !!ledger.conflict.completed)}
+        sharedView={view} artwork={complete ? artwork : undefined} paintHome={paintHome}
         account={{ alias: account?.alias ?? "", initial: ledger.draft && { ...ledger.draft, imprintFinished: complete },
           durable, error, save, load, retry: () => { void prepareHome(); void runningSetup(); } }}
         onFinished={() => {
@@ -228,7 +237,9 @@ function VerifiedFrame({ scope, children }: { scope: AccountScope; children: Rea
         }} /> : <p role="status">{error ? "Couldn’t open your saved setup." : "Opening your setup…"}</p>}
       {error && (!ledger || complete) && <button type="button" onClick={() => void runningSetup()}>Try again</button>}
     </>}
-  >{children}</OSFrame></SetupHabitSave.Provider>;
+  ><ImprintSetupDirection.Provider value={complete ? ledger?.head?.draft.direction : undefined}>
+    {children}
+  </ImprintSetupDirection.Provider></OSFrame></SetupHabitSave.Provider>;
 }
 
 function DraftCopy({ title, draft }: { title: string; draft?: SetupDraft }) {
@@ -251,6 +262,8 @@ function PilotFrame({ scope, children }: { scope: AccountScope; children: ReactN
   const [handoff, setHandoff] = useState(false);
   const home = pathname === "/os/home";
   const waitingForHome = handoff && !home;
+  const view = complete && !waitingForHome ? imprintView(pathname) : "home";
+  const paintHome = useImprintPainter(view);
   const hideApp = !complete || waitingForHome || pathname === "/os";
   if (handoff && home) setHandoff(false);
 
@@ -271,7 +284,10 @@ function PilotFrame({ scope, children }: { scope: AccountScope; children: ReactN
   }
 
   return <OSFrame
-    onboardingSurface={<PreviewSession scope={scope} pilot homeReady={home} onFinished={finish} visible={!complete || home || waitingForHome} />}
-    hideApp={hideApp} usePilotArtwork={home || hideApp}
-  >{children}</OSFrame>;
+    onboardingSurface={<PreviewSession scope={scope} pilot homeReady={home} onFinished={finish}
+      visible={!complete || home || waitingForHome} sharedView={view} paintHome={paintHome} />}
+    hideApp={hideApp} usePilotArtwork
+  ><ImprintSetupDirection.Provider value={complete ? readFinishedImprintPilotDraft(scope)?.direction : undefined}>
+    {children}
+  </ImprintSetupDirection.Provider></OSFrame>;
 }

@@ -86,7 +86,7 @@ export function GlassCarousel({ label, heading, slides }: {
       <div className="os-explore-track">
         {slides.map((slide, index) => {
           const action = slide.action;
-          return <article key={slide.key} className={`os-content-glass os-explore-panel${index === selected ? " is-selected" : ""}`} role="group" aria-roledescription="slide" aria-label={slide.label} onFocus={() => moveTo(index)}>
+          return <article key={slide.key} className={`os-content-glass os-content-glass-window os-explore-panel${index === selected ? " is-selected" : ""}`} role="group" aria-roledescription="slide" aria-label={slide.label} onFocus={() => moveTo(index)}>
             {action && ("href" in action
               ? <a className="os-explore-open" aria-label={action.label} href={action.href} />
               : <button className="os-explore-open" aria-label={action.label} aria-describedby={action.descriptionId} type="button" onClick={event => action.open(event.currentTarget)} />)}

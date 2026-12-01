@@ -4,12 +4,12 @@ import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { Worker } from "node:worker_threads";
 import { validateReliefImprintRecipe } from "../../os/home/imprint-relief-recipe.js";
-import { isHostedImprintOnboardingPilot, isVerifiedImprintPilot } from "../../os/imprint-onboarding-pilot";
+import { isHostedImprintOnboarding, isVerifiedImprintPilot } from "../../os/imprint-onboarding-pilot";
 import { catalogAccount } from "../../os/catalog/server";
 
 export const runtime = "nodejs";
 export const maxDuration = 180;
-const hosted = isHostedImprintOnboardingPilot();
+const hosted = isHostedImprintOnboarding();
 const directory = hosted ? resolve(tmpdir(), "circle-onboarding-imprint") : resolve(".next/cache/circle-onboarding-imprint");
 const hostedCache = new Set<string>();
 type Recipe = ReturnType<typeof validateReliefImprintRecipe>;

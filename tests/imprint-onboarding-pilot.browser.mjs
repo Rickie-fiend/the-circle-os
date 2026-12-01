@@ -10,6 +10,14 @@ const origin = process.env.CIRCLE_IMPRINT_PILOT_ORIGIN;
 const still = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a89sAAAAASUVORK5CYII=";
 const accountMarker = "circle-os-development-test-scope-v1";
 
+async function expectOneScreen(page) {
+  await expect.poll(() => page.evaluate(() => {
+    const root = document.scrollingElement;
+    window.scrollTo({ top: root.scrollHeight, behavior: "instant" });
+    return { height: root.scrollHeight - root.clientHeight, scroll: window.scrollY };
+  })).toEqual({ height: 0, scroll: 0 });
+}
+
 function filmFixture() {
   const steps = 96, strands = 4, routes = [];
   for (let strand = 0; strand < strands; strand++) {
@@ -38,10 +46,12 @@ test("the Imprint pilot owns entry, preserves artwork through Home, and retires 
   try {
     for (const status of [null, "in-progress", "completed"]) {
       const animate = status === null;
-      const page = await browser.newPage({ viewport: { width: status ? 390 : 360, height: 844 },
+      const page = await browser.newPage({ viewport: { width: status ? 390 : 360, height: status ? 844 : 740 },
+        ignoreHTTPSErrors: origin.startsWith("https:"),
         reducedMotion: animate ? "no-preference" : "reduce" });
       page.setDefaultNavigationTimeout(90_000);
       try {
+        await page.route("**/onboarding-preview/imprint?warm=1", route => route.fulfill({ status: 204 }));
         await page.goto(`${origin}/os/today#protocol`, { waitUntil: "domcontentloaded" });
         const first = page.getByRole("textbox", { name: "What should we call you?" });
         await expect(first).toBeVisible({ timeout: 60_000 });
@@ -57,7 +67,7 @@ test("the Imprint pilot owns entry, preserves artwork through Home, and retires 
             JSON.stringify({ savedAt: "2099-01-01T00:00:00.000Z", state }));
           return owner;
         }, { marker: accountMarker, state });
-        await page.reload();
+        await page.reload({ waitUntil: "domcontentloaded" });
         await expect(first).toBeVisible();
         await expect(page.getByRole("navigation", { name: "Circle OS" })).toHaveCount(0);
         await expect(page.locator(".os-day-one-session")).toHaveCount(0);
@@ -78,7 +88,10 @@ test("the Imprint pilot owns entry, preserves artwork through Home, and retires 
             feeling: 4, feelingSaved: false, imprintRecipe: recipe,
           }));
         }, { owner, recipe });
-        await page.reload();
+        await page.reload({ waitUntil: "domcontentloaded" });
+        const dial = page.getByRole("radiogroup", { name: "How do you feel right now?" });
+        await expect(dial.locator(".onboarding-feeling-strands")).toBeVisible();
+        await expect(dial.getByRole("radio", { name: "4 out of 10", exact: true })).toBeChecked();
         await page.getByRole("button", { name: "Continue", exact: true }).click();
         const art = page.locator(".onboarding-imprint-art");
         await expect(page.getByRole("heading", { name: "Creating your Imprint…" })).toBeVisible();
@@ -95,12 +108,37 @@ test("the Imprint pilot owns entry, preserves artwork through Home, and retires 
         assert.equal(await art.evaluate(node => node === window.pilotArtwork), true);
         assert.deepEqual(await art.boundingBox(), bounds);
         await expect(page.getByRole("navigation", { name: "Circle OS" })).toBeVisible();
+        const shared = page.locator(".os-app-shell > .os-shared-imprint");
+        await expect(shared).toHaveAttribute("data-imprint-view", "home");
+        const heading = await page.getByRole("heading", { name: "Maya’s imprint" }).boundingBox();
+        const navigation = await page.getByRole("navigation", { name: "Circle OS" }).boundingBox();
+        assert.ok(heading.y + heading.height <= bounds.y, JSON.stringify({ heading, bounds }));
+        assert.ok(bounds.y + bounds.height <= navigation.y, JSON.stringify({ bounds, navigation }));
+        await expectOneScreen(page);
+        await page.getByRole("link", { name: "Today", exact: true }).click();
+        await expect(shared).toHaveAttribute("data-imprint-view", "today", { timeout: 30_000 });
+        assert.equal(await art.evaluate(node => node === window.pilotArtwork), true);
+        const greeting = page.locator(".os-route-layer.is-current .os-checkin .os-context-row h1");
+        await expect(greeting).toBeVisible();
+        assert.ok(Math.abs((await greeting.boundingBox()).x - heading.x) < 1);
+        await page.getByRole("link", { name: "Reflect", exact: true }).click();
+        await expect(shared).toHaveAttribute("data-imprint-view", "reflect", { timeout: 30_000 });
+        assert.equal(await art.evaluate(node => node === window.pilotArtwork), true);
+        await page.getByRole("link", { name: "Home", exact: true }).click();
+        await expect(shared).toHaveAttribute("data-imprint-view", "home", { timeout: 30_000 });
+        await expectOneScreen(page);
+        await page.reload({ waitUntil: "domcontentloaded" });
+        await expect(page.getByRole("heading", { name: "Maya’s imprint" })).toBeVisible();
+        await expectOneScreen(page);
 
         await page.goto(`${origin}/os`);
         await expect(page).toHaveURL(`${origin}/os/home`);
         await expect(page.getByRole("heading", { name: "Maya’s imprint" })).toBeVisible();
         await page.goto(`${origin}/os/mirror`);
+        await expect(page.locator(".os-reflect-personal")).toContainText("I’m not sure yet");
+        await page.getByRole("button", { name: "What matters to me", exact: true }).click();
         await expect(page.getByRole("heading", { name: "The life you want." })).toBeVisible();
+        await page.locator(".os-reflect-back").getByRole("button", { name: "Back", exact: true }).click();
         await expect(page.getByRole("button", { name: "Resume Day One" })).toHaveCount(0);
         await expect(page.getByRole("region", { name: "Chapter History" })).toHaveCount(0);
         await page.goto(`${origin}/os/today#protocol`);
