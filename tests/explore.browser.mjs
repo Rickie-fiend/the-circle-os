@@ -15,6 +15,8 @@ import{AppRouterContext}from'next/dist/shared/lib/app-router-context.shared-runt
 import{PathnameContext}from'next/dist/shared/lib/hooks-client-context.shared-runtime.js';
 import{CircleStateProvider,OSFrame,TodayExperience,useCircleState}from'/app/os/circle-os-shell.tsx';
 import Explore from'/app/os/explore/page.tsx';
+import Home from'/app/os/home/page.tsx';
+import Reflect from'/app/os/mirror/page.tsx';
 import{SupabaseConnection}from'/app/os/auth/supabase-context.tsx';
 import{AccountContext}from'/app/os/auth/account-context.tsx';
 import{activateAccountScope,getAccountScope}from'/app/os/account-scope.js';
@@ -26,7 +28,8 @@ const connection={client:{auth:{getSession:async()=>({data:{session:{access_toke
 const account={accountId:'synthetic-explore',alias:'Synthetic',busy:false,message:'',saveAlias:async()=>true,signOut:async()=>{}};
 function Probe(){window.exploreState=useCircleState().state;return null;}
 function Root(){const[path,setPath]=useState('/os/explore');const move=p=>{history.replaceState(null,'',p);setPath(p);};const router={push:move,replace:move,prefetch:()=>Promise.resolve(),refresh(){},back(){move('/os');},forward(){}};
-const surface=React.createElement(CircleStateProvider,null,React.createElement(Probe),React.createElement(OSFrame,null,path==='/os/explore'?React.createElement(Explore):React.createElement(TodayExperience)));
+const screens={'/os/explore':Explore,'/os/home':Home,'/os/mirror':Reflect};
+const surface=React.createElement(CircleStateProvider,null,React.createElement(Probe),React.createElement(OSFrame,null,React.createElement(screens[path]??TodayExperience)));
 return React.createElement(SupabaseConnection.Provider,{value:connection},React.createElement(AccountContext.Provider,{value:account},React.createElement(AppRouterContext.Provider,{value:router},React.createElement(PathnameContext.Provider,{value:path},surface))));}
 window.switchExploreAccount=activateAccountScope;createRoot(document.getElementById('root')).render(React.createElement(Root));
 `;
@@ -57,10 +60,15 @@ async function isolated(width,work,{rows=catalog,reducedMotion='reduce'}={}) {
   const context=await browser.newContext({viewport:{width,height:844},isMobile:width<900,hasTouch:true,reducedMotion,timezoneId:'Asia/Bangkok'});
   const errors=[],calls=[];let response={status:200,rows};
   context.on('page',page=>page.on('pageerror',error=>{if(!error.message.includes('ResizeObserver'))errors.push(error.message);}));
-  await context.route('**/*',route=>{
+  await context.route('**/*',async route=>{
     const url=new URL(route.request().url());if(url.origin!==base)return route.abort();
     if(url.pathname==='/os/admin/status')return route.fulfill({status:403,json:{error:'No synthetic Admin grant'}});
-    if(url.pathname==='/os/catalog'){calls.push(route.request().url());return route.fulfill({status:response.status,json:response.rows});}
+    if(url.pathname==='/os/catalog'){
+      calls.push(route.request().url());
+      const pending = response;
+      if (pending.wait) await pending.wait;
+      return route.fulfill({status:pending.status,json:pending.rows});
+    }
     if(url.pathname==='/os/catalog/media')return route.fulfill({json:{preview:base+'/synthetic-cover.svg'}});
     if(url.pathname==='/synthetic-cover.svg')return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200"><rect width="400" height="200" fill="#403E35"/><circle cx="200" cy="100" r="65" fill="#E36B37"/></svg>'});
     if(url.pathname==='/os/catalog/read')return route.fulfill({contentType:'text/html',body:'<main>Selected exact version</main>'});
@@ -122,6 +130,40 @@ for(const width of [360,390,416,1100])test(`Explore uses shared glass and native
   await expect(page.locator('.os-future-room-background')).toHaveCSS('background-color','rgb(25, 24, 19)');
 }));
 
+for (const width of [360, 390, 416]) test(`Shared app header aligns across the four roots at ${width}px`, {timeout:90000}, () => isolated(width, async page => {
+  const header = page.locator('.os-header');
+  const account = header.getByRole('button', {name:'Open account', exact:true});
+  const nav = page.getByRole('navigation', {name:'Circle OS'});
+  for (const name of ['Explore', 'Today', 'Home', 'Reflect']) {
+    const link = nav.getByRole('link', {name, exact:true});
+    if (await link.getAttribute('aria-current') !== 'page') await link.click();
+    await expect(link).toHaveAttribute('aria-current','page');
+    await expect(account).toBeVisible();
+    const geometry = await header.evaluate(element => {
+      const rect = element.getBoundingClientRect();
+      const mark = element.querySelector('.os-brand-mark').getBoundingClientRect();
+      const wordmark = element.querySelector('.os-wordmark');
+      const dots = element.querySelector('.os-account-trigger > span');
+      const canvas = document.createElement('canvas').getContext('2d');
+      canvas.font = getComputedStyle(dots).font;
+      const inkRight = canvas.measureText(dots.textContent).actualBoundingBoxRight;
+      return {
+        left: mark.left + mark.width * 0.06 - rect.left,
+        right: rect.right - dots.getBoundingClientRect().left - inkRight,
+        gap: getComputedStyle(wordmark).gap,
+        targets: [wordmark, dots.parentElement].map(control => Math.min(control.offsetWidth, control.offsetHeight)),
+      };
+    });
+    assert.ok(Math.abs(geometry.left - 24) <= 2 && Math.abs(geometry.right - 24) <= 2, JSON.stringify(geometry));
+    assert.equal(geometry.gap,'8px');
+    assert.ok(geometry.targets.every(size => size >= 44));
+  }
+  await account.press('Enter');
+  await expect(header.getByRole('group', {name:'Account', exact:true})).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(account).toBeFocused();
+}));
+
 test('Explore keeps two blank panels per empty category and retries a failed load',{timeout:90000},()=>isolated(390,async(page,{respond})=>{
   await expect(page.locator('.os-explore-panel')).toHaveCount(6);await expect(page.locator('.os-explore-panel :is(h3,p,figure,a)')).toHaveCount(0);
   const row=page.getByRole('region',{name:'Chapters',exact:true});
@@ -131,8 +173,26 @@ test('Explore keeps two blank panels per empty category and retries a failed loa
   await row.press('Home');
   await expectSharedPanelShadows(page);
   await page.screenshot({path:'outputs/explore-empty-390.png',fullPage:true});
-  respond({status:503,rows:{error:'Synthetic connection failure'}});await page.reload();await expect(page.getByRole('alert')).toContainText('Could not open Explore');await expect(page.locator('.os-explore-panel')).toHaveCount(6);
-  respond({status:200,rows:catalog});await page.getByRole('button',{name:'Try again',exact:true}).click();await expect(page.getByRole('link',{name:'Open Synthetic habit',exact:true})).toBeVisible();
+  const first = Promise.withResolvers();
+  const retry = Promise.withResolvers();
+  const main = page.getByRole('main', {name:'Explore'});
+  async function expectQuietLoading() {
+    await expect(main).toHaveAttribute('aria-busy','true');
+    await expect(main.getByText('Opening Explore…')).toHaveCount(0);
+    await expect(main.getByRole('heading', {name:'Chapters'})).toBeVisible();
+  }
+  respond({status:503,rows:{error:'Synthetic connection failure'},wait:first.promise});
+  await page.reload();
+  await expectQuietLoading();
+  first.resolve();
+  await expect(page.getByRole('alert')).toContainText('Could not open Explore');
+  await expect(page.locator('.os-explore-panel')).toHaveCount(6);
+  respond({status:200,rows:catalog,wait:retry.promise});
+  await page.getByRole('button',{name:'Try again',exact:true}).click();
+  await expectQuietLoading();
+  retry.resolve();
+  await expect(main).toHaveAttribute('aria-busy','false');
+  await expect(page.getByRole('link',{name:'Open Synthetic habit',exact:true})).toBeVisible();
   await page.getByRole('link',{name:'Open Synthetic habit',exact:true}).click();await expect(page).toHaveURL(/\/os\/catalog\/read\?id=habit&version=1$/);
 },{rows:[]}));
 

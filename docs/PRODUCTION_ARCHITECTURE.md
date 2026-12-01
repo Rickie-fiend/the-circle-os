@@ -332,8 +332,9 @@ optional public summaries, source revisions and derived memory.
 Local writes stay durable until exact server acknowledgement. Existing writing
 protocol is one bounded implementation, not a blanket protocol for every domain.
 Review schemas, policies, transaction/receipt/retention and migration per domain.
-Backups, manual deletion, restore suppression and account/session recovery are
-part of the release architecture, not assumed provider guarantees.
+Manual deletion, stale-device suppression and account/session recovery
+require verification for the invited test. Hosted backup and restore
+verification follows the test and the planned Supabase upgrade.
 
 ### Replacement onboarding and Home
 
@@ -342,10 +343,10 @@ target. Public signup, chosen name, private birthday, reported experiences,
 wanted changes, usual times, one confirmed habit and feeling are distinct data.
 Do not mix identity, self-report, intention, behavior or inferred progress.
 
-Reuse current account/local/domain engines. Review new record/revision/history/
-deletion/sync contracts, uncertain answers, age eligibility and existing-user
-transition before implementation. Preserve immutable old runs, access and records;
-never rewrite a published id@version in place.
+The pilot uses the invitation account flow. Existing invited accounts also
+complete Imprint once. When enabled, Imprint hides Day One entry, resume and
+Chapter History links. Published chapter versions are immutable. The
+production migration and activation have their own review.
 
 The signed-in [Personal Imprint](PERSONAL_IMPRINT_HOME.md#signed-in-home-imprint--2026-11-23)
 combines saved activity from the owner-scoped writing ledger and Circle state.
@@ -358,9 +359,10 @@ RPC. A packaged Node worker uses temporary storage and streams artwork. Setup
 completion needs an exact account receipt and prepared artwork. Feeling stays
 separate from activity state. The live database has the verified-account helper
 and still needs the setup migration. The protected preview passed the core
-hosted Chromium journey on a separate Free Plan project. Physical-phone,
-invitation-link and existing Day One fixture checks and production activation
-remain open.
+hosted Chromium journey on a separate Free Plan project, starting from a
+seeded habit step. The full first-question journey, invitation links,
+existing Day One fixtures, physical phones and production activation remain
+open.
 
 ### Athena access boundary
 
@@ -395,14 +397,16 @@ Singapore is the chosen database region. Actual project/connection and provider
 processing facts need their own evidence. Publish understandable data-use facts;
 the accepted lack of another AI opt-in prompt does not verify provider terms.
 
-## Required proof before wider use
+## Proof for the invited test and later releases
 
 Target-device writing recovery beyond the verified local desktop restart/offline
 production routes; hosted session expiry/revocation and lost
-devices; true database lock contention; regional connections; other-domain sync;
-approved legacy owner mapping/import/rollback; backup/restore/deletion/retention;
-protected admin/log operations; explicit entitlement/evidence boundaries; target
-phone/keyboard/install/update behavior; and actual hosted release journeys.
+devices, regional connections, the records and sync chosen for the test,
+manual deletion and stale-device suppression, protected admin and logs,
+phone/browser behavior and install/update, and the hosted test journeys
+remain to verify. Legacy import needs reviewed owner mapping and rollback
+where it is included. After the test, verify hosted backup restore safeguards
+and retention, plus entitlement and evidence boundaries for paid Athena.
 
 Use the [roadmap release gates](ROADMAP.md#release-gates) and
 [journey record](USER_JOURNEY_TESTING.md). The local actual-route restart/offline

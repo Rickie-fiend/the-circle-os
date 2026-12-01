@@ -1,5 +1,29 @@
 # Circle OS decision log
 
+## 2026-11-30 - Birthday, daily tools and shared UI
+
+The developer approved the wider birthday Year wheel, aligned and tighter Log
+rows, the Log and Week Back arrows, the fading Week date rail and Bone record
+times. New Week goals open their steps. At rollover, adding a goal from the
+Sunday tab selects Monday of the planned week.
+
+The developer confirmed that a checked Habit shows the person's **Who this
+makes you** words in the Routine row when provided. Today shows the saved
+action for completed Habits when available and **All done for today** when
+at least one due item was checked off and no due items remain. Explore shows
+its rows while loading and offers retry on failure. The shared header uses
+an 8px logo gap and 24px mobile gutters.
+[Local verification](USER_JOURNEY_TESTING.md#birthday-and-shared-app-ui--2026-11-30).
+
+## 2026-11-29 - Friends-and-family test scope
+
+The invited test uses accounts, safe sync, Imprint onboarding and a simple
+English UI. Burmese and English writing are supported. Paid membership, live
+Athena, Burmese UI translation and the Supabase upgrade for hosted backups
+follow the test. Manual deletion, account recovery, owner isolation and
+stale-device suppression still require evidence for the invited test.
+[Roadmap](ROADMAP.md).
+
 ## 2026-11-29 - Imprint rollout for all invited accounts
 
 The approved production audience is all invited accounts. Finish the protected
@@ -133,7 +157,9 @@ details and the neighboring panel stays visible.
   middle of the panel, under an Orange divider.
 - **Routine** groups up to three due items under Habits and Tasks, shows at most
   one saved cue, and reports what is left and checked off. When everything is
-  done, it can show up to two checked-off items.
+  done, it can show up to two checked-off items. The
+  [November 30 decision](#2026-11-30---birthday-daily-tools-and-shared-ui)
+  defines the current completion text and preview wording.
 - **Protocol** shows the active phase and one term under each available label,
   Non-negotiable and Negotiable. Read-only checks mark kept terms. The day
   line shows a kept count, Ready to seal, or Day kept from the current state.
@@ -740,19 +766,19 @@ outside that approval. See [prepared implementation and limits](CONTENT_ADMIN_SE
 | Decision | Current rule and reason | Owning reference |
 | --- | --- | --- |
 | Product and audience | Support chosen action/reflection without scoring a person's worth. Founder audience assumptions remain hypotheses, not research. | [Product](PRODUCT.md), [audience](AUDIENCE_AND_PURPOSE.md) |
-| Delivery | Web beta includes accounts, safe sync, replacement onboarding, membership and requested Athena; native follows. Supersedes core-first/Athena-later. | [Roadmap](ROADMAP.md) |
+| Delivery | The invited web test includes accounts, safe sync, Imprint onboarding and an English UI. Paid membership, live Athena, Burmese UI and the hosted backup upgrade follow. Native follows web learning. | [Roadmap](ROADMAP.md) |
 | Work cycle | Critical safety/blocked journeys before dependent work; optimize only a named measured problem, then reverify. Broad optimization is not a blanket prerequisite. | [Workflow](DEVELOPMENT_WORKFLOW.md) |
 | Document authority | Repository-owned documents replace unavailable external product notes. Runtime external files still require deliberate migration. | [AGENTS](../AGENTS.md), [architecture](PRODUCTION_ARCHITECTURE.md) |
 | Manual review | Developer reviews the behavior, exact scope and checks before edits; approval covers that scope. Neither agent approves the other. | [AGENTS](../AGENTS.md) |
-| Onboarding | Planned required-answer flow for every account once, with saved-question resume. It includes public signup/verification, chosen name, private birthday, background/experience/wanted change, times, one new daily habit record, previews and feeling. Reason: recognize the person's starting point and create a usable beginning. | [Onboarding](ONBOARDING_SPEC.md) |
-| Onboarding preservation | Preserve old published versions, unfinished runs, completed access and account records. Resolving current bundled-run filtering is part of the implementation review. | [Onboarding](ONBOARDING_SPEC.md#evidence-ownership-and-compatibility) |
+| Onboarding | Invited accounts complete Imprint once, with saved-question resume. The pilot uses the existing invitation flow. Public signup is a separate target. | [Onboarding](ONBOARDING_SPEC.md) |
+| Day One under Imprint | Imprint retires Day One entry, resume and Chapter History links. Published versions remain immutable. Removal of these links does not authorize deletion of records. | [Rollout decision](#2026-11-29---imprint-rollout-for-all-invited-accounts) |
 | Identity | Name/nickname is enough; no required public real name or second alias field in the target. Current auth alias remains distinct from personal evidence. | [Product](PRODUCT.md#privacy-and-identity) |
 | Home | Signed-in Personal Imprint uses strand artwork and six areas of saved activity. The artwork reflects use without scoring a person's worth. | [Home brief](PERSONAL_IMPRINT_HOME.md#signed-in-home-imprint--2026-11-23) |
 | Reflect | Today/Reflect previews serve different purposes. Replacement layout, discoveries and Keep in Reflect remain saved proposals; implementation deferred. | [Reflect proposal](REFLECT_PAGE_POTENTIAL_IMPLEMENTATION.md) |
 | Tool family | Six opened tools/supporting views use Routine's shared visual/motion engines, 24px anchors, full-page floor and natural growth. Reason: measurable consistency and reusable behavior. | [Design](../DESIGN.md#shared-tool-contract---2026-11-11), [Page standard](../app/os/APP_SESSION_STANDARD.md) |
 | Checkboxes | Shared Orange glass/liquid and immediate white Log ✓. Protocol toggles only through its checkbox; passive kept words fill Orange without strikethrough. Earlier whole-row action/no-tick rules are retired. | [Design](../DESIGN.md#frame-and-controls) |
 | Completion timing | Shared immediate 300ms response; retire Week's checkbox-first and three-second waits. Structural change is 600ms; typing immediate. | [Page standard](../app/os/APP_SESSION_STANDARD.md#shared-tool-interaction-contract---2026-11-11) |
-| Entry/navigation | Four-root navigation. Normal entry through `/os` opens Home. Eligible signed-in accounts see the Imprint. Today has its own route and older tool links remain usable. Unfinished Day One can still resume. Opened tools stay selected. | [Page standard](../app/os/APP_SESSION_STANDARD.md#navigation-and-entry) |
+| Entry/navigation | Four-root navigation. Normal entry through `/os` opens Home. Older tool links remain usable. Where Imprint onboarding is enabled, completion opens Home and replaces Day One entry. Opened tools stay selected. | [Page standard](../app/os/APP_SESSION_STANDARD.md#navigation-and-entry) |
 | Content pause | Note Line entry hidden and automatic writing Sparks paused; retain content, versions and progress. Reason: developer's explicit temporary pause while designs are reviewed. | [Product](PRODUCT.md#current-daily-tools) |
 | Writing | Multiple titled Notes, silent autosave/recovery; Deep Thoughts Send/correction/Next question. No ordinary Thoughts composer, Versions/Undo or Discard draft UI on account writing. | [Product](PRODUCT.md#current-daily-tools), [record contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md) |
 | History/corrections | Preserve prior wording/dates. Week reviews remain read only; past Habit corrections/shared day view deferred. Trash has no expiry and stays out of Athena. | [Record contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md) |
@@ -768,7 +794,7 @@ outside that approval. See [prepared implementation and limits](CONTENT_ADMIN_SE
 | Athena evidence | Relevant same-owner history with sources/corrections; no drafts/Trash/deleted/login/payment context, model calls on save or background profiling. No administrator credentials for a model. | [Record contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md#athena-evidence-and-user-controls) |
 | Paid boundary | Core/history/sync and received readings stay free/available after expiry; only new generation is paid. | [Product](PRODUCT.md#membership) |
 | Membership time | Manual 30/90/180/365-day grants, active renewals from expiry, expired renewals from grant, local expiry display. Myanmar daily carry clears at membership monthly reset; failed requests use no allowance. | [Product](PRODUCT.md#membership) |
-| Language | Simple English UI/responses at launch; Burmese/English input. Burmese/English UI/responses after launch, no Thai requirement. | [Product](PRODUCT.md#purpose-and-destination) |
+| Language | Simple English UI and Burmese/English writing in the invited test. Burmese UI follows the test. When live Athena arrives, responses start in simple English. | [Product](PRODUCT.md#purpose-and-destination) |
 | Privacy/operations | Verified email/reset, manual lost-email recovery; Singapore target; admin read-only writing, admin-only writing-bearing logs, manual account deletion, deleted backups at most 30 days, no beta user export. Actual procedures/provider disclosures need evidence. | [Product](PRODUCT.md#privacy-and-identity) |
 | Deployment | Explicit developer request only; no release authority from a plan or another agent's review. | [AGENTS](../AGENTS.md) |
 
@@ -782,7 +808,7 @@ outside that approval. See [prepared implementation and limits](CONTENT_ADMIN_SE
 | O-05 | Privacy/operations | Log retention/read audit, deletion coverage/turnaround, backup/restore suppression and published data-use wording |
 | O-06 | Trial/release | 10–20 testers remain the recorded scope; devices/browsers, regional checks, duration/success criteria and public rollout are open |
 | O-07 | Native | Framework and distribution deferred until web learning |
-| O-08 | Replacement onboarding | Validation/uncertain answers, age eligibility, exact new record contracts, final completion, existing-account entry mechanics and preservation of older Day One runs |
+| O-08 | Replacement onboarding | Remaining validation and age eligibility, the full hosted invite-to-Home journey, existing-account fixture verification and production migration/activation |
 | O-09 | Home | Personal form inputs, uncertain answers, transition from the signed-in review, and tool shortcuts from Home |
 
 Do not treat an unresolved detail as permission to revive an older rejected
