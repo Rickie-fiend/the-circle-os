@@ -11,6 +11,203 @@ continues across reload. The 15 focused unit checks, four Chromium Auth
 journeys, TypeScript and focused lint passed. A fresh email on a physical
 phone still needs verification.
 
+Vercel Preview build `c4bbcce` was Ready. The isolated Supabase project saved
+the branch callback as its Site URL. The Dashboard accepted a fresh invite
+and showed the pending Preview account. Inbox delivery, password setup and
+Home on the physical phone remain open.
+
+## Home glass and Ether background - 2026-12-01
+
+The signed-in Explore fixture verified that the top controls match the bottom
+pill and circle in horizontal position, size, radius, background, shadow and
+blur. The 60px account trigger opened its menu and recovered focus on Escape.
+The LAN preview uses Test mode, which supplies no account menu.
+
+Home measured zero vertical scroll at 360 × 740, 390 × 844 and 416 × 896.
+At 390px the wordmark pill measured 274 × 60px and the Imprint panel measured
+342 × 505px, enclosing the whole artwork. At 1100 × 860 the 438 × 550px panel
+fit below the alias and above the navigation. Chromium measured 50% opacity
+across the four roots and checked the extension behind the phone header.
+The six-tool geometry matrix passed at all three phone widths. The 390px case
+passed on isolated rerun after an intermittent animation assertion.
+Root swipe tests passed at 360, 390 and 416px with gestures starting on open
+glass beside the wordmark. Chromium had retargeted earlier swipes from the
+8px split onto the nearby full-width link.
+
+The full Imprint pilot journey timed out during reload. An isolated animated
+handoff replay passed at 360 × 740. It confirmed the artwork element and
+its bounds held from the reveal to completed Home, where the panel appeared.
+The physical-phone contrast review remains open.
+
+## Ether background review - 2026-12-01
+
+After the developer approved the wider view, a focused Chromium fixture
+decoded the background WebP and measured the rendered scale and opacity at
+360 × 800, 390 × 844, 416 × 900 and 1100 × 844. The image width was 75% of
+the previous rule at each size, with 32–33% of the panorama visible and
+0.8 artwork opacity over Ink. It checked the four pan positions, the edge
+mask, reduced motion and forced colors. Chromium at 390 × 844 and 3× pixel
+density requested and decoded the 117,084-byte 3402 × 1848 AVIF. With AVIF
+marked unsupported in the fixture, Chromium requested and decoded only the
+1701 × 924 WebP. All seven tests in `tests/explore.browser.mjs` passed with
+local fixture access. The live Imprint and foreground contrast still need a
+physical phone review.
+
+### Original framing
+
+The existing local Next server served `os-ether.webp` as `image/webp`
+with HTTP 200. The 1701 × 924 asset is 49,860 bytes. Explore's existing
+Chromium layout and carousel tests passed at 390, 416 and 1100px. The 360px
+test and the existing root swipe fixture timed out during startup.
+
+A separate Chromium check against the running app at 390 × 844 opened all
+four routes directly after seeding a completed synthetic Imprint setup. It
+confirmed the intended crops, full viewport coverage and reduced motion.
+Explore kept the background fixed during scrolling and showed Ink when the
+image request was blocked on reload. Root touch swipes reached Home, Reflect
+and Explore with the corresponding artwork crop. The final visual review of
+the live Imprint and glass cards is on a phone.
+
+## Required Imprint onboarding release candidate - 2026-12-01
+
+The Vercel production settings were rehearsed locally with a synthetic key.
+The Next.js Webpack build and post-build trace check passed. The trace kept
+the renderer worker, native Sharp binary, source-map dependency and generated
+CommonJS manifest. The source ESM manifest was excluded. Gate tests covered
+the Production opt-in, the wrong branch or Supabase target, and the existing
+isolated Preview. The selected model and database suite passed 10/10. Focused
+lint and `git diff --check` passed. The local Turbopack build stalled and was
+stopped during compilation.
+
+Chromium passed the verified setup journey against a disposable PostgreSQL
+fixture. Home stayed gated until exact completion acknowledgement. Retry,
+one saved habit, cached offline Home, a second browser and account isolation
+passed. The same fixture passed with the hosted direct RPC, including a
+dropped response after save. The local app journey reproduced a dropped
+Reflect tap after Home and Today. The shared Imprint shell now uses the
+existing page crossfade. The local replay passed with no Day One, unfinished
+Day One and completed Day One. Hosted invite delivery, physical-phone and
+installed-app update checks remain open.
+
+Vercel built `3cdb7cf` on the [protected Preview](https://the-circle-iy0kxgw9v-circle-os.vercel.app/os)
+with the isolated Supabase schema. The Turbopack build ran the renderer trace
+step. The protected entry and invite-confirm route returned Circle OS sign-in.
+The standalone development preview returned 404. The same candidate passed
+the isolated local Chromium entry, Day One and Home navigation replay. Invite
+delivery and token redemption still need a real email and phone journey.
+
+The full local question flow passed at 390px, including legacy draft resume,
+branching, retry and a fresh browser. The fixture treats an omitted feeling
+attribution as empty when checking older saved drafts. Preview commit
+`ef34781` records the test correction and evidence.
+
+The [earlier protected Preview](https://github.com/Rickie-fiend/the-circle-os/blob/44cb9f1/docs/USER_JOURNEY_TESTING.md#protected-vercel-imprint-preview--2026-11-29)
+used real hosted Auth and artwork from the habit step. It verified owner
+denial and recovery after the first completion response was dropped.
+
+## Imprint on Ink - 2026-12-01
+
+A focused Chromium run against the existing Next development server at
+`http://localhost:3226` used the Imprint pilot fixture with a cached synthetic
+Maya render. The animated handoff ran at 360×740 and the reduced-motion
+handoff ran at 390×844 and 416×896. The focus check held the same artwork
+element at the same bounds through the reveal-to-Home handoff and measured
+zero vertical scroll on Home. The frame heights were about 467, 537 and
+576px, with 4, 12 and 22px between the frame and navigation, respectively.
+Direct visits verified the shared art at the right edge on Today, left edge
+on Reflect, and center on Home at all three widths.
+
+Plain Ink and a temporary faint Charcoal light were compared at each size,
+with a saved synthetic experience adding a small Orange patch at 416px.
+Plain Ink kept the strands distinct without a visible pool of light behind
+them. The temporary style was removed after capture. Local screenshots use
+`outputs/imprint-ink-{360,390,416}.png` and
+`outputs/imprint-charcoal-{360,390,416}.png`. Physical-phone review is open.
+
+Focused shell ESLint and whitespace checks passed. The four archived assets
+matched their original SHA-256 hashes, and the active source and public
+directory no longer contain gallery references or assets. The unmodified
+`node --test tests/imprint-onboarding-pilot.browser.mjs` run timed out once
+waiting for the Reflect tab to change views and once waiting for a test
+session to open. The full suite remains unverified.
+
+## Museum gallery preview - 2026-12-01
+
+Local Chromium checked Home, Today and Reflect at 360×740, 390×844 and
+416×896 using a synthetic setup and a transparent Imprint from the preview
+renderer. All three WebP assets decoded and each navigation link selected its
+gallery view. Home showed the plinth rim and Greek key below the floating
+Imprint, Today showed the wave on the left, and Reflect used the open right
+side. Forced colors hid the gallery. The existing low contrast of the active
+Reflect tab over the Orange reading card was still visible. Focused shell
+ESLint passed. Physical-phone review remains open.
+
+## Gallery around the Imprint - 2026-12-01
+
+Local Chromium opened Home, Today and Reflect with an isolated test account
+at 360×740, 390×844 and 416×896. The transparent Imprint came from the local
+preview renderer. The estimated gap from the lowest visible strand to the
+plinth rim on Home was 12.9px, 14.8px and 16.3px, respectively. Screenshots
+showed the Greek-key face and current on Home, the partial current on Today,
+and Athena on Reflect, with both pillars removed. Computed gallery color was
+`rgb(25, 24, 19)` and the camera settled immediately with reduced motion.
+The three navigation links completed their routes at each size and the bar
+stayed in the viewport. Focused shell ESLint passed. Physical phone review is
+pending. At 390px, the original gallery CSS and the revised gallery both show
+low contrast for the active Reflect tab over the Orange reading card and the
+same top crop on Athena. The separate design-system check could not run
+because `.vinext/fonts` was missing.
+
+## Braided onboarding feeling dial — 2026-11-30
+
+The Next webpack production build and its TypeScript check passed. The
+compiled-CSS `feeling strand study` cases in `tests/writing.browser.mjs`
+passed at 360, 390 and 416px. The cases exercised the traveling cue in
+normal motion, still artwork in reduced motion, tap at 0, a drag to 5, drag
+cancellation, keyboard movement through 10, and the forced-colours track.
+
+On the actual development onboarding Page at 360px, the unanswered dial's
+cue travelled without selecting a value. A touch at 8 selected the answer
+and held its fill. The 360px capture shows the braid within the onboarding
+App Box. Physical phone rendering and cue pacing remain open.
+
+The signed-in synthetic Imprint pilot passed at 360 and 390px. It restored
+the selected dial value, played the reveal or loaded its reduced-motion still,
+and kept the canvas bounds through the return to Home. The first concurrent
+run timed out during a route reload. The warmed rerun passed.
+
+The 390px development preview also passed the focused `pending Imprint builds`
+case. Continue started disabled. Keyboard selection enabled it, a simulated
+save failure retained the selected value and fill, and retry reached
+Creating your Imprint. The fixture then retried a failed artwork response,
+opened Home and verified the saved feeling value. The test was updated to
+scope the save alert and match the existing artwork error wording.
+Focused ESLint and the repository diff check passed.
+
+## Completion checkbox panel glass - 2026-11-30
+
+The Next webpack production build and TypeScript check passed. With
+`CIRCLE_PRODUCTION_CSS=1`, the 13 selected `tests/writing.browser.mjs`
+cases passed. They cover the Routine checkbox and Record Undo, Week task
+completion, Protocol toggle and reload, liquid endpoints at device scale
+factors 1–3, and the six-tool matrix at 360px, 390px, and 416px.
+
+The face has a 28px diameter, a 22px liquid fill, a Bone border, and the
+shared 12px panel blur with a neutral shadow. Interactive targets are at
+least 44px. The Protocol press measured .86 scale. Its words and checkbox
+filled together, and the white checkmark appeared before the 300ms fill
+finished. Reduced-motion, reduced-transparency, and forced-colors checks
+passed. The short tool views measured a 670px floor and 24px content anchor
+in the matrix.
+
+The focused `onboarding habit preview uses panel glass` case in
+`tests/onboarding-preview.browser.mjs` passed at 390px in Chromium. Touching
+the unchecked face left the saved draft untouched. The broader preview
+branches cases stopped earlier at 360px and 390px because the expected
+draft omits the existing `feelingAttribution` field. Local browser runs
+required loopback access outside the sandbox. Physical-device review
+remains open.
+
 ## Required Imprint onboarding release candidate - 2026-12-01
 
 The local Next.js Webpack build passed with production configuration and a
@@ -536,6 +733,22 @@ The development-only route is `http://127.0.0.1:3224/onboarding-preview` with
   browser suite and the six-tool matrix. The fixtures cover computed styles
   and geometry. The revised full journey, quick-tap animation and physical
   phone review remain open.
+
+## Log and Week Back — 2026-11-28
+
+The Next webpack production build, TypeScript and focused ESLint passed.
+All 12 selected Chromium checks passed with compiled CSS, using test-name
+pattern `Today previews share|Today Log plus follows|Week compact rows|tool consistency across six|shared App Box geometry`
+in `tests/writing.browser.mjs`.
+
+At 360, 390 and 416px, the Log keyboard exit and Week pointer exit restored
+the originating Today panel's focus and scroll. The arrows had at least
+44px targets. At 390px, Back restored focus to the Log plus while it
+was available and to the Log panel after saving removed it. Week's
+disclosures and History remained usable. The six-tool matrix passed at
+all three widths. At 360 and 390px the four reference App Boxes measured
+670px tall with 24px anchors and no nested scroll. Existing ResizeObserver
+notices appeared. Physical phones were outside this selection.
 
 ## Daily-tool icons — 2026-11-27
 
@@ -8136,3 +8349,111 @@ Physical keyboards/devices, other engines, hosted sync, broad suite and Vinext
 build remain unverified in this slice. Local Next preview refreshed outside the
 sandbox on 3012; HTTP checks for /os/home and /os/explore each return 200.
 Prior work preserved; no staging, commit or deployment.
+
+## Reflect glass and panel removals — 2026-12-01
+
+The Next development route on port 3226 passed in Chromium at 360, 390 and
+416px. Both panels reported the shared 12px blur and 1.2 saturation. The
+suggestion box, Chapter History and Resume Day One were absent. The three
+detail paths, their return focus, and the empty and populated Athena archives
+continued to work.
+
+Six focused writing-harness cases passed. The overview cases at all three
+widths saved and reloaded a synthetic completed answer and unfinished Day
+One run without exposing a history or resume control. The 390px glass case
+matched Today’s computed background, border, radius, shadow, filter and edge
+highlights. In Chromium, a test stripe behind Reflect had a channel range of
+28 with the filter active and 237 with it disabled. Forced colors removed the
+filter. The 390px root and local swipe case and reading-reply case also passed.
+TypeScript and focused ESLint passed. Verification used desktop Chromium at
+phone widths.
+
+## Reflect app overview — 2026-12-01
+
+Playwright Chromium opened the actual Next development route `/os/mirror`
+at 360, 390 and 416px with isolated test accounts. An unsure onboarding
+choice stayed visible as entered. Two synthetic accounts with a chosen
+direction showed its entered detail and a dated authored reading. The empty
+account showed No readings yet with no date. Each of the three buttons opened
+its detail, and Back returned focus. The reading archive showed the saved
+edition or the empty archive as appropriate. No page errors were recorded.
+
+The focused writing harness passed the overview and saved Chapter History at
+all three widths, including opening a saved answer. Root gestures passed at
+all three widths, including declaration swipes inside Reflect. Immutable
+Athena History and declaration editing passed at 360 and 390px. Offline
+Athena History, account changes, and a reading reply through the writing
+ledger passed at 390px. The focused TypeScript and ESLint checks passed.
+
+The older Chapter History cases timed out on the retired Quest carousel
+selector. The broad Page-spacing audit stopped at two matching Today check-in
+sessions before it reached Reflect. Existing ResizeObserver notices recurred
+in reading History. No hosted deployment or physical-phone check ran.
+
+## Reflect glass panel draft — 2026-12-01
+
+Playwright Chromium checked the standalone export at 360, 390 and 416px.
+It found two glass panels and no visible overview heading. Athena’s readings
+occupied the top panel. Two separate buttons and an Orange divider occupied
+the lower panel. The panel gap measured 16px, with 24px screen gutters and
+insets. Computed type measured 28px for Athena’s heading, 18px for the
+personal row headings and 18px for the excerpts. Populated tap targets were
+at least 81px tall. Forced colors removed the glass blur.
+
+Keyboard and touch checks covered details, History, return focus and all
+three empty previews. The first-visit setting survived reload. The fragment
+script compiled and matched the standalone export. The live Reflect route
+and physical phones were outside the check.
+
+## Reflect draft review — 2026-12-01
+
+An inline Playwright Chromium check opened the standalone concept at 360,
+390 and 416px. It verified Athena’s readings first, then What matters to me
+and What I’m learning. Enter opened all three populated details. History Back
+and sample entries returned to the matching detail, and detail Back focused
+its opening row. Touch opened and returned from all three first-visit details.
+Empty details had no History button. Reload retained the first-visit setting
+after its storage write completed, and clearing the setting restored the
+examples. The three row targets measured 114, 88 and 114px. The navigation
+was 60px tall with an 8px gap before Explore. No page errors were reported.
+
+The editable script compiled with Node and matched the standalone export.
+The prototype used fictional data. Physical phones and the live `/os/mirror`
+journey were outside this check.
+
+## Artwork and root swipes — 2026-11-30
+
+The saved [Reflect concept](design/reflect-page-concept.html) opened its three
+detail views and their History pages in Chromium at 360, 390 and 416px.
+Overview targets measured 124–151px high. Returning to the overview always
+focused the first preview, and the mockup placed Home before Today. A Reflect
+build needs the actual bottom navigation, return focus to the opening preview,
+and a reviewed source for discoveries. The mockup uses fictional content.
+
+With the actual shell, Pages and carousel components in the synthetic writing
+fixture, six Chromium cases passed at 360, 390 and 416px. CDP touch events
+covered one-stop travel in both directions, both root boundaries, all six
+carousel rows and their stopping edges, a Reflect declaration Page swipe,
+vertical scrolling, and a diagonal that started vertically. Enter on a bottom
+link still moved to its destination. The dial cases covered the empty dash,
+the left endpoint, a drag to 5, cancellation, and keyboard steps through 10.
+The first test runs exposed a dropped rapid swipe during the route transition
+and a missed tap on the dial path endpoint. Using the shell route crossfade
+and rounding the study hit path resolved those cases.
+
+The Next webpack production build and its TypeScript check passed. The
+development-only route has status 404 in the production route metadata.
+The compiled-CSS suite includes three bottom-navigation regression cases.
+The 390px root swipe ran with normal motion and the other widths used reduced
+motion. The 360px bottom-bar run reproduced the existing ResizeObserver notices.
+Use the installed Node and Playwright browser paths with
+`CIRCLE_PRODUCTION_CSS=1` and run
+`node --test --test-name-pattern="root swipes respect|feeling strand study|bottom navigation routes" tests/writing.browser.mjs`.
+Focused ESLint and the diff check passed. The standalone root TypeScript
+configuration still reports the existing unresolved `cloudflare:workers`
+import.
+
+The actual development route returned HTTP 200. At 390px its dial measured
+248px and accepted touch at 0, 5 and 10. Reload restored the blank value. No
+uncaught errors or external requests occurred. Physical phone behavior
+remains open.

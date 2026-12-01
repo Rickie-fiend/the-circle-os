@@ -60,14 +60,15 @@ research. A person may begin without a purpose, goal or confident answer.
 
 The delivery goal is a mobile-first web MVP for 10–20 friends/family testers,
 mainly in Myanmar and Thailand, with Home Screen installation. The long-term
-destination is iOS and Android backed by Supabase. The beta includes accounts,
-safe sync and requested paid Athena. Critical data-safety and blocked journeys
-are release gates; broad optimization is deferred.
+destination is iOS and Android backed by Supabase. The friends-and-family test
+includes accounts, safe sync and Imprint onboarding. Paid membership, live
+Athena and the Supabase upgrade for hosted backups follow this test. Critical
+data-safety and blocked journeys are release gates; broad optimization is deferred.
 
-Launch UI and Athena responses use simple English. People may write Burmese,
-English or both; live Athena must understand that input and respond in English.
-Burmese/English UI and responses follow web launch. Thai is outside this scope.
-Provider quality and language readiness still require verification.
+The friends-and-family UI uses simple English. People may write Burmese,
+English or both. Burmese UI translation follows the test. When live Athena
+is introduced, it must understand those inputs and respond in simple English.
+Burmese responses are planned later. Thai is outside this scope.
 
 ## Current product and planned work
 
@@ -113,10 +114,14 @@ passed with exact cleanup. Real authored publication remains deliberate.
   describes the content of all six panels.
 - **Reflect:** holds wanted-life records, received readings and reflection on
   actual life. The right half of the Imprint peeks in from the left edge.
-  The [saved Reflect proposal](REFLECT_PAGE_POTENTIAL_IMPLEMENTATION.md)
-  is deferred. New discovery records, Keep in Reflect and replacement layouts
-  are proposals, not adopted behavior. Today and Reflect previews should serve
-  different purposes.
+  The local overview puts Athena’s readings first in its own glass panel.
+  What matters to me and What I’m learning share a second. The first previews
+  a saved authored edition. The second can show the person’s chosen Imprint
+  direction and opens the existing declarations. What I’m learning shows an
+  empty state. Reflect has no suggestion box, completed Chapter History, or
+  Resume Day One control. Saved chapter runs are retained. New discovery
+  records and Keep in Reflect remain proposals.
+  See the [Reflect plan](REFLECT_PAGE_POTENTIAL_IMPLEMENTATION.md).
 - **Explore** browses published Chapters, Habit and Protocol templates, and
   articles. Previewing a catalog Chapter keeps answers temporary when there is
   no saved run. Existing Chapters and Quests remain reachable through their
@@ -241,7 +246,7 @@ count limit beyond the allowance.
 Readings are short, direct, calm and advisory, grounded in relevant same-owner
 history. Drafts, Trash, deleted writing and login/payment details are excluded.
 Saving or correcting records starts no model call or background profiling.
-Sourced observations and Wrong / Has changed / Forget are beta requirements;
+Sourced observations and Wrong / Has changed / Forget are required for live Athena;
 their exact scope, undo, recurrence prevention and old-reading qualifications
 remain open. Original evidence and derived memory stay distinct.
 
@@ -263,7 +268,7 @@ enables new requested Athena generation. Previously received readings remain
 readable after expiry.
 
 Admin manually confirms payment and grants 30, 90, 180 or 365 days. There is no
-automatic payment collection in beta. Renew active access from current expiry;
+automatic payment collection in the initial membership rollout. Renew active access from current expiry;
 renew expired access from grant time. Durations are fixed days, not calendar
 months; expiry retains the starting time of day and displays in local time.
 
@@ -297,10 +302,11 @@ without a per-case support approval. Admin-only error logs may contain writing;
 retention and read auditing need review. This planned access is not supplied by
 the current writing RPCs.
 
-Account/data deletion is manual on request. Deleted backup data expires within
-30 days. Deletion coverage/turnaround, device/log/provider copies, restore
-suppression and operating backups remain release gates. No user download/export
-is offered in beta; authoring export is a different function.
+Account/data deletion is manual on request. Verify deletion coverage, turnaround
+and suppression of stale device copies for the friends-and-family test. Verify
+provider-copy handling with provider integration. The planned hosted backup and
+restore work includes restore suppression and expiry of deleted backup data
+within 30 days. No user download/export is offered in beta.
 
 ## Deferred work and boundaries
 

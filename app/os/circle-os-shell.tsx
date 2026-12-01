@@ -2029,11 +2029,13 @@ function useShellGeometry() {
     const measure = () => {
       const rect = shell.getBoundingClientRect();
       shell.style.setProperty("--os-shell-document-top", `${rect.top + window.scrollY}px`);
+      shell.style.setProperty("--os-shell-width", `${shell.clientWidth}px`);
       // Keep the fixed navigation on the same visible edges as the active frame.
       const box = shell.querySelector<HTMLElement>(".os-routine-open .os-habit-session, .os-note-open .os-checkin-session, .os-log-open .os-log-session");
       if (box) {
         const bounds = box.getBoundingClientRect();
         shell.style.setProperty("--os-nav-left", `${bounds.left}px`);
+        shell.style.setProperty("--os-nav-inset", `${bounds.left - rect.left - shell.clientLeft}px`);
         shell.style.setProperty("--os-nav-width", `${bounds.width}px`);
         // Layout offsets exclude the route arrival's temporary translateY.
         let top = 0;
@@ -2041,6 +2043,7 @@ function useShellGeometry() {
         for (let element: HTMLElement | null = tool; element; element = element.offsetParent as HTMLElement | null) top += element.offsetTop + element.clientTop;
         shell.style.setProperty("--os-tool-document-top", `${top}px`);
       } else {
+        shell.style.removeProperty("--os-nav-inset");
         shell.style.setProperty("--os-nav-left", `calc(${rect.left + shell.clientLeft}px + var(--space-6))`);
         shell.style.setProperty("--os-nav-width", `calc(${shell.clientWidth}px - 2 * var(--space-6))`);
       }
@@ -2094,6 +2097,8 @@ export function OSFrame({
     : pathname === "/os/mirror" ? "reflect"
     : pathname === "/os/today" || pathname === "/os" ? "today" : null;
   const imprintHome = imprintView === "home" && usePilotArtwork && !hideApp;
+  const etherView = hideApp ? undefined : rootDestinations.find(({ href }) => href === pathname)?.id ??
+    (pathname === "/os" ? "today" : undefined);
 
   function moveToRoute(
     event: ReactMouseEvent<HTMLAnchorElement>,
@@ -2179,13 +2184,16 @@ export function OSFrame({
       <div ref={shellRef} className="os-app-shell"
         onTouchStart={startRootTouch} onTouchMove={trackRootTouch}
         onTouchEnd={finishRootTouch} onTouchCancel={() => { rootTouch.current = null; }}>
+        {etherView ? <div className="os-ether-background" data-ether-view={etherView} aria-hidden="true" /> : null}
         {ready && imprintView && writing?.imprint && !usePilotArtwork ? <ImprintBackground
           key={writing.owner} view={imprintView} local={localImprint} {...writing.imprint} /> : null}
-        <header className="os-header">
-          <Link className="os-wordmark" href="/" aria-label="The Circle website">
-            <span className="os-brand-mark" aria-hidden="true" />
-            <span>CIRCLE OS</span>
-          </Link>
+        <header className={`os-header${!hideApp ? " os-header-glass" : ""}`}>
+          <div className="os-header-brand">
+            <Link className="os-wordmark" href="/" aria-label="The Circle website">
+              <span className="os-brand-mark" aria-hidden="true" />
+              <span>CIRCLE OS</span>
+            </Link>
+          </div>
           <AccountMenu />
         </header>
         <div

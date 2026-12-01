@@ -4,9 +4,11 @@ Circle OS helps a person notice the life they live, explore the life they want
 and reflect on chosen actions. Athena's intended feedback and motivation stay
 grounded in the person's records. The person decides how to live.
 
-Current goal: a mobile-first web beta for friends/family, with accounts, safe
-sync, redesigned onboarding and requested paid Athena. iOS/Android follows web
-learning. See [Product](docs/PRODUCT.md) and [Roadmap](docs/ROADMAP.md).
+The current goal is a mobile-first friends-and-family web test with accounts,
+safe sync, Imprint onboarding and an English UI. Paid membership, live Athena,
+Burmese UI translation and the Supabase upgrade for hosted backups follow
+the test. iOS/Android follows web learning. See [Product](docs/PRODUCT.md)
+and [Roadmap](docs/ROADMAP.md).
 
 ## Project documents
 

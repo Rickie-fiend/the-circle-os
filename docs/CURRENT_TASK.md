@@ -1,23 +1,65 @@
 # Current task
 
+## Ether background review - approved 2026-12-01
+
+The developer approved the shared glass Home Imprint panel and matching
+header pill and account circle. The Ether panorama extends behind the header
+at 50% opacity and keeps the wider framing. Review the header, Imprint and
+card contrast together on a phone.
+See [Ether background review](../DESIGN.md#ether-background-review).
+
 ## Required Imprint onboarding rollout - approved 2026-12-01
 
-The release candidate combines the newer local onboarding and Home code with
-the hosted packaging and save path. The Production opt-in is implemented.
-Use the [rollout checks](ONBOARDING_SPEC.md#invited-account-rollout) on the
-exact protected Preview before separate production review.
+Production activation and the hosted artwork and save paths are integrated
+with the newer Imprint and Home flow. Vercel built `ef34781` from `paing-branch`
+in the [protected Preview](https://the-circle-gw4u56lix-circle-os.vercel.app/os).
+Finish the real invite, physical-phone and installed-app checks from the
+[rollout plan](ONBOARDING_SPEC.md#invited-account-rollout). Production
+migration and activation follow the separate review of that evidence.
 
-## Protected Imprint preview - approved 2026-11-29
+## Reflect app overview - approved 2026-12-01
 
-The protected Vercel preview for `c715a95` on `paing-branch` uses a
-separate Free Plan Supabase project. Hosted Chromium verified password
-sign-in, one-tap habit creation, real artwork, exact retry after a dropped
-response, and Home return with setup and artwork requests blocked. Hosted
-owner denial also passed. Physical-phone, invitation-link and old Day One
-fixture checks remain open. [Hosted evidence](USER_JOURNEY_TESTING.md#protected-vercel-imprint-preview--2026-11-29).
-Production rollout is intended for all invited accounts. Day One is retired
-and outside rollout preservation or recovery checks. Production migration and
-activation remain a separate review after hosted verification.
+The approved two-panel overview is local at `/os/mirror`. Athena’s readings
+and What matters to me open the existing readers. What I’m learning has an
+empty detail. The panels share Today’s glass finish and blur. The suggestion
+box, Chapter History and Resume Day One controls have been removed from Reflect.
+Saved chapter runs remain intact. The source for saved discoveries remains
+open. See the [latest checks](USER_JOURNEY_TESTING.md#reflect-glass-and-panel-removals--2026-12-01).
+
+## Reflect draft review - approved 2026-12-01
+
+The [interactive draft](design/reflect-page-concept.html) now gives Athena’s
+readings the top glass panel. What matters to me and What I’m learning share
+the lower panel. Use Preview first visit to review the empty sections. The
+next product decision is how a person adds a discovery. See the
+[proposal](REFLECT_PAGE_POTENTIAL_IMPLEMENTATION.md#reviewed-two-panel-draft--2026-12-01)
+and [browser checks](USER_JOURNEY_TESTING.md#reflect-glass-panel-draft--2026-12-01).
+
+## Imprint on Ink - approved 2026-12-01
+
+Home uses plain Ink and gives the live Imprint the space formerly reserved
+for the plinth. Today and Reflect show the corresponding edge of the same
+artwork. See the [gallery archive](archive/2026-12-01-museum-gallery/README.md)
+and the [Home rules](PERSONAL_IMPRINT_HOME.md#shared-pilot-background-and-starting-color--2026-11-29).
+The next visual review is on a physical phone.
+
+## Braided onboarding feeling dial - approved 2026-11-30
+
+The shared onboarding feeling question uses the approved braid and traveling
+Orange cue. Read the [onboarding spec](ONBOARDING_SPEC.md#preview-and-feeling-behavior)
+and [journey checks](USER_JOURNEY_TESTING.md#braided-onboarding-feeling-dial--2026-11-30).
+The next visual review is the cue and settled dial on a physical phone.
+
+## Artwork and root swipes - approved 2026-11-30
+
+Review the strand dial at `/onboarding-preview/feeling-study` in development.
+The root swipe order is Today, Home, Reflect, Explore. Start in open space;
+carousels and Pages keep their own gestures.
+[Journey evidence](USER_JOURNEY_TESTING.md#artwork-and-root-swipes--2026-11-30).
+
+**Next review.** Try the dial and root swipes on a physical phone. Gather
+visual references for pillars, statues and tiny circles. Review the source of
+Reflect discoveries before connecting the saved layout to personal records.
 
 ## Verified Imprint setup pilot - approved 2026-11-29
 
@@ -45,8 +87,8 @@ the artwork held in place. The
 [approved proposal](ONBOARDING_SPEC.md#approved-signed-in-imprint-pilot)
 records the implementation order and pilot checks.
 
-Saved Day One runs now survive account loading. Reflect shows completed runs
-in Chapter History and can resume an unfinished run on its original version.
+Saved Day One runs now survive account loading. The December 1 Reflect update
+removed its legacy Chapter History and resume controls.
 Recovery of runs that are already absent needs a verified same-account copy.
 
 **Next action.** Review the versioned account writes and completion receipt,
@@ -97,14 +139,18 @@ The production onboarding generation path and account persistence remain open.
 [Session handoff](SESSION_HANDOFF.md#onboarding-imprint-reveal-and-home--2026-11-28) ·
 [Benchmark evidence](USER_JOURNEY_TESTING.md#generated-imprint-comparison--2026-11-28).
 
-## Daily-tool icons — local review, 2026-11-27
+### Pending daily-tool review
 
 Plain Back in daily-tool headers uses an Orange left arrow. Notes and
 Log standalone plus marks share 16px/700. Week’s goal, record and History
 disclosures use the side chevron rotated down.
 [Verification](USER_JOURNEY_TESTING.md#daily-tool-icons--2026-11-27).
 
-**Next action.** Review the daily-tool icons on a phone. Any further icon
+The 2026-11-28 follow-up adds Back to the main Log and Week headers.
+It returns to Today and restores focus and scroll.
+[Follow-up checks](USER_JOURNEY_TESTING.md#log-and-week-back--2026-11-28).
+
+Review the daily-tool icons on a phone. Any further icon
 changes need their own review. Phone coverage for the Today previews also
 remains open.
 [Work plan](WORK_PLAN.md#home-today-and-daily-tool-review-order) ·

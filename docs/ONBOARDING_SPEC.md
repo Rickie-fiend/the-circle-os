@@ -4,16 +4,14 @@ Flow reviewed: 2026-11-08. Replacement direction reaffirmed: 2026-11-11, Asia/Ba
 
 ## Status and approved scope
 
-This is the planned replacement for the implemented onboarding. The developer
-confirmed that direction and approved aligning the active documents on 2026-11-11.
-On 2026-11-29 the developer confirmed that Creating your Imprint… is the only
-onboarding. The signed-in pilot retires Day One from entry, resume, history and
-tool access decisions.
+Creating your Imprint… is the approved replacement onboarding. Every
+invited account completes it once, including accounts with unfinished or
+completed Day One. When Imprint onboarding is enabled, Day One retires from
+entry, resume, history and tool access decisions. Its saved records stay in
+storage. Public signup remains a separate release decision.
 
-The local pilot exercises the flow on the app routes. The verified-account
-write and rollout remain separate steps. Public signup remains a target.
-Implementation, new records/sync, personal migration and deployment need their
-own bounded scopes.
+The verified-account flow is implemented. See the [rollout check](#invited-account-rollout)
+for the Production setting, verification and remaining release work.
 
 Use [Product](PRODUCT.md), [Roadmap](ROADMAP.md),
 [record contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md), [Design](../DESIGN.md)
@@ -189,12 +187,18 @@ chosen habit on Your Habit page, with its checkbox still unchecked. Usual
 wake-up and bedtime are setup information, not actual sleep records.
 The early-bird/night-owl personality response is replaced by the Log preview.
 
-The feeling interaction is a circular drag control with the chosen number in
-its center. Proposed visual details are an Orange filled arc, whole-number
-steps, and a small bottom gap separating 0 from 10 to avoid accidental wrap.
-Exact arc geometry, finger/keyboard interaction and accessible alternatives
-remain to be reviewed and verified. Preserve the Circle palette, Geist and
-comfortable touch targets; no new visual assets are approved here.
+The onboarding feeling dial uses the approved circular braid with a centered
+whole number and a bottom gap between 0 and 10. The 21 smooth strands follow
+slightly different paths through shallow pinches and wider sections. Fifteen
+Bone strands take Orange behind the current position. Six interspersed grey
+strands keep their colour. The Orange brightens and gains a faint glow near 10.
+
+When the unanswered Page opens, short Orange highlights travel along Bone
+strands at slightly different speeds and fade. The cue stops when the person
+uses the dial. Reduced motion starts with still strands. An existing answer
+opens on its selected value. The dial supports drag, tap and keyboard controls.
+Forced colours use a high-contrast track and fill. Continue is enabled by a
+chosen answer, and a save error retains that answer for retry.
 
 The agreed daily direction is:
 
@@ -213,6 +217,11 @@ placement, timezone changes and same-account multi-device coordination remain
 open. Automatic daily prompts are not enabled merely by completing onboarding.
 
 ## Evidence, ownership and compatibility
+
+The completed setup's substantive past-experience answers add settled Orange
+to the Starting/Chapters area. Blank and uncertain answers add no color.
+Chapter finishes grow that same area. See the
+[Home rules](PERSONAL_IMPRINT_HOME.md#shared-pilot-background-and-starting-color--2026-11-29).
 
 The implementation must distinguish account identity, self-reported background,
 experiences, wanted changes, usual times, habit commitments and feeling answers.
@@ -281,15 +290,6 @@ separate decisions.
 
 ## Approved signed-in Imprint pilot
 
-The verified invitation-only flow is implemented locally. The protected Vercel
-pilot requires the `paing-branch` Preview build, explicit opt-in and an isolated
-Supabase project. The core hosted Chromium journey has passed. Production rollout is
-intended for all invited accounts after the separate migration and activation
-review. Imprint is the sole onboarding path. Day One launch, resume and Chapter
-History entries are hidden when Imprint is enabled. Day One preservation and
-recovery are outside rollout acceptance. See the
-[journey record](USER_JOURNEY_TESTING.md#vercel-imprint-preview-local-verification--2026-11-29).
-
 Approved 2026-11-28. Use an isolated signed-in pilot with the existing
 invitation entry. Follow this order.
 
@@ -356,23 +356,25 @@ The Preview callback removes credentials from the URL and keeps personal
 records locked until password setup. The existing signed-link format still
 works through the same gate.
 
-`CIRCLE_IMPRINT_PRODUCTION_ONBOARDING=1` enables the entry gate and artwork
-renderer in a Vercel Production build from `main` with live Supabase auth.
-An invalid opted-in build fails. Protected Preview uses `paing-branch`, its
-own opt-in and a separate Supabase project.
+The build enables both the app entry gate and artwork renderer in Production
+when `CIRCLE_IMPRINT_PRODUCTION_ONBOARDING=1` is set for Vercel Production.
+An opted-in build requires `main`, Supabase auth, a publishable key and the
+live Supabase URL. Protected Preview uses `paing-branch`, its own opt-in and
+the matching isolated Supabase project.
 
-Verify the exact protected Preview candidate from a real invite through
-Home. Check unfinished and completed Day One accounts, direct tool links,
-the installed web app update, saved records, interrupted setup, one habit
-after retry, a second device, offline Home and owner isolation. Review the
-artwork handoff on a physical phone.
+Before production review, use the exact release candidate on protected Preview
+to check a new invite from the email through Home, existing-account entry with
+unfinished and completed Day One, a direct tool link, and an installed web app
+receiving the update. Verify restart and retry, one habit, retained existing
+tool records, a second device, cached offline Home and owner isolation. Check
+the artwork and Home handoff on a physical phone.
 
-After Preview and the separate production review, apply
-`20261129120000_imprint_setup.sql` to live Supabase and verify authenticated
-reads, saves and owner denial. Set the Production flag before deploying
-`main`. Check an existing account and a new invite on the live domain.
-For a failed release, restore the previous Vercel deployment and keep the
-additive schema and saved setup.
+After the Preview checks and production review, apply
+`20261129120000_imprint_setup.sql` to live Supabase and verify the authenticated
+read, save and owner denial. Set the Production flag before building `main`.
+On the live domain check an existing account and a new invite. If verified
+entry, saving or Home handoff fails, roll back to the previous Vercel
+deployment and retain the additive schema and any saved setup records.
 
 ## Localhost preview
 

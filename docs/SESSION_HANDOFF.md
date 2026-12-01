@@ -1,27 +1,140 @@
 # Session handoff
 
+## Home glass and Ether background - 2026-12-01
+
+The developer approved a shared glass panel below the alias heading on
+completed Home, a header matching the bottom pill and Explore circle, and
+Ether at 50% opacity with coverage behind the header. The LAN preview runs
+in Test mode. The signed-in fixture supplies the account menu and verified
+its matching glass and Escape focus return. Review the foreground and
+background together on a physical phone. See the
+[local checks](USER_JOURNEY_TESTING.md#home-glass-and-ether-background---2026-12-01).
+
 ## Required Imprint onboarding rollout - 2026-12-01
 
-The isolated Preview candidate combines the current onboarding and Home
-flow, hosted renderer packaging and direct account saves. A separate
-Production opt-in checks `main` and the live Supabase target. Production
-migration and activation follow hosted verification and separate review.
+The developer approved combining the hosted renderer and save fixes with the
+newer onboarding and Home code. Production now has an explicit build opt-in
+guarded by `main` and the live Supabase target. The Preview settings still
+require the isolated project. The local production-configured Webpack build,
+trace check, focused model and database tests, lint and database-backed
+Chromium journey passed. [Verification](USER_JOURNEY_TESTING.md#required-imprint-onboarding-release-candidate---2026-12-01)
+
+The isolated `paing-branch` rollout spans `dc96ca7` through `c4bbcce`. The
+[protected Preview](https://the-circle-os-git-paing-branch-circle-os.vercel.app/os)
+is Ready with the default Supabase invite fix. The Preview Site URL points to
+its hosted callback and Supabase accepted a fresh invitation. Finish inbox,
+phone, existing-account and installed-app checks before production review.
+The live setup migration and Production flag are pending.
 [Rollout](ONBOARDING_SPEC.md#invited-account-rollout)
 
-## Protected Imprint preview - 2026-11-29
+## Reflect glass and panel removals - 2026-12-01
 
-The verified flow is scoped to the `paing-branch` Vercel Preview and a matching
-isolated Supabase project. Both local Next.js builds passed. Browser checks
-covered receipt replay, automatic Home handoff, offline return and two accounts
-in one browser profile. [Journey evidence](USER_JOURNEY_TESTING.md#vercel-imprint-preview-local-verification--2026-11-29).
+The developer approved removing the suggestion box, completed Chapter History,
+and Resume Day One from Reflect. Saved completed and unfinished chapter runs
+stay in storage. Reflect and Today share the same glass rules. Reflect releases
+the route fade layer when the panels settle, so they can blur the Imprint
+behind them. Work is local on `main` at `64407eb` with existing edits. See the
+[latest checks](USER_JOURNEY_TESTING.md#reflect-glass-and-panel-removals--2026-12-01).
 
-The protected Preview deployment for `c715a95` passed the core hosted
-Chromium journey using a separate Free Plan Supabase project. Two synthetic
-accounts verified authenticated writes and owner denial and were removed
-after testing. Physical-phone, invite-link and old Day One fixture checks
-remain open. Production migration and activation remain pending. The intended
-production audience is all invited accounts. Day One launch, resume and history
-are retired under Imprint and are outside rollout preservation or recovery.
+## Reflect app overview - 2026-12-01
+
+The developer approved the local `/os/mirror` overview and the empty discovery
+detail. Work is local on `main` at `64407eb` alongside existing changes.
+The overview uses shared glass and type. It reads authored editions and
+account-scoped completed Imprint answers. Existing declaration, reading and
+Chapter History paths retain their existing record logic. See the
+[app checks](USER_JOURNEY_TESTING.md#reflect-app-overview--2026-12-01).
+Hosting and the choice of discovery source remain open.
+
+## Reflect draft review - 2026-12-01
+
+The developer approved the two-panel draft. Athena’s readings owns the top
+glass panel. What matters to me and What I’m learning share the lower panel,
+with an Orange divider. The visible Reflect heading is removed. Chromium
+verified the new layout and existing interactions at 360, 390 and 416px.
+[Two-panel checks](USER_JOURNEY_TESTING.md#reflect-glass-panel-draft--2026-12-01).
+
+The developer approved the standalone draft revision with Athena’s readings
+first. The fragment and its standalone export are local on `main` at `64407eb`,
+alongside existing edits. The draft now uses one tappable row per section,
+shows first-visit empty states via a checkbox, and returns focus to the row
+that opened each detail.
+
+Playwright Chromium passed at 360, 390 and 416px with keyboard and touch
+entry, History and Back, and reload of the first-visit setting. The
+[journey record](USER_JOURNEY_TESTING.md#reflect-draft-review--2026-12-01)
+has layout measurements. The preview uses fictional records. Live Reflect
+implementation and the discovery-source decision remain open.
+
+## Imprint on Ink - 2026-12-01
+
+The developer approved archiving the museum gallery and restoring the full
+Imprint area on Ink. Work is local on `main` at `64407eb` alongside existing
+edits. The gallery draft and three WebP layers retain their original bytes.
+The [archive](archive/2026-12-01-museum-gallery/README.md) has the former
+styling, setup and prior checks. The Home heading and navigation flank the
+same shared artwork used by Today and Reflect.
+
+Focused Chromium checks at 360, 390 and 416px verified a one-screen Home,
+a fixed artwork frame through onboarding, and its placement on direct
+visits to Home, Today and Reflect. Plain Ink was kept after a temporary
+Charcoal light comparison. The existing full pilot journey timed out.
+See the [journey checks](USER_JOURNEY_TESTING.md#imprint-on-ink--2026-12-01).
+The next visual review is on a physical phone. No commit or deployment.
+
+## Braided onboarding feeling dial - 2026-11-30
+
+The developer approved integrating the shared dial in the onboarding preview
+and signed-in Imprint pilot. Work is local on `main` at `64407eb`, alongside
+earlier edits. The new artwork has 15 Bone and six grey strands. Short Orange
+highlights travel along the unanswered dial. Selected Orange stops where
+the person stops, grows brighter toward 10 and keeps the grey strands visible.
+
+The [onboarding spec](ONBOARDING_SPEC.md#preview-and-feeling-behavior) records
+the cue, reduced motion, forced colours and save behaviour. The production
+build, three phone-width dial fixtures, actual 360px question check and
+signed-in synthetic Home handoff passed. See
+[journey evidence](USER_JOURNEY_TESTING.md#braided-onboarding-feeling-dial--2026-11-30).
+
+**Next review.** Try the cue and the settled dial on a physical phone.
+
+## Artwork and root swipes - 2026-11-30
+
+The developer approved the development-only feeling dial and root swipes
+after reviewing the Reflect concept. Work is local on `main` at `64407eb`,
+alongside existing edits. The dial study at
+`/onboarding-preview/feeling-study` uses temporary values and the existing
+0–10 dial interaction. The strand artwork moves from Bone and grey on the
+left to brighter Orange on the right.
+
+The shared shell recognizes touch swipes in open space across Today, Home,
+Reflect and Explore. The carousel, Page and vertical scroll checks passed
+in Chromium at 360, 390 and 416px. The
+[Page standard](../app/os/APP_SESSION_STANDARD.md#navigation-and-entry) and
+[journey record](USER_JOURNEY_TESTING.md#artwork-and-root-swipes--2026-11-30)
+describe the gesture boundaries and test results.
+
+**Next review.** Check the strand dial and gesture competition on the
+physical phone. Gather references for pillars, statues and tiny circles.
+Reflect still needs a discovery-source decision and a reviewed scope for
+wiring the layout to the existing histories and records.
+
+## Completion checkbox panel glass - 2026-11-30
+
+The developer approved the preview and the local implementation for Routine,
+its onboarding preview, Week, and Protocol. The work is uncommitted on
+`main` at `64407eb` alongside existing edits.
+
+The 28px completion face now uses the App Box glass wash, Bone border, and
+neutral shadow. Interactive checkboxes retain the 44px target, press and
+release motion, 300ms Orange fill, and white checkmark. The onboarding face
+stays unchecked and read-only. The design guide, Page standard, and decision
+log record the approved finish.
+
+The production build and 13 compiled-CSS Chromium cases passed. The focused
+onboarding case passed at 390px. The broader onboarding cases stopped at
+an earlier saved-draft assertion. The next review is the checkbox finish on
+the physical phone. [Journey evidence](USER_JOURNEY_TESTING.md#completion-checkbox-panel-glass---2026-11-30).
 
 ## One-tap habit and open Imprint reveal - 2026-11-29
 
@@ -318,6 +431,15 @@ physical phone review remain open. [Journey checks](USER_JOURNEY_TESTING.md#onbo
 
 The past-experience loop was added in the follow-up above.
 [Onboarding spec](ONBOARDING_SPEC.md) · [Design](../DESIGN.md).
+
+## Log and Week Back — 2026-11-28, Asia/Bangkok
+
+The developer approved adding Back to Log and replacing the Week header
+label with the same arrow. The shared control returns to the Today
+entry, including the Log plus or its panel after the plus disappears.
+The Log/Week footer and History controls keep their existing routes.
+Work is local on `main` at `64407eb`. Phone review remains next.
+[Follow-up checks](USER_JOURNEY_TESTING.md#log-and-week-back--2026-11-28).
 
 ## Daily-tool icons — 2026-11-27, Asia/Bangkok
 

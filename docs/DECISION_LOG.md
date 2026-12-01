@@ -1,13 +1,38 @@
 # Circle OS decision log
 
-## 2026-11-29 - Imprint rollout for all invited accounts
+## 2026-12-01 - Reflect glass and panel removals
 
-The approved production audience is all invited accounts. Finish the protected
-preview checks before reviewing the production migration and activation.
-Day One is retired when Imprint onboarding is enabled. Its launch, resume and
-Chapter History entries are hidden. The rollout has no Day One preservation or
-recovery requirement. This decision does not authorize a data-deletion operation
-or public signup.
+The developer approved removing the suggestion box, completed Chapter History,
+and Resume Day One from Reflect while retaining saved chapter runs. The two
+panels use the same glass as Today, including the blur and edge highlights.
+[Reflect design](../DESIGN.md) · [Checks](USER_JOURNEY_TESTING.md#reflect-glass-and-panel-removals--2026-12-01).
+
+## 2026-12-01 - Imprint on plain Ink
+
+The developer approved retiring the development museum gallery and giving Home
+the full shared Imprint area on plain Ink. On a phone, the floor reflections,
+plinth rim and wave competed with the strand silhouette. The archive preserves
+the artwork and preview implementation for later reference.
+[Gallery archive](archive/2026-12-01-museum-gallery/README.md).
+
+## 2026-11-29 - Shared Home artwork and past-experience color
+
+The developer approved keeping the generated Imprint in the app shell
+background across Home, Today and Reflect, with the alias heading and whole
+artwork visible on Home. Each substantive past experience adds to an initial
+multi-strand Orange patch. Chapter finishes extend that same area.
+[Home rules](PERSONAL_IMPRINT_HOME.md#shared-pilot-background-and-starting-color--2026-11-29).
+
+## 2026-11-29 - Friends-and-family test scope
+
+The invited test uses accounts, safe sync, Imprint onboarding and a simple
+English UI. Burmese and English writing remain supported. Paid membership,
+live Athena, Burmese UI translation, and the Supabase upgrade and hosted
+backup work follow the test. The test still requires manual deletion,
+account recovery, owner isolation and safe handling of stale device copies.
+The planned hosted backup work retains restore safeguards, the 24-hour
+maximum loss window for synced edits and the 30-day deleted-backup limit.
+[Roadmap](ROADMAP.md).
 
 ## 2026-11-29 - One habit action and an open Imprint reveal
 
@@ -202,6 +227,11 @@ empty collection has no explanatory copy.
 [Notes evidence](USER_JOURNEY_TESTING.md#notes-collection--2026-11-26).
 
 ## 2026-11-25 — Home Imprint and compact navigation
+
+December 1 follow-up. The developer approved a shared glass panel under the
+completed Home Imprint, a matching 60px header pill and separate 60px account
+circle, and the Ether panorama at 50% with coverage behind the header.
+[Design](../DESIGN.md#navigation-and-materials).
 
 The developer approved Home as the normal app entry, with the whole Imprint
 at its existing size. Today shows the left half from its right edge. Reflect
@@ -740,7 +770,7 @@ outside that approval. See [prepared implementation and limits](CONTENT_ADMIN_SE
 | Decision | Current rule and reason | Owning reference |
 | --- | --- | --- |
 | Product and audience | Support chosen action/reflection without scoring a person's worth. Founder audience assumptions remain hypotheses, not research. | [Product](PRODUCT.md), [audience](AUDIENCE_AND_PURPOSE.md) |
-| Delivery | Web beta includes accounts, safe sync, replacement onboarding, membership and requested Athena; native follows. Supersedes core-first/Athena-later. | [Roadmap](ROADMAP.md) |
+| Delivery | The invited web test includes accounts, safe sync, Imprint onboarding and English UI. Paid membership, live Athena, Burmese UI and hosted backup work follow. Native follows web learning. | [Roadmap](ROADMAP.md) |
 | Work cycle | Critical safety/blocked journeys before dependent work; optimize only a named measured problem, then reverify. Broad optimization is not a blanket prerequisite. | [Workflow](DEVELOPMENT_WORKFLOW.md) |
 | Document authority | Repository-owned documents replace unavailable external product notes. Runtime external files still require deliberate migration. | [AGENTS](../AGENTS.md), [architecture](PRODUCTION_ARCHITECTURE.md) |
 | Manual review | Developer reviews the behavior, exact scope and checks before edits; approval covers that scope. Neither agent approves the other. | [AGENTS](../AGENTS.md) |
@@ -748,9 +778,9 @@ outside that approval. See [prepared implementation and limits](CONTENT_ADMIN_SE
 | Onboarding preservation | Preserve old published versions, unfinished runs, completed access and account records. Resolving current bundled-run filtering is part of the implementation review. | [Onboarding](ONBOARDING_SPEC.md#evidence-ownership-and-compatibility) |
 | Identity | Name/nickname is enough; no required public real name or second alias field in the target. Current auth alias remains distinct from personal evidence. | [Product](PRODUCT.md#privacy-and-identity) |
 | Home | Signed-in Personal Imprint uses strand artwork and six areas of saved activity. The artwork reflects use without scoring a person's worth. | [Home brief](PERSONAL_IMPRINT_HOME.md#signed-in-home-imprint--2026-11-23) |
-| Reflect | Today/Reflect previews serve different purposes. Replacement layout, discoveries and Keep in Reflect remain saved proposals; implementation deferred. | [Reflect proposal](REFLECT_PAGE_POTENTIAL_IMPLEMENTATION.md) |
+| Reflect | Today and Reflect previews serve different purposes. Approved two-panel overview with Athena first, using completed Imprint direction when present. Discovery records and Keep in Reflect remain open. | [Reflect plan](REFLECT_PAGE_POTENTIAL_IMPLEMENTATION.md) |
 | Tool family | Six opened tools/supporting views use Routine's shared visual/motion engines, 24px anchors, full-page floor and natural growth. Reason: measurable consistency and reusable behavior. | [Design](../DESIGN.md#shared-tool-contract---2026-11-11), [Page standard](../app/os/APP_SESSION_STANDARD.md) |
-| Checkboxes | Shared Orange glass/liquid and immediate white Log ✓. Protocol toggles only through its checkbox; passive kept words fill Orange without strikethrough. Earlier whole-row action/no-tick rules are retired. | [Design](../DESIGN.md#frame-and-controls) |
+| Checkboxes | Routine, its onboarding preview, Week, and Protocol use the shared App Box glass with neutral shadows. The press animation, Orange liquid, and immediate white Log ✓ remain. The onboarding preview stays read-only. Protocol toggles only through its checkbox and kept words fill Orange. | [Design](../DESIGN.md#frame-and-controls) |
 | Completion timing | Shared immediate 300ms response; retire Week's checkbox-first and three-second waits. Structural change is 600ms; typing immediate. | [Page standard](../app/os/APP_SESSION_STANDARD.md#shared-tool-interaction-contract---2026-11-11) |
 | Entry/navigation | Four-root navigation. Normal entry through `/os` opens Home. Eligible signed-in accounts see the Imprint. Today has its own route and older tool links remain usable. Unfinished Day One can still resume. Opened tools stay selected. | [Page standard](../app/os/APP_SESSION_STANDARD.md#navigation-and-entry) |
 | Content pause | Note Line entry hidden and automatic writing Sparks paused; retain content, versions and progress. Reason: developer's explicit temporary pause while designs are reviewed. | [Product](PRODUCT.md#current-daily-tools) |
@@ -768,7 +798,7 @@ outside that approval. See [prepared implementation and limits](CONTENT_ADMIN_SE
 | Athena evidence | Relevant same-owner history with sources/corrections; no drafts/Trash/deleted/login/payment context, model calls on save or background profiling. No administrator credentials for a model. | [Record contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md#athena-evidence-and-user-controls) |
 | Paid boundary | Core/history/sync and received readings stay free/available after expiry; only new generation is paid. | [Product](PRODUCT.md#membership) |
 | Membership time | Manual 30/90/180/365-day grants, active renewals from expiry, expired renewals from grant, local expiry display. Myanmar daily carry clears at membership monthly reset; failed requests use no allowance. | [Product](PRODUCT.md#membership) |
-| Language | Simple English UI/responses at launch; Burmese/English input. Burmese/English UI/responses after launch, no Thai requirement. | [Product](PRODUCT.md#purpose-and-destination) |
+| Language | Simple English UI and Burmese/English input in the invited test. Burmese UI follows the test. When live Athena arrives, responses start in simple English. | [Product](PRODUCT.md#purpose-and-destination) |
 | Privacy/operations | Verified email/reset, manual lost-email recovery; Singapore target; admin read-only writing, admin-only writing-bearing logs, manual account deletion, deleted backups at most 30 days, no beta user export. Actual procedures/provider disclosures need evidence. | [Product](PRODUCT.md#privacy-and-identity) |
 | Deployment | Explicit developer request only; no release authority from a plan or another agent's review. | [AGENTS](../AGENTS.md) |
 

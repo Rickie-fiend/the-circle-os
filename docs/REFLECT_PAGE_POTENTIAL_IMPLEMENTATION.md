@@ -2,7 +2,8 @@
 
 Date: 2026-11-11, Asia/Bangkok.
 
-Status: **saved proposal for later review; Reflect implementation is deferred**.
+Status: **two-panel overview implemented locally on December 1; discovery
+records and other proposed expansion remain deferred**.
 
 The developer requested saving this discussion and its concept for future work.
 This authorizes preserving the proposal, not implementing its features or adopting
@@ -74,6 +75,9 @@ person-chosen next step when useful. Reflection does not have to end in another
 commitment. Explore offers material the person may choose to try.
 
 ## Proposed Reflect overview
+
+The [reviewed draft below](#reviewed-two-panel-draft--2026-12-01) now uses two
+glass panels. The original layout proposal and content directions follow.
 
 Use one continuous shared glass surface with three spacious, tappable sections.
 Each has a short preview and opens its focused full page. Keep comfortable
@@ -210,6 +214,40 @@ each domain's sync and lifecycle rather than assuming writing sync covers all.
 
 - [Standalone concept](design/reflect-page-concept.html).
 - [Editable concept fragment](design/reflect-page-concept.fragment.html).
+
+### Reviewed two-panel draft — 2026-12-01
+
+The overview starts with Athena’s readings in its own glass panel. What
+matters to me and What I’m learning share the second panel, with an Orange
+divider and separate tap targets. The standalone Reflect heading is removed.
+The panels use Today’s glass finish, 24px gutters and inset, 16px panel gap,
+and Geist type roles. Panel height follows the contents in this stacked layout.
+The first-visit switch shows the same layout with empty previews. See the
+[browser checks](USER_JOURNEY_TESTING.md#reflect-glass-panel-draft--2026-12-01).
+
+The approved app slice brings this overview to `/os/mirror`. It previews the
+saved authored edition with its available date and the completed Imprint
+direction in the person’s words. Existing readers and histories stay behind
+the corresponding buttons. The discovery detail is empty. Reflect’s suggestion
+box, completed Chapter History and Resume Day One controls were removed in a
+follow-up. Saved chapter runs stay in storage. See the
+[latest checks](USER_JOURNEY_TESTING.md#reflect-glass-and-panel-removals--2026-12-01).
+
+### Reviewed draft order — 2026-12-01
+
+Athena’s readings opens the overview, followed by What matters to me and What
+I’m learning. The populated draft shows a dated reading, one first-person line
+about a chosen direction, and a dated discovery in the person’s words.
+Each preview opens its own detail. Back focuses the preview that opened it.
+The mock navigation follows the current Today, Home, Reflect and Explore layout.
+
+Use Preview first visit above the phone to see No readings yet, No direction
+chosen yet, and No discoveries saved yet. Those details have no History
+entry. The populated examples retain their illustrative History. The discovery
+source remains open. Chromium checks for this draft are recorded in the
+[journey record](USER_JOURNEY_TESTING.md#reflect-draft-review--2026-12-01).
+
+### Original save
 
 The concept uses fictional writing and illustrative full-page details. Its labels,
 icon approximations, dates, History examples and spacing are discussion aids,

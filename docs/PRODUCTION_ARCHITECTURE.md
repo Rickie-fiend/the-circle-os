@@ -299,9 +299,9 @@ versions. Withdrawal preserves content/assets. Targeted image signing uses the
 caller token and Storage policies. Catalog migrations 003 and 004 are applied
 and have bounded hosted evidence. Direct Chapter readers resume existing local
 runs of the exact edition. For a signed-in reader, Begin saves a new run.
-Admin previews keep temporary answers. Reflect's History projection resolves saved runs
-against their original editions. Those editions stay readable after a newer
-version is published.
+Admin previews keep temporary answers. Saved runs retain their original edition
+references after a newer version is published. Reflect no longer renders the
+completed-run history or the legacy Day One resume control.
 [Hosted Chapter verification](USER_JOURNEY_TESTING.md#hosted-catalog-chapter-resume-and-finish--2026-11-23).
 
 [The Admin-first plan](CONTENT_ADMIN_PLAN.md) extends existing authoring with
@@ -332,8 +332,9 @@ optional public summaries, source revisions and derived memory.
 Local writes stay durable until exact server acknowledgement. Existing writing
 protocol is one bounded implementation, not a blanket protocol for every domain.
 Review schemas, policies, transaction/receipt/retention and migration per domain.
-Backups, manual deletion, restore suppression and account/session recovery are
-part of the release architecture, not assumed provider guarantees.
+Manual deletion and account/session recovery are part of the friends-and-family
+test architecture. Hosted backups and restore suppression follow the test
+with the Supabase upgrade.
 
 ### Replacement onboarding and Home
 
@@ -349,20 +350,16 @@ never rewrite a published id@version in place.
 
 The signed-in [Personal Imprint](PERSONAL_IMPRINT_HOME.md#signed-in-home-imprint--2026-11-23)
 combines saved activity from the owner-scoped writing ledger and Circle state.
-Its strand renderer uses attributed Circle days and timing to display growth
-and fading. The earlier hosted artwork review covers production `main` and the
-protected `paing-branch` preview. The separate replacement-onboarding pilot is
-implemented locally and scoped to the protected Preview build with an isolated
-Supabase URL. The browser sends setup operations directly to the authenticated
-RPC. A packaged Node worker uses temporary storage and streams artwork. Setup
-completion needs an exact account receipt and prepared artwork. Feeling stays
-separate from activity state. The live database has the verified-account helper
-and still needs the setup migration. The earlier protected Preview passed the
-core hosted Chromium journey on a separate Free Plan project. The release
-candidate adds a Production opt-in guarded by the Vercel environment, `main`
-and the live Supabase URL. The same build check enables renderer packaging.
-See the [rollout checks](ONBOARDING_SPEC.md#invited-account-rollout) before
-production activation.
+The onboarding flow builds the personal form from a saved recipe. Hosted
+builds stream artwork from a packaged Node worker using temporary storage.
+The browser saves setup to the authenticated Supabase RPC. Home opens after
+the exact completion receipt and prepared artwork. Feeling stays separate
+from activity state.
+
+The production opt-in checks the Vercel environment, `main` and the live
+Supabase URL. The protected Preview still uses its isolated project. The live
+database has the verified-account helper and needs the setup migration before
+activation. Follow the [invited-account rollout](ONBOARDING_SPEC.md#invited-account-rollout).
 
 ### Athena access boundary
 
@@ -397,14 +394,18 @@ Singapore is the chosen database region. Actual project/connection and provider
 processing facts need their own evidence. Publish understandable data-use facts;
 the accepted lack of another AI opt-in prompt does not verify provider terms.
 
-## Required proof before wider use
+## Proof for the invited test and later releases
 
 Target-device writing recovery beyond the verified local desktop restart/offline
 production routes; hosted session expiry/revocation and lost
 devices; true database lock contention; regional connections; other-domain sync;
-approved legacy owner mapping/import/rollback; backup/restore/deletion/retention;
-protected admin/log operations; explicit entitlement/evidence boundaries; target
-phone/keyboard/install/update behavior; and actual hosted release journeys.
+approved legacy owner mapping/import/rollback where needed; manual deletion
+and stale-device suppression; protected admin/log operations; target
+phone/keyboard/install/update behavior; and actual hosted test journeys.
+
+After the invited test, the hosted backup work must prove restore suppression
+and retention. Paid membership and live Athena must prove entitlement and
+evidence boundaries before their rollout.
 
 Use the [roadmap release gates](ROADMAP.md#release-gates) and
 [journey record](USER_JOURNEY_TESTING.md). The local actual-route restart/offline

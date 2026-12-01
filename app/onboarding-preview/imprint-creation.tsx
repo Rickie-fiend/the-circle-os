@@ -228,7 +228,11 @@ export function ImprintCreation({ recipe, owner, visible, savedAt, complete, com
           heading={title} footer={retry}>{art}{status}</PageLayout>}
       {sharedView && background && createPortal(
         <div className="os-imprint-background os-shared-imprint" data-imprint-view={sharedView}
-          hidden={sharedView === "hidden" || (!complete && !visible)} aria-hidden={sharedView !== "home" || undefined}>{art}</div>,
+          hidden={sharedView === "hidden" || (!complete && !visible)} aria-hidden={sharedView !== "home" || undefined}>
+          {showCompletedTitle && sharedView === "home" && (painted || stillImage || showCanvas) &&
+            <div className="os-content-glass os-content-glass-window os-imprint-glass" aria-hidden="true" />}
+          {art}
+        </div>,
         background,
       )}
     </div>

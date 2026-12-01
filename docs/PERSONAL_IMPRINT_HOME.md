@@ -1,5 +1,37 @@
 # Personal Imprint: Circle OS Home
 
+## Shared pilot background and starting color — 2026-11-29
+
+On completed Home the generated Imprint sits in front of the shared glass
+panel, over the Ether panorama. The alias heading sits above the panel.
+The full artwork fits between the visible alias heading and bottom navigation.
+The reveal uses the same artwork bounds, and the panel appears on Home.
+Completed Home fits one viewport at normal text size. The alias heading uses
+the same left gutter as Today's greeting. The artwork fits the available
+height on short screens, and a vertical swipe leaves the scene in place.
+The same artwork moves toward the right edge on Today and the left edge on
+Reflect. Reduced motion shows the destination position immediately.
+
+The development museum gallery was retired on December 1. Home uses the full
+artwork space described above, including the area previously reserved for the
+plinth. See the [gallery archive](archive/2026-12-01-museum-gallery/README.md).
+
+Each completed, substantive past-experience answer adds to the settled Orange
+patch in Starting/Chapters. One experience starts with several neighboring
+strands, and additional experiences enlarge the patch. Blank and uncertain
+answers add no color. Past experience is self-reported evidence with no implied
+date or Chapter completion. A saved Chapter finish adds to the same patch
+using the existing Circle-day growth and freshness rules.
+
+At 360 × 740 in Chromium, the title ended at 170px, the artwork occupied
+185–652px, and the navigation began at 656px. Home, Today and Reflect used
+the same artwork element. The one-screen follow-up measured zero vertical
+scroll and matching 24px title and greeting insets at 360 × 740 and 390 × 844.
+On one generated form, one experience colored
+615 pixels and a second experience extended it to 816. Adding a Chapter
+finish to the one-experience case extended it to 817. Physical-phone
+appearance remains for review.
+
 ## Generated material and open reveal
 
 New pilot artwork uses the shared rounded strand renderer, with directional and
@@ -10,8 +42,9 @@ place the artwork on the app background.
 
 ## Generated artwork in the isolated account pilot
 
-The pilot saves the generated form with its six-area strand map. Home paints the
-same activity as the fixed Sori artwork. Today and Reflect crop the same form.
+The pilot saves the generated form with its six-area strand map. Home uses the
+fixed Sori artwork's saved-activity rules along with the starting patch above.
+Today and Reflect crop the same form.
 Setting up the habit and recording the initial feeling add no Orange. The
 first saved check of that habit counts for Routine. The pilot reads qualifying
 activity saved on the current device.
