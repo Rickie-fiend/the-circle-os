@@ -141,6 +141,7 @@ export type ChapterAnswer = {
 export type ChapterRun = {
   runId: string;
   catalogKind?: ChapterKind;
+  weekReviewPilot?: true;
   chapterId: string;
   chapterVersion: number;
   status: "not-started" | "in-progress" | "completed";

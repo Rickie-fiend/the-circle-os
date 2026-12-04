@@ -63,8 +63,8 @@ export type WeekRecord = {
 };
 export const WEEK_FED_VALUES: Set<string>;
 export function normalizeWeekRecords(value: unknown): Record<string, WeekRecord>;
-export function recordWeekReview(
-  state: unknown,
+export function recordWeekReview<T extends { weeks: Record<string, WeekRecord> }>(
+  state: T,
   weekKey: string,
   /**
    * His answers, as the chapter gave them. `fed` is checked against the four
@@ -79,7 +79,7 @@ export function recordWeekReview(
     keep?: string;
   },
   at?: string,
-): never;
+): T;
 export function weekWasReviewed(state: unknown, weekKey: string): boolean;
 
 export function weekRecords(state: unknown): WeekRecord[];

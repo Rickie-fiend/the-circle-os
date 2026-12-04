@@ -5,7 +5,8 @@ function omit(records, keys) {
 /** Retire only runs and records whose source can be identified in device state. */
 export function retireBundledRuns(state, isBundledVersion) {
   const retired = Object.values(state.chapters.runs).filter(run =>
-    run?.runId && run.chapterId !== "day-one" && !run.catalogKind && isBundledVersion(run.chapterId, run.chapterVersion),
+    run?.runId && run.chapterId !== "day-one" && !run.catalogKind &&
+    !(run.chapterId === "week-review" && run.weekReviewPilot) && isBundledVersion(run.chapterId, run.chapterVersion),
   );
   if (!retired.length) return state;
 

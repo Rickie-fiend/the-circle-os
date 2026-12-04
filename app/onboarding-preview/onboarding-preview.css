@@ -244,6 +244,25 @@
   .onboarding-feeling-fill { stroke: Highlight; visibility: visible; }
 }
 
+.circle-os .onboarding-preview-page .onboarding-name-field {
+  position: relative;
+  border-bottom: 1px solid var(--os-glass-action-border);
+}
+
+.onboarding-name-field::after {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: var(--c-orange);
+  content: "";
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 450ms var(--ease-out);
+}
+
+.onboarding-name-field:focus-within::after { transform: scaleX(1); }
+
 .onboarding-name-field input {
   width: 100%;
   min-height: 44px;
@@ -267,11 +286,6 @@
 }
 
 .circle-os .onboarding-preview-page .os-time-wheels [role="listbox"] { touch-action: pan-y; }
-
-.circle-os .onboarding-preview-page .onboarding-birthday-wheels {
-  grid-template-columns: minmax(44px, 1fr) minmax(44px, 1fr) minmax(64px, 1.4fr);
-  width: min(100%, 168px);
-}
 
 .circle-os .onboarding-glass .onboarding-preview-page :is(.onboarding-choice, .onboarding-action) {
   position: relative;
@@ -317,6 +331,7 @@
   }
 
   .circle-os.onboarding-preview :is(.onboarding-choice, .onboarding-action)::before,
+  .circle-os.onboarding-preview .onboarding-name-field::after,
   .circle-os .onboarding-back-slot .os-routine-back-icon {
     transition-duration: 0ms !important;
   }
@@ -332,6 +347,7 @@
 
 @media (forced-colors: active) {
   .onboarding-progress { appearance: auto; }
+  .onboarding-name-field::after { background: Highlight; }
   .circle-os .onboarding-glass .onboarding-preview-page :is(.onboarding-choice, .onboarding-action)::before {
     border-color: ButtonText;
     background: ButtonFace;

@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 import imprintVariants from "./app/os/home/imprint-art-variants.json";
-import { isHostedImprintBuildEnabled } from "./app/os/imprint-onboarding-build.js";
+import { combinedSyncPreviewHost, isHostedImprintBuildEnabled } from "./app/os/imprint-onboarding-build.js";
 
 const deployment = process.env.VERCEL_ENV;
 const branch = process.env.VERCEL_GIT_COMMIT_REF;
@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
     CIRCLE_IMPRINT_HOSTED_REVIEW: hostedImprintReview ? "enabled" : "disabled",
     CIRCLE_IMPRINT_HOSTED_ONBOARDING: hostedImprintOnboarding ? "enabled" : "disabled",
     CIRCLE_IMPRINT_PREVIEW_INVITES: hostedImprintOnboarding && deployment === "preview" ? "enabled" : "disabled",
+    CIRCLE_COMBINED_SYNC_PREVIEW_HOST: combinedSyncPreviewHost(process.env),
   },
   outputFileTracingIncludes: {
     ...(hostedImprintOnboarding ? {

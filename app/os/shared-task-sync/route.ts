@@ -1,0 +1,30 @@
+import { catalogAccount } from "../catalog/server";
+import { isProtocolHistoryImportPilot, isSharedTaskSyncPilot } from "../shared-task-sync-pilot";
+
+export async function POST(request: Request) {
+  const { hostname } = new URL(request.url);
+  if (!isSharedTaskSyncPilot(hostname)) return new Response(null, { status: 404 });
+  if (process.env.NEXT_PUBLIC_CIRCLE_SHARED_TASK_SYNC === "hosted-test" &&
+      process.env.CIRCLE_SHARED_TASK_SYNC_TEST_ORIGIN !== process.env.NEXT_PUBLIC_SUPABASE_URL) {
+    return new Response(null, { status: 404 });
+  }
+  try {
+    const { url, headers } = await catalogAccount(request);
+    const body = await request.text();
+    const bytes = Buffer.byteLength(body);
+    if (bytes > 2_000_000) return new Response(null, { status: 413 });
+    const record = JSON.parse(body)?.operation?.record;
+    if (record?.protocolHistory && !isProtocolHistoryImportPilot(hostname)) return new Response(null, { status: 404 });
+    if (bytes > 65536 && !record?.group && !record?.protocolPhase && !record?.protocolChanges && !record?.protocolHistory) {
+      return new Response(null, { status: 413 });
+    }
+    const response = await fetch(`${url}/rest/v1/rpc/circle_shared_task_sync`, {
+      method: "POST", headers, body, cache: "no-store", redirect: "error",
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(12000)]),
+    });
+    if (!response.ok) return new Response(null, { status: response.status });
+    return Response.json(await response.json(), { headers: { "Cache-Control": "private, no-store" } });
+  } catch {
+    return new Response(null, { status: 503 });
+  }
+}

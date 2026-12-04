@@ -2375,7 +2375,10 @@ export function discardEmptyTask(state, id) {
 /** @param {TaskImprintAction} [imprintAction] */
 export function reopenTask(state, id, dateKey = getDateKey(), imprintAction) {
   const current = state.tasks.items[id];
-  if (current?.schedule?.mode && current.schedule.mode !== 'once') return setScheduledTaskCompletion(state, id, dateKey, false, imprintAction);
+  if (current?.status !== "completed" && (current?.schedule?.mode && current.schedule.mode !== 'once' ||
+      state.tasks.completions?.[`${dateKey}:${id}`]?.completed)) {
+    return setScheduledTaskCompletion(state, id, dateKey, false, imprintAction);
+  }
   if (!current || current.status !== "completed") return state;
   const timestamp = imprintAction?.at ?? new Date().toISOString();
   return queueProfileUpdate(
@@ -2389,6 +2392,7 @@ export function reopenTask(state, id, dateKey = getDateKey(), imprintAction) {
             ...current,
             status: "open",
             completedAt: null,
+            completionSnapshot: null,
             ...(imprintAction && current.imprint ? { imprint: { ...current.imprint, operation: imprintAction.id } } : {}),
             updatedAt: timestamp,
           },
@@ -2417,6 +2421,7 @@ export function completeTask(state, id, dateKey = getDateKey(), imprintAction) {
             ...current,
             status: "completed",
             completedAt: timestamp,
+            completionSnapshot: { dateKey, text: current.text },
             ...(imprintAction?.origin ? { imprint: taskImprintForCheck(current.imprint, dateKey, imprintAction) } : {}),
             updatedAt: timestamp,
           },
@@ -3462,8 +3467,8 @@ export function buildWeekReview(state, now = new Date()) {
     .filter(
       (task) =>
         task?.status === "completed" &&
-        dateKeys.has(String(task.completedAt || "").slice(0, 10)) &&
-        String(task.text || "").trim(),
+        dateKeys.has(task.completionSnapshot?.dateKey ?? String(task.completedAt || "").slice(0, 10)) &&
+        String(task.completionSnapshot?.text ?? task.text ?? "").trim(),
     )
     .sort((left, right) =>
       String(right.completedAt || "").localeCompare(String(left.completedAt || "")),
@@ -3475,7 +3480,7 @@ export function buildWeekReview(state, now = new Date()) {
   const keptSentence = keptHabit
     ? `You kept ${keptHabit.label} on ${keptHabit.completionKeys.length} days.`
     : completedTask
-      ? `You finished ${weekStatementLabel(completedTask.text)}.`
+      ? `You finished ${weekStatementLabel(completedTask.completionSnapshot?.text ?? completedTask.text)}.`
       : sealedDays.length
         ? `You kept ${weekStatementLabel(sealedDays.at(-1).phaseName || "your protocol")} on ${sealedDays.length} days.`
         : "Nothing was clearly kept yet.";
@@ -3803,6 +3808,12 @@ export function previousDateKey(dateKey) {
   return date.toISOString().slice(0, 10);
 }
 
+function taskCompletionDay(task) {
+  if (task.completionSnapshot?.dateKey) return task.completionSnapshot.dateKey;
+  const at = new Date(task.completedAt);
+  return Number.isFinite(at.getTime()) ? getDateKey(at) : null;
+}
+
 // What the person actually did on one finished day: habits they ticked and
 // tasks they completed, and nothing else. Deliberately one day rather than a
 // week, because a row of seven dots is a scoreboard and invites chasing a
@@ -3822,12 +3833,12 @@ export function dayRecord(state, dateKey) {
       (task) =>
         task.status === "completed" &&
         task.completedAt &&
-        getDateKey(new Date(task.completedAt)) === dateKey,
+        taskCompletionDay(task) === dateKey,
     )
     .sort((left, right) =>
       String(left.completedAt).localeCompare(String(right.completedAt)),
     )
-    .map((task) => ({ id: task.id, text: task.text }));
+    .map((task) => ({ id: task.id, text: task.completionSnapshot?.text ?? task.text }));
 
   for (const record of Object.values(state.tasks.completions || {})) {
     if (record.dateKey === dateKey && record.completed && !tasks.some(task => task.id === record.taskId)) tasks.push({ id: record.taskId, text: record.text });
@@ -3875,8 +3886,8 @@ export function habitHistoryDates(state, todayKey = getDateKey()) {
   days.push(...Object.values(state.tasks?.completions || {}).map(record => record.dateKey));
   for (const task of Object.values(state.tasks?.items || {})) {
     if (task.status === "completed" && task.completedAt) {
-      const at = new Date(task.completedAt);
-      if (Number.isFinite(at.getTime())) days.push(getDateKey(at));
+      const day = taskCompletionDay(task);
+      if (day) days.push(day);
     }
   }
   return [...new Set(days)]
@@ -4195,6 +4206,22 @@ export function beginProtocolRun(state, runId, dateKey) {
     startedAt: timestamp,
     updatedAt: timestamp,
   }), { ...run, items }, dateKey);
+}
+
+export function beginWeekProtocol(state, { dateKey, term, slipLine, goalId }) {
+  const draft = startProtocolDraft(state);
+  if (draft.state === state || !term.trim()) return { state, id: null };
+  const item = addProtocolItem(draft.state, draft.id, "non-negotiable");
+  const run = item.state.protocol.runs[draft.id];
+  // Week has already saved these answers. Carry the agreed words into the
+  // initial snapshot without applying the limits of the Protocol editor.
+  const prepared = writeRun(item.state, {
+    ...run,
+    goalId: goalId || null,
+    slipLine,
+    items: { [item.id]: { ...run.items[item.id], text: term } },
+  });
+  return { state: beginProtocolRun(prepared, draft.id, dateKey), id: draft.id };
 }
 
 // Ending early is honest and is recorded. It is not a failure.
@@ -4527,6 +4554,9 @@ export function protocolPhaseRecords(state) {
         !run.archivedAt,
     )
     .map((run) => {
+      const importedHistory = run.sharedProtocolHistory === true;
+      const knownStart = validProtocolDate(run.startDateKey);
+      const knownWindow = knownStart && Number.isInteger(run.days) && run.days > 0;
       const runCompletions = completions.filter(
         (completion) => completion.runId === run.id,
       );
@@ -4539,9 +4569,13 @@ export function protocolPhaseRecords(state) {
       const terms = [];
       let keptDays = 0;
       const ended = new Date(run.endedAt);
-      const lastDay = run.status === "ended" && Number.isFinite(ended.getTime()) ? getDateKey(ended) : null;
-      for (let index = 0; index < Math.min(21, run.days); index++) {
-        const dateKey = validProtocolDate(run.startDateKey) ? addProtocolDays(run.startDateKey, index) : null;
+      const lastDay = run.status === "ended" && (!importedHistory || run.endedAt) && Number.isFinite(ended.getTime())
+        ? getDateKey(ended) : null;
+      const observedDays = importedHistory && !knownWindow ? dateKeys.filter(validProtocolDate) : [];
+      const useWindow = importedHistory ? knownWindow : knownStart;
+      const dayCount = useWindow ? Math.min(21, run.days) : observedDays.length;
+      for (let index = 0; index < dayCount; index++) {
+        const dateKey = useWindow ? addProtocolDays(run.startDateKey, index) : observedDays[index];
         if (!dateKey || (lastDay && dateKey > lastDay)) break;
         const applicable = protocolTermsForDate(state, run, dateKey);
         const required = applicable.filter((item) => item.kind === "non-negotiable");
@@ -4564,7 +4598,7 @@ export function protocolPhaseRecords(state) {
         }
       }
       // Keep undated legacy phases readable without manufacturing dates.
-      if (!validProtocolDate(run.startDateKey)) {
+      if (!useWindow && !observedDays.length) {
         for (const item of protocolItems(run)) terms.push({ ...item, wordingSource: "current", keptDays: 0, applicableDays: run.days });
       }
       const scheduledEnd =
@@ -4581,14 +4615,16 @@ export function protocolPhaseRecords(state) {
 
       return {
         id: run.id,
+        importedHistory,
         name: run.name,
         days: run.days,
         status: run.status,
         endedEarly: run.status === "ended",
         keptDays,
-        startDateKey:
-          run.startDateKey || protocolDateFromTimestamp(run.createdAt),
-        endDateKey: scheduledEnd || observedEnd,
+        startDateKey: importedHistory
+          ? (knownStart ? run.startDateKey : null)
+          : run.startDateKey || protocolDateFromTimestamp(run.createdAt),
+        endDateKey: importedHistory ? observedEnd : scheduledEnd || observedEnd,
         terms,
         endedAt: run.endedAt,
         updatedAt: run.updatedAt,

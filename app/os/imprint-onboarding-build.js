@@ -1,4 +1,13 @@
 const productionSupabaseProject = "gcqmblrkpfvjnewzdycj";
+const protectedPreviewHost = "the-circle-os-git-paing-branch-circle-os.vercel.app";
+
+/** @param {Record<string, string | undefined>} env */
+export function combinedSyncPreviewHost(env) {
+  if (env.CIRCLE_COMBINED_SYNC_PREVIEW !== "1" || env.VERCEL_ENV !== "preview" ||
+      env.CIRCLE_IMPRINT_PRODUCTION_ONBOARDING === "1" ||
+      env.NEXT_PUBLIC_CIRCLE_WRITING_SYNC !== "enabled" || !isHostedImprintBuildEnabled(env)) return "";
+  return protectedPreviewHost;
+}
 
 /** @param {Record<string, string | undefined>} env */
 export function isHostedImprintBuildEnabled(env) {

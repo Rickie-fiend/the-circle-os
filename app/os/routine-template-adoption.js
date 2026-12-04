@@ -13,7 +13,7 @@ export function activeRoutineTemplate(state, sourceId, day = getDateKey()) {
 }
 
 /** Adds a confirmed group atomically to the existing local domain records. */
-export function addRoutineTemplate(state, { template, sourceId, version, operationId, ongoing = false, answers = {}, dateKey = getDateKey() }) {
+export function addRoutineTemplate(state, { template, sourceId, version, operationId, ongoing = false, answers = {}, dateKey = getDateKey(), shared = false }) {
   if (typeof sourceId !== 'string' || !sourceId.trim() || sourceId.length > 200 || !Number.isInteger(version) || version < 1 || !/^[-a-zA-Z0-9]{1,128}$/.test(operationId || '')) throw Error('This template version is unavailable.');
   const id = 'routine-' + operationId;
   const prior = state.templateAdoptions?.[id];
@@ -25,7 +25,7 @@ export function addRoutineTemplate(state, { template, sourceId, version, operati
   if (active) return { state, id: 'routine-' + active.operationId };
   if (template?.kind !== 'routine' || typeof ongoing !== 'boolean') throw Error('Choose a valid Habit template schedule.');
   const result = confirmedTemplate(template, answers);
-  const records = result.items.map(item => ({ id: id + '-' + item.id, kind: item.kind }));
+  const records = result.items.map((item, index) => ({ id: id + '-' + (shared ? `item-${index + 1}` : item.id), kind: item.kind }));
   for (const [index, item] of result.items.entries()) {
     if (!item.action.trim() || item.action.length > 240 || routineTemplateCue(item).length > 120 || item.identity.length > 120) throw Error('An item is too long for Routine. Ask the author to shorten its wording.');
     if (state.habits.definitions[records[index].id] || state.tasks.items[records[index].id]) throw Error('An item already uses this add request. Open Routine to review it.');

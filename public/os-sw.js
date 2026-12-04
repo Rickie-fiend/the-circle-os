@@ -1,12 +1,14 @@
 // v6 keeps v5's network-first code updates and primes static files that loaded
 // before the first worker was installed, so the next open can work offline.
-const CACHE = "circle-os-v7";
-const SHELL = [
+const CACHE = "circle-os-v8";
+const SHELL_DOCUMENTS = [
   "/os",
   "/os/home",
   "/os/today",
   "/os/mirror",
   "/os/connect",
+];
+const SHELL_ASSETS = [
   "/circle-os.webmanifest?v=4",
   "/brand/circle-os-icon-180.png?v=4",
   "/brand/circle-os-icon-192.png?v=4",
@@ -14,18 +16,28 @@ const SHELL = [
 ];
 const IMPRINT_ART = /^\/os\/home\/imprint-art\/(?:bone|coordinates)-strands-(?:390|1170)$/;
 
+async function refreshShell(cache) {
+  const documents = await Promise.all(SHELL_DOCUMENTS.map(async (path) => {
+    const response = await fetch(path, { cache: "reload" });
+    if (!response.ok || response.redirected) throw new Error("App document unavailable.");
+    return { path, response, html: await response.clone().text() };
+  }));
+  // An app reached by client navigation can have an older cached HTML document.
+  // Store the refreshed document only after its versioned entry files are available.
+  const assets = new Set(documents.flatMap(({ html }) =>
+    Array.from(html.matchAll(/(?:src|href)="(\/_next\/static\/[^"<>]+\.(?:js|css))"/g), match => match[1]),
+  ));
+  const missingAssets = (await Promise.all([...assets].map(async (path) =>
+    await cache.match(path) ? null : path,
+  ))).filter(Boolean);
+  await cache.addAll(missingAssets);
+  await Promise.all(documents.map(({ path, response }) => cache.put(path, response)));
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then(async (cache) => {
-    await cache.addAll(SHELL);
-    // Client navigation can load a route without requesting its document or
-    // standalone entry script. Cache those scripts for offline hard navigation.
-    const documents = await Promise.all(["/os/home", "/os/today"].map(async (path) =>
-      (await cache.match(path)).text(),
-    ));
-    const assets = new Set(documents.flatMap((html) =>
-      Array.from(html.matchAll(/(?:src|href)="(\/_next\/static\/[^"<>]+\.(?:js|css))"/g), match => match[1]),
-    ));
-    await cache.addAll([...assets]);
+    await cache.addAll(SHELL_ASSETS);
+    await refreshShell(cache);
   }));
   self.skipWaiting();
 });
@@ -40,8 +52,7 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// The first app load happens before installation. Prime only same-origin
-// static resources, never evidence requests, login links, or auth responses.
+// Refresh known shell documents and static resources. Account data stays in its own store.
 self.addEventListener("message", (event) => {
   if (event.data?.type !== "CACHE_LOADED_ASSETS" || !Array.isArray(event.data.urls)) return;
   const urls = [...new Set(event.data.urls)].filter((value) => {
@@ -51,12 +62,12 @@ self.addEventListener("message", (event) => {
         (IMPRINT_ART.test(url.pathname) || ["/_next/static/", "/assets/", "/fonts/", "/brand/"].some((prefix) => url.pathname.startsWith(prefix)));
     } catch { return false; }
   });
-  event.waitUntil(self.clients.claim().then(() => caches.open(CACHE)).then((cache) => Promise.allSettled(urls.map(async (url) => {
+  event.waitUntil(self.clients.claim().then(() => caches.open(CACHE)).then((cache) => Promise.allSettled([refreshShell(cache), ...urls.map(async (url) => {
     const response = await fetch(url, { cache: "reload" });
     if (!response.ok) throw new Error("Static asset unavailable.");
     await cache.put(url, response);
-  }))).then((results) => {
-    event.ports[0]?.postMessage({ ready: urls.length > 0 && results.every((result) => result.status === "fulfilled") });
+  })])).then((results) => {
+    event.ports[0]?.postMessage({ ready: results.every((result) => result.status === "fulfilled") });
   }));
 });
 
