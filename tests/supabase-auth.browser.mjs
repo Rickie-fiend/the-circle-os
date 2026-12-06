@@ -503,6 +503,42 @@ test("auth fields have neutral focus and stay within the viewport", { timeout: 1
   }
 });
 
+test("email format errors use the glass notice on sign-in and reset", { timeout: 120_000 }, async () => {
+  for (const width of [360, 390, 1280]) {
+    await isolated(width, async ({ page, fixture }) => {
+      await open(page);
+      const email = page.getByLabel("Email", { exact: true });
+      const status = page.getByRole("status");
+      const signIn = page.getByRole("button", { name: "Sign in", exact: true });
+      const sendResetLink = page.getByRole("button", { name: "Send reset link" });
+      await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
+      await signIn.click();
+      await expect(status).toContainText("Enter your email address.");
+      for (const submit of [signIn, sendResetLink]) {
+        await email.fill("missing-at.example.test");
+        await submit.click();
+        await expect(status).toContainText("Enter an email address with an @.");
+        await expect(status.locator(".os-auth-notice-icon")).toHaveText("!");
+        await expect(email).toBeFocused();
+        await expect(email).toHaveAttribute("aria-invalid", "true");
+        await expect(email).toHaveAttribute("aria-describedby", "auth-notice");
+        assert.equal(fixture.passwordRequests, 0);
+        assert.equal(fixture.resetRequests, 0);
+        await email.fill("a@example.test");
+        await expect(status).toBeEmpty();
+        if (submit === signIn) await page.getByRole("button", { name: "Forgot password?" }).click();
+      }
+      await sendResetLink.click();
+      await expect(status).toContainText("If this email has an account");
+      assert.equal(fixture.resetRequests, 1);
+      await page.getByRole("button", { name: "Back to sign in" }).click();
+      await login(page);
+      await ready(page);
+      assert.equal(fixture.passwordRequests, 1);
+    });
+  }
+});
+
 test("wrong-password error uses the App Box finish and one live region", { timeout: 120_000 }, async () => {
   for (const width of [360, 390, 1280]) {
     await isolated(width, async ({ page }) => {

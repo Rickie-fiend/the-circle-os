@@ -76,7 +76,8 @@ Typing and keyboard focus tint the field without adding an outline.
 Use the App Box glass finish for both button sizes. Keep the main action
 full width, with feedback beside the form and compact return or help
 actions below it. Error notices use the same glass finish with an Orange
-exclamation mark in a white square.
+exclamation mark in a white square. Email format errors use this notice on
+sign-in and reset, with focus on the email field for correction.
 
 ## Shared tool contract - 2026-11-11
 
