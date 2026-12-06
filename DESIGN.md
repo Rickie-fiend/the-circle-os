@@ -73,11 +73,12 @@ Circle OS sign-in, password reset, password setup and first-time alias setup
 share one Ink and glass frame with the Circle mark and functional Geist.
 Use dark fields with a neutral resting border and Bone text and carets.
 Typing and keyboard focus tint the field without adding an outline.
-Use the App Box glass finish for both button sizes. Keep the main action
-full width, with feedback beside the form and compact return or help
-actions below it. Error notices use the same glass finish with an Orange
-exclamation mark in a white square. Email format errors use this notice on
-sign-in and reset, with focus on the email field for correction.
+Use the App Box glass finish for the full-width main action. Forgot password
+and Back to sign in use plain text without underlines, with visible focus
+and 44px tap targets. Error notices sit directly below the form, with an Orange
+exclamation mark in a white square beside the text. Email format errors
+use this notice on sign-in and reset, with focus on the email field for
+correction.
 
 ## Shared tool contract - 2026-11-11
 

@@ -6067,7 +6067,7 @@ html:has(.os-imprint-home) { overscroll-behavior-y: none; }
   outline: none;
 }
 .circle-os .os-auth button:focus-visible { outline: 2px solid var(--c-bone); outline-offset: 3px; }
-.circle-os .os-auth :is(.os-page-primary-action, .os-auth-link, .os-auth-notice:has(.os-auth-notice-icon)) {
+.circle-os .os-auth :is(.os-page-primary-action, .os-auth-link) {
   border: 1px solid var(--os-glass-panel-border);
   border-radius: var(--os-glass-action-radius);
   background: var(--os-glass-window-background), var(--os-glass-panel-background);
@@ -6089,7 +6089,6 @@ html:has(.os-imprint-home) { overscroll-behavior-y: none; }
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
-  padding: var(--space-3);
 }
 .circle-os .os-auth-notice-icon {
   display: grid;
@@ -6106,12 +6105,12 @@ html:has(.os-imprint-home) { overscroll-behavior-y: none; }
 .circle-os .os-auth-help p { margin-top: var(--space-3); font-size: var(--text-sm); color: rgb(241 239 232 / 0.78); }
 @media (prefers-reduced-transparency: reduce) {
   .circle-os .os-auth > section { background: var(--c-ink); box-shadow: none; }
-  .circle-os .os-auth :is(.os-page-primary-action, .os-auth-link, .os-auth-notice:has(.os-auth-notice-icon)) { background: var(--c-charcoal); box-shadow: none; }
+  .circle-os .os-auth :is(.os-page-primary-action, .os-auth-link) { background: var(--c-charcoal); box-shadow: none; }
 }
 @media (forced-colors: active) {
   .circle-os .os-auth :is(button, input):focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
 }
-.circle-os .os-auth-link, .circle-os.os-auth-bar > button {
+.circle-os :is(.os-auth-link, .os-auth-text-action), .circle-os.os-auth-bar > button {
   background: transparent;
   border: 0;
   color: inherit;
@@ -6121,6 +6120,7 @@ html:has(.os-imprint-home) { overscroll-behavior-y: none; }
   padding: var(--space-2) 0;
   text-decoration: underline;
 }
+.circle-os .os-auth-text-action { text-decoration: none; }
 .circle-os.os-auth-bar { min-height: 44px; padding: 0 var(--space-6); position: relative; text-align: right; z-index: 100; }
 .circle-os.os-auth-bar button { max-width: 100%; overflow-wrap: anywhere; }
 .circle-os .os-account-control {

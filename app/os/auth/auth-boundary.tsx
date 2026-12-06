@@ -160,7 +160,7 @@ export function SupabaseAuthBoundary({ config, children }: { config: AuthConfig;
   const emailInvalid = notice?.field === "email";
   return <AuthSurface title={title} notice={notice || (error ? { text: error, isError: true } : null)} actions={
     <div className="os-auth-help">
-      {!aliasFlow && !passwordFlow && <button className="os-auth-link" type="button" disabled={busy} onClick={() => { setReset(!reset); setNotice(null); }}>{reset ? "Back to sign in" : "Forgot password?"}</button>}
+      {!aliasFlow && !passwordFlow && <button className="os-auth-text-action" type="button" disabled={busy} onClick={() => { setReset(!reset); setNotice(null); }}>{reset ? "Back to sign in" : "Forgot password?"}</button>}
       {(aliasFlow || passwordFlow) && <button className="os-auth-link" type="button" disabled={busy} onClick={() => { void signOut(); }}>Cancel and sign out</button>}
       {!aliasFlow && !passwordFlow && !reset && <p>Need a new invite link? Ask the person who invited you to send another.</p>}
     </div>

@@ -486,24 +486,36 @@ test("auth fields have neutral focus and stay within the viewport", { timeout: 1
         const style = getComputedStyle(element);
         return { background: style.backgroundImage, border: style.borderTopColor, shadow: style.boxShadow };
       });
-      for (const button of [page.getByRole("button", { name: "Sign in", exact: true }), help]) {
-        await expect(button).toHaveCSS("background-image", glass.background);
-        await expect(button).toHaveCSS("border-top-color", glass.border);
-        await expect(button).toHaveCSS("box-shadow", glass.shadow);
+      const primary = page.getByRole("button", { name: "Sign in", exact: true });
+      await expect(primary).toHaveCSS("background-image", glass.background);
+      await expect(primary).toHaveCSS("border-top-color", glass.border);
+      await expect(primary).toHaveCSS("box-shadow", glass.shadow);
+      assert.ok((await primary.boundingBox()).height >= 44);
+      const checkTextAction = async button => {
+        await expect(button).toHaveCSS("text-decoration-line", "none");
+        await expect(button).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+        await expect(button).toHaveCSS("background-image", "none");
+        await expect(button).toHaveCSS("border-top-width", "0px");
         assert.ok((await button.boundingBox()).height >= 44);
-      }
+      };
+      await checkTextAction(help);
+      await primary.press("Tab");
+      await expect(help).toBeFocused();
+      await expect(help).toHaveCSS("outline-style", "solid");
       await expect(page.locator(".os-auth-help")).toHaveCSS("padding-top", "0px");
       await help.click();
       await expect(page.getByRole("heading", { name: "Reset your password." })).toBeVisible();
       await email.focus();
       await expect(email).toHaveCSS("caret-color", "rgb(241, 239, 232)");
-      await page.getByRole("button", { name: "Back to sign in" }).click();
+      const back = page.getByRole("button", { name: "Back to sign in" });
+      await checkTextAction(back);
+      await back.click();
       await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
     });
   }
 });
 
-test("email format errors use the glass notice on sign-in and reset", { timeout: 120_000 }, async () => {
+test("email format errors use the inline notice on sign-in and reset", { timeout: 120_000 }, async () => {
   for (const width of [360, 390, 1280]) {
     await isolated(width, async ({ page, fixture }) => {
       await open(page);
@@ -519,6 +531,8 @@ test("email format errors use the glass notice on sign-in and reset", { timeout:
         await submit.click();
         await expect(status).toContainText("Enter an email address with an @.");
         await expect(status.locator(".os-auth-notice-icon")).toHaveText("!");
+        await expect(status).toHaveCSS("background-image", "none");
+        await expect(status).toHaveCSS("border-inline-start-width", "0px");
         await expect(email).toBeFocused();
         await expect(email).toHaveAttribute("aria-invalid", "true");
         await expect(email).toHaveAttribute("aria-describedby", "auth-notice");
@@ -539,7 +553,7 @@ test("email format errors use the glass notice on sign-in and reset", { timeout:
   }
 });
 
-test("wrong-password error uses the App Box finish and one live region", { timeout: 120_000 }, async () => {
+test("wrong-password error keeps its icon without a box and uses one live region", { timeout: 120_000 }, async () => {
   for (const width of [360, 390, 1280]) {
     await isolated(width, async ({ page }) => {
       await open(page);
@@ -552,14 +566,10 @@ test("wrong-password error uses the App Box finish and one live region", { timeo
       await expect(status).toHaveCount(1);
       await expect(status).toContainText("That email or password did not work.");
       assert.ok(await liveRegion.evaluate(element => element === document.querySelector(".os-auth-notice")));
-      const panel = page.getByRole("region", { name: "Welcome back." });
-      const glass = await panel.evaluate(element => {
-        const style = getComputedStyle(element);
-        return { background: style.backgroundImage, border: style.borderTop, shadow: style.boxShadow };
-      });
-      await expect(status).toHaveCSS("background-image", glass.background);
-      await expect(status).toHaveCSS("box-shadow", glass.shadow);
-      await expect(status).toHaveCSS("border-inline-start", glass.border);
+      await expect(status).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      await expect(status).toHaveCSS("background-image", "none");
+      await expect(status).toHaveCSS("box-shadow", "none");
+      await expect(status).toHaveCSS("border-inline-start-width", "0px");
       const icon = status.locator(".os-auth-notice-icon");
       await expect(icon).toHaveText("!");
       await expect(icon).toHaveAttribute("aria-hidden", "true");
