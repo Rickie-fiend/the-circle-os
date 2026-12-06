@@ -503,15 +503,47 @@ test("auth fields have neutral focus and stay within the viewport", { timeout: 1
   }
 });
 
-test("wrong password, unverified email, reset request, and expired recovery link stay locked", { timeout: 120_000 }, async () => isolated(390, async ({ page, fixture }) => {
+test("wrong-password error uses the App Box finish and one live region", { timeout: 120_000 }, async () => {
+  for (const width of [360, 390, 1280]) {
+    await isolated(width, async ({ page }) => {
+      await open(page);
+      await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
+      const status = page.getByRole("status");
+      const liveRegion = await status.elementHandle();
+      await page.getByLabel("Email", { exact: true }).fill("a@example.test");
+      await page.getByLabel("Password", { exact: true }).fill("wrong");
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await expect(status).toHaveCount(1);
+      await expect(status).toContainText("That email or password did not work.");
+      assert.ok(await liveRegion.evaluate(element => element === document.querySelector(".os-auth-notice")));
+      const panel = page.getByRole("region", { name: "Welcome back." });
+      const glass = await panel.evaluate(element => {
+        const style = getComputedStyle(element);
+        return { background: style.backgroundImage, border: style.borderTop, shadow: style.boxShadow };
+      });
+      await expect(status).toHaveCSS("background-image", glass.background);
+      await expect(status).toHaveCSS("box-shadow", glass.shadow);
+      await expect(status).toHaveCSS("border-inline-start", glass.border);
+      const icon = status.locator(".os-auth-notice-icon");
+      await expect(icon).toHaveText("!");
+      await expect(icon).toHaveAttribute("aria-hidden", "true");
+      await expect(icon).toHaveCSS("color", "rgb(227, 107, 55)");
+      await expect(icon).toHaveCSS("background-color", "rgb(255, 255, 255)");
+      await expect(icon).toHaveCSS("width", "24px");
+      await expect(icon).toHaveCSS("height", "24px");
+      await expect(page.getByTestId("evidence")).toHaveCount(0);
+    });
+  }
+});
+
+test("unverified email, reset request, and expired recovery link stay locked", { timeout: 120_000 }, async () => isolated(390, async ({ page, fixture }) => {
   await open(page);
-  await page.getByLabel("Email", { exact: true }).fill("a@example.test"); await page.getByLabel("Password", { exact: true }).fill("wrong");
-  await page.getByRole("button", { name: "Sign in", exact: true }).click(); await expect(page.getByRole("status")).toContainText("did not work");
   fixture.confirmed = false; await login(page); await expect(page.getByRole("status")).toContainText("Verify your email");
   assert.equal(await page.getByTestId("evidence").count(), 0);
   await page.getByRole("button", { name: "Forgot password?" }).click();
   await page.getByLabel("Email", { exact: true }).fill("a@example.test"); await page.getByRole("button", { name: "Send reset link" }).click();
   await expect(page.getByRole("status")).toContainText("If this email has an account"); assert.equal(fixture.resetRequests, 1);
+  await expect(page.locator(".os-auth-notice-icon")).toHaveCount(0);
   fixture.expiredLink = true; await open(page, "/auth/confirm#token_hash=used&type=recovery");
   await expect(page.getByRole("status")).toContainText("expired"); assert.equal(await page.getByTestId("evidence").count(), 0);
 }));

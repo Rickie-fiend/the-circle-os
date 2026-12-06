@@ -75,7 +75,8 @@ Use dark fields with a neutral resting border and Bone text and carets.
 Typing and keyboard focus tint the field without adding an outline.
 Use the App Box glass finish for both button sizes. Keep the main action
 full width, with feedback beside the form and compact return or help
-actions below it.
+actions below it. Error notices use the same glass finish with an Orange
+exclamation mark in a white square.
 
 ## Shared tool contract - 2026-11-11
 
