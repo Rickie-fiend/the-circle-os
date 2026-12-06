@@ -463,20 +463,37 @@ test("auth fields have neutral focus and stay within the viewport", { timeout: 1
       await open(page);
       await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
       const email = page.getByRole("textbox", { name: "Email" });
-      const checkEmail = async () => {
+      const password = page.getByLabel("Password", { exact: true });
+      const help = page.getByRole("button", { name: "Forgot password?" });
+      const panel = page.getByRole("region", { name: "Welcome back." });
+      const checkField = async (field, text) => {
+        await expect(field).toHaveCSS("background-color", "rgb(25, 24, 19)");
+        const border = await field.evaluate(element => getComputedStyle(element).borderTop);
         await page.keyboard.press("Tab");
-        await expect(email).toBeFocused();
-        await expect(email).toHaveCSS("outline-color", "rgb(241, 239, 232)");
-        await expect(email).toHaveCSS("outline-style", "solid");
-        await expect(email).toHaveCSS("border-top-width", "1px");
-        await expect(email).toHaveCSS("background-color", "rgb(25, 24, 19)");
-        await expect(email).toHaveCSS("caret-color", "rgb(241, 239, 232)");
-        const { x, width: fieldWidth, height } = await email.boundingBox();
+        await expect(field).toBeFocused();
+        await field.pressSequentially(text);
+        await expect(field).toHaveValue(text);
+        await expect(field).toHaveCSS("outline-style", "none");
+        await expect(field).toHaveCSS("border-top", border);
+        await expect(field).not.toHaveCSS("background-color", "rgb(25, 24, 19)");
+        await expect(field).toHaveCSS("caret-color", "rgb(241, 239, 232)");
+        const { x, width: fieldWidth, height } = await field.boundingBox();
         assert.ok(x >= 0 && x + fieldWidth <= width && height >= 44);
       };
-      await checkEmail();
+      await checkField(email, "a@example.test");
+      await checkField(password, "synthetic-password");
+      const glass = await panel.evaluate(element => {
+        const style = getComputedStyle(element);
+        return { background: style.backgroundImage, border: style.borderTopColor, shadow: style.boxShadow };
+      });
+      for (const button of [page.getByRole("button", { name: "Sign in", exact: true }), help]) {
+        await expect(button).toHaveCSS("background-image", glass.background);
+        await expect(button).toHaveCSS("border-top-color", glass.border);
+        await expect(button).toHaveCSS("box-shadow", glass.shadow);
+        assert.ok((await button.boundingBox()).height >= 44);
+      }
       await expect(page.locator(".os-auth-help")).toHaveCSS("padding-top", "0px");
-      await page.getByRole("button", { name: "Forgot password?" }).click();
+      await help.click();
       await expect(page.getByRole("heading", { name: "Reset your password." })).toBeVisible();
       await email.focus();
       await expect(email).toHaveCSS("caret-color", "rgb(241, 239, 232)");

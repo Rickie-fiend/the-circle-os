@@ -67,6 +67,16 @@ contexts. The six opened tools use the approved dark glass family below.
 Glass reflections may derive from brand colors; decoration never implies data,
 progress or new evidence. Do not apply generic editorial motion to app controls.
 
+## Account entry
+
+Circle OS sign-in, password reset, password setup and first-time alias setup
+share one Ink and glass frame with the Circle mark and functional Geist.
+Use dark fields with a neutral resting border and Bone text and carets.
+Typing and keyboard focus tint the field without adding an outline.
+Use the App Box glass finish for both button sizes. Keep the main action
+full width, with feedback beside the form and compact return or help
+actions below it.
+
 ## Shared tool contract - 2026-11-11
 
 Applies to Note, Deep Thoughts, Routine, Protocol, Log and Week, including
