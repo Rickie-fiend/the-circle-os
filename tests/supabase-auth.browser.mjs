@@ -428,8 +428,8 @@ test("invite link is scrubbed, password and alias are required, and reload resum
   await expect(page.getByRole("heading", { name: "Set your password." })).toBeVisible();
   assert.equal(new URL(page.url()).hash, ""); assert.equal(await page.getByTestId("evidence").count(), 0);
   await page.reload(); await expect(page.getByRole("heading", { name: "Set your password." })).toBeVisible();
-  await page.getByLabel("New password", { exact: true }).fill("synthetic-password");
-  await page.getByLabel("Repeat password").fill("synthetic-password");
+  await page.getByLabel("New password", { exact: true }).fill("Synthetic-password1!");
+  await page.getByLabel("Repeat password", { exact: true }).fill("Synthetic-password1!");
   await page.getByRole("button", { name: "Save password" }).click();
   await expect(page.getByRole("heading", { name: "What shall we call you?" })).toBeVisible();
   assert.equal(await page.getByTestId("evidence").count(), 0);
@@ -451,8 +451,8 @@ test("default Preview invite is scrubbed and requires a password across reload",
   await expect(page.getByTestId("evidence")).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole("heading", { name: "Set your password." })).toBeVisible();
-  await page.getByLabel("New password", { exact: true }).fill("synthetic-password");
-  await page.getByLabel("Repeat password").fill("synthetic-password");
+  await page.getByLabel("New password", { exact: true }).fill("Synthetic-password1!");
+  await page.getByLabel("Repeat password", { exact: true }).fill("Synthetic-password1!");
   await page.getByRole("button", { name: "Save password" }).click();
   await ready(page);
   assert.equal(fixture.verifyRequests, 0);
@@ -582,6 +582,65 @@ test("wrong-password error keeps its icon without a box and uses one live region
   }
 });
 
+test("password setup shows four continuous progress increments and uses shared errors", { timeout: 120_000 }, async () => isolated(360, async ({ page, fixture }) => {
+  await open(page, "/auth/confirm#token_hash=synthetic-invite&type=invite");
+  const password = page.getByLabel("New password", { exact: true });
+  const confirmation = page.getByLabel("Repeat password", { exact: true });
+  const meter = page.getByRole("meter", { name: "Password requirements met" });
+  const fill = meter.locator("span");
+  const save = page.getByRole("button", { name: "Save password" });
+  await expect(meter).toHaveAttribute("aria-valuenow", "0");
+  const [passwordBox, meterBox, confirmationBox] = await Promise.all(
+    [password, meter, confirmation].map(locator => locator.boundingBox()),
+  );
+  assert.ok(passwordBox && meterBox && confirmationBox);
+  assert.ok(passwordBox.y + passwordBox.height < meterBox.y && meterBox.y + meterBox.height < confirmationBox.y);
+  await save.click();
+  await expect(page.getByRole("status")).toHaveText("!The password need to be longer");
+  await expect(page.getByRole("status")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(password).toBeFocused();
+  assert.equal(fixture.passwordRequests, 0);
+
+  for (const [value, count] of [["A", 1], ["A1", 2], ["A1!", 3], ["A1!bcdef", 4], ["A1bcdefg", 3]]) {
+    await password.fill(value);
+    await expect(meter).toHaveAttribute("aria-valuenow", String(count));
+    await expect(fill).toHaveAttribute("style", new RegExp(`width: ${count * 25}%`));
+  }
+  await save.click();
+  await expect(page.getByRole("status")).toContainText("Add a symbol");
+  assert.equal(fixture.passwordRequests, 0);
+  const visible = page.getByRole("button", { name: "Show new password" });
+  const orange = await visible.evaluate(element => getComputedStyle(element).color);
+  await visible.click();
+  await expect(password).toHaveAttribute("type", "text");
+  await expect(confirmation).toHaveAttribute("type", "password");
+  const hide = page.getByRole("button", { name: "Hide new password" });
+  await expect(hide).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(hide.locator(".os-auth-password-slash")).toHaveCSS("stroke-dashoffset", "1px");
+  await hide.click();
+  await expect(visible).toHaveCSS("color", orange);
+  await expect(visible.locator(".os-auth-password-slash")).toHaveCSS("stroke-dashoffset", "0px");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await password.fill("");
+  await password.focus();
+  await page.keyboard.insertText("A1!bcdef");
+  await expect(meter).toHaveAttribute("aria-valuenow", "4");
+  await expect(fill).toHaveCSS("transition-duration", "0s");
+  await save.click();
+  await expect(page.getByRole("status")).toContainText("Repeat your password.");
+  await expect(confirmation).toBeFocused();
+  await confirmation.fill("different");
+  await save.click();
+  await expect(page.getByRole("status")).toContainText("The passwords do not match.");
+  assert.equal(fixture.passwordRequests, 0);
+  const cancel = page.getByRole("button", { name: "Cancel and sign out" });
+  await expect(cancel).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(cancel).toHaveCSS("min-height", "44px");
+  await cancel.click();
+  await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
+}));
+
 test("unverified email, reset request, and expired recovery link stay locked", { timeout: 120_000 }, async () => isolated(390, async ({ page, fixture }) => {
   await open(page);
   fixture.confirmed = false; await login(page); await expect(page.getByRole("status")).toContainText("Verify your email");
@@ -597,7 +656,7 @@ test("successful password recovery returns to the same owner and reconnect detec
   await open(page); await login(page); await ready(page); await page.getByLabel("Note", { exact: true }).fill("Original evidence");
   await open(page, "/auth/confirm#token_hash=synthetic-recovery&type=recovery");
   await expect(page.getByRole("heading", { name: "Set your password." })).toBeVisible();
-  await page.getByLabel("New password", { exact: true }).fill("synthetic-password"); await page.getByLabel("Repeat password").fill("synthetic-password");
+  await page.getByLabel("New password", { exact: true }).fill("Synthetic-password1!"); await page.getByLabel("Repeat password", { exact: true }).fill("Synthetic-password1!");
   await page.getByRole("button", { name: "Save password" }).click(); await ready(page);
   await expect(page.getByLabel("Note", { exact: true })).toHaveValue("Original evidence");
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });

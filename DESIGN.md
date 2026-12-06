@@ -80,6 +80,13 @@ exclamation mark in a white square beside the text. Email format errors
 use this notice on sign-in and reset, with focus on the email field for
 correction.
 
+Password setup uses the same unboxed error notice and plain-text Cancel and
+sign out action. Between New password and Repeat password, a continuous Ink
+glass bar fills Orange in quarters as the new password meets each requirement.
+Keep the requirements visible in plain text. The eye is white when the text
+is visible and Orange with an animated slash when the password is hidden.
+Reduce motion by displaying the fill and slash directly.
+
 ## Shared tool contract - 2026-11-11
 
 Applies to Note, Deep Thoughts, Routine, Protocol, Log and Week, including

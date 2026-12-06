@@ -6066,6 +6066,57 @@ html:has(.os-imprint-home) { overscroll-behavior-y: none; }
   background: color-mix(in srgb, var(--c-ink), var(--c-charcoal) 60%);
   outline: none;
 }
+.circle-os .os-auth-password-setup { display: grid; gap: var(--space-3); }
+.circle-os .os-auth-password-field { display: grid; gap: var(--space-2); }
+.circle-os .os-auth-password-input { position: relative; }
+.circle-os .os-auth-password-input input { padding-inline-end: 50px; }
+.circle-os .os-auth-password-input input::-ms-reveal { display: none; }
+.circle-os .os-auth-password-toggle {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: var(--c-orange);
+  cursor: pointer;
+  display: flex;
+  height: 44px;
+  inset-inline-end: 2px;
+  justify-content: center;
+  padding: 0;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  transition: color 420ms ease;
+  width: 44px;
+}
+.circle-os .os-auth-password-toggle svg { height: 22px; width: 22px; }
+.circle-os .os-auth-password-toggle[data-visible="true"] { color: #fff; }
+.circle-os .os-auth-password-slash {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 420ms ease;
+}
+.circle-os .os-auth-password-toggle[data-visible="true"] .os-auth-password-slash { stroke-dashoffset: 1; }
+.circle-os .os-auth-password-meter {
+  background: var(--os-glass-window-background), var(--c-ink);
+  border: 1px solid var(--os-glass-panel-border);
+  border-radius: var(--os-glass-action-radius);
+  box-shadow: var(--os-glass-panel-neutral-shadow);
+  height: 8px;
+  overflow: hidden;
+}
+.circle-os .os-auth-password-meter span {
+  background: var(--c-orange);
+  border-radius: inherit;
+  display: block;
+  height: 100%;
+  transition: width ease-in-out;
+}
+.circle-os .os-auth-password-setup p { color: var(--c-bone); font-size: var(--text-sm); }
+@media (prefers-reduced-motion: reduce) {
+  .circle-os :is(.os-auth-password-toggle, .os-auth-password-slash, .os-auth-password-meter span) {
+    transition: none !important;
+  }
+}
 .circle-os .os-auth button:focus-visible { outline: 2px solid var(--c-bone); outline-offset: 3px; }
 .circle-os .os-auth :is(.os-page-primary-action, .os-auth-link) {
   border: 1px solid var(--os-glass-panel-border);
@@ -6109,6 +6160,8 @@ html:has(.os-imprint-home) { overscroll-behavior-y: none; }
 }
 @media (forced-colors: active) {
   .circle-os .os-auth :is(button, input):focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
+  .circle-os .os-auth-password-meter { border-color: CanvasText; }
+  .circle-os .os-auth-password-meter span { background: Highlight; forced-color-adjust: none; }
 }
 .circle-os :is(.os-auth-link, .os-auth-text-action), .circle-os.os-auth-bar > button {
   background: transparent;
