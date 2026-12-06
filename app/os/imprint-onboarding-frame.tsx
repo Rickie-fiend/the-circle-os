@@ -6,7 +6,7 @@ import { hasFinishedImprintPilot, PreviewSession, readFinishedImprintPilotDraft 
 import { getAccountScope, getServerAccountScope, subscribeAccountScope, type AccountScope } from "./account-scope";
 import { isDevelopmentTestAccount } from "./auth/development-test-session";
 import { OSFrame, useCircleState } from "./circle-os-shell";
-import { isImprintOnboardingPilot, isVerifiedImprintPilot } from "./imprint-onboarding-pilot";
+import { isImprintOnboardingPilot, isPreviewOnboardingName, isVerifiedImprintPilot } from "./imprint-onboarding-pilot";
 import { SupabaseConnection } from "./auth/supabase-context";
 import { useAccountIdentity } from "./auth/account-context";
 import { composeHabitText } from "./circle-os-model.js";
@@ -229,7 +229,8 @@ function VerifiedFrame({ scope, children }: { scope: AccountScope; children: Rea
       {ledger ? <PreviewSession key={sessionVersion} scope={scope} pilot homeReady={home}
         visible={(!complete || home || handoff) && (!ledger.conflict || !!ledger.conflict.completed)}
         sharedView={view} artwork={complete ? artwork : undefined} paintHome={paintHome}
-        account={{ alias: account?.alias ?? "", initial: ledger.draft && { ...ledger.draft, imprintFinished: complete },
+        account={{ alias: account?.alias ?? "", saveName: isPreviewOnboardingName() ? account?.saveAlias : undefined,
+          initial: ledger.draft && { ...ledger.draft, imprintFinished: complete },
           durable, error, save, load, retry: () => { void prepareHome(); void runningSetup(); } }}
         onFinished={() => {
           setHandoff(true);

@@ -8,12 +8,12 @@ import { DevelopmentTestBoundary } from "./development-test-boundary";
 import { SupabaseConnection } from "./supabase-context";
 import { AccountContext } from "./account-context";
 
-export function CircleAuthBoundary({ children }: { children: ReactNode }) {
+export function CircleAuthBoundary({ children, nameInOnboarding = false }: { children: ReactNode; nameInOnboarding?: boolean }) {
   const config = readAuthConfig();
   if (config.mode === "legacy") return children;
   if (config.mode === "test" && process.env.NODE_ENV === "development") return <DevelopmentTestBoundary>{children}</DevelopmentTestBoundary>;
   if (config.mode === "invalid") return <AuthSurface title="Sign-in is not ready."><p>Please ask the person who invited you to check the app setup.</p></AuthSurface>;
-  return <SupabaseAuthBoundary config={config}>{children}</SupabaseAuthBoundary>;
+  return <SupabaseAuthBoundary config={config} nameInOnboarding={nameInOnboarding}>{children}</SupabaseAuthBoundary>;
 }
 
 type PasswordFieldName = "password" | "confirmation";
@@ -102,10 +102,12 @@ function AuthSurface({ title, children, notice, actions }: {
   </div>;
 }
 
-export function SupabaseAuthBoundary({ config, children }: { config: AuthConfig; children: ReactNode }) {
+export function SupabaseAuthBoundary({ config, children, nameInOnboarding = false }: {
+  config: AuthConfig; children: ReactNode; nameInOnboarding?: boolean;
+}) {
   const [runtime] = useState(() => {
     const connection = createSupabaseAdapter(config);
-    return { ...connection, controller: createAuthController(connection.adapter) };
+    return { ...connection, controller: createAuthController(connection.adapter, { nameInOnboarding }) };
   });
   const { controller, client, adapter } = runtime;
   const state = useSyncExternalStore(controller.subscribe, controller.getSnapshot, controller.getSnapshot);

@@ -258,6 +258,7 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
   paintHome?: (artwork: SetupArtwork, experiences: number) => ReactNode;
   account?: {
     alias: string;
+    saveName?(name: string): Promise<boolean>;
     initial?: SetupDraft;
     durable: boolean;
     error: boolean;
@@ -269,7 +270,10 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
   const key = pilot ? pilotDraftKey : draftKey;
   const [loaded] = useState(() => {
     try {
-      if (account && !account.initial) return { draft: { ...emptyDraft, name: account.alias }, failed: false };
+      if (account && !account.initial) {
+        const step = account.saveName && account.alias ? 1 : 0;
+        return { draft: { ...emptyDraft, name: account.alias, step }, failed: false };
+      }
       return loadDraft(scope, key, account?.initial);
     }
     catch { return { draft: emptyDraft, failed: true }; }
@@ -282,6 +286,7 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
   const [birth, setBirth] = useState(() => birthdayParts(loaded.draft.birthday));
   const [birthdayConfirmed, setBirthdayConfirmed] = useState(Boolean(loaded.draft.birthday));
   const [failedAction, setFailedAction] = useState<"back" | "continue" | "add" | "imprint" | "complete" | null>(null);
+  const [savingName, setSavingName] = useState(false);
   const [finishing, setFinishing] = useState(false);
   const finishPending = useRef(false);
   const localSavePending = useRef(false);
@@ -324,7 +329,13 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
   async function save(next: typeof draft, action: NonNullable<typeof failedAction>) {
     if (getAccountScope().epoch !== scope.epoch || localSavePending.current) return;
     localSavePending.current = true;
+    const saveName = draft.step === 0 && next.step === 1 && !account?.alias ? account?.saveName : undefined;
     try {
+      if (saveName) {
+        setSavingName(true);
+        if (!await saveName(next.name)) throw Error("Couldn't save your name.");
+        if (getAccountScope().epoch !== scope.epoch) return;
+      }
       if (account) await account.save(next);
       else localStorage.setItem(accountStorageKey(scope, key), JSON.stringify(next));
       if (getAccountScope().epoch !== scope.epoch) return;
@@ -333,8 +344,9 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
       setFailedAction(null);
       if (action === "complete") onFinished?.();
     } catch {
-      setFailedAction(action);
+      if (getAccountScope().epoch === scope.epoch) setFailedAction(action);
     } finally {
+      if (saveName) setSavingName(false);
       localSavePending.current = false;
     }
   }
@@ -552,6 +564,8 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
       if (draft.step === step) advance();
     }}>
       <input type="text" aria-label={label} autoComplete={autoComplete} placeholder={placeholder}
+        maxLength={step === 0 && account?.saveName && !account.alias ? 40 : undefined}
+        readOnly={step === 0 && savingName}
         value={value} onChange={(event) => onChange(event.target.value)} />
     </form>;
   }
@@ -590,7 +604,7 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
                     disabled={!enabled} type="button" onClick={() => advance("add")}>
                     <span>{step === draft.step && failedAction === "add" ? "Try adding again" : "Add another experience"}</span>
                   </button>}
-                  <button className="os-chapter-continue os-page-primary-action onboarding-action" disabled={!enabled || finishing}
+                  <button className="os-chapter-continue os-page-primary-action onboarding-action" disabled={!enabled || finishing || savingName}
                     type={form ? "submit" : "button"} form={form} onClick={form ? undefined : () => advance()}>
                     <span>{step === draft.step && finishing ? "Preparing Imprint…" :
                       step === draft.step && (failedAction === "continue" || failedAction === "imprint") ? "Try again" : actionLabel}</span>

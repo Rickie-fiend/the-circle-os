@@ -69,8 +69,10 @@ progress or new evidence. Do not apply generic editorial motion to app controls.
 
 ## Account entry
 
-Circle OS sign-in, password reset, password setup and first-time alias setup
-share one Ink and glass frame with the Circle mark and functional Geist.
+Circle OS sign-in, password reset, password setup and the alias form outside
+Imprint Preview share one Ink and glass frame with the Circle mark and
+functional Geist. Imprint Preview asks for a missing name on its first
+onboarding Page.
 Use dark fields with a neutral resting border and Bone text and carets.
 Typing and keyboard focus tint the field without adding an outline.
 Use the App Box glass finish for the full-width main action. Forgot password

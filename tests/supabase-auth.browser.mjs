@@ -23,6 +23,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { CircleAuthBoundary, SupabaseAuthBoundary } from "/app/os/auth/auth-boundary.tsx";
 import { CircleStateProvider, OSFrame, TodayExperience, useCircleState } from "/app/os/circle-os-shell.tsx";
+import { ImprintOnboardingFrame } from "/app/os/imprint-onboarding-frame.tsx";
 import {AppRouterContext} from "next/dist/shared/lib/app-router-context.shared-runtime.js";
 import {PathnameContext} from "next/dist/shared/lib/hooks-client-context.shared-runtime.js";
 import {publishedChapters} from "/app/os/chapters/registry.ts";
@@ -32,6 +33,7 @@ import {localAuth} from "/app/os/auth/offline-auth-store.ts";
 window.authLocal=localAuth;
 import "/app/globals.css";
 import "/app/os/os-app.css";
+import "/app/onboarding-preview/onboarding-preview.css";
 function Probe() {
   const model = useCircleState();
   const { ready, today, updateToday } = model;
@@ -47,10 +49,12 @@ function Probe() {
 }
 const router={push(){},replace(){},prefetch:()=>Promise.resolve()};
 const Boundary=location.search.includes("invalid-config")?CircleAuthBoundary:SupabaseAuthBoundary;
+const nameInOnboarding = location.pathname.startsWith("/os/onboarding-name");
+const Frame = nameInOnboarding ? ImprintOnboardingFrame : OSFrame;
 createRoot(document.getElementById("root")).render(
   <AppRouterContext.Provider value={router}><PathnameContext.Provider value="/os">
-    <Boundary config={{mode:"supabase",url:"${authURL}",key:"synthetic-publishable-key"}}>
-      <CircleStateProvider><CircleOSPwa/><OSFrame><Probe/>{location.search.includes("shell")?<TodayExperience/>:null}</OSFrame></CircleStateProvider>
+    <Boundary config={{mode:"supabase",url:"${authURL}",key:"synthetic-publishable-key"}} nameInOnboarding={nameInOnboarding}>
+      <CircleStateProvider><CircleOSPwa/><Frame><Probe/>{location.search.includes("shell")?<TodayExperience/>:null}</Frame></CircleStateProvider>
     </Boundary>
   </PathnameContext.Provider></AppRouterContext.Provider>);
 `;
@@ -62,8 +66,8 @@ before(async () => {
   await writeFile("work/auth-browser/entry.tsx", harness);
   await writeFile("work/auth-browser/index.html", '<meta name="viewport" content="width=device-width,initial-scale=1"><div id="root"></div><script type="module" src="./entry.tsx"></script>');
   await build({ configFile: false, publicDir: false, logLevel: "warn", plugins: [react()],
-    define: { "process.env": JSON.stringify({ NODE_ENV: "production", NEXT_PUBLIC_CIRCLE_AUTH_MODE: "supabase", NEXT_PUBLIC_SUPABASE_URL: "invalid-url",
-      CIRCLE_IMPRINT_PREVIEW_INVITES: "enabled" }) },
+    define: { "process.env": JSON.stringify({ NODE_ENV: "production", NEXT_PUBLIC_CIRCLE_AUTH_MODE: "supabase", NEXT_PUBLIC_SUPABASE_URL: authURL,
+      CIRCLE_IMPRINT_HOSTED_ONBOARDING: "enabled", CIRCLE_IMPRINT_PREVIEW_INVITES: "enabled" }) },
     build: { outDir: "work/auth-browser-dist", emptyOutDir: true, rollupOptions: { input: resolve("work/auth-browser/index.html") } },
   });
   const html = await readFile("work/auth-browser-dist/work/auth-browser/index.html");
@@ -88,7 +92,8 @@ async function isolated(width, work, persistent = false) {
   const mobile = width < 600;
   const options = { args: ["--enable-automation"], viewport: { width, height: 844 }, isMobile: mobile, hasTouch: mobile, timezoneId: "Asia/Bangkok" };
   let context = profile ? await chromium.launchPersistentContext(profile, options) : await browser.newContext(options);
-  const fixture = { alias: "River", aliasB: "Cloud", aliasFailure: false, confirmed: true, revoked: false, expiredLink: false, passwordRequests: 0, verifyRequests: 0, resetRequests: 0, requests: [], holdUser: null };
+  const fixture = { alias: "River", aliasB: "Cloud", aliasFailure: false, aliasWrites: 0, setupHead: null,
+    confirmed: true, revoked: false, expiredLink: false, passwordRequests: 0, verifyRequests: 0, resetRequests: 0, requests: [], holdUser: null };
   const sessions = new Map();
   const user = id => ({ id, aud: "authenticated", role: "authenticated", email: `${id === accountA ? "a" : "b"}@example.test`,
     email_confirmed_at: fixture.confirmed ? "2026-10-31T00:00:00Z" : null,
@@ -128,6 +133,15 @@ async function isolated(width, work, persistent = false) {
     }
     if (url.pathname.endsWith("/recover")) { fixture.resetRequests++; return send({}); }
     if (url.pathname.endsWith("/logout")) return send({});
+    if (url.pathname.endsWith("/rpc/circle_imprint_setup")) {
+      const { owner, operation } = request.postDataJSON();
+      if (owner !== sessions.get(request.headers().authorization?.replace("Bearer ", ""))) return send({}, 401);
+      if (!operation) return send({ head: fixture.setupHead });
+      if (operation.kind !== "draft") return send({}, 400);
+      if (operation.baseRevision !== (fixture.setupHead?.revision ?? 0)) return send({ status: "conflict", head: fixture.setupHead });
+      fixture.setupHead = { revision: operation.baseRevision + 1, draft: operation.draft, habit: null, completed: false };
+      return send({ status: "accepted", revision: fixture.setupHead.revision });
+    }
     if (url.pathname.endsWith("/user")) {
       if (fixture.holdUser) await fixture.holdUser;
       if (fixture.revoked) return send({ code: "session_not_found", msg: "Session revoked" }, 401);
@@ -136,7 +150,11 @@ async function isolated(width, work, persistent = false) {
       if (request.method() === "PUT") {
         const body = request.postDataJSON();
         if (fixture.aliasFailure) return send({ msg: "Synthetic alias failure" }, 503);
-        if (body.data?.alias) { if (id === accountA) fixture.alias = body.data.alias; else fixture.aliasB = body.data.alias; }
+        if (body.data?.alias) {
+          fixture.aliasWrites++;
+          if (id === accountA) fixture.alias = body.data.alias;
+          else fixture.aliasB = body.data.alias;
+        }
       }
       return send(user(id));
     }
@@ -456,6 +474,48 @@ test("default Preview invite is scrubbed and requires a password across reload",
   await page.getByRole("button", { name: "Save password" }).click();
   await ready(page);
   assert.equal(fixture.verifyRequests, 0);
+}));
+
+test("Preview invitation asks for one name and retries a failed alias save", { timeout: 120_000 }, async () => isolated(360, async ({ page, fixture }) => {
+  fixture.alias = "";
+  await open(page, "/onboarding-name/auth/confirm#token_hash=synthetic-invite&type=invite");
+  await page.getByLabel("New password", { exact: true }).fill("Synthetic-password1!");
+  await page.getByLabel("Repeat password", { exact: true }).fill("Synthetic-password1!");
+  await page.getByRole("button", { name: "Save password" }).click();
+  await expect(page.getByRole("heading", { name: "What shall we call you?" })).toHaveCount(0);
+  const name = page.getByRole("textbox", { name: "What should we call you?" });
+  await expect(name).toHaveValue("");
+  await name.fill("River Test");
+  fixture.aliasFailure = true;
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText("Couldn't save your answers");
+  await expect(name).toHaveValue("River Test");
+  assert.equal(fixture.alias, "");
+  assert.equal(fixture.setupHead, null);
+  fixture.aliasFailure = false;
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByRole("heading", { name: "When were you born?" })).toBeVisible();
+  assert.equal(fixture.alias, "River Test");
+  assert.equal(fixture.aliasWrites, 1);
+  await expect.poll(() => fixture.setupHead?.draft.name).toBe("River Test");
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "When were you born?" })).toBeVisible();
+  assert.equal(fixture.aliasWrites, 1);
+}));
+
+test("Preview accounts with a saved alias skip the name and resume at the saved step", { timeout: 120_000 }, async () => isolated(390, async ({ page, fixture }) => {
+  await open(page, "/onboarding-name");
+  await login(page);
+  const birthday = page.getByRole("heading", { name: "When were you born?" });
+  await expect(birthday).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "What should we call you?" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  const name = page.getByRole("textbox", { name: "What should we call you?" });
+  await expect(name).toHaveValue("River");
+  await expect.poll(() => fixture.setupHead?.draft.step).toBe(0);
+  await page.reload();
+  await expect(name).toHaveValue("River");
+  assert.equal(fixture.aliasWrites, 0);
 }));
 test("auth fields have neutral focus and stay within the viewport", { timeout: 120_000 }, async () => {
   for (const width of [360, 390, 1280]) {

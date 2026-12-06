@@ -10,7 +10,7 @@ export function readAuthLink(params, acceptPreviewInvite) {
 
 // Framework-independent lifecycle: every asynchronous result belongs to an
 // attempt. Logout, a link, or a newer attempt makes older results harmless.
-export function createAuthController(adapter) {
+export function createAuthController(adapter, { nameInOnboarding = false } = {}) {
   let state = { phase: "checking", accountId: "", alias: "", message: "", offline: false };
   let generation = 0;
   let disposed = false;
@@ -32,7 +32,7 @@ export function createAuthController(adapter) {
       close(); emit({ phase: "password", accountId: "", alias: "", offline: false, message: "" }); return;
     }
     adapter.openScope(result.id);
-    emit({ phase: result.alias ? "ready" : "alias", accountId: result.id,
+    emit({ phase: result.alias || nameInOnboarding ? "ready" : "alias", accountId: result.id,
       alias: result.alias, offline: Boolean(result.offline), message: "" });
   }
   async function restore() {

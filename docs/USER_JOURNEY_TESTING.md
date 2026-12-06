@@ -1,5 +1,20 @@
 # Circle OS user-journey test record
 
+## One name question in Imprint Preview - 2026-12-06
+
+Compiled Chromium at 360px used a synthetic invitation and saved a password,
+then reached the first Imprint question without opening a separate alias form.
+An injected Auth error kept the typed name on screen. Retry saved the name
+once as both the account alias and the setup answer, advanced to birthday,
+and reopened birthday after reload. At 390px, an existing alias seeded
+birthday without another name prompt. An existing draft resumed its saved
+step without writing the alias again.
+
+Seven focused Auth browser checks and 15 Auth and build-gate unit tests
+passed. Focused ESLint passed. TypeScript still reports the existing
+unresolved `cloudflare:workers` import. The browser checks used an isolated
+fixture. A fresh inbox-to-app review remains a hosted check.
+
 ## Default Supabase invite in Imprint Preview
 
 The first hosted email landed on the isolated project's localhost Site URL.

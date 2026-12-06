@@ -2,6 +2,10 @@ export function isHostedImprintOnboarding() {
   return process.env.CIRCLE_IMPRINT_HOSTED_ONBOARDING === "enabled";
 }
 
+export function isPreviewOnboardingName() {
+  return isHostedImprintOnboarding() && process.env.CIRCLE_IMPRINT_PREVIEW_INVITES === "enabled";
+}
+
 export function isImprintOnboardingPilot() {
   return isVerifiedImprintPilot() ||
     (process.env.NODE_ENV === "development" &&
