@@ -467,11 +467,15 @@ test("auth fields have neutral focus and stay within the viewport", { timeout: 1
         await page.keyboard.press("Tab");
         await expect(email).toBeFocused();
         await expect(email).toHaveCSS("outline-color", "rgb(241, 239, 232)");
+        await expect(email).toHaveCSS("outline-style", "solid");
+        await expect(email).toHaveCSS("border-top-width", "1px");
+        await expect(email).toHaveCSS("background-color", "rgb(25, 24, 19)");
         await expect(email).toHaveCSS("caret-color", "rgb(241, 239, 232)");
         const { x, width: fieldWidth, height } = await email.boundingBox();
         assert.ok(x >= 0 && x + fieldWidth <= width && height >= 44);
       };
       await checkEmail();
+      await expect(page.locator(".os-auth-help")).toHaveCSS("padding-top", "0px");
       await page.getByRole("button", { name: "Forgot password?" }).click();
       await expect(page.getByRole("heading", { name: "Reset your password." })).toBeVisible();
       await email.focus();

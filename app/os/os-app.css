@@ -6021,7 +6021,6 @@ html:has(.os-imprint-home) { overscroll-behavior-y: none; }
 
 /* Auth sits outside personal state so signed-out views cannot load evidence. */
 .circle-os .os-auth {
-  background: var(--c-ink);
   color: var(--c-bone);
   font-family: var(--font-sans), Arial, sans-serif;
   min-height: 100dvh;
@@ -6079,8 +6078,8 @@ html:has(.os-imprint-home) { overscroll-behavior-y: none; }
   padding-inline-start: var(--space-3);
   border-inline-start: 2px solid currentColor;
 }
-.circle-os .os-auth footer { margin-top: var(--space-4); }
-.circle-os .os-auth footer p { font-size: var(--text-sm); color: rgb(241 239 232 / 0.78); }
+.circle-os .os-auth-help { margin-top: var(--space-4); }
+.circle-os .os-auth-help p { font-size: var(--text-sm); color: rgb(241 239 232 / 0.78); }
 @media (prefers-reduced-transparency: reduce) {
   .circle-os .os-auth > section { background: var(--c-ink); box-shadow: none; }
   .circle-os .os-auth .os-page-primary-action { background: var(--c-charcoal); box-shadow: none; }
@@ -10574,19 +10573,18 @@ body:has(.os-splash) .os-header .os-account-control { visibility: hidden; }
 }
 
 
-/* Approved refinement: borderless text entry across all Circle OS surfaces,
-   including new/focused fields. Non-text controls retain focus indicators. */
+/* In-app text entry is borderless. Account entry uses outlined fields. */
 .circle-os {
   --os-app-box-padding-top: var(--space-6);
   --os-app-box-padding-bottom: var(--space-6);
   --os-app-box-padding-x: var(--space-6);
 }
 .circle-os textarea,
-.circle-os input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="button"]):not([type="submit"]),
+.circle-os input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="button"]):not([type="submit"]):not(:where(.os-auth *)),
 .circle-os textarea:focus,
 .circle-os textarea:focus-visible,
-.circle-os input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="button"]):not([type="submit"]):focus,
-.circle-os input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="button"]):not([type="submit"]):focus-visible {
+.circle-os input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="button"]):not([type="submit"]):not(:where(.os-auth *)):focus,
+.circle-os input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="button"]):not([type="submit"]):not(:where(.os-auth *)):focus-visible {
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;

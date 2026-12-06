@@ -141,10 +141,10 @@ export function SupabaseAuthBoundary({ config, children }: { config: AuthConfig;
       <button className="os-page-primary-action" type="submit" disabled={busy}>{busy ? "Please wait…" : reset ? "Send reset link" : passwordFlow ? "Save password" : aliasFlow ? "Continue" : "Sign in"}</button>
     </form>
     <p className="os-auth-notice" role="status" aria-live="polite">{notice || state.message || (state.phase === "ready" ? "Your account changed. Please sign in again." : "")}</p>
-    <footer>
+    <div className="os-auth-help">
       {!aliasFlow && !passwordFlow && <button className="os-auth-link" type="button" disabled={busy} onClick={() => { setReset(!reset); setNotice(""); }}>{reset ? "Back to sign in" : "Forgot password?"}</button>}
       {(aliasFlow || passwordFlow) && <button className="os-auth-link" type="button" disabled={busy} onClick={() => { void signOut(); }}>Cancel and sign out</button>}
       {!aliasFlow && !passwordFlow && !reset && <p>Need a new invite link? Ask the person who invited you to send another.</p>}
-    </footer>
+    </div>
   </AuthSurface>;
 }
