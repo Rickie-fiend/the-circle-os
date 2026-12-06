@@ -17,9 +17,18 @@ export function CircleAuthBoundary({ children }: { children: ReactNode }) {
 }
 
 function AuthSurface({ title, children }: { title: string; children: ReactNode }) {
-  return <div className="circle-os"><main className="os-auth"><section aria-labelledby="auth-title">
-    <p className="os-eyebrow">Circle OS</p><h1 id="auth-title">{title}</h1>{children}
-  </section></main></div>;
+  return <div className="circle-os">
+    <main className="os-auth">
+      <section aria-labelledby="auth-title">
+        <header className="os-wordmark">
+          <span className="os-brand-mark" aria-hidden="true" />
+          <span>Circle OS</span>
+        </header>
+        <h1 id="auth-title">{title}</h1>
+        {children}
+      </section>
+    </main>
+  </div>;
 }
 
 export function SupabaseAuthBoundary({ config, children }: { config: AuthConfig; children: ReactNode }) {
@@ -121,6 +130,7 @@ export function SupabaseAuthBoundary({ config, children }: { config: AuthConfig;
   const title = reset ? "Reset your password." : passwordFlow ? "Set your password." : aliasFlow ? "What shall we call you?" : "Welcome back.";
   return <AuthSurface title={title}>
     {!passwordFlow && !aliasFlow && !reset && <p>Sign in with the email you were invited with.</p>}
+    {passwordFlow && <p>Use at least 8 characters.</p>}
     {aliasFlow && <p>Choose an alias. You do not need to use your real name.</p>}
     <form onSubmit={submit} key={`${state.phase}:${reset}`} aria-busy={busy}>
       {aliasFlow ? <label>Alias<input name="alias" autoComplete="nickname" maxLength={40} required /></label> : <>
@@ -130,9 +140,11 @@ export function SupabaseAuthBoundary({ config, children }: { config: AuthConfig;
       </>}
       <button className="os-page-primary-action" type="submit" disabled={busy}>{busy ? "Please wait…" : reset ? "Send reset link" : passwordFlow ? "Save password" : aliasFlow ? "Continue" : "Sign in"}</button>
     </form>
-    <p role="status" aria-live="polite">{notice || state.message || (state.phase === "ready" ? "Your account changed. Please sign in again." : "")}</p>
-    {!aliasFlow && !passwordFlow && <button className="os-auth-link" type="button" disabled={busy} onClick={() => { setReset(!reset); setNotice(""); }}>{reset ? "Back to sign in" : "Forgot password?"}</button>}
-    {(aliasFlow || passwordFlow) && <button className="os-auth-link" type="button" disabled={busy} onClick={() => { void signOut(); }}>Cancel and sign out</button>}
-    {!aliasFlow && !passwordFlow && !reset && <p>Need a new invite link? Ask the person who invited you to send another.</p>}
+    <p className="os-auth-notice" role="status" aria-live="polite">{notice || state.message || (state.phase === "ready" ? "Your account changed. Please sign in again." : "")}</p>
+    <footer>
+      {!aliasFlow && !passwordFlow && <button className="os-auth-link" type="button" disabled={busy} onClick={() => { setReset(!reset); setNotice(""); }}>{reset ? "Back to sign in" : "Forgot password?"}</button>}
+      {(aliasFlow || passwordFlow) && <button className="os-auth-link" type="button" disabled={busy} onClick={() => { void signOut(); }}>Cancel and sign out</button>}
+      {!aliasFlow && !passwordFlow && !reset && <p>Need a new invite link? Ask the person who invited you to send another.</p>}
+    </footer>
   </AuthSurface>;
 }

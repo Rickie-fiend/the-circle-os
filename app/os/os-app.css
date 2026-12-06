@@ -6019,41 +6019,75 @@ html:has(.os-imprint-home) { overscroll-behavior-y: none; }
   display: block;
 }
 
-/* Auth uses the existing palette, functional type, fields and shared key.
-   It sits outside personal state so signed-out views cannot load evidence. */
+/* Auth sits outside personal state so signed-out views cannot load evidence. */
 .circle-os .os-auth {
-  padding: var(--space-12) var(--space-6);
+  background: var(--c-ink);
+  color: var(--c-bone);
+  font-family: var(--font-sans), Arial, sans-serif;
   min-height: 100dvh;
+  min-height: 100svh;
+  padding: clamp(32px, 8vh, 80px) var(--space-4) var(--space-8);
 }
 .circle-os .os-auth > section {
-  background: var(--c-bone);
-  color: var(--c-ink);
-  border-radius: var(--r-box);
+  background: var(--os-glass-window-background), var(--os-glass-panel-background);
+  border: 1px solid var(--os-glass-panel-border);
+  border-radius: var(--os-glass-panel-radius);
+  box-shadow: var(--os-glass-panel-neutral-shadow);
   margin: 0 auto;
-  max-width: 480px;
-  padding: var(--space-7) var(--space-6);
+  max-width: 448px;
+  padding: var(--space-8) var(--space-6);
 }
+.circle-os .os-auth .os-wordmark { text-transform: uppercase; }
 .circle-os .os-auth h1 {
-  font-family: var(--font-sans), Arial, sans-serif;
-  font-size: var(--os-type-heading);
+  font-size: clamp(28px, 5vw, 36px);
+  letter-spacing: -0.035em;
   line-height: 1.15;
-  margin: var(--space-4) 0 var(--space-6);
+  margin: var(--space-6) 0 var(--space-2);
 }
-.circle-os .os-auth p { line-height: 1.5; overflow-wrap: anywhere; }
-.circle-os .os-auth form, .circle-os .os-auth label { display: grid; gap: var(--space-3); }
+.circle-os .os-auth p { margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
+.circle-os .os-auth form, .circle-os .os-auth label { display: grid; gap: var(--space-2); }
 .circle-os .os-auth form { margin-top: var(--space-6); gap: var(--space-6); }
+.circle-os .os-auth label { font-size: var(--text-sm); font-weight: var(--os-weight-bold); }
 .circle-os .os-auth input {
-  background: var(--c-warm-100);
-  border: 1px solid var(--c-neutral-200);
-  border-radius: var(--r-md);
-  color: var(--c-ink);
+  background: var(--c-ink);
+  border: 1px solid rgb(241 239 232 / 0.5);
+  border-radius: var(--os-glass-action-radius);
+  caret-color: var(--c-bone);
+  color: var(--c-bone);
+  color-scheme: dark;
   font: inherit;
+  font-size: 16px;
+  font-weight: 400;
   min-width: 0;
-  min-height: 48px;
+  min-height: var(--os-glass-action-height);
   padding: var(--space-3);
   width: 100%;
 }
-.circle-os .os-auth :is(button, input):focus-visible { outline: 2px solid var(--c-orange); outline-offset: 4px; }
+.circle-os .os-auth :is(button, input):focus-visible { outline: 2px solid var(--c-bone); outline-offset: 3px; }
+.circle-os .os-auth .os-page-primary-action {
+  min-height: var(--os-glass-action-height);
+  border: 1px solid var(--os-glass-action-border);
+  border-radius: var(--os-glass-action-radius);
+  background: var(--os-glass-action-background);
+  box-shadow: var(--os-glass-action-shadow);
+  color: var(--c-bone);
+  font-size: var(--os-type-body);
+}
+.circle-os .os-auth .os-page-primary-action:active:not(:disabled) { box-shadow: var(--os-glass-action-pressed-shadow); }
+.circle-os .os-auth .os-auth-notice:not(:empty) {
+  margin-top: var(--space-4);
+  padding-inline-start: var(--space-3);
+  border-inline-start: 2px solid currentColor;
+}
+.circle-os .os-auth footer { margin-top: var(--space-4); }
+.circle-os .os-auth footer p { font-size: var(--text-sm); color: rgb(241 239 232 / 0.78); }
+@media (prefers-reduced-transparency: reduce) {
+  .circle-os .os-auth > section { background: var(--c-ink); box-shadow: none; }
+  .circle-os .os-auth .os-page-primary-action { background: var(--c-charcoal); box-shadow: none; }
+}
+@media (forced-colors: active) {
+  .circle-os .os-auth :is(button, input):focus-visible { outline-color: Highlight; }
+}
 .circle-os .os-auth-link, .circle-os.os-auth-bar > button {
   background: transparent;
   border: 0;

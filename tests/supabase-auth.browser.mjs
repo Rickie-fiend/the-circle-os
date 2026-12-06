@@ -85,7 +85,8 @@ after(async () => { await browser?.close(); if (vite) await new Promise(done => 
 
 async function isolated(width, work, persistent = false) {
   const profile = persistent ? await mkdtemp(resolve("outputs/offline-profile-")) : null;
-  const options = { args: ["--enable-automation"], viewport: { width, height: 844 }, isMobile: true, hasTouch: true, timezoneId: "Asia/Bangkok" };
+  const mobile = width < 600;
+  const options = { args: ["--enable-automation"], viewport: { width, height: 844 }, isMobile: mobile, hasTouch: mobile, timezoneId: "Asia/Bangkok" };
   let context = profile ? await chromium.launchPersistentContext(profile, options) : await browser.newContext(options);
   const fixture = { alias: "River", aliasB: "Cloud", aliasFailure: false, confirmed: true, revoked: false, expiredLink: false, passwordRequests: 0, verifyRequests: 0, resetRequests: 0, requests: [], holdUser: null };
   const sessions = new Map();
@@ -456,6 +457,31 @@ test("default Preview invite is scrubbed and requires a password across reload",
   await ready(page);
   assert.equal(fixture.verifyRequests, 0);
 }));
+test("auth fields have neutral focus and stay within the viewport", { timeout: 120_000 }, async () => {
+  for (const width of [360, 390, 1280]) {
+    await isolated(width, async ({ page }) => {
+      await open(page);
+      await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
+      const email = page.getByRole("textbox", { name: "Email" });
+      const checkEmail = async () => {
+        await page.keyboard.press("Tab");
+        await expect(email).toBeFocused();
+        await expect(email).toHaveCSS("outline-color", "rgb(241, 239, 232)");
+        await expect(email).toHaveCSS("caret-color", "rgb(241, 239, 232)");
+        const { x, width: fieldWidth, height } = await email.boundingBox();
+        assert.ok(x >= 0 && x + fieldWidth <= width && height >= 44);
+      };
+      await checkEmail();
+      await page.getByRole("button", { name: "Forgot password?" }).click();
+      await expect(page.getByRole("heading", { name: "Reset your password." })).toBeVisible();
+      await email.focus();
+      await expect(email).toHaveCSS("caret-color", "rgb(241, 239, 232)");
+      await page.getByRole("button", { name: "Back to sign in" }).click();
+      await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
+    });
+  }
+});
+
 test("wrong password, unverified email, reset request, and expired recovery link stay locked", { timeout: 120_000 }, async () => isolated(390, async ({ page, fixture }) => {
   await open(page);
   await page.getByLabel("Email", { exact: true }).fill("a@example.test"); await page.getByLabel("Password", { exact: true }).fill("wrong");

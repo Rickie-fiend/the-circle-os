@@ -189,6 +189,7 @@ export function createSupabaseAdapter(config: AuthConfig) {
       if (isNetworkError(error)) return "Could not connect. Your saved records are still on this phone.";
       if (error instanceof Error && /email not confirmed/i.test(error.message)) return "Verify your email before signing in. Ask for a new invite if your link has expired.";
       if (error instanceof Error && /invalid login/i.test(error.message)) return "That email or password did not work.";
+      if (error instanceof Error && /user from sub claim in JWT does not exist/i.test(error.message)) return "Your saved sign-in no longer works. Sign in again.";
       if (error instanceof Error && /rate|too many/i.test(error.message)) return "Please wait a little before trying again.";
       return error instanceof Error ? error.message : "Something went wrong. Please try again.";
     },
