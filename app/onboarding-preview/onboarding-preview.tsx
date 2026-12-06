@@ -176,6 +176,14 @@ function loadDraft(scope: AccountScope, key: string, supplied?: SetupDraft) {
         Array.isArray(draft.situations) && draft.situations.every((choice: string) => situations.includes(choice))) {
       // The old final preview was one step after the removed confirmation page.
       if (legacyFeelingStep || !draft.habit.confirmed) draft.step = Math.min(draft.step, wakeStep(draft) + 6);
+      if (!draft.feelingSaved && draft.step === wakeStep(draft) + 7) {
+        try {
+          const selection = localStorage.getItem(accountStorageKey(scope, `${key}:feeling`));
+          if (selection !== null && /^(?:[0-9]|10)$/.test(selection)) draft.feeling = Number(selection);
+        } catch {
+          // The saved onboarding draft is still available if this device cannot read the dial selection.
+        }
+      }
       return { draft: draft as typeof emptyDraft, failed: false };
     }
   } catch {
@@ -268,6 +276,7 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
   };
 }) {
   const key = pilot ? pilotDraftKey : draftKey;
+  const feelingKey = `${key}:feeling`;
   const [loaded] = useState(() => {
     try {
       if (account && !account.initial) {
@@ -339,7 +348,11 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
       if (account) await account.save(next);
       else localStorage.setItem(accountStorageKey(scope, key), JSON.stringify(next));
       if (getAccountScope().epoch !== scope.epoch) return;
-      if (next.feelingSaved && !draft.feelingSaved) setFeelingSavedAt(performance.now());
+      if (next.feelingSaved && !draft.feelingSaved) {
+        try { localStorage.removeItem(accountStorageKey(scope, feelingKey)); }
+        catch { /* A confirmed draft takes precedence over the device selection. */ }
+        setFeelingSavedAt(performance.now());
+      }
       setDraft(next);
       setFailedAction(null);
       if (action === "complete") onFinished?.();
@@ -553,8 +566,10 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
       </div> },
     { key: "feeling", question: "How do you feel right now?", enabled: draft.feeling !== null && !finishing,
       body: <FeelingDial value={draft.feeling} active={visible && draft.step === feelingIndex} onChange={(feeling) => {
-        if (!finishPending.current) setDraft((current) =>
-          current.feeling === feeling ? current : { ...current, feeling, feelingSaved: false });
+        if (finishPending.current || getAccountScope().epoch !== scope.epoch) return;
+        try { localStorage.setItem(accountStorageKey(scope, feelingKey), String(feeling)); }
+        catch { /* Continue can still save the selected value to the setup ledger. */ }
+        setDraft(current => current.feeling === feeling ? current : { ...current, feeling, feelingSaved: false });
       }} /> },
   ];
 

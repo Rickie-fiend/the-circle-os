@@ -18,12 +18,13 @@ import { useWriting } from "./writing-provider";
 const toolLinks = new Set(["#routine", "#protocol", "#note", "#thoughts", "#log"]);
 const imprintView = (path: string) => path === "/os/today" ? "today" : path === "/os/mirror" ? "reflect"
   : path === "/os/home" || path === "/os" ? "home" : "hidden";
+const emptyWritingActivity = { days: [], pulseRevision: 0, takePulses: () => [] };
 
 function useImprintPainter(view: ReturnType<typeof imprintView>) {
   const { localImprint } = useCircleState();
   const activity = useWriting()?.imprint;
-  return useCallback((artwork: SetupArtwork, startingExperiences: number) => activity && (
-    <ImprintBackground view={view === "hidden" ? "today" : view} local={localImprint} {...activity}
+  return useCallback((artwork: SetupArtwork, startingExperiences: number) => (
+    <ImprintBackground view={view === "hidden" ? "today" : view} local={localImprint} {...(activity ?? emptyWritingActivity)}
       artwork={artwork} startingExperiences={startingExperiences} inline />
   ), [activity, localImprint, view]);
 }
@@ -91,11 +92,19 @@ function VerifiedFrame({ scope, children }: { scope: AccountScope; children: Rea
     };
   }, [scope, runningSetup]);
 
-  const requestArtwork = useCallback((recipe: string, kind: "home" | "still" | "reveal", signal?: AbortSignal) => {
-    if (!client) return Promise.reject(Error("Sign in to prepare your Imprint."));
-    return setupRequest(client, scope, "/onboarding-preview/imprint", {
+  const requestArtwork = useCallback(async (recipe: string, kind: "home" | "still" | "reveal", signal?: AbortSignal) => {
+    if (!client) throw Error("Sign in to prepare your Imprint.");
+    const requested = performance.now();
+    const response = await setupRequest(client, scope, "/onboarding-preview/imprint", {
       method: "POST", body: recipe, headers: { "X-Circle-Imprint": kind }, signal,
-    }).then(response => response.json());
+    });
+    const headersReceived = performance.now();
+    const artwork = await response.json();
+    performance.measure(`onboarding-imprint-${kind}-response-and-decode`, {
+      start: requested, detail: { server: response.headers.get("Server-Timing"), ...artwork.timings },
+    });
+    performance.measure(`onboarding-imprint-${kind}-transfer-and-decode`, { start: headersReceived });
+    return artwork;
   }, [client, scope]);
 
   const recipe = ledger?.draft && "imprintRecipe" in ledger.draft && ledger.draft.imprintRecipe

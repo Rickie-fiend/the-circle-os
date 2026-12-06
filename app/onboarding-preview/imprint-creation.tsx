@@ -127,6 +127,12 @@ export function ImprintCreation({ recipe, owner, visible, savedAt, complete, com
   }, [complete, savedAt, showCompletedTitle, visible]);
 
   useEffect(() => {
+    if (visible && mayReveal && !complete && started.current !== null) {
+      performance.measure("onboarding-imprint-reveal-ready", { start: started.current });
+    }
+  }, [complete, mayReveal, visible]);
+
+  useEffect(() => {
     if (!visible || !mayReveal || finishedArt || !asset || !("routes" in asset) || !canvas.current || still) return;
     const surface = canvas.current;
     const contextLost = (event: Event) => {

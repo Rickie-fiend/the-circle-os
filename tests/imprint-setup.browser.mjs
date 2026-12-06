@@ -23,16 +23,18 @@ import "/app/globals.css";
 import "/app/os/os-app.css";
 import "/app/os/content-glass.css";
 import "/app/onboarding-preview/onboarding-preview.css";
-const accountId = new URLSearchParams(location.search).get("account");
+const accountId = new URLSearchParams(location.search).get("account") ?? sessionStorage.getItem("fixture-account");
+if (accountId) sessionStorage.setItem("fixture-account", accountId);
 activateAccountScope(accountId);
 const client = { auth: { async getSession() { return { data: { session: { access_token: accountId, user: { id: accountId } } } }; } } };
 const identity = { accountId, alias: "Maya", message: "", busy: false };
 function App() {
-  const [path, setPath] = useState("/os");
+  const [href, setPath] = useState(location.pathname === "/" ? "/os" : location.pathname);
+  const path = href.split(/[?#]/)[0];
   const router = { replace: setPath, push: setPath, prefetch: async () => {} };
   return <AccountContext.Provider value={identity}><SupabaseConnection.Provider value={{client}}>
     <AppRouterContext.Provider value={router}><PathnameContext.Provider value={path}>
-      <CircleStateProvider><ImprintOnboardingFrame><main data-testid="destination">{path}</main></ImprintOnboardingFrame></CircleStateProvider>
+      <CircleStateProvider><ImprintOnboardingFrame><main data-testid="destination">{href}</main></ImprintOnboardingFrame></CircleStateProvider>
     </PathnameContext.Provider></AppRouterContext.Provider>
   </SupabaseConnection.Provider></AccountContext.Provider>;
 }
@@ -129,6 +131,12 @@ test("verified setup keeps Home gated until an exact completion receipt and rest
     catch (error) { throw Error(JSON.stringify({ errors, screen: await page.locator("body").innerText() }), { cause: error }); }
     await expect(page.getByRole("heading", { name: "How do you feel right now?" })).toBeVisible();
     await expect(page.getByText("Habit created", { exact: true })).toHaveCount(0);
+    await page.getByRole("radio", { name: "0 out of 10", exact: true }).press("End");
+    const selectedFeeling = page.getByRole("radio", { name: "10 out of 10", exact: true });
+    await expect(selectedFeeling).toBeChecked();
+    await page.reload();
+    await expect(selectedFeeling).toBeChecked();
+    await expect(page.getByRole("heading", { name: "Creating your Imprint…" })).toHaveCount(0);
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Creating your Imprint…" })).toBeVisible();
     const surface = page.locator(".onboarding-imprint-surface");
@@ -140,13 +148,25 @@ test("verified setup keeps Home gated until an exact completion receipt and rest
     await expect.poll(() => firstCompletion?.status).toBe("accepted");
     await expect(page.getByTestId("destination")).toHaveCount(0);
     blockCompletion = false;
+    const retryStarted = await page.evaluate(() => performance.now());
     await page.getByRole("button", { name: "Try again" }).click();
     await expect(page.getByText("Maya’s imprint", { exact: true })).toBeVisible();
     await expect(page.getByTestId("destination")).toHaveText("/os/home");
+    const timing = await page.evaluate(retryAt => ({
+      firstFrameMs: Number(document.querySelector(".onboarding-imprint-surface")?.getAttribute("data-imprint-wait-ms")),
+      retryToHomeMs: Math.round(performance.now() - retryAt),
+      requests: performance.getEntriesByType("measure").filter(entry => entry.name.startsWith("onboarding-imprint-"))
+        .map(entry => ({ name: entry.name, ms: Math.round(entry.duration) })),
+    }), retryStarted);
+    assert.ok(timing.firstFrameMs > 0);
+    assert.ok(timing.requests.some(entry => entry.name === "onboarding-imprint-home-response-and-decode"));
+    assert.ok(timing.requests.some(entry => entry.name === "onboarding-imprint-reveal-ready"));
+    console.log("Synthetic account handoff after a lost reply:", JSON.stringify(timing));
     assert.equal(await artwork.evaluate((current, original) => current === original, artworkBefore), true);
     assert.deepEqual(await artwork.boundingBox(), boundsBefore);
     assert.deepEqual(retried[0], retried.at(-1));
     assert.equal((await rpc(A, null)).head.habit.action, "Read one page");
+    assert.equal((await rpc(A, null)).head.draft.feeling, 10);
     await page.route(`**${setupPath}`, route => route.abort());
     await page.route("**/onboarding-preview/imprint", route => route.abort());
     await page.reload();
@@ -170,6 +190,14 @@ test("verified setup keeps Home gated until an exact completion receipt and rest
     await expect(sameAccount.getByText("Maya’s imprint", { exact: true })).toBeVisible();
     await expect(sameAccount.getByTestId("destination")).toHaveText("/os/home");
     await sameAccount.close();
+    const directNote = await openPage({ reducedMotion: "reduce" });
+    await directNote.route("**/onboarding-preview/imprint", route => route.abort());
+    await directNote.goto(`${origin}/os?account=${A}#note`);
+    await expect(directNote.getByTestId("destination")).toHaveText(`/os/today?account=${A}#note`);
+    const noteBackground = directNote.locator('.os-shared-imprint[data-imprint-view="today"] .imprint-home-art img');
+    await expect(noteBackground).toBeVisible();
+    await expect(noteBackground).toHaveAttribute("src", art.bone);
+    await directNote.close();
     const other = await openPage(undefined, page.context());
     await other.goto(`${origin}/?account=${B}`);
     const name = other.getByRole("textbox", { name: "What should we call you?" });
