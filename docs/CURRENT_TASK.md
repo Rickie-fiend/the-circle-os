@@ -1,5 +1,13 @@
 # Current task
 
+## Stable glass, quiet Notes and shared header slot - 2026-12-08
+
+The developer approved removing Saved copies from Notes, keeping normal
+offline editing quiet, and fixing the shared route fade that delayed visible
+blur. The notice uses the wordmark slot when the header is visible. The
+header, notice and bottom navigation use the same 60px height.
+[Journey record](USER_JOURNEY_TESTING.md#stable-glass-quiet-notes-and-shared-header-slot---2026-12-08)
+
 ## Quiet feedback, one-tap Back and route transitions - 2026-12-08
 
 The developer approved a local implementation in the isolated Preview checkout

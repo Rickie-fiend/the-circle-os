@@ -10,7 +10,8 @@ type FeedbackProps = Omit<Notice, "tone"> & { tone?: Tone };
 type HostedNotice = Notice & { dialog?: HTMLDialogElement | null };
 type Publish = (id: string, notice?: HostedNotice) => void;
 
-const FeedbackContext = createContext<Publish | null | false>(null);
+const FeedbackContext = createContext<Publish | null>(null);
+const FeedbackSlotContext = createContext<((element: HTMLDivElement | null) => void) | null>(null);
 const priority = { progress: 0, success: 1, error: 2 };
 const subscribeConnection = (update: () => void) => {
   window.addEventListener("online", update);
@@ -25,6 +26,16 @@ const serverOnline = () => true;
 
 export function FeedbackProvider({ children }: { children: ReactNode }) {
   const [notices, setNotices] = useState<Record<string, HostedNotice>>({});
+  const [slot, setSlot] = useState<HTMLDivElement | null>(null);
+  const [visibleSlot, setVisibleSlot] = useState<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!slot) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setVisibleSlot(entry.intersectionRatio >= 0.98 ? slot : null);
+    }, { threshold: 0.98 });
+    observer.observe(slot);
+    return () => observer.disconnect();
+  }, [slot]);
   const [publish] = useState<Publish>(() => (id: string, notice?: HostedNotice) => setNotices(current => {
     if (notice) return { ...current, [id]: notice };
     if (!(id in current)) return current;
@@ -34,21 +45,21 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
   }));
   const visible = Object.entries(notices).reduce<[string, HostedNotice] | null>(
     (best, entry) => !best || priority[entry[1].tone] >= priority[best[1].tone] ? entry : best, null);
-  const bar = visible && <div className="circle-os os-feedback-host">
-    <div className="os-feedback-bar"><FeedbackText notice={visible[1]} managed /></div>
-  </div>;
+  const bar = visible && <div className="os-feedback-bar"><FeedbackText notice={visible[1]} managed /></div>;
+  const floating = bar && <div className="circle-os os-feedback-host">{bar}</div>;
   return <FeedbackContext.Provider value={publish}>
-    {children}
+    <FeedbackSlotContext.Provider value={setSlot}>{children}</FeedbackSlotContext.Provider>
     <div className="os-feedback-announcement" aria-live="polite" aria-atomic="true">
       {visible && visible[1].tone !== "error" ? visible[1].message : ""}
     </div>
-    {visible?.[1].dialog ? createPortal(bar, visible[1].dialog) : bar}
+    {visible?.[1].dialog ? createPortal(floating, visible[1].dialog)
+      : slot && visibleSlot === slot ? createPortal(bar, slot) : floating}
   </FeedbackContext.Provider>;
 }
 
-// The old page remains visible for the crossfade, but can no longer ask for attention.
-export function MutedFeedback({ children }: { children: ReactNode }) {
-  return <FeedbackContext.Provider value={false}>{children}</FeedbackContext.Provider>;
+export function FeedbackSlot() {
+  const setSlot = useContext(FeedbackSlotContext);
+  return setSlot ? <div className="os-feedback-slot" ref={setSlot} /> : null;
 }
 
 function FeedbackText({ notice, managed }: { notice: Notice; managed?: boolean }) {

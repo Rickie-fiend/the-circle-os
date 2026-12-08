@@ -1,5 +1,25 @@
 # Circle OS user-journey test record
 
+## Stable glass, quiet Notes and shared header slot - 2026-12-08
+
+On `c619057`, Chromium reproduced an offline Note save that added a Sync
+button to the collection. A stripe test showed sharp stripes during the
+Today and Reflect route fade, even though computed blur was 12px. At 390px,
+Add Note ignored an immediate tap during the collection's arrival. The
+bottom navigation was 60px, the header row 62px on mobile and 76px on desktop,
+and the feedback bar varied from 54px to 93px across tested messages.
+
+The candidate removes the fading route layers, uses the 60px header slot
+for feedback, accepts Add Note during arrival, and keeps normal Note sync
+out of the collection. Original resolution records remain in storage.
+Eleven Chromium checks passed with compiled CSS. The header, docked notice
+and navigation all measured 60px at 360, 390, 416 and 1280px. The docked
+notice matched the wordmark bounds and floated when the header scrolled away.
+The Reflect sample measured 28 levels of stripe contrast with blur and 236
+without it. The six-tool layout checks passed at 360, 390 and 416px. Nine
+writing-sync tests and the Preview-configured production build passed.
+Physical-phone compositor behavior and hosted review are open.
+
 ## Quiet feedback, one-tap Back and route transitions - 2026-12-08
 
 On the `c6e6429` baseline, a visible Note editor could ignore Back until

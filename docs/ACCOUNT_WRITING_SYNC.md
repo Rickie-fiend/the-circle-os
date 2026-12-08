@@ -150,9 +150,15 @@ History conditionally shows Sync for pending saved work, conflicts or recoverabl
 errors, not drafts/completed sync alone. Retry is error-only and hides during
 recovery. Note autosave and the global header remain silent.
 
+The Notes collection now keeps ordinary pending and offline work in the
+background. An unresolved Note conflict can open the comparison from the top
+notice while online. After a choice syncs, the Notes collection shows the
+chosen entry. The Notes UI omits Saved copies, and both original histories
+remain in the existing resolution records.
+
 Comparison shows Cloud/Device authored content. Tap a copy for dated read-only
 history; stacked Use Cloud/Use Device actions choose a current copy.
-Success returns silently to the list. Saved copies on the owning History row
+Success returns silently to the list. In other writing history, Saved copies on the owning History row
 retains original branch histories and This note with its current saved history,
 independent of whether Sync is visible. New Note creates a separate entry.
 

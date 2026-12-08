@@ -9,8 +9,11 @@ confirm an explicit action when its result is otherwise unclear. Show a safe
 manual retry when the operation needs the person to act.
 
 Use one top notice bar with App Box glass, Geist, Bone text and one Orange
-text action when needed. Its entrance leaves the page in place. The action
-has a 44px minimum target, and the message can wrap. A network action is
+text action when needed. The header, notice and bottom navigation share a 60px
+height. While visible, the notice uses the wordmark's place beside the account
+button. Before sign-in, in a dialog or after the header scrolls away, it floats
+at the top. Its entrance leaves the page in place. The action has a 44px
+minimum target, and the bar can grow for enlarged text. A network action is
 available while online. The bar follows the active dialog when its message
 comes from that dialog. Respect reduced motion, reduced transparency and
 forced colors. Field corrections belong beside the relevant inputs. Empty

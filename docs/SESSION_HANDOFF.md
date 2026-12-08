@@ -1,5 +1,19 @@
 # Session handoff
 
+## Stable glass, quiet Notes and shared header slot - 2026-12-08
+
+The local candidate is based on the deployed `c619057` Preview. Notes keeps
+routine sync invisible, offers conflict review in the notice bar, and keeps
+the original histories in the existing record store. Add Note can be tapped
+as soon as the collection arrives. Root pages render their glass without a
+fading wrapper. The wordmark and notice share a slot beside the account
+button, with a floating notice when the header scrolls away.
+
+The developer requested publishing this candidate to the protected
+`paing-branch` Preview. Next, confirm first-frame blur and the header slot on
+a physical phone.
+[Journey record](USER_JOURNEY_TESTING.md#stable-glass-quiet-notes-and-shared-header-slot---2026-12-08)
+
 ## Quiet feedback, one-tap Back and route transitions - 2026-12-08, Asia/Bangkok
 
 The developer approved the bar, Note Back, and transition scope. The local

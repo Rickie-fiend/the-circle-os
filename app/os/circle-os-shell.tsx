@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { BottomNavigation, rootDestinations } from "./bottom-navigation";
-import { Feedback, MutedFeedback } from "./feedback-bar";
+import { Feedback, FeedbackSlot } from "./feedback-bar";
 import { ImprintBackground } from "./home/imprint-background";
 import { TodayPreviews, type TodayTool } from "./today/today-previews";
 import { RoutineHeaderButton, RoutineSwipeCue } from "./routine-controls";
@@ -2109,95 +2109,11 @@ export function useCircleState() {
   return value;
 }
 
-type RouteView = {
-  pathname: string;
-  children: ReactNode;
-};
-
-function RouteCrossfade({
-  pathname,
-  children,
-}: RouteView) {
-  const currentViewRef = useRef<RouteView>({ pathname, children });
-  const clearOutgoingTimer = useRef<number | null>(null);
-  const routeFrame = useRef<number | null>(null);
-  const [currentView, setCurrentView] = useState<RouteView>(() => ({
-    pathname,
-    children,
-  }));
-  const [outgoingView, setOutgoingView] = useState<RouteView | null>(null);
-
-  useLayoutEffect(() => {
-    const previousView = currentViewRef.current;
-
-    if (routeFrame.current !== null) {
-      window.cancelAnimationFrame(routeFrame.current);
-      routeFrame.current = null;
-    }
-
-    if (previousView.pathname === pathname) {
-      if (previousView.children !== children) {
-        const updatedView = { pathname, children };
-        currentViewRef.current = updatedView;
-        routeFrame.current = window.requestAnimationFrame(() => {
-          setCurrentView(updatedView);
-          routeFrame.current = null;
-        });
-      }
-      return;
-    }
-
-    const nextView = { pathname, children };
-    currentViewRef.current = nextView;
-
-    routeFrame.current = window.requestAnimationFrame(() => {
-      setOutgoingView(previousView);
-      setCurrentView(nextView);
-      routeFrame.current = null;
-    });
-
-    if (clearOutgoingTimer.current !== null) {
-      window.clearTimeout(clearOutgoingTimer.current);
-    }
-    clearOutgoingTimer.current = window.setTimeout(() => {
-      setOutgoingView(null);
-      clearOutgoingTimer.current = null;
-    }, 280);
-  }, [children, pathname]);
-
-  useEffect(() => {
-    return () => {
-      if (clearOutgoingTimer.current !== null) {
-        window.clearTimeout(clearOutgoingTimer.current);
-      }
-      if (routeFrame.current !== null) {
-        window.cancelAnimationFrame(routeFrame.current);
-      }
-    };
-  }, []);
-
-  return (
-    <div
-      className={`os-route-content${outgoingView ? " is-transitioning" : ""}`}
-    >
-      {outgoingView ? (
-        <div
-          aria-hidden="true"
-          inert
-          className="os-route-layer is-outgoing"
-          key={`outgoing-${outgoingView.pathname}`}
-        >
-          <MutedFeedback>{outgoingView.children}</MutedFeedback>
-        </div>
-      ) : null}
-      <div
-        className={`os-route-layer is-current${outgoingView ? " is-incoming" : ""}`}
-        key={currentView.pathname}
-      >
-        {currentView.children}
-      </div>
-    </div>
-  );
+function RouteContent({ pathname, children }: { pathname: string; children: ReactNode }) {
+  // A fading route ancestor isolates glass from the backdrop it needs to blur.
+  return <div className="os-route-content">
+    <div className="os-route-layer is-current" key={pathname}>{children}</div>
+  </div>;
 }
 
 function useShellGeometry() {
@@ -2253,7 +2169,7 @@ function useShellGeometry() {
 const localSwipeTargets = [
   ".os-explore-carousel", ".os-swipe-session", ".os-bottom-nav",
   "a", "button", "input", "textarea", "select", "label", "summary", "[contenteditable]",
-  "[role='slider']", "[role='dialog']", ".os-route-layer.is-outgoing",
+  "[role='slider']", "[role='dialog']",
 ].join(",");
 
 export function OSFrame({
@@ -2302,7 +2218,7 @@ export function OSFrame({
       return;
     }
 
-    // Keep the shared navigation live while only the pages crossfade.
+    // Keep the shared navigation live while the route changes.
     event.preventDefault();
     router.push(nextPathname);
   }
@@ -2366,6 +2282,7 @@ export function OSFrame({
               <span className="os-brand-mark" aria-hidden="true" />
               <span>CIRCLE OS</span>
             </Link>
+            {!hideApp && <FeedbackSlot />}
           </div>
           <AccountMenu />
         </header>
@@ -2375,7 +2292,7 @@ export function OSFrame({
         >
           <div aria-hidden={!ready}>
             {onboardingSurface}
-            {!hideApp && <RouteCrossfade pathname={pathname}>{children}</RouteCrossfade>}
+            {!hideApp && <RouteContent pathname={pathname}>{children}</RouteContent>}
           </div>
           {!ready && <Feedback message="Opening Circle OS…" tone="progress" />}
         </div>

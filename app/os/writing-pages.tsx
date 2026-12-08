@@ -311,7 +311,7 @@ function WritingPage({ writing, kind, source = null, placeholder = "Write what c
         }
         back.flip(page, undefined, element);
       });
-    } else back.flip(page, undefined, element);
+    } else back.flip(page, undefined, element, isNote(kind));
   }
   async function finishNoteBack() {
     const departure = noteReturn.current;
@@ -333,7 +333,7 @@ function WritingPage({ writing, kind, source = null, placeholder = "Write what c
     back.flip("history", undefined, departure.source, true);
   }
   function newNote(element: HTMLElement) {
-    if (back.flipping) return;
+    if (back.phase === "leaving") return;
     collectionReturn.current = { scroll: window.scrollY, entry: null };
     focusNewNote.current = true;
     publish(null); setFresh(true); setNotice(""); setError(""); go("editor", element);
@@ -430,7 +430,7 @@ function WritingPage({ writing, kind, source = null, placeholder = "Write what c
     if (noteReturn.current) void finishNoteBack();
     else void save();
   };
-  const status = writingError ? <Feedback message={writingError} action={pending || openingQuote || (back.side !== "editor" && !writing.error) ? undefined
+  const status = writingError ? <Feedback message={isNote(kind) && error.startsWith("Could not save on this device.") ? "Note not saved." : writingError} action={pending || openingQuote || (back.side !== "editor" && !writing.error) ? undefined
     : { label: "Try again", run: retryWriting, requiresNetwork: quoteError }} />
     : returningNote ? <Feedback message="Saving note…" tone="progress" />
     : notice ? <Feedback message={notice} tone="success" /> : null;
@@ -501,7 +501,7 @@ function WritingPage({ writing, kind, source = null, placeholder = "Write what c
         {!isNote(kind) && !entry ? " · Unsent" : null}
       </> : labelFor(row.kind);
       const open = <button className="os-writing-entry" type="button" onClick={event => row.open(event.currentTarget)}><strong>{title}</strong><span>{metadata}</span></button>;
-      const copies = Object.values(sync?.bundle?.cloud.resolved || {}).some(item => item.request.entryId === row.key);
+      const copies = !isNote(kind) && Object.values(sync?.bundle?.cloud.resolved || {}).some(item => item.request.entryId === row.key);
       return <div key={row.key}>{showDay ? <p className="os-writing-day">{noteNavigation ? dayLabel(day) : day}</p> : null}{row.trash ? <div className="os-writing-history-row">{open}<button className="os-writing-trash-button" type="button" aria-label={`Move ${title} to Trash`} disabled={disabled} onClick={row.trash}><TrashIcon /></button></div> : open}{copies ? <Action text="Saved copies" click={() => { setSelected(row.key); go("copies"); }} disabled={disabled} /> : null}</div>;
     }) : <p>{back.side === "trash" ? "Trash is empty." : "No saved writing yet."}</p>}
       {back.side === "history" ? read.view?.sources.filter(item => item.sourceSystem === "existing" && belongs(item)).map(item => <details key={item.id}><summary>{item.content.title || item.content.body.slice(0, 80) || "Untitled"}</summary><p>{item.content.body}</p><small>{item.attribution.day || "Date unknown"} · Older writing · Read only</small></details>) : null}
@@ -511,12 +511,12 @@ function WritingPage({ writing, kind, source = null, placeholder = "Write what c
       heading = "Notes";
       const time = new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit" });
       const shortDate = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" });
-      const copyIds = new Set(Object.values(sync?.bundle?.cloud.resolved || {}).map(item => item.request.entryId));
+      const noteConflict = [...entries, ...trashed].some(entry => sync?.bundle?.cloud.conflicts[entry.id] && !sync.bundle.cloud.choices?.[entry.id]);
       body = <div className="os-info-page-main os-notes-collection">
-        {sync?.hasWork ? <Action text="Sync" click={() => go("sync")} disabled={disabled} /> : null}
+        {noteConflict && sync?.online && <Feedback message="Choose a note copy." action={{ label: "Review", run: () => go("sync") }} />}
         {rows.length ? <div className="os-notes-columns">{[0, 1].map(column => <div className="os-notes-column" key={column}>
           {rows.filter((_, index) => index % 2 === column).map(row => <div className="os-notes-item" key={row.key}>
-            <button type="button" className="os-notes-panel" data-note-entry={row.key} disabled={back.flipping} onClick={event => {
+            <button type="button" className="os-notes-panel" data-note-entry={row.key} disabled={back.phase === "leaving"} onClick={event => {
               collectionReturn.current = { scroll: window.scrollY, entry: row.key };
               row.open(event.currentTarget);
             }}>
@@ -524,11 +524,10 @@ function WritingPage({ writing, kind, source = null, placeholder = "Write what c
               <NoteExcerpt body={row.content.body} />
               <time dateTime={row.at}>{row.day === today ? time.format(new Date(row.at)) : shortDate.format(new Date(`${row.day}T12:00:00Z`))}</time>
             </button>
-            {copyIds.has(row.key) ? <Action text="Saved copies" click={() => { setSelected(row.key); go("copies"); }} disabled={disabled} /> : null}
           </div>)}
         </div>)}</div> : null}
       </div>;
-      footer = <div className="os-notes-footer">{error || writing.error || notice ? status : null}<button className="os-notes-add" type="button" aria-label="Add note" disabled={disabled || back.flipping} onClick={event => newNote(event.currentTarget)}>+</button></div>;
+      footer = <div className="os-notes-footer">{error || writing.error || notice ? status : null}<button className="os-notes-add" type="button" aria-label="Add note" disabled={disabled || back.phase === "leaving"} onClick={event => newNote(event.currentTarget)}>+</button></div>;
     }
   } else if (back.side === "drafts") {
     heading = "Drafts";

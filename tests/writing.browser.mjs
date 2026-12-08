@@ -81,7 +81,7 @@ function Root(){const [path,setPath]=useState(location.pathname);const move=next
  return React.createElement(AppRouterContext.Provider,{value:router},React.createElement(PathnameContext.Provider,{value:path},
 React.createElement(CircleStateProvider,null,React.createElement(Probe),path==="/onboarding-preview/feeling-study"?React.createElement(FeelingStudy):React.createElement(OSFrame,null,path==="/os/home"?React.createElement(Home):path==="/os/explore"?React.createElement(SupabaseConnection.Provider,{value:window.testFeedback?catalogConnection:null},React.createElement(Explore)):path==="/os/type-chapter"?React.createElement(TypeChapterFixture):path==="/os/mirror"?React.createElement(Mirror):path==="/os/admin"?React.createElement(ChapterEditor):React.createElement(TodayExperience,{key:launch?"launch":"today",launch})))));}
 const root=createRoot(document.getElementById("root"));
-function renderFixture(){const app=React.createElement(Root);root.render(window.testFeedback?React.createElement(FeedbackProvider,null,app):app);}
+function renderFixture(){const app=React.createElement(Root);const connected=window.auditWritingSync?React.createElement(SupabaseConnection.Provider,{value:{...catalogConnection,config:{url:location.origin,key:"fixture-key"}}},app):app;root.render(window.testFeedback?React.createElement(FeedbackProvider,null,connected):connected);}
 window.api={...scopes,...circle,...logHistory,...circleStore,...writingStore,...writingModel,...chapterPublications,createChapterRun,chapterRunId,publishedChapters,fixture,writePinnedChapter,readPinnedDoor,openDevelopmentTestSession,
  async init(account=true){if(account==="imprint")openDevelopmentTestSession();else if(account)scopes.activateAccountScope("synthetic-writer-a");if(account!=="fresh-imprint")await circleStore.saveCircleState(scopes.getAccountScope(),fixture());sessionStorage.setItem("writing-fixture-ready",account==="imprint"?"imprint":"yes");renderFixture();},
  mount:renderFixture,
@@ -105,7 +105,7 @@ test('adopted Routine template renders real rows, source details and dated compl
 }));
 before(async()=>{
   server=await createServer({configFile:false,cacheDir:"outputs/.vite-writing-tests",define:{"process.env":JSON.stringify({
-    NODE_ENV:"development", CIRCLE_IMPRINT_HOSTED_REVIEW: hostedImprintReview ? "enabled" : "disabled",
+    NODE_ENV:"development", NEXT_PUBLIC_CIRCLE_WRITING_SYNC:"enabled", CIRCLE_IMPRINT_HOSTED_REVIEW: hostedImprintReview ? "enabled" : "disabled",
   })},
     plugins:[react(),{name:"writing-ui-fixture",resolveId(id){if(id==="virtual:writing-ui")return "\0writing-ui.tsx";},load(id){if(id==="\0writing-ui.tsx")return useProductionCSS?harness.replace('import "/app/globals.css";','').replace('import "/app/os/os-app.css";','').replace('import "/app/os/content-glass.css";',''):harness;if(useProductionCSS&&id.endsWith("/app/os/explore/explore.css"))return "";},
       configureServer(vite){vite.middlewares.use(async(request,response,next)=>{
@@ -243,11 +243,12 @@ test('Routine schedules repeat tasks, preserve Record and recover after reload',
   await expect(page.getByRole('button',{name:'Complete task: Synthetic daily reading',exact:true})).toBeVisible();
 }));
 async function ready(page){await page.waitForFunction(()=>Boolean(window.api),{},{timeout:60_000});await expect(page.locator(".os-route-stage")).toHaveAttribute("aria-busy","false",{timeout:30_000});await page.evaluate(()=>document.fonts.ready);}
-async function isolated(width,work,{account=true,reducedMotion="reduce",height=844,clock=false,deviceScaleFactor=1,feedback=false}={}){
+async function isolated(width,work,{account=true,reducedMotion="reduce",height=844,clock=false,deviceScaleFactor=1,feedback=false,writingSync=false}={}){
   const context=await browser.newContext({viewport:{width,height},deviceScaleFactor,isMobile:true,hasTouch:true,timezoneId:"Asia/Bangkok",reducedMotion});
   const errors=[],external=[];context.on("page",page=>page.on("pageerror",cause=>errors.push(cause.message)));
   await context.addInitScript(()=>{window.resizeNotifications=0;window.addEventListener("error",event=>{if(event.message.includes("ResizeObserver"))window.resizeNotifications++;});});
   if(feedback)await context.addInitScript(()=>{window.testFeedback=true;});
+  if(writingSync)await context.addInitScript(()=>{window.auditWritingSync=true;});
   await context.route("**/*",route=>{if(new URL(route.request().url()).origin===baseURL)return route.continue();external.push(route.request().url());return route.abort();});
   try{const page=await context.newPage();page.setDefaultTimeout(30_000);if(clock)await page.clock.install();await open(page);await page.evaluate(account=>window.api.init(account),account);await ready(page);await work(page,context);await auditAppType(page);assert.deepEqual(errors,[],"no uncaught errors");assert.deepEqual(external,[],"no external backend/model traffic");if(account)assert.deepEqual(await page.evaluate(()=>window.backendCalls),[],"account writing never calls the legacy transport");}
   finally{await context.close();}
@@ -2990,7 +2991,7 @@ test("failed local commit keeps open text and retry saves once",{timeout:90_000}
   await page.getByRole("button",{name:"Notes",exact:true}).click();
   await box.getByRole("button",{name:"Add note",exact:true}).click();
   await page.evaluate(()=>{const put=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(value,...args){if(this.name==="writing"&&value.entries&&Object.keys(value.entries).length){IDBObjectStore.prototype.put=put;throw new DOMException("Synthetic full device","QuotaExceededError");}return put.call(this,value,...args);};});
-  await box.getByRole("textbox",{name:"Note title",exact:true}).fill("Synthetic retry");await box.getByRole("button",{name:"Back",exact:true}).click();await expect(box.getByRole("alert")).toContainText("Your open text is still here");await expect(box.getByRole("textbox",{name:"Note title",exact:true})).toHaveValue("Synthetic retry");
+  await box.getByRole("textbox",{name:"Note title",exact:true}).fill("Synthetic retry");await box.getByRole("button",{name:"Back",exact:true}).click();await expect(box.getByRole("alert")).toContainText("Note not saved.");await expect(box.getByRole("textbox",{name:"Note title",exact:true})).toHaveValue("Synthetic retry");
   assert.equal(Object.keys((await page.evaluate(()=>window.api.load())).entries).length,0);
   await box.getByRole("button",{name:"Try again",exact:true}).click();await saved(page);
   await expect(box.locator(".os-notes-panel")).toContainText("Synthetic retry");
@@ -3011,6 +3012,8 @@ for (const width of [360, 390, 416]) {
     await expect(note.getByRole("textbox", { name: "Note title", exact: true })).toBeVisible();
     await tapOnce(page, note.getByRole("button", { name: "Back", exact: true }));
     await expect(note.getByRole("heading", { name: "Notes", exact: true })).toBeVisible();
+    await tapOnce(page, note.getByRole("button", { name: "Add note", exact: true }));
+    await expect(note.getByRole("textbox", { name: "Note title", exact: true })).toBeVisible();
     await expect(page.locator(".os-feedback-bar")).toHaveCount(0);
     await saved(page, 0);
   }, { reducedMotion: width === 416 ? "reduce" : "no-preference", feedback: true }));
@@ -3042,7 +3045,8 @@ test("the notice bar waits for a slow local save and lets offline retry complete
   await expect(bar).toHaveCount(0);
   await expect(bar).toContainText("Saving note…");
   await page.evaluate(() => window.releaseSave());
-  await expect(bar).toContainText("Your open text is still here.");
+  await expect(bar).toContainText("Note not saved.");
+  await expect(bar).toHaveCSS("min-block-size", "60px");
   await expect(note.getByRole("textbox", { name: "Note title", exact: true })).toHaveValue("Held save");
   await context.setOffline(true);
   const retry = bar.getByRole("button", { name: "Try again", exact: true });
@@ -3055,7 +3059,7 @@ test("the notice bar waits for a slow local save and lets offline retry complete
   await expect(nav.getByRole("link", { name: "Today", exact: true })).toHaveAttribute("aria-current", "page");
 }, { reducedMotion: "no-preference", feedback: true }));
 
-test("Explore keeps short loads silent and offers network retry only while online", { timeout: 60000 }, () => isolated(390, async (page, context) => {
+for (const width of [360, 390, 416, 1280]) test(`Explore matches bar heights and offers network retry only while online at ${width}px`, { timeout: 60000 }, () => isolated(width, async (page, context) => {
   let release;
   const first = new Promise(resolve => { release = resolve; });
   let calls = 0;
@@ -3072,6 +3076,21 @@ test("Explore keeps short loads silent and offers network retry only while onlin
   await expect(bar).toContainText("Opening Explore…");
   release();
   await expect(bar).toContainText("Couldn’t open Explore.");
+  const positions = await page.evaluate(() => {
+    const header = document.querySelector(".os-header-glass").getBoundingClientRect();
+    const wordmarkSlot = document.querySelector(".os-header-brand").getBoundingClientRect();
+    const feedback = document.querySelector(".os-feedback-bar").getBoundingClientRect();
+    const navigation = document.querySelector(".os-bottom-nav").getBoundingClientRect();
+    return { heights: [header.height, feedback.height, navigation.height],
+      slot: [wordmarkSlot.left, wordmarkSlot.top, wordmarkSlot.width],
+      notice: [feedback.left, feedback.top, feedback.width] };
+  });
+  assert.deepEqual(positions.heights, [60, 60, 60]);
+  assert.deepEqual(positions.notice, positions.slot);
+  await page.evaluate(() => window.scrollTo({ top: 300, behavior: "instant" }));
+  await expect(page.locator(".os-feedback-host .os-feedback-bar")).toContainText("Couldn’t open Explore.");
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect(page.locator(".os-feedback-slot .os-feedback-bar")).toContainText("Couldn’t open Explore.");
   await context.setOffline(true);
   await expect(bar.getByRole("button", { name: "Try again" })).toHaveCount(0);
   await context.setOffline(false);
@@ -3079,7 +3098,20 @@ test("Explore keeps short loads silent and offers network retry only while onlin
   await expect(bar).toHaveCount(0);
 }, { feedback: true }));
 
-test("rapid taps keep the tab bar live and outgoing Explore releases the background", { timeout: 60000 }, () => isolated(390, async page => {
+test("saved offline Notes stay visible without Sync or Saved copies controls", { timeout: 60000 }, () => isolated(390, async (page, context) => {
+  await context.setOffline(true);
+  await tapOnce(page, page.getByRole("button", { name: "Notes", exact: true }));
+  const note = notePage(page);
+  await tapOnce(page, note.getByRole("button", { name: "Add note", exact: true }));
+  await note.getByRole("textbox", { name: "Write a note", exact: true }).fill("Saved offline");
+  await tapOnce(page, note.getByRole("button", { name: "Back", exact: true }));
+  await expect(note.locator(".os-notes-panel")).toContainText("Saved offline");
+  await saved(page, 1);
+  await expect(note.getByRole("button", { name: /^(Sync|Saved copies)$/ })).toHaveCount(0);
+  await expect(page.locator(".os-feedback-bar")).toHaveCount(0);
+}, { feedback: true, writingSync: true }));
+
+test("rapid taps keep the tab bar live and the current route shows glass immediately", { timeout: 60000 }, () => isolated(390, async page => {
   const nav = page.getByRole("navigation", { name: "Circle OS" });
   const tab = name => nav.getByRole("link", { name, exact: true });
   for (const name of ["Home", "Explore", "Reflect", "Today"]) {
@@ -3087,9 +3119,11 @@ test("rapid taps keep the tab bar live and outgoing Explore releases the backgro
     await expect(tab(name)).toHaveAttribute("aria-current", "page");
     if (name === "Explore") await expect(page.locator(".os-route-layer.is-current .os-explore")).toHaveCount(1);
     if (name === "Reflect") {
-      await expect(page.locator(".os-route-layer.is-outgoing .os-explore")).toHaveCount(1);
+      await expect(page.locator(".os-route-layer.is-outgoing")).toHaveCount(0);
       await expect(page.locator(".os-app-shell")).toHaveCSS("background-color", "rgb(25, 24, 19)");
     }
+    await expect(page.locator(".os-route-layer.is-current")).toHaveCSS("opacity", "1");
+    await expect(page.locator(".os-route-content")).toHaveCSS("animation-name", "none");
   }
 }, { reducedMotion: "no-preference", feedback: true }));
 
@@ -3165,7 +3199,7 @@ for (const width of [360, 390]) test(`real writing feeds the Home Imprint at ${w
       };
     });
     await note.getByRole("textbox", { name: "Note title", exact: true }).fill("First Imprint Note");
-    await expect(note.getByRole("alert")).toContainText("Your open text is still here");
+    await expect(note.getByRole("alert")).toContainText("Note not saved.");
     assert.deepEqual(await days(), {});
     assert.deepEqual((await page.evaluate(() => window.api.load())).entries, {});
     await context.setOffline(true);
@@ -4759,7 +4793,7 @@ test("a recovered History row is saved before Trash and a failed save keeps all 
   await page.evaluate(async()=>{const scope=window.api.getAccountScope(),owner="account:"+scope.accountId;for(const title of ["Recovered target","Other recovery"]){const at=new Date().toISOString(),draft={id:crypto.randomUUID(),entryId:crypto.randomUUID(),kind:"note",baseVersionId:null,baseGeneration:0,startedAt:at,attribution:window.api.writingAttribution(at,"Asia/Bangkok"),content:{title,body:title+" text",tags:[]},source:null};await window.api.commitWritingOperation(scope,{owner,operationId:crypto.randomUUID(),at,type:"write-draft",draft,expectedDraftVersion:0});}});
   const box=notePage(page);await options(box,"History");
   await page.evaluate(()=>{const put=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(value,...args){if(this.name==="writing"&&value.entries&&Object.keys(value.entries).length){IDBObjectStore.prototype.put=put;throw new DOMException("Synthetic full device","QuotaExceededError");}return put.call(this,value,...args);};});
-  await trashRow(box,"Recovered target").click();await expect(box.getByRole("alert")).toContainText("Your open text is still here");await expect(row(box,"Recovered target")).toBeVisible();let state=await page.evaluate(()=>window.api.load());assert.equal(Object.keys(state.entries).length,0);assert.equal(Object.values(state.drafts).filter(d=>d.status==="active").length,2);
+  await trashRow(box,"Recovered target").click();await expect(box.getByRole("alert")).toContainText("Note not saved.");await expect(row(box,"Recovered target")).toBeVisible();let state=await page.evaluate(()=>window.api.load());assert.equal(Object.keys(state.entries).length,0);assert.equal(Object.values(state.drafts).filter(d=>d.status==="active").length,2);
   await trashRow(box,"Recovered target").click();await expect(row(box,"Recovered target")).toHaveCount(0);await expect(row(box,"Other recovery")).toBeVisible();await expect(box.getByRole("button",{name:"Undo",exact:true})).toHaveCount(0);
   await box.getByRole("button",{name:"Trash",exact:true}).click();await row(box,"Recovered target").click();await expect(box.getByText("Recovered target text",{exact:true})).toBeVisible();await box.getByRole("button",{name:"Restore",exact:true}).click();await expect(row(box,"Recovered target")).toBeVisible();await expect(row(box,"Other recovery")).toBeVisible();
   state=await page.evaluate(()=>window.api.load());assert.equal(Object.values(state.entries)[0].versions.at(-1).content.body,"Recovered target text");assert.equal(Object.values(state.drafts).find(d=>d.status==="active").content.body,"Other recovery text");
@@ -4786,7 +4820,7 @@ test("New Note flushes in-flight typing and keeps the current note if saving fai
   await expect(fresh).toHaveAttribute("aria-busy","false");await body.dispatchEvent("compositionstart");await body.fill("Unfinished composition");await fresh.click();await expect(fresh).toHaveAttribute("aria-busy","false");await expect(body).toHaveValue("Unfinished composition");
   await body.dispatchEvent("compositionend");
   await page.evaluate(()=>{const put=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(value,...args){if(this.name==="writing"&&value.entries&&Object.keys(value.entries).length>1){IDBObjectStore.prototype.put=put;throw new DOMException("Synthetic full device","QuotaExceededError");}return put.call(this,value,...args);};});
-  await fresh.click();await expect(box.getByRole("alert")).toContainText("Your open text is still here");await expect(body).toHaveValue("Unfinished composition");await saved(page,1);await expect(fresh).toHaveAttribute("aria-busy","false");
+  await fresh.click();await expect(box.getByRole("alert")).toContainText("Note not saved.");await expect(body).toHaveValue("Unfinished composition");await saved(page,1);await expect(fresh).toHaveAttribute("aria-busy","false");
   await fresh.click();await expect(title).toBeFocused();await expect(body).toHaveValue("");await accepted(page,"Unfinished composition");await saved(page,2);
   await options(box,"History");await expect(fresh).toHaveCount(0);await expect(row(box,"Save before the next note")).toBeVisible();
 }));

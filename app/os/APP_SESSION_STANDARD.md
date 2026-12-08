@@ -124,8 +124,9 @@ the shared measured resize. Never expose a gap, flash or duplicate rounded face.
 - Required first-use covers have a hard right boundary. An optional Check-in
   cover may swipe right to its idle app as Later.
 - Incoming content is promoted in place; its entrance does not replay at commit.
-- Root navigation stays tappable during crossfades. Shared background styling
-  follows the active route, including while the outgoing layer is visible.
+- Root navigation stays tappable while the route changes. The current page
+  and its backdrop enter together. Keep opacity fades off ancestors of live
+  glass so the blur works on its first visible frame.
 - Side changes use useAppBack; features supply content, not competing timers/classes.
 - Existing Page travel remains quick. Only a genuinely new cover stages arrival.
   Its surface precedes words and travel stays locked until that reveal finishes.
