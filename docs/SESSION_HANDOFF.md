@@ -1,5 +1,32 @@
 # Session handoff
 
+## Quiet feedback, one-tap Back and route transitions - 2026-12-08, Asia/Bangkok
+
+The developer approved the bar, Note Back, and transition scope. The local
+changes in `work/combined-preview-2026-12-05` add one glass feedback bar and
+move app-wide errors and progress into it. Field feedback and data-review
+choices stay beside their controls. Note Back accepts an early tap, waits for
+local acceptance, and resumes after retry when needed. Tabs use page
+crossfades and the active route supplies the background styling.
+
+The developer approved pushing the tested candidate, including the earlier
+swipe-gap fix, to the protected `paing-branch` Preview. Check Note Back
+immediately after typing, Explore
+to Reflect, rapid tab taps, and the bar with the keyboard open. Keep the
+previous Imprint and account recovery deferrals.
+[Journey evidence](USER_JOURNEY_TESTING.md#quiet-feedback-one-tap-back-and-route-transitions---2026-12-08)
+
+## Open-space swipes on Today and Explore - 2026-12-08, Asia/Bangkok
+
+The developer approved the shared gesture fix, browser regression and records.
+The changes are uncommitted in `work/combined-preview-2026-12-05` at `c6e6429`.
+The handler checks the starting point when the browser sends an out-of-bounds
+touch to a carousel track. Only a touch that actually lands on open root space
+can move tabs. Nine Chromium checks passed against the compiled Preview CSS.
+Next, review and recheck the two gaps on a physical phone once this build is
+available there. Imprint and account recovery reviews are deferred.
+[Journey evidence](USER_JOURNEY_TESTING.md#open-space-swipes-on-today-and-explore---2026-12-08)
+
 ## Rickie-fiend main integration — 2026-12-01
 
 The developer approved a fast-forward push to Rickie-fiend `main` with the

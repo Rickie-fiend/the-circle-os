@@ -1,4 +1,5 @@
 "use client";
+import { Feedback } from "../../feedback-bar";
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import Link from 'next/link';
@@ -28,6 +29,8 @@ import { writingAttribution } from '../../writing-model.js';
 import { stampChapterFinish } from '../../home/imprint-local-activity';
 import type { TemplateContent } from '../../admin/template-types';
 type Edition={version:number;content:{kind:string;template?:TemplateContent;chapter?:ChapterDefinition;article?:ArticleDraft['article']}};
+
+class ChapterBlocked extends Error {}
 
 function PublishedChapter({ chapter, preview }: { chapter: ChapterDefinition; preview: boolean }) {
  const { state, saveChapterState } = useCircleState();
@@ -69,7 +72,7 @@ function PublishedChapter({ chapter, preview }: { chapter: ChapterDefinition; pr
     const existing = latest.chapters.runs[candidate.runId];
     if (existing && JSON.stringify(existing) !== JSON.stringify(current) &&
         !(pending?.failed && existing.updatedAt === candidate.updatedAt && existing.currentPageId === candidate.currentPageId)) {
-     throw Error('This Chapter changed in another tab. Reopen it to continue.');
+     throw new ChapterBlocked('This Chapter changed in another tab. Reopen it to continue.');
     }
     if (!existing?.startedAt) {
      const now = new Date();
@@ -78,10 +81,10 @@ function PublishedChapter({ chapter, preview }: { chapter: ChapterDefinition; pr
      assertAccountScope(scope);
      const spent = countChaptersStartedInHour(publications.map(publication => publication.chapter), latest.chapters.runs, now);
      if (spent.hour >= HOURLY_CHAPTER_BUDGET || (candidate.catalogKind === 'probe' && spent.probesToday >= DAILY_PROBE_BUDGET)) {
-      throw Error('You’ve reached the Chapter limit. Try again later.');
+      throw new ChapterBlocked('You’ve reached the Chapter limit. Try again later.');
      }
      if (chapterBlockReason(chapter, { now, facts: chapterFacts(latest, now) })) {
-      throw Error('This Chapter is unavailable right now.');
+      throw new ChapterBlocked('This Chapter is unavailable right now.');
      }
     }
     if (scope.kind === 'account' && isChapterSyncPilot(window.location.hostname)) {
@@ -104,7 +107,7 @@ function PublishedChapter({ chapter, preview }: { chapter: ChapterDefinition; pr
    if (candidate.status === 'completed') explore.current?.click();
   } catch (error) {
    if (!scope.signal.aborted) {
-    setPending({ before: current, next: candidate, failed: true });
+    setPending(error instanceof ChapterBlocked ? undefined : { before: current, next: candidate, failed: true });
     setMessage(error instanceof Error ? error.message : 'Could not save Chapter progress. Try again.');
    }
   } finally {
@@ -118,12 +121,12 @@ function PublishedChapter({ chapter, preview }: { chapter: ChapterDefinition; pr
    <p role="status">This Chapter changed on another device. Both copies are saved.</p>
    <a className="os-chapter-review-link" href={chapterReviewHref(chapter.id, chapter.version)}>Review answers</a>
   </>}
-  {message && <p role="alert">{message}</p>}
-  {pending?.failed && <button type="button" onClick={() => void save(pending.next)}>Try again</button>}
+  {message && <Feedback message={message.replace(/\s*Try again\.$/, "")}
+   action={pending?.failed ? { label: "Try again", run: () => void save(pending.next) } : undefined} />}
   <ChapterPlayer definition={chapter} run={preview ? previewRun : current} previewMode={preview}
    onRunChange={preview ? setPreviewRun : next => void save(next)}
    label={preview ? 'Published chapter preview' : 'Published chapter reading'} />
-  {!preview && current.status === 'completed' && <p role="status">Chapter complete.</p>}
+  {!preview && current.status === 'completed' && <p>Chapter complete.</p>}
  </>;
 }
 
@@ -131,7 +134,8 @@ export default function CatalogReader(){
  const {state,updateState,ready}=useCircleState();
  const openProtocol=()=>window.location.assign('/os/today#protocol');
  const openRoutine=()=>window.location.assign('/os/today#routine');
- const request=useCatalogRequest(),[loadedEdition,setEdition]=useState<{epoch:string;value:Edition;preview:boolean}|null>(null),[message,setMessage]=useState('Opening reading…');
+ const request=useCatalogRequest(),[loadedEdition,setEdition]=useState<{epoch:string;value:Edition;preview:boolean}|null>(null),[message,setMessage]=useState('');
+ const [attempt,setAttempt]=useState(0);
  const scope=getAccountScope();
  const query = ready && typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
  const reviewId = query?.get('id');
@@ -163,14 +167,21 @@ export default function CatalogReader(){
     : undefined;
    const version = matching?.chapterVersion ?? query.get('version') ?? '';
    const response = await request(`/os/catalog?${new URLSearchParams({ id, version: String(version) })}`);
-   if (!response.ok) throw Error('This version is unavailable. Sign in and try again.');
+   if (response.status === 401 || response.status === 403) {
+    if (active) setMessage('Sign in to open this reading.');
+    return;
+   }
+   if (!response.ok) throw Error('Reading unavailable');
    const data = await response.json();
    if (active) setEdition({ epoch, value: data, preview });
   }
-  void open().catch(error => { if (active) setMessage(String(error)); });
+  void open().catch(error => {
+   if (active) setMessage(error instanceof Error && error.message === 'Sign in required'
+    ? 'Sign in to open this reading.' : 'Couldn’t open this reading.');
+  });
   return () => { active = false; };
- }, [ready, request, reviewing]);
- if(!ready)return <p role="status">Opening local records…</p>;
+ }, [ready, request, reviewing, attempt]);
+ if(!ready)return null;
  const active=activeProtocolRun(state);
  if (reviewing && reviewId) return <main className="os-admin">
   <ChapterSyncReview key={`${scope.epoch}:${reviewId}@${reviewVersion}`} id={reviewId} version={reviewVersion} />
@@ -228,7 +239,10 @@ export default function CatalogReader(){
  return <ContentRequest.Provider value={request}><PublishedImages.Provider value={true}><main className="os-admin">
   {edition?.content.chapter ? <PublishedChapter key={`${scope.epoch}:${chapterRunId(edition.content.chapter)}`} chapter={edition.content.chapter} preview={Boolean(loadedEdition?.preview)} /> : <>
    <a href="/os/today">Back to Today</a>
-   {!edition?<p role="status">{message}</p>:edition.content.template?<TemplatePreview key={scope.epoch} adoption={adoption} routineAdoption={routineAdoption} draft={{...createChapterDraft(),draftId:'template-reading',template:edition.content.template}}/>:edition.content.article?<ArticlePreview draft={{article:edition.content.article} as ArticleDraft}/>:<p>Content unavailable</p>}
+   {!edition ? <Feedback message={message || "Opening reading…"} tone={message ? "error" : "progress"}
+    action={message === "Couldn’t open this reading." ? { label: "Try again", requiresNetwork: true, run: () => { setMessage(""); setAttempt(value => value + 1); } } : undefined} />
+    :edition.content.template?<TemplatePreview key={scope.epoch} adoption={adoption} routineAdoption={routineAdoption} draft={{...createChapterDraft(),draftId:'template-reading',template:edition.content.template}}/>
+    :edition.content.article?<ArticlePreview draft={{article:edition.content.article} as ArticleDraft}/>:<Feedback message="This content is unavailable." />}
   </>}
  </main></PublishedImages.Provider></ContentRequest.Provider>;
 }

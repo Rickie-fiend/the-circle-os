@@ -1,5 +1,5 @@
-.circle-os:has(.os-explore) > .os-future-room-background { background: var(--c-ink); display: block; }
-.circle-os:has(.os-explore) > .os-app-shell { background: transparent; border-color: transparent; box-shadow: none; }
+.circle-os[data-os-root="explore"] > .os-future-room-background { background: var(--c-ink); display: block; }
+.circle-os[data-os-root="explore"] > .os-app-shell { background: transparent; border-color: transparent; box-shadow: none; }
 
 .circle-os .os-explore {
   padding: var(--space-3) 0 var(--space-6);

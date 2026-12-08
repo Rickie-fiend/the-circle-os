@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
+import { Feedback } from "../feedback-bar";
 import { checkLocalAi } from "../circle-os-ai";
 import { useCircleState } from "../circle-os-shell";
 
@@ -36,14 +37,13 @@ function ConnectForm({
   const [message, setMessage] = useState("");
   const [checking, setChecking] = useState(false);
 
-  async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function save() {
+    if (checking) return;
     setChecking(true);
     setMessage("");
     try {
       await checkLocalAi(address);
       await connectAi(address, initialToken);
-      setMessage("Connected. Opening Vision…");
       onConnected();
     } catch {
       setMessage("Could not connect. Your phone copy is still safe.");
@@ -61,7 +61,7 @@ function ConnectForm({
             Your profile and days live in your Obsidian vault. Your phone keeps
             a copy when your computer is away.
           </p>
-          <form onSubmit={save}>
+          <form onSubmit={event => { event.preventDefault(); void save(); }} aria-busy={checking}>
             <label>
               <span>Address</span>
               <input
@@ -73,12 +73,11 @@ function ConnectForm({
               />
             </label>
             <button type="submit" disabled={checking}>
-              {checking ? "Checking…" : "Connect"}
+              Connect
             </button>
           </form>
-          <p className="connect-message" aria-live="polite">
-            {message}
-          </p>
+          {message ? <Feedback message={message} action={{ label: "Try again", run: () => void save(), requiresNetwork: true }} />
+            : checking ? <Feedback message="Connecting…" tone="progress" /> : null}
           <Link href="/os/mirror">Back to Vision</Link>
         </section>
       </main>

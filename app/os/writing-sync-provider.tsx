@@ -6,7 +6,7 @@ import { chooseWritingCopy, subscribeWritingChanges, writingCloudTransaction } f
 import type { WritingCloudBundle } from "./writing-cloud-model.js";
 import { WritingCloudRunner, requestWritingSync } from "./writing-cloud-runner";
 
-type SyncView = { bundle: WritingCloudBundle | null; hasWork: boolean; enabled: boolean; online: boolean; error: boolean; running: boolean; checked: boolean;
+type SyncView = { bundle: WritingCloudBundle | null; hasWork: boolean; enabled: boolean; online: boolean; error: boolean; readError: boolean; running: boolean; checked: boolean;
   choose: (entryId: string, choice: "local" | "cloud", reviewed: WritingCloudBundle) => Promise<void>; retry: () => void };
 const SyncContext = createContext<SyncView | null>(null);
 export const useWritingSync = () => useContext(SyncContext);
@@ -42,7 +42,7 @@ export function WritingSyncProvider({ scope, enabled, children }: { scope: Accou
   const hasWork = readError || runtime.error || Boolean(active && current && (
     Object.keys(current.queue.pending).length || Object.keys(current.cloud.conflicts).length || Object.keys(current.cloud.choices || {}).length
     || [...Object.keys(current.state.entries), ...Object.keys(current.state.tombstones)].some(id => !current.cloud.heads[id])));
-  const value: SyncView = { bundle: current, hasWork, enabled: active, online, ...runtime, error: readError || runtime.error,
+  const value: SyncView = { bundle: current, hasWork, enabled: active, online, ...runtime, readError, error: readError || runtime.error,
     async choose(entryId, choice, reviewed) {
       if (!active || !navigator.onLine || !isAccountScopeCurrent(scope)) throw new Error("Connect before choosing a copy. Both copies are kept.");
       await chooseWritingCopy(scope, entryId, choice, reviewed);

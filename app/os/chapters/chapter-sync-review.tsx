@@ -1,5 +1,7 @@
 "use client";
 
+import { Feedback } from "../feedback-bar";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { getAccountScope } from "../account-scope";
@@ -22,6 +24,8 @@ export function ChapterSyncReview({ id, version }: { id: string; version: number
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const [failedChoice, setFailedChoice] = useState<boolean | null>(null);
 
   useEffect(() => {
     const scope = getAccountScope();
@@ -31,7 +35,7 @@ export function ChapterSyncReview({ id, version }: { id: string; version: number
       void readChapterSync(scope).then(ledger => {
         if (active) setEntry(ledger[`${id}@${version}`]);
       }).catch(() => {
-        if (active && !scope.signal.aborted) setError("Could not open saved answers. Reopen this page to try again.");
+        if (active && !scope.signal.aborted) setError("Couldn’t open saved answers.");
       }).finally(() => { if (active) setLoading(false); });
     }
     refresh();
@@ -46,17 +50,21 @@ export function ChapterSyncReview({ id, version }: { id: string; version: number
     if (navigator.onLine) readEdition();
     window.addEventListener("online", readEdition);
     return () => { active = false; unwatch(); window.removeEventListener("online", readEdition); };
-  }, [id, version, request]);
+  }, [id, version, request, attempt]);
 
   async function choose(useDevice: boolean) {
     if (!entry || saving) return;
     const scope = getAccountScope();
     setError("");
+    setFailedChoice(null);
     setSaving(true);
     try {
       await chooseChapterCopy(scope, entry, useDevice);
     } catch (problem) {
-      if (!scope.signal.aborted) setError(problem instanceof Error ? problem.message : "Could not save your choice. Try again.");
+      if (!scope.signal.aborted) {
+        setFailedChoice(useDevice);
+        setError(problem instanceof Error ? problem.message.replace(/\s*Try again\.$/, "") : "Couldn’t save your choice.");
+      }
     } finally {
       if (!scope.signal.aborted) setSaving(false);
     }
@@ -77,17 +85,19 @@ export function ChapterSyncReview({ id, version }: { id: string; version: number
     headerLeft={<Link href="/os/explore" className="os-card-label os-chapter-history-back">‹ Explore</Link>}
     heading={<h2>{chapter?.title || "Chapter answers"}</h2>}>
     <div className="os-chapter-history-detail os-chapter-copy-review">
-      {error && <p role="alert">{error}</p>}
+      {error && <Feedback message={error} action={{ label: "Try again", run: () => {
+        if (failedChoice !== null) void choose(failedChoice);
+        else { setError(""); setLoading(true); setAttempt(value => value + 1); }
+      } }} />}
       {entry?.competing ? <>
-        {entry.choice ? <p role="status">Choice saved on this device. Waiting to sync.</p>
-          : entry.reviewAgain ? <p role="status">The synced answers changed. Review both copies again.</p> : null}
+        {entry.choice ? <Feedback message="Choice saved on this device." tone="success" />
+          : entry.reviewAgain ? <Feedback message="The synced answers changed. Review both copies again." /> : null}
         {copies({ synced: entry.run, device: entry.competing })}
         {entry.run.status === "completed" ? <p>Chapter complete.</p> : !entry.choice && <div className="os-chapter-copy-actions">
           <button type="button" disabled={saving} onClick={() => void choose(false)}>Use synced answers</button>
           {entry.competing.status === "in-progress" && <button type="button" disabled={saving} onClick={() => void choose(true)}>Use this device’s answers</button>}
         </div>}
-      </> : loading ? <p role="status">Opening saved answers…</p> : entry?.reviewed?.length ? <>
-        <p role="status">Choice synced.</p>
+      </> : loading ? <Feedback message="Opening saved answers…" tone="progress" /> : entry?.reviewed?.length ? <>
         {entry.run.status === "in-progress" && <a className="os-chapter-review-link" href={readHref}>Continue Chapter</a>}
       </> : !error && <p>No saved copies to review.</p>}
       {entry?.reviewed?.length ? <details>

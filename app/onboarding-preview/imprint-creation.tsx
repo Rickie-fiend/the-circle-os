@@ -1,5 +1,7 @@
 "use client";
 
+import { Feedback } from "../os/feedback-bar";
+
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { PageLayout } from "../os/app-session";
@@ -213,25 +215,23 @@ export function ImprintCreation({ recipe, owner, visible, savedAt, complete, com
     <span aria-hidden={showCompletedTitle} className={showCompletedTitle ? "onboarding-imprint-title-hidden" : undefined}>Creating your Imprint…</span>
     <span aria-hidden={!showCompletedTitle} className={!showCompletedTitle ? "onboarding-imprint-title-hidden" : undefined}>{completedTitle}</span>
   </h2>;
-  const retry = (buildFailed || saveFailed) && <button type="button" className="os-chapter-continue os-page-primary-action onboarding-action" onClick={() => {
+  const retry = () => {
     if (saveFailed) (retrySave ?? onDone)();
     else {
       setBuildFailed(false);
       setAttempt(attempt + 1);
     }
-  }}>Try again</button>;
-  const status = <>
-    <span className="onboarding-imprint-status" role="alert">
-      {buildFailed ? "Couldn’t create your Imprint." : saveFailed ? "Couldn’t save your Imprint." : ""}
-    </span>
-    <span className="onboarding-imprint-status" role="status">{waiting}</span>
-  </>;
+  };
+  const status = visible && (buildFailed || saveFailed
+    ? <Feedback message={saveFailed ? "Couldn’t save your Imprint." : "Couldn’t create your Imprint."}
+        action={{ label: "Try again", run: retry, requiresNetwork: !saveFailed || !!retrySave }} />
+    : waiting && <Feedback message={waiting} tone="progress" />);
   return (
     <div ref={surface} className={sharedView ? "onboarding-imprint-surface onboarding-imprint-shared"
       : "os-content-glass onboarding-glass onboarding-imprint-surface"} hidden={!visible} data-imprint-wait-ms={waitMs}>
-      {sharedView ? <>{title}{retry}{status}</> :
+      {sharedView ? <>{title}{status}</> :
         <PageLayout className="onboarding-preview-page onboarding-imprint-page" theme="dark" placement="content-flow"
-          heading={title} footer={retry}>{art}{status}</PageLayout>}
+          heading={title}>{art}{status}</PageLayout>}
       {sharedView && background && createPortal(
         <div className="os-imprint-background os-shared-imprint" data-imprint-view={sharedView}
           hidden={sharedView === "hidden" || (!complete && !visible)} aria-hidden={sharedView !== "home" || undefined}>

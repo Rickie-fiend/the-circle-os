@@ -44,6 +44,8 @@ import Explore from "/app/os/explore/page.tsx";
 import {FeelingStudy} from "/app/onboarding-preview/feeling-study/feeling-study.tsx";
 import {ChapterEditor} from "/app/os/admin/chapter-editor.tsx";
 import {ChapterPlayer} from "/app/os/chapters/chapter-player.tsx";
+import {FeedbackProvider} from "/app/os/feedback-bar.tsx";
+import {SupabaseConnection} from "/app/os/auth/supabase-context.tsx";
 import * as scopes from "/app/os/account-scope.js";
 import * as circle from "/app/os/circle-os-model.js";
 import * as logHistory from "/app/os/log-history.js";
@@ -73,14 +75,16 @@ function TypeChapterFixture(){const config=window.typeChapter;const original=pub
  const [definition,setDefinition]=useState(()=>({...original,pages:original.pages.map(p=>p.type===config.type?{...p,body:"Synthetic supporting text."}:p)}));const target=definition.pages.find(p=>p.type===config.type);
  const [run,setRun]=useState(()=>({...createChapterRun(definition),currentPageId:target.id,furthestPageId:target.id}));
  return React.createElement(ChapterPlayer,{definition,run,label:"Typography fixture",onRunChange:setRun,previewMode:config.edit,onEditPage:config.edit?(id,field,value)=>setDefinition(d=>({...d,pages:d.pages.map(p=>p.id===id?{...p,[field]:value}:p)})):undefined});}
+const catalogConnection={client:{auth:{getSession:async()=>({data:{session:{access_token:"fixture-token",user:{id:scopes.getAccountScope().accountId}}}})}}};
 function Root(){const [path,setPath]=useState(location.pathname);const move=next=>{history.replaceState(history.state,"",next);setPath(location.pathname);};window.goto=setPath;window.navigate=move;const router={push:move,replace:move,prefetch:()=>Promise.resolve(),refresh(){},back(){setPath("/os");},forward(){}};
  const launch=path==="/os" && new URLSearchParams(location.search).has("launch-fixture");
  return React.createElement(AppRouterContext.Provider,{value:router},React.createElement(PathnameContext.Provider,{value:path},
-React.createElement(CircleStateProvider,null,React.createElement(Probe),path==="/onboarding-preview/feeling-study"?React.createElement(FeelingStudy):React.createElement(OSFrame,null,path==="/os/home"?React.createElement(Home):path==="/os/explore"?React.createElement(Explore):path==="/os/type-chapter"?React.createElement(TypeChapterFixture):path==="/os/mirror"?React.createElement(Mirror):path==="/os/admin"?React.createElement(ChapterEditor):React.createElement(TodayExperience,{key:launch?"launch":"today",launch})))));}
+React.createElement(CircleStateProvider,null,React.createElement(Probe),path==="/onboarding-preview/feeling-study"?React.createElement(FeelingStudy):React.createElement(OSFrame,null,path==="/os/home"?React.createElement(Home):path==="/os/explore"?React.createElement(SupabaseConnection.Provider,{value:window.testFeedback?catalogConnection:null},React.createElement(Explore)):path==="/os/type-chapter"?React.createElement(TypeChapterFixture):path==="/os/mirror"?React.createElement(Mirror):path==="/os/admin"?React.createElement(ChapterEditor):React.createElement(TodayExperience,{key:launch?"launch":"today",launch})))));}
 const root=createRoot(document.getElementById("root"));
+function renderFixture(){const app=React.createElement(Root);root.render(window.testFeedback?React.createElement(FeedbackProvider,null,app):app);}
 window.api={...scopes,...circle,...logHistory,...circleStore,...writingStore,...writingModel,...chapterPublications,createChapterRun,chapterRunId,publishedChapters,fixture,writePinnedChapter,readPinnedDoor,openDevelopmentTestSession,
- async init(account=true){if(account==="imprint")openDevelopmentTestSession();else if(account)scopes.activateAccountScope("synthetic-writer-a");if(account!=="fresh-imprint")await circleStore.saveCircleState(scopes.getAccountScope(),fixture());sessionStorage.setItem("writing-fixture-ready",account==="imprint"?"imprint":"yes");root.render(React.createElement(Root));},
- mount(){root.render(React.createElement(Root));},
+ async init(account=true){if(account==="imprint")openDevelopmentTestSession();else if(account)scopes.activateAccountScope("synthetic-writer-a");if(account!=="fresh-imprint")await circleStore.saveCircleState(scopes.getAccountScope(),fixture());sessionStorage.setItem("writing-fixture-ready",account==="imprint"?"imprint":"yes");renderFixture();},
+ mount:renderFixture,
  load(){return writingStore.loadWritingState(scopes.getAccountScope());}
 };
 if(sessionStorage.getItem("writing-fixture-ready")==="imprint")openDevelopmentTestSession();
@@ -239,10 +243,11 @@ test('Routine schedules repeat tasks, preserve Record and recover after reload',
   await expect(page.getByRole('button',{name:'Complete task: Synthetic daily reading',exact:true})).toBeVisible();
 }));
 async function ready(page){await page.waitForFunction(()=>Boolean(window.api),{},{timeout:60_000});await expect(page.locator(".os-route-stage")).toHaveAttribute("aria-busy","false",{timeout:30_000});await page.evaluate(()=>document.fonts.ready);}
-async function isolated(width,work,{account=true,reducedMotion="reduce",height=844,clock=false,deviceScaleFactor=1}={}){
+async function isolated(width,work,{account=true,reducedMotion="reduce",height=844,clock=false,deviceScaleFactor=1,feedback=false}={}){
   const context=await browser.newContext({viewport:{width,height},deviceScaleFactor,isMobile:true,hasTouch:true,timezoneId:"Asia/Bangkok",reducedMotion});
   const errors=[],external=[];context.on("page",page=>page.on("pageerror",cause=>errors.push(cause.message)));
   await context.addInitScript(()=>{window.resizeNotifications=0;window.addEventListener("error",event=>{if(event.message.includes("ResizeObserver"))window.resizeNotifications++;});});
+  if(feedback)await context.addInitScript(()=>{window.testFeedback=true;});
   await context.route("**/*",route=>{if(new URL(route.request().url()).origin===baseURL)return route.continue();external.push(route.request().url());return route.abort();});
   try{const page=await context.newPage();page.setDefaultTimeout(30_000);if(clock)await page.clock.install();await open(page);await page.evaluate(account=>window.api.init(account),account);await ready(page);await work(page,context);await auditAppType(page);assert.deepEqual(errors,[],"no uncaught errors");assert.deepEqual(external,[],"no external backend/model traffic");if(account)assert.deepEqual(await page.evaluate(()=>window.backendCalls),[],"account writing never calls the legacy transport");}
   finally{await context.close();}
@@ -272,6 +277,27 @@ for (const width of [360, 390, 416]) {
       await horizontal(home ? width / 2 : brand.x + brand.width - 16,
         home ? 290 : header.y + header.height / 2, direction, home ? 120 : 80);
     }
+    async function swipeBetweenRows(root, direction) {
+      const rows = page.locator(`${root} .os-explore-row`);
+      const firstCarousel = rows.first().locator(".os-explore-carousel");
+      const secondRow = rows.nth(1);
+      await secondRow.evaluate(async row => {
+        row.scrollIntoView({ block: "center", behavior: "instant" });
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      });
+      const first = await firstCarousel.boundingBox();
+      const second = await secondRow.boundingBox();
+      const gapTop = first.y + first.height;
+      assert.ok(second.y > gapTop, "there is open space between carousel rows");
+      const x = width / 2;
+      const y = (gapTop + second.y) / 2;
+      const isOpenSpace = await page.evaluate(({ root, x, y }) => {
+        const hit = document.elementFromPoint(x, y);
+        return Boolean(hit?.closest(root) && !hit.closest(".os-explore-carousel, button, a"));
+      }, { root, x, y });
+      assert.ok(isOpenSpace, "the touch starts in the visible gap between carousel rows");
+      await horizontal(x, y, direction);
+    }
     async function swipeRows(root, direction) {
       const rows = page.locator(`${root} .os-explore-carousel`);
       await expect(rows).toHaveCount(3);
@@ -292,7 +318,7 @@ for (const width of [360, 390, 416]) {
     await rootSwipe(1);
     await active("Today");
     await swipeRows(".os-today-previews", -1);
-    await rootSwipe(-1);
+    await swipeBetweenRows(".os-today-previews", -1);
     await active("Home");
     await rootSwipe(-1);
     await active("Reflect");
@@ -310,7 +336,9 @@ for (const width of [360, 390, 416]) {
     await swipeRows(".os-explore", 1);
     await rootSwipe(-1);
     await active("Explore");
-    for (const name of ["Reflect", "Home", "Today"]) {
+    await swipeBetweenRows(".os-explore", 1);
+    await active("Reflect");
+    for (const name of ["Home", "Today"]) {
       await rootSwipe(1);
       await active(name);
     }
@@ -2965,9 +2993,105 @@ test("failed local commit keeps open text and retry saves once",{timeout:90_000}
   await box.getByRole("textbox",{name:"Note title",exact:true}).fill("Synthetic retry");await box.getByRole("button",{name:"Back",exact:true}).click();await expect(box.getByRole("alert")).toContainText("Your open text is still here");await expect(box.getByRole("textbox",{name:"Note title",exact:true})).toHaveValue("Synthetic retry");
   assert.equal(Object.keys((await page.evaluate(()=>window.api.load())).entries).length,0);
   await box.getByRole("button",{name:"Try again",exact:true}).click();await saved(page);
-  await box.getByRole("button",{name:"Back",exact:true}).click();await expect(box.locator(".os-notes-panel")).toContainText("Synthetic retry");
+  await expect(box.locator(".os-notes-panel")).toContainText("Synthetic retry");
   assert.equal(Object.values((await page.evaluate(()=>window.api.load())).entries)[0].versions.length,1);
 }));
+
+async function tapOnce(page, button) {
+  await button.waitFor({ state: "visible" });
+  const box = await button.boundingBox();
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+}
+
+for (const width of [360, 390, 416]) {
+  test(`one tap returns from a Note during arrival at ${width}px`, { timeout: 60000 }, () => isolated(width, async page => {
+    const note = notePage(page);
+    await tapOnce(page, page.getByRole("button", { name: "Notes", exact: true }));
+    await tapOnce(page, note.getByRole("button", { name: "Add note", exact: true }));
+    await expect(note.getByRole("textbox", { name: "Note title", exact: true })).toBeVisible();
+    await tapOnce(page, note.getByRole("button", { name: "Back", exact: true }));
+    await expect(note.getByRole("heading", { name: "Notes", exact: true })).toBeVisible();
+    await expect(page.locator(".os-feedback-bar")).toHaveCount(0);
+    await saved(page, 0);
+  }, { reducedMotion: width === 416 ? "reduce" : "no-preference", feedback: true }));
+}
+
+test("the notice bar waits for a slow local save and lets offline retry complete the original Back", { timeout: 60000 }, () => isolated(390, async (page, context) => {
+  const note = notePage(page);
+  const bar = page.locator(".os-feedback-bar");
+  const nav = page.getByRole("navigation", { name: "Circle OS" });
+  await tapOnce(page, page.getByRole("button", { name: "Notes", exact: true }));
+  await tapOnce(page, note.getByRole("button", { name: "Add note", exact: true }));
+  await page.evaluate(() => {
+    const original = SubtleCrypto.prototype.digest;
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    SubtleCrypto.prototype.digest = async function (...args) { await gate; return original.apply(this, args); };
+    window.releaseSave = () => { SubtleCrypto.prototype.digest = original; release(); };
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (value, ...args) {
+      if (this.name === "writing" && value.entries && Object.keys(value.entries).length) {
+        IDBObjectStore.prototype.put = put;
+        throw new DOMException("Synthetic full device", "QuotaExceededError");
+      }
+      return put.call(this, value, ...args);
+    };
+  });
+  await note.getByRole("textbox", { name: "Note title", exact: true }).fill("Held save");
+  await tapOnce(page, note.getByRole("button", { name: "Back", exact: true }));
+  await expect(bar).toHaveCount(0);
+  await expect(bar).toContainText("Saving note…");
+  await page.evaluate(() => window.releaseSave());
+  await expect(bar).toContainText("Your open text is still here.");
+  await expect(note.getByRole("textbox", { name: "Note title", exact: true })).toHaveValue("Held save");
+  await context.setOffline(true);
+  const retry = bar.getByRole("button", { name: "Try again", exact: true });
+  assert.ok((await retry.boundingBox()).height >= 44);
+  await tapOnce(page, retry);
+  await expect(note.locator(".os-notes-panel")).toContainText("Held save");
+  await expect(bar).toHaveCount(0);
+  await saved(page, 1);
+  await context.setOffline(false);
+  await expect(nav.getByRole("link", { name: "Today", exact: true })).toHaveAttribute("aria-current", "page");
+}, { reducedMotion: "no-preference", feedback: true }));
+
+test("Explore keeps short loads silent and offers network retry only while online", { timeout: 60000 }, () => isolated(390, async (page, context) => {
+  let release;
+  const first = new Promise(resolve => { release = resolve; });
+  let calls = 0;
+  await context.route("**/os/catalog?view=explore", async route => {
+    ++calls;
+    if (calls === 1) await first;
+    await route.fulfill({ status: calls === 1 ? 503 : 200, json: [] });
+  });
+  const nav = page.getByRole("navigation", { name: "Circle OS" });
+  const bar = page.locator(".os-feedback-bar");
+  await tapOnce(page, nav.getByRole("link", { name: "Explore", exact: true }));
+  await expect(page.locator(".os-route-layer.is-current .os-explore")).toHaveAttribute("aria-busy", "true");
+  await expect(bar).toHaveCount(0);
+  await expect(bar).toContainText("Opening Explore…");
+  release();
+  await expect(bar).toContainText("Couldn’t open Explore.");
+  await context.setOffline(true);
+  await expect(bar.getByRole("button", { name: "Try again" })).toHaveCount(0);
+  await context.setOffline(false);
+  await expect(page.locator(".os-route-layer.is-current .os-explore")).toHaveAttribute("aria-busy", "false");
+  await expect(bar).toHaveCount(0);
+}, { feedback: true }));
+
+test("rapid taps keep the tab bar live and outgoing Explore releases the background", { timeout: 60000 }, () => isolated(390, async page => {
+  const nav = page.getByRole("navigation", { name: "Circle OS" });
+  const tab = name => nav.getByRole("link", { name, exact: true });
+  for (const name of ["Home", "Explore", "Reflect", "Today"]) {
+    await tapOnce(page, tab(name));
+    await expect(tab(name)).toHaveAttribute("aria-current", "page");
+    if (name === "Explore") await expect(page.locator(".os-route-layer.is-current .os-explore")).toHaveCount(1);
+    if (name === "Reflect") {
+      await expect(page.locator(".os-route-layer.is-outgoing .os-explore")).toHaveCount(1);
+      await expect(page.locator(".os-app-shell")).toHaveCSS("background-color", "rgb(25, 24, 19)");
+    }
+  }
+}, { reducedMotion: "no-preference", feedback: true }));
 
 for (const width of [360, 390, 416]) test(`Home Imprint launches whole and clips at the correct edges at ${width}px`, { timeout: 90_000 }, async () => isolated(width, async page => {
   await page.goto(`${baseURL}/os?launch-fixture=1`);
@@ -4402,14 +4526,17 @@ for(const width of [360,390])test(`shared App Box geometry at ${width}px`,{timeo
 
 test("new typing during delayed autosave is saved again without losing either version",{timeout:90_000},async()=>isolated(390,async page=>{
   const box=notePage(page);
+  await tapOnce(page, page.getByRole("button", { name: "Notes", exact: true }));
+  await tapOnce(page, box.getByRole("button", { name: "Add note", exact: true }));
   await page.evaluate(()=>{const digest=crypto.subtle.digest.bind(crypto.subtle);crypto.subtle.digest=async(...args)=>{if(new TextDecoder().decode(args[1]).includes('"type":"save"')){crypto.subtle.digest=digest;await new Promise(resolve=>window.releaseSave=resolve);}return digest(...args);};});
   await box.getByRole("textbox",{name:"Note title",exact:true}).fill("Snapshot at Save");await page.waitForFunction(()=>Boolean(window.releaseSave));
+  await expect(page.locator(".os-feedback-bar")).toHaveCount(0);
   await expect(box).not.toContainText(/Saving on this device|Saved on this device/);
   await box.getByRole("textbox",{name:"Write a note",exact:true}).fill("Newer typing after Save.");await page.evaluate(()=>window.releaseSave());await saved(page);
   await expect(box.getByRole("textbox",{name:"Write a note",exact:true})).toHaveValue("Newer typing after Save.");await accepted(page,"Newer typing after Save.");
   const ledger=await page.evaluate(()=>window.api.load());assert.equal(Object.values(ledger.entries)[0].versions[0].content.body,"");assert.equal(Object.values(ledger.entries)[0].versions.length,2);
   await expect(box).not.toContainText(/Saving on this device|Saved on this device/);
-}));
+},{feedback:true}));
 
 test("normal-motion Deep Thoughts waits for durable acceptance and retains the answer",{timeout:90_000},async()=>isolated(390,async page=>{
   const box=await thoughts(page);const input=box.getByRole("textbox",{name:"Answer the deep thought",exact:true});await input.fill("Synthetic thought waiting for acceptance.");await expect(box.getByRole("button",{name:"Send",exact:true})).toBeEnabled();

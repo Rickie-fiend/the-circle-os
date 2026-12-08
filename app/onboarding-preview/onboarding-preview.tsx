@@ -1,5 +1,7 @@
 "use client";
 
+import { Feedback } from "../os/feedback-bar";
+
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { accountStorageKey, getAccountScope, getServerAccountScope, subscribeAccountScope, type AccountScope } from "../os/account-scope";
 import { PageLayout, SwipeSession } from "../os/app-session";
@@ -617,19 +619,23 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
                 <>
                   {canAdd && <button className="os-chapter-continue os-page-primary-action onboarding-action onboarding-add-experience"
                     disabled={!enabled} type="button" onClick={() => advance("add")}>
-                    <span>{step === draft.step && failedAction === "add" ? "Try adding again" : "Add another experience"}</span>
+                    <span>Add another experience</span>
                   </button>}
                   <button className="os-chapter-continue os-page-primary-action onboarding-action" disabled={!enabled || finishing || savingName}
                     type={form ? "submit" : "button"} form={form} onClick={form ? undefined : () => advance()}>
-                    <span>{step === draft.step && finishing ? "Preparing Imprint…" :
-                      step === draft.step && (failedAction === "continue" || failedAction === "imprint") ? "Try again" : actionLabel}</span>
+                    <span>{actionLabel}</span>
                   </button>
                 </>
               )}>
               {body}
-              {step === draft.step && failedAction !== null &&
-                <p className="onboarding-helper" role="alert">{failedAction === "imprint"
-                  ? "Couldn’t prepare your Imprint. Try again." : "Couldn't save your answers. Try again."}</p>}
+              {step === draft.step && failedAction !== null && <Feedback
+                message={failedAction === "imprint" ? "Couldn’t prepare your Imprint." : "Couldn’t save your answers."}
+                action={finishing || savingName ? undefined : { label: "Try again", run: () => {
+                  if (failedAction === "back") goBack();
+                  else advance(failedAction === "add" ? "add" : "continue");
+                }, requiresNetwork: step === 0 && !!account?.saveName && !account.alias }} />}
+              {step === draft.step && (finishing || savingName) && <Feedback
+                message={finishing ? "Preparing your Imprint…" : "Saving your name…"} tone="progress" />}
             </PageLayout>
           ))}
         </SwipeSession>}

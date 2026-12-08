@@ -1,5 +1,7 @@
 "use client";
 
+import { Feedback } from "../feedback-bar";
+
 import { useRouter } from "next/navigation";
 import {
   useContext,
@@ -948,9 +950,11 @@ export default function CircleOSMirror() {
                   }
                 />
               </label>
-              {error ? <p className="vision-error">{error}</p> : null}
+              {recovering ? <Feedback message="Recovering your profile…" tone="progress" />
+                : error && /^p_[A-Za-z0-9_-]{16}$/.test(draft.name.trim()) ? <Feedback message={error} />
+                : error ? <p className="vision-error">{error}</p> : null}
               <button type="submit" disabled={recovering}>
-                {recovering ? "Recovering..." : "Begin"}
+                Begin
               </button>
             </form>
           </section>

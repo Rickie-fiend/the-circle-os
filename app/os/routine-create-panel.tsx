@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent, type ComponentProps } from "react";
+import { Feedback } from "./feedback-bar";
+
+import { useEffect, useId, useRef, useState, type ComponentProps } from "react";
 import { accountStorageKey, getAccountScope } from "./account-scope";
 import { animateFrameHeight } from "./app-session";
 import { makeSchedule } from "./routine-schedule";
@@ -185,11 +187,10 @@ export function RoutineCreatePanel({ day, earlier, onClose, onCreate, discardEar
       if (earlier && draft.id === earlier.id) discardEarlier(earlier.id);
       closePanel();
     }
-    catch { setError("Could not discard the draft. Try again."); }
+    catch { setError("Couldn’t discard the draft."); }
   }
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function saveItem() {
     if (closing.current || pending.current || !draft.action.trim() || !schedule || (draft.when === "time" && !draft.time)) return;
     const id = draft.id || `routine-${crypto.randomUUID()}`;
     change({ id });
@@ -201,7 +202,7 @@ export function RoutineCreatePanel({ day, earlier, onClose, onCreate, discardEar
         cue: draft.when === "time" ? `At ${draft.time}` : draft.when === "cue" ? draft.cue.trim() : "",
         mode: draft.mode, days: Number(draft.days) });
     } catch {
-      setError("Could not save this item. Try again.");
+      setError("Couldn’t save this item.");
       return;
     } finally {
       pending.current = false;
@@ -220,7 +221,7 @@ export function RoutineCreatePanel({ day, earlier, onClose, onCreate, discardEar
       else closePanel();
     }}>
     <div ref={scroll} className="os-routine-sheet-scroll">
-    <form onSubmit={submit} aria-busy={busy}>
+    <form onSubmit={event => { event.preventDefault(); void saveItem(); }} aria-busy={busy}>
       <header>
         <h2 id={titleId}>Add to routine</h2>
         <button className="os-routine-create-close" type="button" autoFocus aria-label="Close" disabled={busy} onClick={closePanel}><span aria-hidden="true">×</span></button>
@@ -255,10 +256,12 @@ export function RoutineCreatePanel({ day, earlier, onClose, onCreate, discardEar
         {draft.kind === "habit" && <RoutineWritingField label="Who this makes you" value={draft.identity} maxLength={120}
           onChange={event => change({ identity: event.target.value })} />}
       </fieldset>
-      {draftError && <p role="status">The draft could not be saved on this device.</p>}
-      {(error || scheduleError) && <p role="alert">{error || scheduleError}</p>}
+      {error ? <Feedback message={error} action={{ label: "Try again", run: error === "Couldn’t discard the draft." ? discard : () => void saveItem() }} />
+        : draftError ? <Feedback message="Couldn’t save the draft on this device." action={{ label: "Try again", run: () => change({}) }} />
+        : busy ? <Feedback message="Saving…" tone="progress" /> : null}
+      {scheduleError && <p role="alert">{scheduleError}</p>}
       <button className="os-routine-create-commit" disabled={busy || !draft.action.trim() || !schedule || (draft.when === "time" && !draft.time)}>
-        {busy ? "Saving…" : draft.kind === "habit" ? "Create habit" : "Create task"}
+        {draft.kind === "habit" ? "Create habit" : "Create task"}
       </button>
       <button className="os-routine-discard" type="button" disabled={busy} onClick={discard}>Discard draft</button>
     </form>

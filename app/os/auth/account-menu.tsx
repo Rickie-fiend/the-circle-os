@@ -1,5 +1,7 @@
 "use client";
 
+import { Feedback } from "../feedback-bar";
+
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useAccountIdentity, type AccountIdentity } from "./account-context";
 import { AdminMenuLink, useAdminAccess } from '../admin/admin-menu-link';
@@ -66,7 +68,7 @@ function AccountControl({ account, floating }: { account: AccountIdentity; float
         <button type="button" disabled={account.busy} onClick={() => { setAlias(account.alias); setEditing(true); }}>Edit alias</button>
         <button type="button" disabled={account.busy} onClick={() => { void account.signOut(); }}>Sign out</button>
       </>}
-      {account.message && <p role="status">{account.message}</p>}
+      {account.message && <Feedback message={account.message} />}
     </div>}
   </div>;
 }

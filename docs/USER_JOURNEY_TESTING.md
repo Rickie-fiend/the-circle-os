@@ -1,5 +1,59 @@
 # Circle OS user-journey test record
 
+## Quiet feedback, one-tap Back and route transitions - 2026-12-08
+
+On the `c6e6429` baseline, a visible Note editor could ignore Back until
+its arrival settled. A normal tap during a slow local save eventually returned
+to Notes without showing progress. Native tab transitions could ignore the
+next tab tap. Under the Imprint crossfade, an outgoing Explore page held the
+old background for about 300 ms after navigation.
+
+The local candidate accepts Back during arrival and holds the request until
+local acceptance. The browser fixture delayed a real local writing commit,
+injected one storage failure, and verified retained text plus a successful
+offline retry and return to the collection with one saved entry. Explore
+waits before showing progress, hides network retry offline, and retries on
+reconnect. The first Reflect frame uses its own background while the outgoing
+Explore layer is still present. Rapid tab taps, carousel gestures and root
+swipes passed.
+
+The 19-case compiled-CSS Chromium selection covered 360, 390 and 416px,
+including Today tool entry and the six-tool matrix. The shared short-tool floor
+was 670px in the tested viewport, with a 24px anchor and no nested overflow.
+Eight final focused browser checks passed, including two versions of a Note
+saved through overlapping typing and durable Deep Thoughts acceptance.
+Six catalog and two Log checks passed for save, retry, reading and correction.
+The Preview-configured Webpack build, TypeScript, Imprint dependency trace,
+scoped ESLint and diff check passed.
+Six local auth cases passed for field validation, wrong password, password
+setup, reset and expired links, and delayed session checking. The signed-in
+Imprint fixture passed exact completion retry through the bar, navigation
+during crossfades, direct Notes artwork and offline return. The standalone
+Imprint build and retry check passed. Two broader standalone onboarding
+journeys stopped at the four-digit birthday-wheel fit assertion at 360 and
+390px. An in-memory diagnostic recorded the assertion failures and continued
+through the remaining steps at both widths. The normal assertions are still
+in the suite. Physical-phone, installed-app and hosted acceptance remain open.
+
+## Open-space swipes on Today and Explore - 2026-12-08
+
+In the synthetic writing browser fixture at 360, 390 and 416px, a left swipe
+from the gap between the first two Today rows left Today active on the
+`c6e6429` baseline. At 390px, the browser delivered the touch to the carousel
+track even though the starting coordinates hit the open space below it.
+A CSS-only trial left the failure in place. The shared shell now checks the
+visible starting point for track touches beyond the carousel's vertical bounds.
+
+With `CIRCLE_PRODUCTION_CSS=1`, nine Chromium cases passed using the modified
+shell and the existing compiled Preview CSS. The tested gap gestures move from
+Today to Home and Explore to Reflect. The same run covered carousel swipes at
+their ends, a Reflect Page swipe, vertical scroll, bottom navigation by
+keyboard, and opening all six tools from Today. Scoped ESLint and the diff
+check passed. Existing ResizeObserver notices recurred in the Today and
+navigation cases. Standalone TypeScript
+reported the existing unresolved `cloudflare:workers` import. Hosted and
+physical-phone verification remain open.
+
 ## One name question in Imprint Preview - 2026-12-06
 
 Compiled Chromium at 360px used a synthetic invitation and saved a password,

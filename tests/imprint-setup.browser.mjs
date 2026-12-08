@@ -15,6 +15,7 @@ import { createRoot } from "react-dom/client";
 import { activateAccountScope } from "/app/os/account-scope.js";
 import { CircleStateProvider } from "/app/os/circle-os-shell.tsx";
 import { ImprintOnboardingFrame } from "/app/os/imprint-onboarding-frame.tsx";
+import { FeedbackProvider } from "/app/os/feedback-bar.tsx";
 import { SupabaseConnection } from "/app/os/auth/supabase-context.tsx";
 import { AccountContext } from "/app/os/auth/account-context.tsx";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime.js";
@@ -34,7 +35,7 @@ function App() {
   const router = { replace: setPath, push: setPath, prefetch: async () => {} };
   return <AccountContext.Provider value={identity}><SupabaseConnection.Provider value={{client}}>
     <AppRouterContext.Provider value={router}><PathnameContext.Provider value={path}>
-      <CircleStateProvider><ImprintOnboardingFrame><main data-testid="destination">{href}</main></ImprintOnboardingFrame></CircleStateProvider>
+      <FeedbackProvider><CircleStateProvider><ImprintOnboardingFrame><main data-testid="destination">{href}</main></ImprintOnboardingFrame></CircleStateProvider></FeedbackProvider>
     </PathnameContext.Provider></AppRouterContext.Provider>
   </SupabaseConnection.Provider></AccountContext.Provider>;
 }
@@ -149,7 +150,7 @@ test("verified setup keeps Home gated until an exact completion receipt and rest
     await expect(page.getByTestId("destination")).toHaveCount(0);
     blockCompletion = false;
     const retryStarted = await page.evaluate(() => performance.now());
-    await page.getByRole("button", { name: "Try again" }).click();
+    await page.locator(".os-feedback-bar").getByRole("button", { name: "Try again" }).click();
     await expect(page.getByText("Maya’s imprint", { exact: true })).toBeVisible();
     await expect(page.getByTestId("destination")).toHaveText("/os/home");
     const timing = await page.evaluate(retryAt => ({
@@ -181,7 +182,7 @@ test("verified setup keeps Home gated until an exact completion receipt and rest
       await expect.poll(navSize).toEqual([24, size - 48, 60]);
       for (const [label, path] of [["Today", "/os/today"], ["Reflect", "/os/mirror"], ["Explore", "/os/explore"], ["Home", "/os/home"]]) {
         await nav.getByRole("link", { name: label, exact: true }).click();
-        await expect(page.getByTestId("destination")).toHaveText(path);
+        await expect(page.locator(".os-route-layer.is-current").getByTestId("destination")).toHaveText(path);
         await expect.poll(navSize).toEqual([24, size - 48, 60]);
       }
     }

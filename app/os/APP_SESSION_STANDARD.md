@@ -124,6 +124,8 @@ the shared measured resize. Never expose a gap, flash or duplicate rounded face.
 - Required first-use covers have a hard right boundary. An optional Check-in
   cover may swipe right to its idle app as Later.
 - Incoming content is promoted in place; its entrance does not replay at commit.
+- Root navigation stays tappable during crossfades. Shared background styling
+  follows the active route, including while the outgoing layer is visible.
 - Side changes use useAppBack; features supply content, not competing timers/classes.
 - Existing Page travel remains quick. Only a genuinely new cover stages arrival.
   Its surface precedes words and travel stays locked until that reveal finishes.
@@ -213,8 +215,11 @@ Thoughts History shows the saved Circle-day date beside each entry's time.
 the [record contract](../../docs/PERSONAL_RECORDS_AND_ATHENA_PLAN.md) owns data.
 
 The signed-in Notes tool starts on the collection. A panel opens the full-page
-editor inside the same App Box. Back saves locally before returning to the
-collection and restores focus to the panel when it is available. The footer
+editor inside the same App Box. Back accepts one tap when the editor is visible,
+saves locally before returning to the collection, and restores focus to the
+panel when it is available. A short save stays silent. A longer wait or failed
+save can use the shared top bar. A failed save keeps the text in the editor,
+and a successful retry completes the requested return. The footer
 plus opens a blank editor. The collection header opens Trash, and the open
 note's bin saves current text before moving the entry to Trash. Local recovery
 copies can open from the collection. Older check-in writing is kept in storage.

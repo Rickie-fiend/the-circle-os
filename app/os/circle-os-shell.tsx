@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { BottomNavigation, rootDestinations } from "./bottom-navigation";
+import { Feedback, MutedFeedback } from "./feedback-bar";
 import { ImprintBackground } from "./home/imprint-background";
 import { TodayPreviews, type TodayTool } from "./today/today-previews";
 import { RoutineHeaderButton, RoutineSwipeCue } from "./routine-controls";
@@ -2149,15 +2150,6 @@ function RouteCrossfade({
     const nextView = { pathname, children };
     currentViewRef.current = nextView;
 
-    if (document.documentElement.dataset.osRouteTransition === "native") {
-      routeFrame.current = window.requestAnimationFrame(() => {
-        setOutgoingView(null);
-        setCurrentView(nextView);
-        routeFrame.current = null;
-      });
-      return;
-    }
-
     routeFrame.current = window.requestAnimationFrame(() => {
       setOutgoingView(previousView);
       setCurrentView(nextView);
@@ -2191,10 +2183,11 @@ function RouteCrossfade({
       {outgoingView ? (
         <div
           aria-hidden="true"
+          inert
           className="os-route-layer is-outgoing"
           key={`outgoing-${outgoingView.pathname}`}
         >
-          {outgoingView.children}
+          <MutedFeedback>{outgoingView.children}</MutedFeedback>
         </div>
       ) : null}
       <div
@@ -2309,27 +2302,9 @@ export function OSFrame({
       return;
     }
 
-    // The Imprint is shared across roots. Use the route crossfade so only
-    // the page content transitions while the artwork and navigation stay live.
-    if (usePilotArtwork) return;
-
-    const transitionDocument = document as Document & {
-      startViewTransition?: (
-        update: () => Promise<void> | void,
-      ) => { finished: Promise<void> };
-    };
-
-    if (!transitionDocument.startViewTransition) return;
-
+    // Keep the shared navigation live while only the pages crossfade.
     event.preventDefault();
-    document.documentElement.dataset.osRouteTransition = "native";
-    const transition = transitionDocument.startViewTransition(() => {
-      router.push(nextPathname);
-    });
-    const clearTransition = () => {
-      delete document.documentElement.dataset.osRouteTransition;
-    };
-    void transition.finished.then(clearTransition, clearTransition);
+    router.push(nextPathname);
   }
 
   function startRootTouch(event: ReactTouchEvent<HTMLDivElement>) {
@@ -2339,7 +2314,18 @@ export function OSFrame({
       event.touches.length !== 1 || window.location.hash ||
       touch.clientX < 20 || touch.clientX > window.innerWidth - 20 ||
       event.currentTarget.querySelector(".os-note-open, .os-routine-open, .os-log-open, [aria-modal=true]") ||
-      !(event.target instanceof Element) || event.target.closest(localSwipeTargets)) return;
+      !(event.target instanceof Element)) return;
+    let target = event.target;
+    const carousel = target.closest(".os-explore-carousel");
+    if (carousel && (target === carousel || target.classList.contains("os-explore-track"))) {
+      const bounds = carousel.getBoundingClientRect();
+      if (touch.clientY < bounds.top || touch.clientY >= bounds.bottom) {
+        // The scroll layer can receive touches just beyond its visible bounds.
+        const visibleTarget = target.ownerDocument.elementFromPoint(touch.clientX, touch.clientY);
+        if (visibleTarget?.closest(".os-today-previews, .os-explore")) target = visibleTarget;
+      }
+    }
+    if (target.closest(localSwipeTargets)) return;
     rootTouch.current = { id: touch.identifier, x: touch.clientX, y: touch.clientY, path: pathname };
   }
 
@@ -2366,7 +2352,7 @@ export function OSFrame({
   }
 
   return (
-    <div className={`circle-os${imprintHome ? " os-imprint-home" : ""}`}>
+    <div className={`circle-os${imprintHome ? " os-imprint-home" : ""}`} data-os-root={etherView}>
       <div className="os-future-room-background" aria-hidden="true" />
       <div ref={shellRef} className="os-app-shell"
         onTouchStart={startRootTouch} onTouchMove={trackRootTouch}
@@ -2391,11 +2377,7 @@ export function OSFrame({
             {onboardingSurface}
             {!hideApp && <RouteCrossfade pathname={pathname}>{children}</RouteCrossfade>}
           </div>
-          {!ready ? (
-            <div className="os-route-opening" aria-label="Opening Circle OS">
-              <span aria-hidden="true" />
-            </div>
-          ) : null}
+          {!ready && <Feedback message="Opening Circle OS…" tone="progress" />}
         </div>
         {!hideApp && <BottomNavigation onNavigate={moveToRoute} />}
       </div>
@@ -3050,7 +3032,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
    */
   const weekReviewChapter = getPublishedChapter("week-review");
   const finishingWeekReview = useRef(false);
-  const [weekReviewSaveFailed, setWeekReviewSaveFailed] = useState(false);
+  const [failedWeekReview, setFailedWeekReview] = useState<ChapterRun | null>(null);
   /* A door the Workshop asked to see.
    *
    * A thing on this device rather than a thing about him, so it is read from
@@ -4004,7 +3986,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
     logSaving.current = true;
     setLogSaveError("");
     try { await saveLogChange(day, transform); complete(); }
-    catch (error) { setLogSaveError(error instanceof Error ? error.message : "Could not save Log. Try again."); }
+    catch (error) { setLogSaveError(error instanceof Error ? error.message.replace(/\s*Try again\.$/, "") : "Couldn’t save Log."); }
     finally { logSaving.current = false; }
   }
 
@@ -4487,7 +4469,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
     }
     if (finishingWeekReview.current) return;
     finishingWeekReview.current = true;
-    setWeekReviewSaveFailed(false);
+    setFailedWeekReview(null);
     try {
       const staged = await stageWeekReview(reviewedWeek, answers, nextRun.completedAt ?? undefined, current => {
         const { state, closing, starting } = rollProtocol(current, true);
@@ -4500,7 +4482,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
       });
       releasePinnedDoor();
     } catch {
-      setWeekReviewSaveFailed(true);
+      setFailedWeekReview(nextRun);
     } finally {
       finishingWeekReview.current = false;
     }
@@ -4970,7 +4952,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
         header={<button aria-label={adminUnlockMode ? "Cancel admin access" : "Show a Quote"} className="os-card-label os-thoughts-mode-toggle" type="button" onClick={adminUnlockMode ? cancelAdminUnlock : openDeepThoughts}>{adminUnlockMode ? "Cancel" : "Deep Thoughts"}</button>}
         footer={
           <div className="os-creative-button-slot">
-            {legacyQuoteError ? <p role="alert">{legacyQuoteError}</p> : null}
+            {legacyQuoteError && <Feedback message={legacyQuoteError.replace(/\s*Try again\.$/, "")} />}
             {thoughtSent ? <CreativeButton type="button" styleId="default" keepMountedOnSuccess onClick={nextDeepThought}>Next question</CreativeButton> : thoughtButtonVisible ? (
               <CreativeButton
                 disabled={adminUnlockMode
@@ -5663,7 +5645,8 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
 
         {doorKind === "week-review" && weekReviewChapter && weekReviewRun ? (
           <ChapterSplash label="Week review" onDismiss={dismissWeekReview}>
-            {weekReviewSaveFailed && <p role="alert">Could not save your review. Try finishing it again.</p>}
+            {failedWeekReview && <Feedback message="Couldn’t save your review."
+              action={{ label: "Try again", run: () => void saveWeekReviewRun(failedWeekReview) }} />}
             <ChapterPlayer
               className="os-week-review-session"
               definition={weekReviewChapter}
@@ -5782,7 +5765,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
               placement="content-flow"
               theme="dark"
             >
-              {logSaveError && <p role="alert">{logSaveError}</p>}
+              {logSaveError && <Feedback message={logSaveError} />}
               <div className="os-timeline">
             {visibleHours.map((hour) => {
               const slotStart = hourLabel(hour);

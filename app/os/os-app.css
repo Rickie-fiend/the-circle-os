@@ -618,20 +618,86 @@ html:has(.os-imprint-home) { overscroll-behavior-y: none; }
   mix-blend-mode: normal;
 }
 
-.circle-os .os-route-opening {
-  display: grid;
-  inset: 0;
-  min-height: calc(100svh - 118px);
-  place-items: center;
+.os-feedback-announcement {
   position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.circle-os .os-route-opening span {
-  background: url("/brand/the-circle-mark.svg") center / contain no-repeat;
-  display: block;
-  height: 38px;
-  opacity: 0.62;
-  width: 38px;
+.circle-os.os-feedback-host {
+  background: transparent;
+  position: fixed;
+  inset-block-start: max(12px, env(safe-area-inset-top));
+  inset-inline: max(24px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-right));
+  min-height: 0;
+  pointer-events: none;
+  z-index: 115;
+}
+
+.circle-os .os-feedback-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  inline-size: 100%;
+  max-inline-size: 27rem;
+  margin-inline: auto;
+  padding: 4px 16px;
+  min-block-size: 52px;
+  color: var(--c-bone);
+  background: var(--os-glass-window-background), color-mix(in srgb, var(--c-ink) 92%, transparent);
+  border: 1px solid var(--os-glass-panel-border);
+  border-radius: var(--os-glass-panel-radius);
+  box-shadow: var(--os-glass-panel-shadow);
+  -webkit-backdrop-filter: blur(var(--os-glass-panel-blur)) saturate(1.2);
+  backdrop-filter: blur(var(--os-glass-panel-blur)) saturate(1.2);
+  animation: os-feedback-arrive 180ms ease-out both;
+}
+
+@media (min-width: 900px) {
+  .circle-os .os-feedback-bar { max-inline-size: 36rem; }
+}
+
+.circle-os .os-feedback-bar p {
+  margin: 0;
+  padding-block: 8px;
+  overflow-wrap: anywhere;
+  font: var(--os-weight-normal) var(--os-type-secondary)/1.4 var(--font-sans), sans-serif;
+}
+
+.circle-os .os-feedback-action {
+  flex: none;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding-inline: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--c-orange);
+  font: inherit;
+  font-weight: var(--os-weight-bold);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+@keyframes os-feedback-arrive {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .circle-os .os-feedback-bar { animation: none; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .circle-os .os-feedback-bar { background: var(--c-ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+@media (forced-colors: active) {
+  .circle-os .os-feedback-bar { background: Canvas; color: CanvasText; border-color: CanvasText; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .circle-os .os-feedback-action { color: LinkText; }
 }
 
 .circle-os .os-today,

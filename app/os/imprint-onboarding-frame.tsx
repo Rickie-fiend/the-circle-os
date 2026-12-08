@@ -1,5 +1,7 @@
 "use client";
 
+import { Feedback } from "./feedback-bar";
+
 import { useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { hasFinishedImprintPilot, PreviewSession, readFinishedImprintPilotDraft } from "../onboarding-preview/onboarding-preview";
@@ -244,8 +246,9 @@ function VerifiedFrame({ scope, children }: { scope: AccountScope; children: Rea
         onFinished={() => {
           setHandoff(true);
           router.replace("/os/home", { scroll: false });
-        }} /> : <p role="status">{error ? "Couldn’t open your saved setup." : "Opening your setup…"}</p>}
-      {error && (!ledger || complete) && <button type="button" onClick={() => void runningSetup()}>Try again</button>}
+        }} /> : !error && <Feedback message="Opening your setup…" tone="progress" />}
+      {error && (!ledger || complete) && <Feedback message="Couldn’t open your saved setup."
+        action={{ label: "Try again", run: () => void runningSetup() }} />}
     </>}
   ><ImprintSetupDirection.Provider value={complete ? ledger?.head?.draft.direction : undefined}>
     {children}

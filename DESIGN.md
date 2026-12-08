@@ -1,5 +1,21 @@
 # Circle Design Guide
 
+## Feedback
+
+Keep the resting app free of feedback UI. Quick loads, automatic retries,
+autosaves and pending cloud sync work in the background. When a person is
+blocked by an active operation, show its progress after 500 ms. Briefly
+confirm an explicit action when its result is otherwise unclear. Show a safe
+manual retry when the operation needs the person to act.
+
+Use one top notice bar with App Box glass, Geist, Bone text and one Orange
+text action when needed. Its entrance leaves the page in place. The action
+has a 44px minimum target, and the message can wrap. A network action is
+available while online. The bar follows the active dialog when its message
+comes from that dialog. Respect reduced motion, reduced transparency and
+forced colors. Field corrections belong beside the relevant inputs. Empty
+collections and histories keep their existing presentation.
+
 ## Template answer controls — 2026-11-14
 
 Approved follow-up replaces the single full-time wheel with three immediately visible, separately scrollable Hour, Minute and AM/PM columns. Initial centres are 6, 00 and AM; the minute wheel shows 59/00/01. AM/PM has exactly one AM and one PM and stops at its ends; only Hour/Minute wrap. Options retain 44px targets and keyboard access. Untouched hints are not answers. Template written/numeric answers use a transparent writing area with a thin Bone line fading to transparent at both 24px content anchors. Multiline answers grow naturally; other text-entry contexts retain their existing rules. Result previews omit the generated daily schedule sentence and retain the ongoing checkbox.

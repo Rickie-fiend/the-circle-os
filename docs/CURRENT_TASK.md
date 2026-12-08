@@ -1,5 +1,26 @@
 # Current task
 
+## Quiet feedback, one-tap Back and route transitions - 2026-12-08
+
+The developer approved a local implementation in the isolated Preview checkout
+at `c6e6429`. The shared glass bar handles app-wide feedback. Quick loads and
+routine background work stay quiet. Note Back keeps the request through a local
+save or retry and returns to the collection. Root tabs remain live during
+crossfades, and the active page controls the background.
+
+The six-tool layout matrix and the targeted touch and feedback checks passed
+in Chromium. Physical-phone acceptance remains open.
+[Verification and limits](USER_JOURNEY_TESTING.md#quiet-feedback-one-tap-back-and-route-transitions---2026-12-08)
+
+## Open-space swipes on Today and Explore - 2026-12-08
+
+The developer approved a local fix in the isolated Preview checkout based on
+`c6e6429`. A horizontal swipe between carousel rows now moves one tab even
+when the browser sends the touch to the nearby carousel track. Swipes within
+a carousel or Page still belong to that surface. Nine compiled-CSS Chromium
+checks passed at 360, 390 and 416px. The physical-phone recheck remains in
+the manual review queue. [Journey evidence](USER_JOURNEY_TESTING.md#open-space-swipes-on-today-and-explore---2026-12-08)
+
 ## Rickie-fiend main integration — 2026-12-01
 
 The developer approved combining both local worktrees and the published

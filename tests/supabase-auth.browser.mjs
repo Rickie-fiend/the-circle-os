@@ -22,6 +22,7 @@ const harness = `
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { CircleAuthBoundary, SupabaseAuthBoundary } from "/app/os/auth/auth-boundary.tsx";
+import { FeedbackProvider } from "/app/os/feedback-bar.tsx";
 import { CircleStateProvider, OSFrame, TodayExperience, useCircleState } from "/app/os/circle-os-shell.tsx";
 import { ImprintOnboardingFrame } from "/app/os/imprint-onboarding-frame.tsx";
 import {AppRouterContext} from "next/dist/shared/lib/app-router-context.shared-runtime.js";
@@ -53,9 +54,9 @@ const nameInOnboarding = location.pathname.startsWith("/os/onboarding-name");
 const Frame = nameInOnboarding ? ImprintOnboardingFrame : OSFrame;
 createRoot(document.getElementById("root")).render(
   <AppRouterContext.Provider value={router}><PathnameContext.Provider value="/os">
-    <Boundary config={{mode:"supabase",url:"${authURL}",key:"synthetic-publishable-key"}} nameInOnboarding={nameInOnboarding}>
+    <FeedbackProvider><Boundary config={{mode:"supabase",url:"${authURL}",key:"synthetic-publishable-key"}} nameInOnboarding={nameInOnboarding}>
       <CircleStateProvider><CircleOSPwa/><Frame><Probe/>{location.search.includes("shell")?<TodayExperience/>:null}</Frame></CircleStateProvider>
-    </Boundary>
+    </Boundary></FeedbackProvider>
   </PathnameContext.Provider></AppRouterContext.Provider>);
 `;
 let vite, browser, privateKey, jwks;
@@ -389,7 +390,7 @@ test("edited alias survives offline reload; a failed offline edit keeps the exis
   await trigger.click(); await page.getByRole("button",{name:"Edit alias",exact:true}).click();
   await page.getByLabel("Alias",{exact:true}).fill("Unsaved offline alias");
   await page.getByRole("button",{name:"Save alias",exact:true}).click();
-  await expect(page.getByRole("group",{name:"Account",exact:true}).getByRole("status")).toContainText("Connect to the internet");
+  await expect(page.locator(".os-feedback-bar").getByRole("alert")).toContainText("Connect to the internet");
   await expect(trigger).toHaveText("⋯"); await expect(page.locator(".os-context-row h1")).toContainText("Moon");
   await page.getByRole("button",{name:"Cancel",exact:true}).click(); await logout(page);
   await expect(page.getByRole("heading",{name:"Welcome back."})).toBeVisible();
@@ -488,7 +489,7 @@ test("Preview invitation asks for one name and retries a failed alias save", { t
   await name.fill("River Test");
   fixture.aliasFailure = true;
   await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await expect(page.getByRole("alert")).toContainText("Couldn't save your answers");
+  await expect(page.getByRole("alert")).toContainText("Couldn’t save your answers");
   await expect(name).toHaveValue("River Test");
   assert.equal(fixture.alias, "");
   assert.equal(fixture.setupHead, null);
@@ -580,7 +581,7 @@ test("email format errors use the inline notice on sign-in and reset", { timeout
     await isolated(width, async ({ page, fixture }) => {
       await open(page);
       const email = page.getByLabel("Email", { exact: true });
-      const status = page.getByRole("status");
+      const status = page.locator("#auth-notice");
       const signIn = page.getByRole("button", { name: "Sign in", exact: true });
       const sendResetLink = page.getByRole("button", { name: "Send reset link" });
       await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
@@ -599,11 +600,11 @@ test("email format errors use the inline notice on sign-in and reset", { timeout
         assert.equal(fixture.passwordRequests, 0);
         assert.equal(fixture.resetRequests, 0);
         await email.fill("a@example.test");
-        await expect(status).toBeEmpty();
+        await expect(status).toHaveCount(0);
         if (submit === signIn) await page.getByRole("button", { name: "Forgot password?" }).click();
       }
       await sendResetLink.click();
-      await expect(status).toContainText("If this email has an account");
+      await expect(page.locator(".os-feedback-bar")).toContainText("If this email has an account");
       assert.equal(fixture.resetRequests, 1);
       await page.getByRole("button", { name: "Back to sign in" }).click();
       await login(page);
@@ -613,30 +614,20 @@ test("email format errors use the inline notice on sign-in and reset", { timeout
   }
 });
 
-test("wrong-password error keeps its icon without a box and uses one live region", { timeout: 120_000 }, async () => {
+test("wrong-password error appears once in the shared glass bar", { timeout: 120_000 }, async () => {
   for (const width of [360, 390, 1280]) {
     await isolated(width, async ({ page }) => {
       await open(page);
       await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
-      const status = page.getByRole("status");
-      const liveRegion = await status.elementHandle();
+      const bar = page.locator(".os-feedback-bar");
+      const alert = bar.getByRole("alert");
       await page.getByLabel("Email", { exact: true }).fill("a@example.test");
       await page.getByLabel("Password", { exact: true }).fill("wrong");
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
-      await expect(status).toHaveCount(1);
-      await expect(status).toContainText("That email or password did not work.");
-      assert.ok(await liveRegion.evaluate(element => element === document.querySelector(".os-auth-notice")));
-      await expect(status).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-      await expect(status).toHaveCSS("background-image", "none");
-      await expect(status).toHaveCSS("box-shadow", "none");
-      await expect(status).toHaveCSS("border-inline-start-width", "0px");
-      const icon = status.locator(".os-auth-notice-icon");
-      await expect(icon).toHaveText("!");
-      await expect(icon).toHaveAttribute("aria-hidden", "true");
-      await expect(icon).toHaveCSS("color", "rgb(227, 107, 55)");
-      await expect(icon).toHaveCSS("background-color", "rgb(255, 255, 255)");
-      await expect(icon).toHaveCSS("width", "24px");
-      await expect(icon).toHaveCSS("height", "24px");
+      await expect(alert).toContainText("That email or password did not work.");
+      await expect(page.getByRole("alert")).toHaveCount(1);
+      await expect(bar).toHaveCSS("backdrop-filter", "blur(12px) saturate(1.2)");
+      await expect(page.locator("#auth-notice")).toHaveCount(0);
       await expect(page.getByTestId("evidence")).toHaveCount(0);
     });
   }
@@ -656,7 +647,7 @@ test("password setup shows four continuous progress increments and uses shared e
   assert.ok(passwordBox && meterBox && confirmationBox);
   assert.ok(passwordBox.y + passwordBox.height < meterBox.y && meterBox.y + meterBox.height < confirmationBox.y);
   await save.click();
-  await expect(page.getByRole("status")).toHaveText("!The password need to be longer");
+  await expect(page.getByRole("status")).toHaveText("!Use at least 8 characters.");
   await expect(page.getByRole("status")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(password).toBeFocused();
   assert.equal(fixture.passwordRequests, 0);
@@ -703,14 +694,14 @@ test("password setup shows four continuous progress increments and uses shared e
 
 test("unverified email, reset request, and expired recovery link stay locked", { timeout: 120_000 }, async () => isolated(390, async ({ page, fixture }) => {
   await open(page);
-  fixture.confirmed = false; await login(page); await expect(page.getByRole("status")).toContainText("Verify your email");
+  fixture.confirmed = false; await login(page); await expect(page.getByRole("alert")).toContainText("Verify your email");
   assert.equal(await page.getByTestId("evidence").count(), 0);
   await page.getByRole("button", { name: "Forgot password?" }).click();
   await page.getByLabel("Email", { exact: true }).fill("a@example.test"); await page.getByRole("button", { name: "Send reset link" }).click();
-  await expect(page.getByRole("status")).toContainText("If this email has an account"); assert.equal(fixture.resetRequests, 1);
+  await expect(page.locator(".os-feedback-bar")).toContainText("If this email has an account"); assert.equal(fixture.resetRequests, 1);
   await expect(page.locator(".os-auth-notice-icon")).toHaveCount(0);
   fixture.expiredLink = true; await open(page, "/auth/confirm#token_hash=used&type=recovery");
-  await expect(page.getByRole("status")).toContainText("expired"); assert.equal(await page.getByTestId("evidence").count(), 0);
+  await expect(page.getByRole("alert")).toContainText("expired"); assert.equal(await page.getByTestId("evidence").count(), 0);
 }));
 test("successful password recovery returns to the same owner and reconnect detects revocation", { timeout: 120_000 }, async () => isolated(390, async ({ page, context, fixture }) => {
   await open(page); await login(page); await ready(page); await page.getByLabel("Note", { exact: true }).fill("Original evidence");
@@ -732,7 +723,7 @@ test("cross-tab logout wins over a delayed real-client session check", { timeout
   const second = await context.newPage(); await open(second); await ready(second);
   let release;
   fixture.holdUser = new Promise(done => { release = done; });
-  await page.reload(); await expect(page.getByRole("heading", { name: "Opening Circle OS…" })).toBeVisible();
+  await page.reload(); await expect(page.locator(".os-feedback-bar")).toHaveText("Opening Circle OS…");
   await logout(second); release(); fixture.holdUser = null;
   await expect(page.getByTestId("evidence")).toHaveCount(0);
   await page.reload(); await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
@@ -740,7 +731,7 @@ test("cross-tab logout wins over a delayed real-client session check", { timeout
 }));
 test("missing or invalid project configuration never falls back to legacy records", { timeout: 120_000 }, async () => isolated(360, async ({ page }) => {
   await open(page, "?invalid-config");
-  await expect(page.getByRole("heading", { name: "Sign-in is not ready." })).toBeVisible();
+  await expect(page.getByRole("alert")).toContainText("Sign-in is unavailable.");
   assert.equal(await page.getByTestId("evidence").count(), 0);
   assert.equal(await page.getByRole("button", { name: "Sign in", exact: true }).count(), 0);
 }));

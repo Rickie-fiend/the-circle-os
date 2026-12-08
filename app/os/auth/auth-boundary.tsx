@@ -7,12 +7,13 @@ import { createSupabaseAdapter, readAuthConfig, type AuthConfig } from "./supaba
 import { DevelopmentTestBoundary } from "./development-test-boundary";
 import { SupabaseConnection } from "./supabase-context";
 import { AccountContext } from "./account-context";
+import { Feedback } from "../feedback-bar";
 
 export function CircleAuthBoundary({ children, nameInOnboarding = false }: { children: ReactNode; nameInOnboarding?: boolean }) {
   const config = readAuthConfig();
   if (config.mode === "legacy") return children;
   if (config.mode === "test" && process.env.NODE_ENV === "development") return <DevelopmentTestBoundary>{children}</DevelopmentTestBoundary>;
-  if (config.mode === "invalid") return <AuthSurface title="Sign-in is not ready."><p>Please ask the person who invited you to check the app setup.</p></AuthSurface>;
+  if (config.mode === "invalid") return <AuthSurface title="Sign in"><Feedback message="Sign-in is unavailable. Ask the person who invited you for help." /></AuthSurface>;
   return <SupabaseAuthBoundary config={config} nameInOnboarding={nameInOnboarding}>{children}</SupabaseAuthBoundary>;
 }
 
@@ -20,7 +21,7 @@ type PasswordFieldName = "password" | "confirmation";
 type AuthNotice = { text: string; isError: boolean; field?: "email" | PasswordFieldName };
 
 const passwordRequirements = [
-  { meets: (value: string) => Array.from(value).length >= 8, error: "The password need to be longer" },
+  { meets: (value: string) => Array.from(value).length >= 8, error: "Use at least 8 characters." },
   { meets: (value: string) => /[A-Z]/.test(value), error: "Add an uppercase letter." },
   { meets: (value: string) => /[0-9]/.test(value), error: "Add a number." },
   { meets: (value: string) => /[!@#$%^&*]/.test(value), error: "Add a symbol from !@#$%^&*." },
@@ -78,24 +79,24 @@ function PasswordSetupFields({ field, clearError }: {
 }
 
 function AuthSurface({ title, children, notice, actions }: {
-  title: string;
+  title?: string;
   children: ReactNode;
   notice?: AuthNotice | null;
   actions?: ReactNode;
 }) {
   return <div className="circle-os">
     <main className="os-auth">
-      <section aria-labelledby="auth-title">
+      <section aria-labelledby={title ? "auth-title" : undefined} aria-label={title ? undefined : "Circle OS sign-in"}>
         <header className="os-wordmark">
           <span className="os-brand-mark" aria-hidden="true" />
           <span>Circle OS</span>
         </header>
-        <h1 id="auth-title">{title}</h1>
+        {title && <h1 id="auth-title">{title}</h1>}
         {children}
-        <p id="auth-notice" className="os-auth-notice" role="status">
-          {notice?.isError && <span className="os-auth-notice-icon" aria-hidden="true">!</span>}
-          {notice?.text && <span>{notice.text}</span>}
-        </p>
+        {notice?.field ? <p id="auth-notice" className="os-auth-notice" role="status">
+          <span className="os-auth-notice-icon" aria-hidden="true">!</span>
+          <span>{notice.text}</span>
+        </p> : notice && <Feedback message={notice.text} tone={notice.isError ? "error" : "success"} />}
         {actions}
       </section>
     </main>
@@ -222,7 +223,7 @@ export function SupabaseAuthBoundary({ config, children, nameInOnboarding = fals
     message: state.message, saveAlias, signOut }}>
     <SupabaseConnection.Provider value={{ client, config }}>{children}</SupabaseConnection.Provider>
   </AccountContext.Provider>;
-  if (state.phase === "checking") return <AuthSurface title="Opening Circle OS…" notice={{ text: "Checking your sign-in.", isError: false }}>{null}</AuthSurface>;
+  if (state.phase === "checking") return <AuthSurface><Feedback message="Opening Circle OS…" tone="progress" /></AuthSurface>;
   const passwordFlow = state.phase === "password";
   const aliasFlow = state.phase === "alias";
   const title = reset ? "Reset your password." : passwordFlow ? "Set your password." : aliasFlow ? "What shall we call you?" : "Welcome back.";
@@ -237,6 +238,7 @@ export function SupabaseAuthBoundary({ config, children, nameInOnboarding = fals
   }>
     {!passwordFlow && !aliasFlow && !reset && <p>Sign in with the email you were invited with.</p>}
     {aliasFlow && <p>Choose an alias. You do not need to use your real name.</p>}
+    {busy && <Feedback message={reset ? "Sending the reset link…" : passwordFlow ? "Saving your password…" : aliasFlow ? "Saving your name…" : "Signing in…"} tone="progress" />}
     <form onSubmit={submit} noValidate={!aliasFlow} key={`${state.phase}:${reset}`} aria-busy={busy}>
       {passwordFlow ? <PasswordSetupFields field={notice?.field} clearError={() => setNotice(null)} /> :
         aliasFlow ? <label>Alias<input name="alias" autoComplete="nickname" maxLength={40} required /></label> : <>
@@ -245,7 +247,7 @@ export function SupabaseAuthBoundary({ config, children, nameInOnboarding = fals
           onChange={event => { if (emailInvalid && event.currentTarget.validity.valid) setNotice(null); }} /></label>
         {!reset && <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>}
       </>}
-      <button className="os-page-primary-action" type="submit" disabled={busy}>{busy ? "Please wait…" : reset ? "Send reset link" : passwordFlow ? "Save password" : aliasFlow ? "Continue" : "Sign in"}</button>
+      <button className="os-page-primary-action" type="submit" disabled={busy}>{reset ? "Send reset link" : passwordFlow ? "Save password" : aliasFlow ? "Continue" : "Sign in"}</button>
     </form>
   </AuthSurface>;
 }
