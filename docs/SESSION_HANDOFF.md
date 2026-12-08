@@ -1,5 +1,22 @@
 # Session handoff
 
+## Published main and production schema promotion - 2026-12-08
+
+The local snapshot `191fde8` merged with the fork's `af1bdcf` as
+`9d8e960`. The fast-forward push went to `Rickie-fiend/the-circle-os`
+`main`. GitHub confirmed the ref, and Vercel marked the merge Ready.
+The combined Next build, 21 Chromium cases and 38 focused Node tests
+passed. Routine creation retains its panel and saves to the durable
+ledger when the shared-record pilot is active.
+
+CircleOS Server recorded `20261208095037` for the verified Preview sync
+schema. The comparison retained the existing Imprint setup and
+production catalog behavior. The RPCs reject sessionless calls, and the
+session check accepted an existing verified session. The live Auth
+callback is already allowlisted. Invitation and reset templates still
+need the production settings update and a complete email journey.
+[Production record](PRODUCTION_ARCHITECTURE.md#production-supabase-schema-promotion).
+
 ## Main integration with Routine creation and sync - 2026-12-08
 
 The merge combines the developer's local snapshot at `191fde8` with

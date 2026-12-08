@@ -499,3 +499,31 @@ Use the [roadmap release gates](ROADMAP.md#release-gates) and
 tests qualify the earlier store-only gap, not real hosted sessions, physical
 phones, crash recovery or operating-system eviction.
 
+## Production Supabase schema promotion
+
+On 2026-12-08 the developer selected schema and settings promotion from
+CircleOS Imprint Preview to CircleOS Server. Production migration
+`20261208095037 promote_verified_imprint_preview_sync_schema` installed
+the repository migrations for Chapter and Log sync, shared tasks,
+Routine task, habit and template sync, Week reviews, Protocol phases
+and templates, Week-to-Protocol rollover, and the active-session check.
+The Chapter and Log SQL matches Preview after normalizing whitespace.
+The other nine files match the recorded Preview migration SQL. Production
+uses one installation record for the eleven migrations.
+
+The existing Imprint setup RPC matched Preview before the promotion.
+Afterward the catalog contained all Preview relations and functions in
+the inspected schemas. The promoted RPC definitions matched after
+normalizing formatting. An existing verified session passed the
+writing-account check. Chapter, Log and shared-record RPCs rejected
+sessionless requests. Their callable grants are limited to the
+authenticated application role. Production-specific catalog and template
+functions were retained. The operation transferred no Preview records
+or users. The local-only Protocol history import, rollback and Week goal
+completion migrations were outside the Preview schema promoted here.
+
+CircleOS Server's Site URL is the live Ashen Vercel alias at `/os`. Its
+allowlist already includes `/os/auth/confirm` on the same host. Invitation
+and reset email settings still need verification using the live callback.
+The Preview templates embed the protected Preview domain and need a
+production-specific URL before use on CircleOS Server.

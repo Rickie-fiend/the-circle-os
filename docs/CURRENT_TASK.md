@@ -1,5 +1,14 @@
 # Current task
 
+## Production Supabase schema promotion - 2026-12-08
+
+CircleOS Server now has the Chapter, Log, Routine, Week and Protocol
+schema verified on Imprint Preview and the active-session check. Production
+migration `20261208095037` is recorded. The Imprint setup RPC already matched
+Preview. The live callback is on the redirect allowlist. Invitation and
+reset email settings still need production-specific template updates and
+verification. [Production record](PRODUCTION_ARCHITECTURE.md#production-supabase-schema-promotion).
+
 ## Main integration with Routine creation and sync - 2026-12-08
 
 The developer approved keeping the fork's Routine creation panel while
