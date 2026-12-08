@@ -45,7 +45,7 @@ export function BirthdayPicker({ value, answered, lastYear, onChange }: {
 
   return (
     <div className="os-time-picker" role="group" aria-label="Birthday" aria-describedby="onboarding-birthday-privacy">
-      <div className="os-time-wheels onboarding-birthday-wheels">
+      <div className="os-time-wheels">
         {columns.map(({ key, label, options }) => (
           <Wheel key={key} label={label} options={options} wrap={false}
             value={value[key]} answered={answered}

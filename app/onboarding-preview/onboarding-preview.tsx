@@ -1,5 +1,7 @@
 "use client";
 
+import { Feedback } from "../os/feedback-bar";
+
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { accountStorageKey, getAccountScope, getServerAccountScope, subscribeAccountScope, type AccountScope } from "../os/account-scope";
 import { PageLayout, SwipeSession } from "../os/app-session";
@@ -176,6 +178,14 @@ function loadDraft(scope: AccountScope, key: string, supplied?: SetupDraft) {
         Array.isArray(draft.situations) && draft.situations.every((choice: string) => situations.includes(choice))) {
       // The old final preview was one step after the removed confirmation page.
       if (legacyFeelingStep || !draft.habit.confirmed) draft.step = Math.min(draft.step, wakeStep(draft) + 6);
+      if (!draft.feelingSaved && draft.step === wakeStep(draft) + 7) {
+        try {
+          const selection = localStorage.getItem(accountStorageKey(scope, `${key}:feeling`));
+          if (selection !== null && /^(?:[0-9]|10)$/.test(selection)) draft.feeling = Number(selection);
+        } catch {
+          // The saved onboarding draft is still available if this device cannot read the dial selection.
+        }
+      }
       return { draft: draft as typeof emptyDraft, failed: false };
     }
   } catch {
@@ -258,6 +268,7 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
   paintHome?: (artwork: SetupArtwork, experiences: number) => ReactNode;
   account?: {
     alias: string;
+    saveName?(name: string): Promise<boolean>;
     initial?: SetupDraft;
     durable: boolean;
     error: boolean;
@@ -267,9 +278,13 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
   };
 }) {
   const key = pilot ? pilotDraftKey : draftKey;
+  const feelingKey = `${key}:feeling`;
   const [loaded] = useState(() => {
     try {
-      if (account && !account.initial) return { draft: { ...emptyDraft, name: account.alias }, failed: false };
+      if (account && !account.initial) {
+        const step = account.saveName && account.alias ? 1 : 0;
+        return { draft: { ...emptyDraft, name: account.alias, step }, failed: false };
+      }
       return loadDraft(scope, key, account?.initial);
     }
     catch { return { draft: emptyDraft, failed: true }; }
@@ -282,6 +297,7 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
   const [birth, setBirth] = useState(() => birthdayParts(loaded.draft.birthday));
   const [birthdayConfirmed, setBirthdayConfirmed] = useState(Boolean(loaded.draft.birthday));
   const [failedAction, setFailedAction] = useState<"back" | "continue" | "add" | "imprint" | "complete" | null>(null);
+  const [savingName, setSavingName] = useState(false);
   const [finishing, setFinishing] = useState(false);
   const finishPending = useRef(false);
   const localSavePending = useRef(false);
@@ -324,17 +340,28 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
   async function save(next: typeof draft, action: NonNullable<typeof failedAction>) {
     if (getAccountScope().epoch !== scope.epoch || localSavePending.current) return;
     localSavePending.current = true;
+    const saveName = draft.step === 0 && next.step === 1 && !account?.alias ? account?.saveName : undefined;
     try {
+      if (saveName) {
+        setSavingName(true);
+        if (!await saveName(next.name)) throw Error("Couldn't save your name.");
+        if (getAccountScope().epoch !== scope.epoch) return;
+      }
       if (account) await account.save(next);
       else localStorage.setItem(accountStorageKey(scope, key), JSON.stringify(next));
       if (getAccountScope().epoch !== scope.epoch) return;
-      if (next.feelingSaved && !draft.feelingSaved) setFeelingSavedAt(performance.now());
+      if (next.feelingSaved && !draft.feelingSaved) {
+        try { localStorage.removeItem(accountStorageKey(scope, feelingKey)); }
+        catch { /* A confirmed draft takes precedence over the device selection. */ }
+        setFeelingSavedAt(performance.now());
+      }
       setDraft(next);
       setFailedAction(null);
       if (action === "complete") onFinished?.();
     } catch {
-      setFailedAction(action);
+      if (getAccountScope().epoch === scope.epoch) setFailedAction(action);
     } finally {
+      if (saveName) setSavingName(false);
       localSavePending.current = false;
     }
   }
@@ -541,17 +568,21 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
       </div> },
     { key: "feeling", question: "How do you feel right now?", enabled: draft.feeling !== null && !finishing,
       body: <FeelingDial value={draft.feeling} active={visible && draft.step === feelingIndex} onChange={(feeling) => {
-        if (!finishPending.current) setDraft((current) =>
-          current.feeling === feeling ? current : { ...current, feeling, feelingSaved: false });
+        if (finishPending.current || getAccountScope().epoch !== scope.epoch) return;
+        try { localStorage.setItem(accountStorageKey(scope, feelingKey), String(feeling)); }
+        catch { /* Continue can still save the selected value to the setup ledger. */ }
+        setDraft(current => current.feeling === feeling ? current : { ...current, feeling, feelingSaved: false });
       }} /> },
   ];
 
   function textField(step: number, id: string, label: string, value: string, onChange: (text: string) => void, autoComplete?: string, placeholder?: string) {
-    return <form id={id} className="onboarding-name-field os-focus-underline" onSubmit={(event) => {
+    return <form id={id} className="onboarding-name-field" onSubmit={(event) => {
       event.preventDefault();
       if (draft.step === step) advance();
     }}>
       <input type="text" aria-label={label} autoComplete={autoComplete} placeholder={placeholder}
+        maxLength={step === 0 && account?.saveName && !account.alias ? 40 : undefined}
+        readOnly={step === 0 && savingName}
         value={value} onChange={(event) => onChange(event.target.value)} />
     </form>;
   }
@@ -588,19 +619,23 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
                 <>
                   {canAdd && <button className="os-chapter-continue os-page-primary-action onboarding-action onboarding-add-experience"
                     disabled={!enabled} type="button" onClick={() => advance("add")}>
-                    <span>{step === draft.step && failedAction === "add" ? "Try adding again" : "Add another experience"}</span>
+                    <span>Add another experience</span>
                   </button>}
-                  <button className="os-chapter-continue os-page-primary-action onboarding-action" disabled={!enabled || finishing}
+                  <button className="os-chapter-continue os-page-primary-action onboarding-action" disabled={!enabled || finishing || savingName}
                     type={form ? "submit" : "button"} form={form} onClick={form ? undefined : () => advance()}>
-                    <span>{step === draft.step && finishing ? "Preparing Imprint…" :
-                      step === draft.step && (failedAction === "continue" || failedAction === "imprint") ? "Try again" : actionLabel}</span>
+                    <span>{actionLabel}</span>
                   </button>
                 </>
               )}>
               {body}
-              {step === draft.step && failedAction !== null &&
-                <p className="onboarding-helper" role="alert">{failedAction === "imprint"
-                  ? "Couldn’t prepare your Imprint. Try again." : "Couldn't save your answers. Try again."}</p>}
+              {step === draft.step && failedAction !== null && <Feedback
+                message={failedAction === "imprint" ? "Couldn’t prepare your Imprint." : "Couldn’t save your answers."}
+                action={finishing || savingName ? undefined : { label: "Try again", run: () => {
+                  if (failedAction === "back") goBack();
+                  else advance(failedAction === "add" ? "add" : "continue");
+                }, requiresNetwork: step === 0 && !!account?.saveName && !account.alias }} />}
+              {step === draft.step && (finishing || savingName) && <Feedback
+                message={finishing ? "Preparing your Imprint…" : "Saving your name…"} tone="progress" />}
             </PageLayout>
           ))}
         </SwipeSession>}

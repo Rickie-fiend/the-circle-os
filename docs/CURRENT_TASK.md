@@ -1,5 +1,14 @@
 # Current task
 
+## Merge the Preview branch into main - 2026-12-08
+
+The developer approved merging `paing-branch` at `775ce6f` into `main`.
+The merge includes the Preview password setup, onboarding fixes, route
+transitions, glass and quiet feedback. It preserves the direct Cloud and
+Device copy controls, Routine creation sync, Protocol rollback and Reflect
+redesign already on `main`.
+[Journey evidence](USER_JOURNEY_TESTING.md#merge-the-preview-branch-into-main---2026-12-08).
+
 ## Production Supabase schema promotion - 2026-12-08
 
 CircleOS Server now has the Chapter, Log, Routine, Week and Protocol
@@ -392,6 +401,35 @@ First-entry centering, hosted time to the first frame, and the glass treatment
 across Home, Today and Reflect remain open. These items carry forward to the
 production rollout review.
 [Journey evidence](USER_JOURNEY_TESTING.md#hosted-imprint-phone-report-and-offline-home-refresh---2026-12-02).
+
+## Stable glass, quiet Notes and shared header slot - 2026-12-08
+
+The developer approved removing Saved copies from Notes, keeping normal
+offline editing quiet, and fixing the shared route fade that delayed visible
+blur. The notice uses the wordmark slot when the header is visible. The
+header, notice and bottom navigation use the same 60px height.
+[Journey record](USER_JOURNEY_TESTING.md#stable-glass-quiet-notes-and-shared-header-slot---2026-12-08)
+
+## Quiet feedback, one-tap Back and route transitions - 2026-12-08
+
+The developer approved a local implementation in the isolated Preview checkout
+at `c6e6429`. The shared glass bar handles app-wide feedback. Quick loads and
+routine background work stay quiet. Note Back keeps the request through a local
+save or retry and returns to the collection. Root tabs remain live during
+crossfades, and the active page controls the background.
+
+The six-tool layout matrix and the targeted touch and feedback checks passed
+in Chromium. Physical-phone acceptance remains open.
+[Verification and limits](USER_JOURNEY_TESTING.md#quiet-feedback-one-tap-back-and-route-transitions---2026-12-08)
+
+## Open-space swipes on Today and Explore - 2026-12-08
+
+The developer approved a local fix in the isolated Preview checkout based on
+`c6e6429`. A horizontal swipe between carousel rows now moves one tab even
+when the browser sends the touch to the nearby carousel track. Swipes within
+a carousel or Page still belong to that surface. Nine compiled-CSS Chromium
+checks passed at 360, 390 and 416px. The physical-phone recheck remains in
+the manual review queue. [Journey evidence](USER_JOURNEY_TESTING.md#open-space-swipes-on-today-and-explore---2026-12-08)
 
 ## Rickie-fiend main integration — 2026-12-01
 

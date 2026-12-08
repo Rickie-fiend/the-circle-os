@@ -1,12 +1,14 @@
 "use client";
 
+import { Feedback } from "./feedback-bar";
+
 import { useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { hasFinishedImprintPilot, PreviewSession, readFinishedImprintPilotDraft } from "../onboarding-preview/onboarding-preview";
 import { getAccountScope, getServerAccountScope, subscribeAccountScope, type AccountScope } from "./account-scope";
 import { isDevelopmentTestAccount } from "./auth/development-test-session";
 import { OSFrame, useCircleState } from "./circle-os-shell";
-import { isImprintOnboardingPilot, isVerifiedImprintPilot } from "./imprint-onboarding-pilot";
+import { isImprintOnboardingPilot, isPreviewOnboardingName, isVerifiedImprintPilot } from "./imprint-onboarding-pilot";
 import { SupabaseConnection } from "./auth/supabase-context";
 import { useAccountIdentity } from "./auth/account-context";
 import { composeHabitText } from "./circle-os-model.js";
@@ -18,12 +20,13 @@ import { useWriting } from "./writing-provider";
 const toolLinks = new Set(["#routine", "#protocol", "#note", "#thoughts", "#log"]);
 const imprintView = (path: string) => path === "/os/today" ? "today" : path === "/os/mirror" ? "reflect"
   : path === "/os/home" || path === "/os" ? "home" : "hidden";
+const emptyWritingActivity = { days: [], pulseRevision: 0, takePulses: () => [] };
 
 function useImprintPainter(view: ReturnType<typeof imprintView>) {
   const { localImprint } = useCircleState();
   const activity = useWriting()?.imprint;
-  return useCallback((artwork: SetupArtwork, startingExperiences: number) => activity && (
-    <ImprintBackground view={view === "hidden" ? "today" : view} local={localImprint} {...activity}
+  return useCallback((artwork: SetupArtwork, startingExperiences: number) => (
+    <ImprintBackground view={view === "hidden" ? "today" : view} local={localImprint} {...(activity ?? emptyWritingActivity)}
       artwork={artwork} startingExperiences={startingExperiences} inline />
   ), [activity, localImprint, view]);
 }
@@ -91,11 +94,19 @@ function VerifiedFrame({ scope, children }: { scope: AccountScope; children: Rea
     };
   }, [scope, runningSetup]);
 
-  const requestArtwork = useCallback((recipe: string, kind: "home" | "still" | "reveal", signal?: AbortSignal) => {
-    if (!client) return Promise.reject(Error("Sign in to prepare your Imprint."));
-    return setupRequest(client, scope, "/onboarding-preview/imprint", {
+  const requestArtwork = useCallback(async (recipe: string, kind: "home" | "still" | "reveal", signal?: AbortSignal) => {
+    if (!client) throw Error("Sign in to prepare your Imprint.");
+    const requested = performance.now();
+    const response = await setupRequest(client, scope, "/onboarding-preview/imprint", {
       method: "POST", body: recipe, headers: { "X-Circle-Imprint": kind }, signal,
-    }).then(response => response.json());
+    });
+    const headersReceived = performance.now();
+    const artwork = await response.json();
+    performance.measure(`onboarding-imprint-${kind}-response-and-decode`, {
+      start: requested, detail: { server: response.headers.get("Server-Timing"), ...artwork.timings },
+    });
+    performance.measure(`onboarding-imprint-${kind}-transfer-and-decode`, { start: headersReceived });
+    return artwork;
   }, [client, scope]);
 
   const recipe = ledger?.draft && "imprintRecipe" in ledger.draft && ledger.draft.imprintRecipe
@@ -229,13 +240,15 @@ function VerifiedFrame({ scope, children }: { scope: AccountScope; children: Rea
       {ledger ? <PreviewSession key={sessionVersion} scope={scope} pilot homeReady={home}
         visible={(!complete || home || handoff) && (!ledger.conflict || !!ledger.conflict.completed)}
         sharedView={view} artwork={complete ? artwork : undefined} paintHome={paintHome}
-        account={{ alias: account?.alias ?? "", initial: ledger.draft && { ...ledger.draft, imprintFinished: complete },
+        account={{ alias: account?.alias ?? "", saveName: isPreviewOnboardingName() ? account?.saveAlias : undefined,
+          initial: ledger.draft && { ...ledger.draft, imprintFinished: complete },
           durable, error, save, load, retry: () => { void prepareHome(); void runningSetup(); } }}
         onFinished={() => {
           setHandoff(true);
           router.replace("/os/home", { scroll: false });
-        }} /> : <p role="status">{error ? "Couldn’t open your saved setup." : "Opening your setup…"}</p>}
-      {error && (!ledger || complete) && <button type="button" onClick={() => void runningSetup()}>Try again</button>}
+        }} /> : !error && <Feedback message="Opening your setup…" tone="progress" />}
+      {error && (!ledger || complete) && <Feedback message="Couldn’t open your saved setup."
+        action={{ label: "Try again", run: () => void runningSetup() }} />}
     </>}
   ><ImprintSetupDirection.Provider value={complete ? ledger?.head?.draft.direction : undefined}>
     {children}

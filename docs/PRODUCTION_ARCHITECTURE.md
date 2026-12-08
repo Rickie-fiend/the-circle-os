@@ -190,6 +190,11 @@ authentication metadata; current header controls are Edit alias and Sign out.
 The greeting reads that alias, including offline return. Editing it requires
 a connection and failed changes retain the accepted value.
 
+The protected Imprint Preview admits verified accounts to onboarding after
+password setup even when the alias is empty. The first onboarding name
+answer saves the alias through Supabase Auth before advancing the setup
+draft. Existing aliases and saved draft positions take precedence at entry.
+
 Verified-email entry and browser recovery exist. Hosted settings and developer
 reports of sign-in/reset/logout/offline return have dated evidence, but not
 complete mail/session/device certification. Offline proof permits retained local

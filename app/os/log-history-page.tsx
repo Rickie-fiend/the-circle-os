@@ -1,5 +1,7 @@
 "use client";
 
+import { Feedback } from "./feedback-bar";
+
 import { useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent, type FormEvent } from "react";
 import { PageLayout } from "./app-session";
 import { useAppBack } from "./app-back";
@@ -29,24 +31,29 @@ function LogCopies({ pair }: { pair: LogCopyPair }) {
 function LogCopyReview({ pair, onChoose }: { pair: LogConflict; onChoose: (pair: LogConflict, useDevice: boolean) => Promise<void> }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [failedChoice, setFailedChoice] = useState<boolean | null>(null);
   async function choose(useDevice: boolean) {
     if (saving) return;
     setSaving(true);
     setError("");
     try { await onChoose(pair, useDevice); }
-    catch (problem) { setError(problem instanceof Error ? problem.message : "Could not save your choice. Try again."); }
+    catch (problem) {
+      setFailedChoice(useDevice);
+      setError(problem instanceof Error ? problem.message.replace(/\s*Try again\.$/, "") : "Couldn’t save your choice.");
+    }
     finally { setSaving(false); }
   }
   return <details className="os-log-sync-review">
     <summary>Review Log copies · {pair.device.dateKey} · {pair.device.block.start}</summary>
-    {pair.waiting ? <p role="status">Choice saved on this device. Waiting to sync.</p>
-      : pair.reviewAgain && <p role="status">The synced entry changed. Review both copies again.</p>}
+    {pair.waiting ? <Feedback message="Choice saved on this device." tone="success" />
+      : pair.reviewAgain && <Feedback message="The synced entry changed. Review both copies again." />}
     <LogCopies pair={pair} />
     {!pair.waiting && <div className="os-log-sync-actions">
       <button type="button" disabled={saving} onClick={() => void choose(false)}>Use synced entry</button>
       {canUseLogDeviceWords(pair) && <button type="button" disabled={saving} onClick={() => void choose(true)}>Use this device’s words</button>}
     </div>}
-    {error && <p role="alert">{error}</p>}
+    {error && <Feedback message={error} action={failedChoice === null || saving ? undefined
+      : { label: "Try again", run: () => void choose(failedChoice) }} />}
   </details>;
 }
 
@@ -113,9 +120,10 @@ export function LogHistoryPage({ days, selectedDay, sourceDay, todayKey, onBack,
       setError("This entry has a newer change. Cancel and open it again."); return;
     }
     setPending(true);
+    setError("");
     void onSave({ id: draft.id, blockId: draft.blockId, expected: draft.expected, dateKey: selectedDay, title, moments, at }).catch(problem => {
       setPending(false);
-      setError(problem instanceof Error ? problem.message : "Could not save your correction. Try again.");
+      setError(problem instanceof Error ? problem.message.replace(/\s*Try again\.$/, "") : "Couldn’t save your correction.");
     });
   }
 
@@ -137,7 +145,9 @@ export function LogHistoryPage({ days, selectedDay, sourceDay, todayKey, onBack,
             onChange={(event) => setDraft({ ...draft, title: event.target.value })} /></label>
           <label>Moments<textarea aria-label="Past moments" rows={1} value={draft.moments} disabled={pending}
             onChange={(event) => setDraft({ ...draft, moments: event.target.value })} /></label>
-          {stale || error ? <p role="alert">{stale ? "This entry changed. Cancel and open it again." : error}</p> : null}
+          {stale || error ? <Feedback message={stale ? "This entry changed. Cancel and open it again." : error}
+            action={!stale && !pending && !error.includes("Cancel") ? { label: "Try again", run: () => form.current?.requestSubmit() } : undefined} />
+            : pending ? <Feedback message="Saving your correction…" tone="progress" /> : null}
         </form>
       ) : selectedDay ? day ? (
         <div className="os-timeline" aria-label={`Log for ${day.dateKey}`}>

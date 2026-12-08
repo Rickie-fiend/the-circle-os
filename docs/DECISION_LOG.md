@@ -8,6 +8,14 @@ copy. Vision, Mission Statement and Typical Tuesday each have their own
 heading. The declaration actions use the App Box surface and rim.
 [Design](../DESIGN.md) · [Page standard](../app/os/APP_SESSION_STANDARD.md#reflect-declarations-and-editions).
 
+## 2026-12-06 - One name question in Imprint Preview
+
+The developer approved opening onboarding after a verified account saves its
+password. The first question records the person's chosen name and fills in a
+missing account alias. A failed save leaves the name visible for retry. Existing
+accounts reuse their alias and resume saved setup. This decision applies to
+the protected Imprint Preview.
+
 ## 2026-11-30 - Birthday, daily tools and shared UI
 
 The developer approved the wider birthday Year wheel, aligned and tighter Log

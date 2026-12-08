@@ -1,5 +1,25 @@
 # Circle OS user-journey test record
 
+## Merge the Preview branch into main - 2026-12-08
+
+The merged Next Webpack build with TypeScript passed. Thirty-eight focused
+model and database cases passed. Chromium passed ten Auth cases, including
+the four-step password meter, retrying a name save, and returning to the
+same account after recovery. Both Imprint setup checks passed, including
+exact receipt recovery and refreshing the offline Home document.
+
+Three browser checks against a disposable writing database passed. They
+covered choosing the visible Cloud or Device text, offline and stale-copy
+guards, lost-reply recovery, long comparison scrolling, and quiet Notes
+reconnect. The checks used synthetic accounts and local fixtures.
+
+The 21 compiled Circle OS browser checks covered root swipes, Routine
+creation, Reflect, Athena History, Vision, rapid route changes and quiet
+offline Notes at 360, 390 and 416px. Retry handled both a local state
+write failure and a shared ledger write failure. The latter recovered
+exactly one task and one habit. Existing ResizeObserver notices recurred
+in some transitions. The production email journey was outside this check.
+
 ## Main integration with Routine creation and sync - 2026-12-08
 
 The production Webpack build and TypeScript check passed. Twenty compiled
@@ -953,6 +973,95 @@ synthetic recipe. Geometry took 1.60 s and lighting and artwork preparation took
 11.03 s. The Home and reveal JSON payloads were 4.21 MB and 4.46 MB respectively
 before transport compression. These timings exclude hosting, transfer, browser
 playback and the account save. The hosted save-to-first-frame timing remains open.
+
+## Stable glass, quiet Notes and shared header slot - 2026-12-08
+
+On `c619057`, Chromium reproduced an offline Note save that added a Sync
+button to the collection. A stripe test showed sharp stripes during the
+Today and Reflect route fade, even though computed blur was 12px. At 390px,
+Add Note ignored an immediate tap during the collection's arrival. The
+bottom navigation was 60px, the header row 62px on mobile and 76px on desktop,
+and the feedback bar varied from 54px to 93px across tested messages.
+
+The candidate removes the fading route layers, uses the 60px header slot
+for feedback, accepts Add Note during arrival, and keeps normal Note sync
+out of the collection. Original resolution records remain in storage.
+Eleven Chromium checks passed with compiled CSS. The header, docked notice
+and navigation all measured 60px at 360, 390, 416 and 1280px. The docked
+notice matched the wordmark bounds and floated when the header scrolled away.
+The Reflect sample measured 28 levels of stripe contrast with blur and 236
+without it. The six-tool layout checks passed at 360, 390 and 416px. Nine
+writing-sync tests and the Preview-configured production build passed.
+Physical-phone compositor behavior and hosted review are open.
+
+## Quiet feedback, one-tap Back and route transitions - 2026-12-08
+
+On the `c6e6429` baseline, a visible Note editor could ignore Back until
+its arrival settled. A normal tap during a slow local save eventually returned
+to Notes without showing progress. Native tab transitions could ignore the
+next tab tap. Under the Imprint crossfade, an outgoing Explore page held the
+old background for about 300 ms after navigation.
+
+The local candidate accepts Back during arrival and holds the request until
+local acceptance. The browser fixture delayed a real local writing commit,
+injected one storage failure, and verified retained text plus a successful
+offline retry and return to the collection with one saved entry. Explore
+waits before showing progress, hides network retry offline, and retries on
+reconnect. The first Reflect frame uses its own background while the outgoing
+Explore layer is still present. Rapid tab taps, carousel gestures and root
+swipes passed.
+
+The 19-case compiled-CSS Chromium selection covered 360, 390 and 416px,
+including Today tool entry and the six-tool matrix. The shared short-tool floor
+was 670px in the tested viewport, with a 24px anchor and no nested overflow.
+Eight final focused browser checks passed, including two versions of a Note
+saved through overlapping typing and durable Deep Thoughts acceptance.
+Six catalog and two Log checks passed for save, retry, reading and correction.
+The Preview-configured Webpack build, TypeScript, Imprint dependency trace,
+scoped ESLint and diff check passed.
+Six local auth cases passed for field validation, wrong password, password
+setup, reset and expired links, and delayed session checking. The signed-in
+Imprint fixture passed exact completion retry through the bar, navigation
+during crossfades, direct Notes artwork and offline return. The standalone
+Imprint build and retry check passed. Two broader standalone onboarding
+journeys stopped at the four-digit birthday-wheel fit assertion at 360 and
+390px. An in-memory diagnostic recorded the assertion failures and continued
+through the remaining steps at both widths. The normal assertions are still
+in the suite. Physical-phone, installed-app and hosted acceptance remain open.
+
+## Open-space swipes on Today and Explore - 2026-12-08
+
+In the synthetic writing browser fixture at 360, 390 and 416px, a left swipe
+from the gap between the first two Today rows left Today active on the
+`c6e6429` baseline. At 390px, the browser delivered the touch to the carousel
+track even though the starting coordinates hit the open space below it.
+A CSS-only trial left the failure in place. The shared shell now checks the
+visible starting point for track touches beyond the carousel's vertical bounds.
+
+With `CIRCLE_PRODUCTION_CSS=1`, nine Chromium cases passed using the modified
+shell and the existing compiled Preview CSS. The tested gap gestures move from
+Today to Home and Explore to Reflect. The same run covered carousel swipes at
+their ends, a Reflect Page swipe, vertical scroll, bottom navigation by
+keyboard, and opening all six tools from Today. Scoped ESLint and the diff
+check passed. Existing ResizeObserver notices recurred in the Today and
+navigation cases. Standalone TypeScript
+reported the existing unresolved `cloudflare:workers` import. Hosted and
+physical-phone verification remain open.
+
+## One name question in Imprint Preview - 2026-12-06
+
+Compiled Chromium at 360px used a synthetic invitation and saved a password,
+then reached the first Imprint question without opening a separate alias form.
+An injected Auth error kept the typed name on screen. Retry saved the name
+once as both the account alias and the setup answer, advanced to birthday,
+and reopened birthday after reload. At 390px, an existing alias seeded
+birthday without another name prompt. An existing draft resumed its saved
+step without writing the alias again.
+
+Seven focused Auth browser checks and 15 Auth and build-gate unit tests
+passed. Focused ESLint passed. TypeScript still reports the existing
+unresolved `cloudflare:workers` import. The browser checks used an isolated
+fixture. A fresh inbox-to-app review remains a hosted check.
 
 ## Default Supabase invite in Imprint Preview
 

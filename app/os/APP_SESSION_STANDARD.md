@@ -124,6 +124,9 @@ the shared measured resize. Never expose a gap, flash or duplicate rounded face.
 - Required first-use covers have a hard right boundary. An optional Check-in
   cover may swipe right to its idle app as Later.
 - Incoming content is promoted in place; its entrance does not replay at commit.
+- Root navigation stays tappable while the route changes. The current page
+  and its backdrop enter together. Keep opacity fades off ancestors of live
+  glass so the blur works on its first visible frame.
 - Side changes use useAppBack; features supply content, not competing timers/classes.
 - Existing Page travel remains quick. Only a genuinely new cover stages arrival.
   Its surface precedes words and travel stays locked until that reveal finishes.
@@ -166,9 +169,7 @@ Current Day One is to be replaced through the planned onboarding, not edited in 
   Normal entry through `/os` opens Home. Older tool links such as
   `/os#note` still open their tool. The bottom pill and Explore circle
   persist in tools and hide together for the keyboard. Explore has Chapters,
-  Habit/Protocol and Articles discovery carousels. Its glass rows are
-  visible during loading. The page exposes a busy state for assistive
-  technology. Failed loads show an error and **Try again**.
+  Habit/Protocol and Articles discovery carousels.
 - A horizontal touch gesture that starts on open root space moves one stop
   through Today, Home, Reflect and Explore in either direction. The sequence
   stops at its ends. A gesture starting inside a carousel or Page belongs to
@@ -215,8 +216,11 @@ Thoughts History shows the saved Circle-day date beside each entry's time.
 the [record contract](../../docs/PERSONAL_RECORDS_AND_ATHENA_PLAN.md) owns data.
 
 The signed-in Notes tool starts on the collection. A panel opens the full-page
-editor inside the same App Box. Back saves locally before returning to the
-collection and restores focus to the panel when it is available. The footer
+editor inside the same App Box. Back accepts one tap when the editor is visible,
+saves locally before returning to the collection, and restores focus to the
+panel when it is available. A short save stays silent. A longer wait or failed
+save can use the shared top bar. A failed save keeps the text in the editor,
+and a successful retry completes the requested return. The footer
 plus opens a blank editor. The collection header opens Trash, and the open
 note's bin saves current text before moving the entry to Trash. Local recovery
 copies can open from the collection. Older check-in writing is kept in storage.
@@ -244,14 +248,7 @@ Public/private publication, cache and delivery use the existing shared engines.
 
 Routine Record shows today with Undo and read-only older completions in one
 view. Saved name, cue and result remain distinct. Missing original wording is
-not reconstructed. Checking a habit shows the person's **Who this makes you**
-wording when present. With an empty result the action and cue remain visible.
-Undo restores the action and cue. Today uses the saved action for completed
-habits when available. Its preview shows **All done for today** when at least
-one item was completed and no due items remain. An empty day has no
-completion message.
-
-New habit accepts fields in any order. An action is required
+not reconstructed. New habit accepts fields in any order; an action is required
 to become an active visible habit. Unnamed work remains a recoverable draft;
 leaving hides it and New habit reopens it. Deliberate clear archives saved work.
 
@@ -291,11 +288,7 @@ restoration. Cancel writes nothing; reload/account changes close unsaved editors
 New past entries and time/date changes remain separately reviewed work.
 
 Week goals and Routine steps share records. Day tabs filter steps, not open
-goals. Adding a goal opens its steps. **Add step** appears once the goal has
-text and the selected date is eligible. If Week has rolled over and today
-is Sunday of the previous week, adding a goal selects Monday of the new
-planned week. Step creation is available for today and future days in the
-planned week. History groups by event day,
+goals. Current task creation is today/future only. History groups by event day,
 then goal; old calendar weeks/reviews remain available separately.
 Completed reviews stay read only. Browsing never replays next-week/Protocol
 outcomes or manufactures answers. Missing links/old wording stay unavailable.

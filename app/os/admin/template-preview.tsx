@@ -1,4 +1,5 @@
 "use client";
+import { Feedback } from '../feedback-bar';
 import { useRef, useState } from 'react';
 import { CreativeButton } from '../button-engine';
 import { ChapterPlayer } from '../chapters/chapter-player';
@@ -29,8 +30,22 @@ function TemplateSession({draft,adoption,routineAdoption}:{draft:TemplateDraft;a
   const answers = Object.fromEntries(run.answers.map(answer => [answer.answerKey, answer.value]));
   async function start(){if(!adoption||starting.current)return;starting.current=true;setStartBusy(true);setStartError('');try{await adoption.start(duration,answers);}catch(error){setStartError(error instanceof Error?error.message:'Could not save. Your preview is retained.');}finally{starting.current=false;setStartBusy(false);}}
   async function add(){if(!routineAdoption||starting.current)return;starting.current=true;setStartBusy(true);setStartError('');try{await routineAdoption.add(ongoing,answers);}catch(error){setStartError(error instanceof Error?error.message:'Could not save. Your preview is retained.');}finally{starting.current=false;setStartBusy(false);}}
-  const addAction=<div className="os-template-start">{startError&&<p role="alert">{startError}</p>}<CreativeButton keepMountedOnSuccess className="os-protocol-begin" sizing="content" styleId="default" type="button" disabled={!routineAdoption||startBusy} onClick={routineAdoption?.blocked?routineAdoption.open:()=>void add()}>{routineAdoption?.blocked?'Open Routine':startBusy?'Adding…':'Add to Routine'}</CreativeButton></div>;
-  const startAction=<div className="os-template-start">{startError&&<p role="alert">{startError}</p>}<CreativeButton keepMountedOnSuccess className="os-protocol-begin" sizing="content" styleId="default" type="button" disabled={!adoption||startBusy} onClick={adoption?.blocked?adoption.open:()=>void start()}>{adoption?.blocked?'Open Protocol':startBusy?'Starting…':'Start'}</CreativeButton></div>;
+  const addAction=<div className="os-template-start">
+    {startError ? <Feedback message={startError} action={{ label: 'Try again', run: () => void add() }} />
+      : startBusy ? <Feedback message="Adding to Routine…" tone="progress" /> : null}
+    <CreativeButton keepMountedOnSuccess className="os-protocol-begin" sizing="content" styleId="default" type="button"
+      disabled={!routineAdoption||startBusy} onClick={routineAdoption?.blocked?routineAdoption.open:()=>void add()}>
+      {routineAdoption?.blocked?'Open Routine':'Add to Routine'}
+    </CreativeButton>
+  </div>;
+  const startAction=<div className="os-template-start">
+    {startError ? <Feedback message={startError} action={{ label: 'Try again', run: () => void start() }} />
+      : startBusy ? <Feedback message="Starting Protocol…" tone="progress" /> : null}
+    <CreativeButton keepMountedOnSuccess className="os-protocol-begin" sizing="content" styleId="default" type="button"
+      disabled={!adoption||startBusy} onClick={adoption?.blocked?adoption.open:()=>void start()}>
+      {adoption?.blocked?'Open Protocol':'Start'}
+    </CreativeButton>
+  </div>;
   const result = resolveTemplate(draft.template, answers);
   const body = <section className="os-template-result" aria-label="Template result">
     {result.errors.length ? <ul aria-label="Preview needs answers">{[...new Set(result.errors)].map(error=><li key={error}>{error}</li>)}</ul> : <>

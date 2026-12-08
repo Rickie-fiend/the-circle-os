@@ -22,7 +22,9 @@ const harness = `
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { CircleAuthBoundary, SupabaseAuthBoundary } from "/app/os/auth/auth-boundary.tsx";
+import { FeedbackProvider } from "/app/os/feedback-bar.tsx";
 import { CircleStateProvider, OSFrame, TodayExperience, useCircleState } from "/app/os/circle-os-shell.tsx";
+import { ImprintOnboardingFrame } from "/app/os/imprint-onboarding-frame.tsx";
 import {AppRouterContext} from "next/dist/shared/lib/app-router-context.shared-runtime.js";
 import {PathnameContext} from "next/dist/shared/lib/hooks-client-context.shared-runtime.js";
 import {publishedChapters} from "/app/os/chapters/registry.ts";
@@ -32,6 +34,7 @@ import {localAuth} from "/app/os/auth/offline-auth-store.ts";
 window.authLocal=localAuth;
 import "/app/globals.css";
 import "/app/os/os-app.css";
+import "/app/onboarding-preview/onboarding-preview.css";
 function Probe() {
   const model = useCircleState();
   const { ready, today, updateToday } = model;
@@ -47,11 +50,13 @@ function Probe() {
 }
 const router={push(){},replace(){},prefetch:()=>Promise.resolve()};
 const Boundary=location.search.includes("invalid-config")?CircleAuthBoundary:SupabaseAuthBoundary;
+const nameInOnboarding = location.pathname.startsWith("/os/onboarding-name");
+const Frame = nameInOnboarding ? ImprintOnboardingFrame : OSFrame;
 createRoot(document.getElementById("root")).render(
   <AppRouterContext.Provider value={router}><PathnameContext.Provider value="/os">
-    <Boundary config={{mode:"supabase",url:"${authURL}",key:"synthetic-publishable-key"}}>
-      <CircleStateProvider><CircleOSPwa/><OSFrame><Probe/>{location.search.includes("shell")?<TodayExperience/>:null}</OSFrame></CircleStateProvider>
-    </Boundary>
+    <FeedbackProvider><Boundary config={{mode:"supabase",url:"${authURL}",key:"synthetic-publishable-key"}} nameInOnboarding={nameInOnboarding}>
+      <CircleStateProvider><CircleOSPwa/><Frame><Probe/>{location.search.includes("shell")?<TodayExperience/>:null}</Frame></CircleStateProvider>
+    </Boundary></FeedbackProvider>
   </PathnameContext.Provider></AppRouterContext.Provider>);
 `;
 let vite, browser, privateKey, jwks;
@@ -62,8 +67,8 @@ before(async () => {
   await writeFile("work/auth-browser/entry.tsx", harness);
   await writeFile("work/auth-browser/index.html", '<meta name="viewport" content="width=device-width,initial-scale=1"><div id="root"></div><script type="module" src="./entry.tsx"></script>');
   await build({ configFile: false, publicDir: false, logLevel: "warn", plugins: [react()],
-    define: { "process.env": JSON.stringify({ NODE_ENV: "production", NEXT_PUBLIC_CIRCLE_AUTH_MODE: "supabase", NEXT_PUBLIC_SUPABASE_URL: "invalid-url",
-      CIRCLE_IMPRINT_PREVIEW_INVITES: "enabled" }) },
+    define: { "process.env": JSON.stringify({ NODE_ENV: "production", NEXT_PUBLIC_CIRCLE_AUTH_MODE: "supabase", NEXT_PUBLIC_SUPABASE_URL: authURL,
+      CIRCLE_IMPRINT_HOSTED_ONBOARDING: "enabled", CIRCLE_IMPRINT_PREVIEW_INVITES: "enabled" }) },
     build: { outDir: "work/auth-browser-dist", emptyOutDir: true, rollupOptions: { input: resolve("work/auth-browser/index.html") } },
   });
   const html = await readFile("work/auth-browser-dist/work/auth-browser/index.html");
@@ -88,7 +93,8 @@ async function isolated(width, work, persistent = false) {
   const mobile = width < 600;
   const options = { args: ["--enable-automation"], viewport: { width, height: 844 }, isMobile: mobile, hasTouch: mobile, timezoneId: "Asia/Bangkok" };
   let context = profile ? await chromium.launchPersistentContext(profile, options) : await browser.newContext(options);
-  const fixture = { alias: "River", aliasB: "Cloud", aliasFailure: false, confirmed: true, revoked: false, expiredLink: false, passwordRequests: 0, verifyRequests: 0, resetRequests: 0, requests: [], holdUser: null };
+  const fixture = { alias: "River", aliasB: "Cloud", aliasFailure: false, aliasWrites: 0, setupHead: null,
+    confirmed: true, revoked: false, expiredLink: false, passwordRequests: 0, verifyRequests: 0, resetRequests: 0, requests: [], holdUser: null };
   const sessions = new Map();
   const user = id => ({ id, aud: "authenticated", role: "authenticated", email: `${id === accountA ? "a" : "b"}@example.test`,
     email_confirmed_at: fixture.confirmed ? "2026-10-31T00:00:00Z" : null,
@@ -128,6 +134,15 @@ async function isolated(width, work, persistent = false) {
     }
     if (url.pathname.endsWith("/recover")) { fixture.resetRequests++; return send({}); }
     if (url.pathname.endsWith("/logout")) return send({});
+    if (url.pathname.endsWith("/rpc/circle_imprint_setup")) {
+      const { owner, operation } = request.postDataJSON();
+      if (owner !== sessions.get(request.headers().authorization?.replace("Bearer ", ""))) return send({}, 401);
+      if (!operation) return send({ head: fixture.setupHead });
+      if (operation.kind !== "draft") return send({}, 400);
+      if (operation.baseRevision !== (fixture.setupHead?.revision ?? 0)) return send({ status: "conflict", head: fixture.setupHead });
+      fixture.setupHead = { revision: operation.baseRevision + 1, draft: operation.draft, habit: null, completed: false };
+      return send({ status: "accepted", revision: fixture.setupHead.revision });
+    }
     if (url.pathname.endsWith("/user")) {
       if (fixture.holdUser) await fixture.holdUser;
       if (fixture.revoked) return send({ code: "session_not_found", msg: "Session revoked" }, 401);
@@ -136,7 +151,11 @@ async function isolated(width, work, persistent = false) {
       if (request.method() === "PUT") {
         const body = request.postDataJSON();
         if (fixture.aliasFailure) return send({ msg: "Synthetic alias failure" }, 503);
-        if (body.data?.alias) { if (id === accountA) fixture.alias = body.data.alias; else fixture.aliasB = body.data.alias; }
+        if (body.data?.alias) {
+          fixture.aliasWrites++;
+          if (id === accountA) fixture.alias = body.data.alias;
+          else fixture.aliasB = body.data.alias;
+        }
       }
       return send(user(id));
     }
@@ -371,7 +390,7 @@ test("edited alias survives offline reload; a failed offline edit keeps the exis
   await trigger.click(); await page.getByRole("button",{name:"Edit alias",exact:true}).click();
   await page.getByLabel("Alias",{exact:true}).fill("Unsaved offline alias");
   await page.getByRole("button",{name:"Save alias",exact:true}).click();
-  await expect(page.getByRole("group",{name:"Account",exact:true}).getByRole("status")).toContainText("Connect to the internet");
+  await expect(page.locator(".os-feedback-bar").getByRole("alert")).toContainText("Connect to the internet");
   await expect(trigger).toHaveText("⋯"); await expect(page.locator(".os-context-row h1")).toContainText("Moon");
   await page.getByRole("button",{name:"Cancel",exact:true}).click(); await logout(page);
   await expect(page.getByRole("heading",{name:"Welcome back."})).toBeVisible();
@@ -428,8 +447,8 @@ test("invite link is scrubbed, password and alias are required, and reload resum
   await expect(page.getByRole("heading", { name: "Set your password." })).toBeVisible();
   assert.equal(new URL(page.url()).hash, ""); assert.equal(await page.getByTestId("evidence").count(), 0);
   await page.reload(); await expect(page.getByRole("heading", { name: "Set your password." })).toBeVisible();
-  await page.getByLabel("New password", { exact: true }).fill("synthetic-password");
-  await page.getByLabel("Repeat password").fill("synthetic-password");
+  await page.getByLabel("New password", { exact: true }).fill("Synthetic-password1!");
+  await page.getByLabel("Repeat password", { exact: true }).fill("Synthetic-password1!");
   await page.getByRole("button", { name: "Save password" }).click();
   await expect(page.getByRole("heading", { name: "What shall we call you?" })).toBeVisible();
   assert.equal(await page.getByTestId("evidence").count(), 0);
@@ -451,11 +470,53 @@ test("default Preview invite is scrubbed and requires a password across reload",
   await expect(page.getByTestId("evidence")).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole("heading", { name: "Set your password." })).toBeVisible();
-  await page.getByLabel("New password", { exact: true }).fill("synthetic-password");
-  await page.getByLabel("Repeat password").fill("synthetic-password");
+  await page.getByLabel("New password", { exact: true }).fill("Synthetic-password1!");
+  await page.getByLabel("Repeat password", { exact: true }).fill("Synthetic-password1!");
   await page.getByRole("button", { name: "Save password" }).click();
   await ready(page);
   assert.equal(fixture.verifyRequests, 0);
+}));
+
+test("Preview invitation asks for one name and retries a failed alias save", { timeout: 120_000 }, async () => isolated(360, async ({ page, fixture }) => {
+  fixture.alias = "";
+  await open(page, "/onboarding-name/auth/confirm#token_hash=synthetic-invite&type=invite");
+  await page.getByLabel("New password", { exact: true }).fill("Synthetic-password1!");
+  await page.getByLabel("Repeat password", { exact: true }).fill("Synthetic-password1!");
+  await page.getByRole("button", { name: "Save password" }).click();
+  await expect(page.getByRole("heading", { name: "What shall we call you?" })).toHaveCount(0);
+  const name = page.getByRole("textbox", { name: "What should we call you?" });
+  await expect(name).toHaveValue("");
+  await name.fill("River Test");
+  fixture.aliasFailure = true;
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText("Couldn’t save your answers");
+  await expect(name).toHaveValue("River Test");
+  assert.equal(fixture.alias, "");
+  assert.equal(fixture.setupHead, null);
+  fixture.aliasFailure = false;
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByRole("heading", { name: "When were you born?" })).toBeVisible();
+  assert.equal(fixture.alias, "River Test");
+  assert.equal(fixture.aliasWrites, 1);
+  await expect.poll(() => fixture.setupHead?.draft.name).toBe("River Test");
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "When were you born?" })).toBeVisible();
+  assert.equal(fixture.aliasWrites, 1);
+}));
+
+test("Preview accounts with a saved alias skip the name and resume at the saved step", { timeout: 120_000 }, async () => isolated(390, async ({ page, fixture }) => {
+  await open(page, "/onboarding-name");
+  await login(page);
+  const birthday = page.getByRole("heading", { name: "When were you born?" });
+  await expect(birthday).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "What should we call you?" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  const name = page.getByRole("textbox", { name: "What should we call you?" });
+  await expect(name).toHaveValue("River");
+  await expect.poll(() => fixture.setupHead?.draft.step).toBe(0);
+  await page.reload();
+  await expect(name).toHaveValue("River");
+  assert.equal(fixture.aliasWrites, 0);
 }));
 test("auth fields have neutral focus and stay within the viewport", { timeout: 120_000 }, async () => {
   for (const width of [360, 390, 1280]) {
@@ -520,7 +581,7 @@ test("email format errors use the inline notice on sign-in and reset", { timeout
     await isolated(width, async ({ page, fixture }) => {
       await open(page);
       const email = page.getByLabel("Email", { exact: true });
-      const status = page.getByRole("status");
+      const status = page.locator("#auth-notice");
       const signIn = page.getByRole("button", { name: "Sign in", exact: true });
       const sendResetLink = page.getByRole("button", { name: "Send reset link" });
       await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
@@ -539,11 +600,11 @@ test("email format errors use the inline notice on sign-in and reset", { timeout
         assert.equal(fixture.passwordRequests, 0);
         assert.equal(fixture.resetRequests, 0);
         await email.fill("a@example.test");
-        await expect(status).toBeEmpty();
+        await expect(status).toHaveCount(0);
         if (submit === signIn) await page.getByRole("button", { name: "Forgot password?" }).click();
       }
       await sendResetLink.click();
-      await expect(status).toContainText("If this email has an account");
+      await expect(page.locator(".os-feedback-bar")).toContainText("If this email has an account");
       assert.equal(fixture.resetRequests, 1);
       await page.getByRole("button", { name: "Back to sign in" }).click();
       await login(page);
@@ -553,51 +614,100 @@ test("email format errors use the inline notice on sign-in and reset", { timeout
   }
 });
 
-test("wrong-password error keeps its icon without a box and uses one live region", { timeout: 120_000 }, async () => {
+test("wrong-password error appears once in the shared glass bar", { timeout: 120_000 }, async () => {
   for (const width of [360, 390, 1280]) {
     await isolated(width, async ({ page }) => {
       await open(page);
       await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
-      const status = page.getByRole("status");
-      const liveRegion = await status.elementHandle();
+      const bar = page.locator(".os-feedback-bar");
+      const alert = bar.getByRole("alert");
       await page.getByLabel("Email", { exact: true }).fill("a@example.test");
       await page.getByLabel("Password", { exact: true }).fill("wrong");
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
-      await expect(status).toHaveCount(1);
-      await expect(status).toContainText("That email or password did not work.");
-      assert.ok(await liveRegion.evaluate(element => element === document.querySelector(".os-auth-notice")));
-      await expect(status).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-      await expect(status).toHaveCSS("background-image", "none");
-      await expect(status).toHaveCSS("box-shadow", "none");
-      await expect(status).toHaveCSS("border-inline-start-width", "0px");
-      const icon = status.locator(".os-auth-notice-icon");
-      await expect(icon).toHaveText("!");
-      await expect(icon).toHaveAttribute("aria-hidden", "true");
-      await expect(icon).toHaveCSS("color", "rgb(227, 107, 55)");
-      await expect(icon).toHaveCSS("background-color", "rgb(255, 255, 255)");
-      await expect(icon).toHaveCSS("width", "24px");
-      await expect(icon).toHaveCSS("height", "24px");
+      await expect(alert).toContainText("That email or password did not work.");
+      await expect(page.getByRole("alert")).toHaveCount(1);
+      await expect(bar).toHaveCSS("backdrop-filter", "blur(12px) saturate(1.2)");
+      await expect(page.locator("#auth-notice")).toHaveCount(0);
       await expect(page.getByTestId("evidence")).toHaveCount(0);
     });
   }
 });
 
+test("password setup shows four continuous progress increments and uses shared errors", { timeout: 120_000 }, async () => isolated(360, async ({ page, fixture }) => {
+  await open(page, "/auth/confirm#token_hash=synthetic-invite&type=invite");
+  const password = page.getByLabel("New password", { exact: true });
+  const confirmation = page.getByLabel("Repeat password", { exact: true });
+  const meter = page.getByRole("meter", { name: "Password requirements met" });
+  const fill = meter.locator("span");
+  const save = page.getByRole("button", { name: "Save password" });
+  await expect(meter).toHaveAttribute("aria-valuenow", "0");
+  const [passwordBox, meterBox, confirmationBox] = await Promise.all(
+    [password, meter, confirmation].map(locator => locator.boundingBox()),
+  );
+  assert.ok(passwordBox && meterBox && confirmationBox);
+  assert.ok(passwordBox.y + passwordBox.height < meterBox.y && meterBox.y + meterBox.height < confirmationBox.y);
+  await save.click();
+  await expect(page.getByRole("status")).toHaveText("!Use at least 8 characters.");
+  await expect(page.getByRole("status")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(password).toBeFocused();
+  assert.equal(fixture.passwordRequests, 0);
+
+  for (const [value, count] of [["A", 1], ["A1", 2], ["A1!", 3], ["A1!bcdef", 4], ["A1bcdefg", 3]]) {
+    await password.fill(value);
+    await expect(meter).toHaveAttribute("aria-valuenow", String(count));
+    await expect(fill).toHaveAttribute("style", new RegExp(`width: ${count * 25}%`));
+  }
+  await save.click();
+  await expect(page.getByRole("status")).toContainText("Add a symbol");
+  assert.equal(fixture.passwordRequests, 0);
+  const visible = page.getByRole("button", { name: "Show new password" });
+  const orange = await visible.evaluate(element => getComputedStyle(element).color);
+  await visible.click();
+  await expect(password).toHaveAttribute("type", "text");
+  await expect(confirmation).toHaveAttribute("type", "password");
+  const hide = page.getByRole("button", { name: "Hide new password" });
+  await expect(hide).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(hide.locator(".os-auth-password-slash")).toHaveCSS("stroke-dashoffset", "1px");
+  await hide.click();
+  await expect(visible).toHaveCSS("color", orange);
+  await expect(visible.locator(".os-auth-password-slash")).toHaveCSS("stroke-dashoffset", "0px");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await password.fill("");
+  await password.focus();
+  await page.keyboard.insertText("A1!bcdef");
+  await expect(meter).toHaveAttribute("aria-valuenow", "4");
+  await expect(fill).toHaveCSS("transition-duration", "0s");
+  await save.click();
+  await expect(page.getByRole("status")).toContainText("Repeat your password.");
+  await expect(confirmation).toBeFocused();
+  await confirmation.fill("different");
+  await save.click();
+  await expect(page.getByRole("status")).toContainText("The passwords do not match.");
+  assert.equal(fixture.passwordRequests, 0);
+  const cancel = page.getByRole("button", { name: "Cancel and sign out" });
+  await expect(cancel).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(cancel).toHaveCSS("min-height", "44px");
+  await cancel.click();
+  await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
+}));
+
 test("unverified email, reset request, and expired recovery link stay locked", { timeout: 120_000 }, async () => isolated(390, async ({ page, fixture }) => {
   await open(page);
-  fixture.confirmed = false; await login(page); await expect(page.getByRole("status")).toContainText("Verify your email");
+  fixture.confirmed = false; await login(page); await expect(page.getByRole("alert")).toContainText("Verify your email");
   assert.equal(await page.getByTestId("evidence").count(), 0);
   await page.getByRole("button", { name: "Forgot password?" }).click();
   await page.getByLabel("Email", { exact: true }).fill("a@example.test"); await page.getByRole("button", { name: "Send reset link" }).click();
-  await expect(page.getByRole("status")).toContainText("If this email has an account"); assert.equal(fixture.resetRequests, 1);
+  await expect(page.locator(".os-feedback-bar")).toContainText("If this email has an account"); assert.equal(fixture.resetRequests, 1);
   await expect(page.locator(".os-auth-notice-icon")).toHaveCount(0);
   fixture.expiredLink = true; await open(page, "/auth/confirm#token_hash=used&type=recovery");
-  await expect(page.getByRole("status")).toContainText("expired"); assert.equal(await page.getByTestId("evidence").count(), 0);
+  await expect(page.getByRole("alert")).toContainText("expired"); assert.equal(await page.getByTestId("evidence").count(), 0);
 }));
 test("successful password recovery returns to the same owner and reconnect detects revocation", { timeout: 120_000 }, async () => isolated(390, async ({ page, context, fixture }) => {
   await open(page); await login(page); await ready(page); await page.getByLabel("Note", { exact: true }).fill("Original evidence");
   await open(page, "/auth/confirm#token_hash=synthetic-recovery&type=recovery");
   await expect(page.getByRole("heading", { name: "Set your password." })).toBeVisible();
-  await page.getByLabel("New password", { exact: true }).fill("synthetic-password"); await page.getByLabel("Repeat password").fill("synthetic-password");
+  await page.getByLabel("New password", { exact: true }).fill("Synthetic-password1!"); await page.getByLabel("Repeat password", { exact: true }).fill("Synthetic-password1!");
   await page.getByRole("button", { name: "Save password" }).click(); await ready(page);
   await expect(page.getByLabel("Note", { exact: true })).toHaveValue("Original evidence");
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
@@ -613,7 +723,7 @@ test("cross-tab logout wins over a delayed real-client session check", { timeout
   const second = await context.newPage(); await open(second); await ready(second);
   let release;
   fixture.holdUser = new Promise(done => { release = done; });
-  await page.reload(); await expect(page.getByRole("heading", { name: "Opening Circle OS…" })).toBeVisible();
+  await page.reload(); await expect(page.locator(".os-feedback-bar")).toHaveText("Opening Circle OS…");
   await logout(second); release(); fixture.holdUser = null;
   await expect(page.getByTestId("evidence")).toHaveCount(0);
   await page.reload(); await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
@@ -621,7 +731,7 @@ test("cross-tab logout wins over a delayed real-client session check", { timeout
 }));
 test("missing or invalid project configuration never falls back to legacy records", { timeout: 120_000 }, async () => isolated(360, async ({ page }) => {
   await open(page, "?invalid-config");
-  await expect(page.getByRole("heading", { name: "Sign-in is not ready." })).toBeVisible();
+  await expect(page.getByRole("alert")).toContainText("Sign-in is unavailable.");
   assert.equal(await page.getByTestId("evidence").count(), 0);
   assert.equal(await page.getByRole("button", { name: "Sign in", exact: true }).count(), 0);
 }));

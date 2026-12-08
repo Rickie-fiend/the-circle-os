@@ -1,5 +1,7 @@
 "use client";
 
+import { Feedback } from "../feedback-bar";
+
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getAccountScope } from "../account-scope";
 import type { WritingImprintPulse } from "../writing-provider";
@@ -193,6 +195,6 @@ export function StrandCanvas({ variants, groups, days, clock, revision, claimPul
 
   return <>
     <canvas ref={element} width={390} height={585} className="imprint-loop-reference" role="img" aria-label="Activity colors on the accepted shape" />
-    {colorFailed && <p className="imprint-home-error" role="alert">Artwork color is unavailable.</p>}
+    {colorFailed && <Feedback message="Artwork color is unavailable." />}
   </>;
 }

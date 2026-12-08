@@ -1,5 +1,24 @@
 # Circle Design Guide
 
+## Feedback
+
+Keep the resting app free of feedback UI. Quick loads, automatic retries,
+autosaves and pending cloud sync work in the background. When a person is
+blocked by an active operation, show its progress after 500 ms. Briefly
+confirm an explicit action when its result is otherwise unclear. Show a safe
+manual retry when the operation needs the person to act.
+
+Use one top notice bar with App Box glass, Geist, Bone text and one Orange
+text action when needed. The header, notice and bottom navigation share a 60px
+height. While visible, the notice uses the wordmark's place beside the account
+button. Before sign-in, in a dialog or after the header scrolls away, it floats
+at the top. Its entrance leaves the page in place. The action has a 44px
+minimum target, and the bar can grow for enlarged text. A network action is
+available while online. The bar follows the active dialog when its message
+comes from that dialog. Respect reduced motion, reduced transparency and
+forced colors. Field corrections belong beside the relevant inputs. Empty
+collections and histories keep their existing presentation.
+
 ## Template answer controls — 2026-11-14
 
 Approved follow-up replaces the single full-time wheel with three immediately visible, separately scrollable Hour, Minute and AM/PM columns. Initial centres are 6, 00 and AM; the minute wheel shows 59/00/01. AM/PM has exactly one AM and one PM and stops at its ends; only Hour/Minute wrap. Options retain 44px targets and keyboard access. Untouched hints are not answers. Template written/numeric answers use a transparent writing area with a thin Bone line fading to transparent at both 24px content anchors. Multiline answers grow naturally; other text-entry contexts retain their existing rules. Result previews omit the generated daily schedule sentence and retain the ongoing checkbox.
@@ -69,8 +88,10 @@ progress or new evidence. Do not apply generic editorial motion to app controls.
 
 ## Account entry
 
-Circle OS sign-in, password reset, password setup and first-time alias setup
-share one Ink and glass frame with the Circle mark and functional Geist.
+Circle OS sign-in, password reset, password setup and the alias form outside
+Imprint Preview share one Ink and glass frame with the Circle mark and
+functional Geist. Imprint Preview asks for a missing name on its first
+onboarding Page.
 Use dark fields with a neutral resting border and Bone text and carets.
 Typing and keyboard focus tint the field without adding an outline.
 Use the App Box glass finish for the full-width main action. Forgot password
@@ -79,6 +100,13 @@ and 44px tap targets. Error notices sit directly below the form, with an Orange
 exclamation mark in a white square beside the text. Email format errors
 use this notice on sign-in and reset, with focus on the email field for
 correction.
+
+Password setup uses the same unboxed error notice and plain-text Cancel and
+sign out action. Between New password and Repeat password, a continuous Ink
+glass bar fills Orange in quarters as the new password meets each requirement.
+Keep the requirements visible in plain text. The eye is white when the text
+is visible and Orange with an animated slash when the password is hidden.
+Reduce motion by displaying the fill and slash directly.
 
 ## Shared tool contract - 2026-11-11
 

@@ -9,6 +9,7 @@ import { chapterReviewHref } from "../chapters/chapter-sync-review";
 import { readChapterSync, watchChapterSync } from "../chapters/chapter-sync-store";
 import type { ChapterRun } from "../chapters/chapter-types";
 import { ExploreCarousel, type ExploreItem } from "./carousel";
+import { Feedback } from "../feedback-bar";
 
 export default function CircleOSExplore() {
   const scope = useSyncExternalStore(subscribeAccountScope, getAccountScope, getServerAccountScope);
@@ -21,6 +22,7 @@ function ExploreCatalog() {
   const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState("loading");
   const [message, setMessage] = useState("");
+  const [signInRequired, setSignInRequired] = useState(false);
   const [chapterCopies, setChapterCopies] = useState<ChapterRun[]>([]);
 
   useEffect(() => {
@@ -38,23 +40,40 @@ function ExploreCatalog() {
   useEffect(() => {
     let active = true;
     void request("/os/catalog?view=explore").then(async response => {
-      if (response.status === 401 || response.status === 403) throw Error("Sign in to browse Explore.");
-      if (!response.ok) throw Error("Could not open Explore. Try again.");
+      if (response.status === 401 || response.status === 403) {
+        if (active) { setSignInRequired(true); setStatus("error"); setMessage("Sign in to browse Explore."); }
+        return;
+      }
+      if (!response.ok) throw Error("Explore unavailable");
       const data = await response.json();
-      if (!Array.isArray(data)) throw Error("Could not open Explore. Try again.");
+      if (!Array.isArray(data)) throw Error("Explore unavailable");
       if (active) { setItems(data.filter(item => !item.withdrawn)); setStatus("ready"); setMessage(""); }
     }).catch(error => {
-      if (active) { setStatus("error"); setMessage(error instanceof Error ? error.message : "Could not open Explore. Try again."); }
+      if (!active) return;
+      const requiresSignIn = error instanceof Error && error.message === "Sign in required";
+      setSignInRequired(requiresSignIn);
+      setStatus("error");
+      setMessage(requiresSignIn ? "Sign in to browse Explore." : "Couldn’t open Explore.");
     });
     return () => { active = false; };
   }, [request, attempt]);
 
+  function retry() {
+    setStatus("loading");
+    setSignInRequired(false);
+    setAttempt(value => value + 1);
+  }
+
+  useEffect(() => {
+    if (status !== "error" || signInRequired) return;
+    window.addEventListener("online", retry);
+    return () => window.removeEventListener("online", retry);
+  }, [status, signInRequired]);
+
   return <ContentRequest.Provider value={request}><PublishedImages.Provider value={true}>
     <main className="os-explore" aria-label="Explore" aria-busy={status === "loading"}>
-      {status === "error" ? <div className="os-explore-status" role="alert">
-        {message}
-        <button type="button" onClick={() => { setStatus("loading"); setAttempt(value => value + 1); }}>Try again</button>
-      </div> : null}
+      {status === "error" && <Feedback message={message} action={signInRequired ? undefined : { label: "Try again", run: retry, requiresNetwork: true }} />}
+      {status === "loading" && !items.length && <Feedback message="Opening Explore…" tone="progress" />}
       <ExploreCarousel title="Chapters" items={items.filter(item => item.kind === "chapter")} />
       {chapterCopies.length > 0 && <ul className="os-explore-status" aria-label="Saved Chapter copies">
         {chapterCopies.map(run => {

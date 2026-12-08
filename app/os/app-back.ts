@@ -134,8 +134,9 @@ export function useAppBack<Side extends string>(initialSide: Side) {
     nextSide: Side,
     prepare?: () => void,
     source?: HTMLElement | null,
+    duringArrival = false,
   ) {
-    if (phase !== "idle" || nextSide === sideRef.current) return;
+    if ((phase !== "idle" && !(duringArrival && phase === "arriving")) || nextSide === sideRef.current) return;
     clearTimers();
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       commit(nextSide, prepare);

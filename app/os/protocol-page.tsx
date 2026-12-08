@@ -1,5 +1,7 @@
 "use client";
 
+import { Feedback } from "./feedback-bar";
+
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { PageLayout } from "./app-session";
 import { ButtonRewardBackdrop, CreativeButton } from "./button-engine";
@@ -157,10 +159,11 @@ function ProtocolHistoryImport({ account, eligible, pending, conflicts, rolledBa
       {reviewing ? (
         <>
           <p className="os-protocol-invite">Save {eligible} older {eligible === 1 ? "phase" : "phases"} to {account}.</p>
-          {failed && <p className="os-protocol-invite" role="alert">Could not save the older phases. Try again.</p>}
+          {failed ? <Feedback message="Couldn’t save the older phases." action={{ label: "Try again", run: () => void save() }} />
+            : saving ? <Feedback message="Saving older phases…" tone="progress" /> : null}
           <div className="os-protocol-record-meta">
             <CreativeButton styleId="default" sizing="content" type="button" onClick={save} disabled={saving || !eligible}>
-              {saving ? "Saving…" : "Confirm save"}
+              Confirm save
             </CreativeButton>
             <RoutineHeaderButton className="os-card-label" type="button" disabled={saving} onClick={() => {
               setFailed(false);
@@ -176,12 +179,10 @@ function ProtocolHistoryImport({ account, eligible, pending, conflicts, rolledBa
           Save older phases to this account
         </CreativeButton>
       ) : null}
-      <div role="status">
-        {pending > 0 && <p className="os-protocol-invite">{pending} {pending === 1 ? "phase" : "phases"} waiting to sync.</p>}
-        {conflicts > 0 && <p className="os-protocol-invite">{conflicts} competing phase {conflicts === 1 ? "copy" : "copies"} kept on this device.</p>}
-        {rolledBack > 0 && <p className="os-protocol-invite">An older phase import was undone. Original phases stay on their devices.</p>}
-        {submitted && !pending && !eligible && !conflicts && !rolledBack && <p className="os-protocol-invite">Older phases are saved to your account.</p>}
-      </div>
+      {pending > 0 && <Feedback message={`${pending} ${pending === 1 ? "phase" : "phases"} waiting to sync.`} tone="progress" />}
+      {conflicts > 0 && <Feedback message={`${conflicts} competing phase ${conflicts === 1 ? "copy" : "copies"} kept on this device.`} />}
+      {rolledBack > 0 && <Feedback message="An older phase import was undone. Original phases stay on their devices." />}
+      {submitted && !pending && !eligible && !conflicts && !rolledBack && <Feedback message="Older phases saved to your account." tone="success" />}
     </section>
   );
 }

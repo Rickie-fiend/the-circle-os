@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { CircleStateProvider, OSFrame } from "./circle-os-shell";
 import { ImprintOnboardingFrame } from "./imprint-onboarding-frame";
-import { isImprintOnboardingPilot } from "./imprint-onboarding-pilot";
+import { isImprintOnboardingPilot, isPreviewOnboardingName } from "./imprint-onboarding-pilot";
 import { CircleOSPwa } from "./pwa-register";
 import { CircleAuthBoundary } from "./auth/auth-boundary";
+import { FeedbackProvider } from "./feedback-bar";
 import "./os-app.css";
 import "./content-glass.css";
 import "../onboarding-preview/onboarding-preview.css";
@@ -52,9 +53,9 @@ export default function CircleOSLayout({
 }>) {
   const Frame = isImprintOnboardingPilot() ? ImprintOnboardingFrame : OSFrame;
   return (
-    <CircleAuthBoundary><CircleStateProvider>
+    <FeedbackProvider><CircleAuthBoundary nameInOnboarding={isPreviewOnboardingName()}><CircleStateProvider>
       <CircleOSPwa />
       <Frame>{children}</Frame>
-    </CircleStateProvider></CircleAuthBoundary>
+    </CircleStateProvider></CircleAuthBoundary></FeedbackProvider>
   );
 }

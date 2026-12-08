@@ -5,7 +5,7 @@ import { useAppBack } from "./app-back";
 import { CreativeButton } from "./button-engine";
 import { RoutineHeaderButton } from "./routine-controls";
 import { useWritingSync } from "./writing-sync-provider";
-import { writingSyncLabel } from "./writing-conflict-model.js";
+import { Feedback } from "./feedback-bar";
 import { canonicalWriting, type WritingCloudBundle, type WritingSnapshot } from "./writing-cloud-model.js";
 
 function CopyWords({ snapshot, descriptionId }: { snapshot: WritingSnapshot; descriptionId?: string }) {
@@ -28,14 +28,16 @@ export function WritingSyncPage({ onBack, notes, className = "", initialEntryId 
   const changed = Boolean(review && bundle && (canonicalWriting(bundle.state.entries[review.id]) !== canonicalWriting(local)
     || canonicalWriting(bundle.cloud.conflicts[review.id]) !== canonicalWriting(remote)));
   const resolved = Boolean(review && bundle && !bundle.cloud.conflicts[review.id] && !queued);
+  const returningToNotes = notes && resolved && awaiting === review?.id;
   const currentEntry = review ? bundle?.state.entries[review.id] : null;
   const historySnapshot = history?.label === "This note" && currentEntry ? { entry: currentEntry, tombstone: null } : history?.snapshot;
   useEffect(() => {
     if (!review || !resolved || awaiting !== review.id || navigation.flipping) return;
+    if (notes) { onBack(); return; }
     navigation.flip("list", () => { setAwaiting(null); setReview(null); setHistory(null); setError(""); });
-  }, [review, resolved, navigation, awaiting]);
-  const entries = bundle ? Object.values(bundle.state.entries).filter(entry => notes === (entry.kind === "note")) : [];
-  const label = !bundle ? "Opening sync…" : !sync?.checked && sync?.enabled && !sync.error ? "Waiting to sync" : writingSyncLabel(bundle, sync || {});
+  }, [review, resolved, navigation, awaiting, notes, onBack]);
+  const entries = bundle ? Object.values(bundle.state.entries).filter(entry =>
+    notes ? entry.kind === "note" && bundle.cloud.conflicts[entry.id] : entry.kind !== "note") : [];
   async function choose(choice: "local" | "cloud") {
     if (!review || !sync || busy) return;
     setBusy(true); setError(""); setAwaiting(review.id);
@@ -59,25 +61,29 @@ export function WritingSyncPage({ onBack, notes, className = "", initialEntryId 
   } else if (history && navigation.side === "history") {
     body = <div className="os-writing-review"><h3>{history.label}</h3>{historySnapshot?.entry?.versions.slice().reverse().map(version => <section className="os-sync-version" key={version.id}><time dateTime={version.savedAt}>{new Date(version.savedAt).toLocaleString()}</time>{version.content.title ? <h2>{version.content.title}</h2> : null}<p>{version.content.body || "Empty writing"}</p></section>)}</div>;
   } else if (review) {
-    body = <div className="os-writing-review">{resolved && currentEntry ? copy({ entry: currentEntry, tombstone: null }, "This note", "current") : null}{!resolved && remote && local ? <>{choice(remote.snapshot, "Cloud", "cloud")}{choice({ entry: local, tombstone: null }, "Device", "local")}</> : null}
-      {Object.values(bundle?.cloud.resolved || {}).filter(item => item.request.entryId === review.id).map(item => <section key={item.request.requestId}>{copy(item.request.cloud.snapshot, "Cloud", "cloud")}{copy(item.request.local, "Device", "device")}</section>)}</div>;
-    if (queued) footer = sync?.error && !sync.running ? <><p role="alert">Could not sync.</p>{action("Try again", () => sync.retry(), !sync.online)}</> : <p role="status">Syncing…</p>;
-    else if (!resolved && changed) footer = action("Review updated copies", () => { if (bundle) { setReview({ id: review.id, bundle: structuredClone(bundle) }); setError(""); } });
+    body = <div className="os-writing-review">{resolved && !notes && currentEntry ? copy({ entry: currentEntry, tombstone: null }, "This note", "current") : null}{(!resolved || returningToNotes) && remote && local ? <>{choice(remote.snapshot, "Cloud", "cloud")}{choice({ entry: local, tombstone: null }, "Device", "local")}</> : null}
+      {!notes && Object.values(bundle?.cloud.resolved || {}).filter(item => item.request.entryId === review.id).map(item => <section key={item.request.requestId}>{copy(item.request.cloud.snapshot, "Cloud", "cloud")}{copy(item.request.local, "Device", "device")}</section>)}</div>;
+    if (!queued && !resolved && changed) footer = action("Review updated copies", () => { if (bundle) { setReview({ id: review.id, bundle: structuredClone(bundle) }); setError(""); } });
   } else {
-    body = <div className="os-writing-list"><p role="status">{label}</p>{!sync?.enabled ? <p>Cloud sync is off.</p> : null}{sync?.error ? <p role="alert">Could not check writing sync.</p> : null}
+    body = <div className="os-writing-list">{bundle && !sync?.enabled ? <p>Cloud sync is off.</p> : null}
       {entries.map(entry => {
         const conflict = bundle?.cloud.conflicts[entry.id], kept = Object.values(bundle?.cloud.resolved || {}).some(item => item.request.entryId === entry.id);
         const title = entry.versions.at(-1)?.content.title || entry.source?.question || entry.versions.at(-1)?.content.body.slice(0,80) || "Untitled";
         return conflict || kept ? <button key={entry.id} className="os-writing-entry" type="button" onClick={event => navigation.flip("review", () => { setReview({ id: entry.id, bundle: structuredClone(bundle!) }); setError(""); }, event.currentTarget)}><strong>{title}</strong><span>{conflict ? "Review copies" : "Synced"}</span></button> : <p key={entry.id}>{title}</p>;
       })}{!entries.length && bundle ? <p>No saved writing yet.</p> : null}</div>;
-    if (sync?.error && !sync.running) footer = action("Try again", () => sync.retry(), !sync.online);
   }
   return <InfoPage className={`os-writing-page os-writing-bounded os-writing-sync ${className} ${navigation.className}`} header={<RoutineHeaderButton reflectionDirection="back" className="os-card-label os-writing-back" onClick={event => {
     if (navigation.side === "history") navigation.flip("review", () => setHistory(null), event.currentTarget);
     else if (review && !initialEntryId) navigation.flip("list", () => { setReview(null); setError(""); }, event.currentTarget);
     else onBack();
-  }}><span aria-hidden="true">‹</span> {navigation.side === "history" ? "Copies" : review && !initialEntryId ? "Sync" : "History"}</RoutineHeaderButton>}
-    footer={footer || error ? <div className="os-writing-footer">{error ? <p role="alert">{error}</p> : null}{footer}</div> : undefined}>
+  }}><span aria-hidden="true">‹</span> {navigation.side === "history" ? "Copies"
+    : review && !initialEntryId ? notes ? "Review" : "Sync" : notes ? "Notes" : "History"}</RoutineHeaderButton>}
+    footer={footer ? <div className="os-writing-footer">{footer}</div> : undefined}>
+    {error ? <Feedback message={error} /> : sync?.error && !sync.running
+      ? <Feedback message={sync.readError ? "Couldn’t open saved writing." : queued ? "Couldn’t sync your choice." : "Couldn’t check writing sync."}
+          action={{ label: "Try again", run: sync.retry, requiresNetwork: !sync.readError }} />
+      : !bundle ? <Feedback message="Opening sync…" tone="progress" />
+      : busy ? <Feedback message="Saving your choice…" tone="progress" /> : null}
     <div className="os-note-content"><div className="os-info-page-main">{body}</div></div>
   </InfoPage>;
 }

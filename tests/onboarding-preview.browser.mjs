@@ -96,7 +96,7 @@ for (const [width, reducedMotion] of [[360, "no-preference"], [390, "reduce"]]) 
       await name.fill("Synthetic name");
       await page.evaluate(() => { window.failNextDraftSave = true; });
       await name.press("Enter");
-      await expect(panel.getByRole("alert")).toHaveText("Couldn't save your answers. Try again.");
+      await expect(panel.getByRole("alert")).toHaveText("Couldn’t save your answers.");
       await expect(name).toHaveValue("Synthetic name");
       await expect(progress).toHaveAttribute("value", "1");
       await panel.evaluate((element) => {
@@ -301,7 +301,7 @@ for (const [width, reducedMotion] of [[360, "no-preference"], [390, "reduce"]]) 
       await add.tap();
       await expect(panel.getByRole("alert")).toBeVisible();
       assert.equal((await readDraft()).experienceAnswers.length, 1);
-      await page.getByRole("button", { name: "Try adding again" }).tap();
+      await page.getByRole("button", { name: "Try again" }).tap();
       await expect(pastHeading).toBeFocused();
       await expect(next).toBeDisabled();
       await expect(progress).toHaveAttribute("value", "4");
@@ -454,7 +454,7 @@ for (const [width, reducedMotion] of [[360, "no-preference"], [390, "reduce"]]) 
 
       await page.evaluate(() => { window.failNextDraftSave = true; });
       await create.tap();
-      await expect(panel.getByRole("alert")).toHaveText("Couldn't save your answers. Try again.");
+      await expect(panel.getByRole("alert")).toHaveText("Couldn’t save your answers.");
       await expect(habits).toContainText("Read one page");
       assert.equal((await readDraft()).habit.confirmed, null);
       await page.getByRole("button", { name: "Try again" }).tap();
@@ -496,7 +496,7 @@ for (const [width, reducedMotion] of [[360, "no-preference"], [390, "reduce"]]) 
       await expect(dial.getByRole("radio", { name: "0 out of 10", exact: true })).toBeChecked();
       await page.evaluate(() => { window.failNextDraftSave = true; });
       await next.tap();
-      await expect(panel.getByRole("alert")).toHaveText("Couldn't save your answers. Try again.");
+      await expect(panel.getByRole("alert")).toHaveText("Couldn’t save your answers.");
       await expect(dial.getByRole("radio", { name: "0 out of 10", exact: true })).toBeChecked();
       await expect(progress).toHaveAttribute("value", "11");
       assert.deepEqual((await readDraft()).imprintRecipe, preparedRecipe);
@@ -708,7 +708,7 @@ test("pending Imprint builds wait on the reveal page and retries retain the reci
     await expect.poll(readBraid).not.toBe(blank);
     await page.evaluate(() => { window.failNextFeelingSave = true; });
     await continueButton.click();
-    await expect(page.locator(".onboarding-glass").getByRole("alert")).toHaveText("Couldn't save your answers. Try again.");
+    await expect(page.locator(".onboarding-glass").getByRole("alert")).toHaveText("Couldn’t save your answers.");
     await expect(answer).toBeChecked();
     const afterFailure = await readBraid();
     assert.notEqual(afterFailure, blank);

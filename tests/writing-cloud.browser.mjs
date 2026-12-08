@@ -227,11 +227,11 @@ test("long comparison scrolls without a scrollbar and deleted history stops rend
   } finally {await one.context.close();await two.context.close();}
 });
 
-test("Sync is absent for empty and draft-only stores, appears for pending saved work and clears after sync",{timeout:90000},async()=>{
+test("Notes keeps empty, draft-only and pending stores quiet while saved work syncs after reconnect",{timeout:90000},async()=>{
   await reset();const one=await device();
   try {
     await one.page.evaluate(()=>window.api.ui());
-    await one.page.getByRole("button",{name:"History",exact:true}).click();
+    await expect(one.page.getByRole("heading",{name:"Notes",exact:true})).toBeVisible();
     await expect(one.page.getByRole("button",{name:"Sync",exact:true})).toHaveCount(0);
     await one.page.evaluate(async()=>{
       const store=await import('/app/os/writing-store.ts'),scopes=await import('/app/os/account-scope.js'),model=await import('/app/os/writing-model.js');
@@ -242,11 +242,12 @@ test("Sync is absent for empty and draft-only stores, appears for pending saved 
     });
     await expect(one.page.getByRole("button",{name:"Sync",exact:true})).toHaveCount(0);
     await one.context.setOffline(true);await one.page.evaluate(()=>window.api.save('Pending saved words'));
-    await expect(one.page.getByRole("button",{name:"Sync",exact:true})).toBeVisible();
-    await one.page.getByRole("button",{name:"Sync",exact:true}).click();
+    await expect(one.page.locator(".os-notes-panel")).toContainText("Pending saved words");
+    await expect.poll(async()=>Object.keys((await read(one.page)).queue.pending).length).toBe(1);
+    await expect(one.page.getByRole("button",{name:"Sync",exact:true})).toHaveCount(0);
     await expect(one.page.getByRole("button",{name:"Try again",exact:true})).toHaveCount(0);
     await one.context.setOffline(false);await expect.poll(async()=>Object.keys((await read(one.page)).queue.pending).length).toBe(0);
-    await one.page.getByRole("button",{name:"History",exact:true}).click();
+    await expect(one.page.locator(".os-notes-panel")).toContainText("Pending saved words");
     await expect(one.page.getByRole("button",{name:"Sync",exact:true})).toHaveCount(0);
   }finally{await one.context.close();}
 });

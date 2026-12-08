@@ -42,7 +42,7 @@ a connection or treat the habit as evidence of progress toward that ambition.
 | Area | Agreed target |
 | --- | --- |
 | Entry | Anyone can create an account. Verify email before account use. The replacement onboarding is required once for every account, including existing accounts. Resume an interrupted run at its saved question. |
-| Name | Use the signed-in account's chosen alias as the answer to what the person wants to be called. Ask once through the account entry flow. |
+| Name | Ask once. In Imprint Preview, the first onboarding answer also saves the account alias when one is missing. An existing alias seeds fresh setup, and existing setup resumes at its saved question. |
 | Birthday | Collect day, month and year with vertical scrolling wheels. Store it as private user data for future Athena use. No new birthday feature or live AI capability is implied. |
 | Required answers | No Skip actions during onboarding. Keep questions easy and use choices where helpful. Wake-up and bedtime require actual selected times, with no variable-time alternative. |
 | Current situation | Multiple selections are allowed, including overlapping work and study situations. |
@@ -73,8 +73,8 @@ there are several wanted changes. Each question remains its own screen.
 | Screen | Heading or question | Content and result |
 | --- | --- | --- |
 | 1 | Start your Circle. | Email, password and repeat password; Create account. Existing users can choose Sign in. Public signup is a target, not current functionality. |
-| 2 | Check your email. | Show the supplied email; support resending and changing it. After verification, use the saved alias or ask for one in account entry. Exact expired-link/error recovery still needs implementation review. |
-| 3, if no alias is saved | What should we call you? | Use the account entry's required alias field. Continue to birthday once the alias is saved. |
+| 2 | Check your email. | Show the supplied email and support resending and changing it. In Imprint Preview, verified account entry leads to the saved onboarding step or the first question. |
+| 3, if no alias is saved | What should we call you? | Ask on the first onboarding Page. Save the name as the account alias before moving to birthday. Keep the typed name on screen and offer Try again if the save fails. |
 | 4 | When were you born? | Vertical Day, Month and Year wheels. Show “Your birthday stays private.” below the wheels, then Continue. |
 | 5 | What do you do these days? | Multiple selections. Show “Choose all that fit.” directly above the choices, then Continue. |
 | 6 | What have you tried or done? | Select a past-effort category. |
@@ -298,8 +298,10 @@ invitation entry. Follow this order.
    entry, resume, Chapter History and Protocol access. Follow the
    records/history and safe-sync prerequisites in the
    [roadmap](ROADMAP.md#dependency-sequence).
-2. **Save onboarding under the active account.** Use its existing alias,
-   save each question on the device and resume there after interruption.
+2. **Save onboarding under the active account.** In Imprint Preview, ask a
+   person without an alias for their name on the first onboarding Page.
+   Reuse a saved alias for fresh setup and continue at birthday. Save each
+   question on the device and resume at the saved question after interruption.
    Confirm exactly one new unchecked habit and save the feeling for the
    correct 06:00 Circle day. Retry uses the same saved draft and outcome.
 3. **Generate and keep the same personal artwork.** Start from the saved

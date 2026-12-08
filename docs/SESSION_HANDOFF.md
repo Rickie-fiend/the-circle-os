@@ -1,5 +1,20 @@
 # Session handoff
 
+## Merge the Preview branch into main - 2026-12-08
+
+The developer approved merging all twelve remaining `paing-branch` commits
+through `775ce6f` into `main` at `a76e0d3`. During conflict resolution, the
+merge used the shared sync snapshot to preserve the later main ledger work.
+It brings in the Preview password controls, saved feeling and direct Notes
+artwork fixes, responsive navigation and shared feedback. The one-name
+onboarding path retains its Preview gate.
+
+Notes keeps ordinary pending work in the background. Choosing a conflict
+copy still uses the visible Cloud and Device text. Protocol history rollback
+keeps its distinct notice in the shared feedback bar. This Git merge changes
+no Supabase settings or production migrations.
+[Verification](USER_JOURNEY_TESTING.md#merge-the-preview-branch-into-main---2026-12-08).
+
 ## Published main and production schema promotion - 2026-12-08
 
 The local snapshot `191fde8` merged with the fork's `af1bdcf` as
@@ -628,6 +643,47 @@ review. Carry forward offline recovery and first-entry centering on a physical
 phone, hosted save-to-first-frame timing, and the glass treatment across Home,
 Today and Reflect for that review. The fix remains local.
 [Journey evidence](USER_JOURNEY_TESTING.md#hosted-imprint-phone-report-and-offline-home-refresh---2026-12-02).
+
+## Stable glass, quiet Notes and shared header slot - 2026-12-08
+
+The local candidate is based on the deployed `c619057` Preview. Notes keeps
+routine sync invisible, offers conflict review in the notice bar, and keeps
+the original histories in the existing record store. Add Note can be tapped
+as soon as the collection arrives. Root pages render their glass without a
+fading wrapper. The wordmark and notice share a slot beside the account
+button, with a floating notice when the header scrolls away.
+
+The developer requested publishing this candidate to the protected
+`paing-branch` Preview. Next, confirm first-frame blur and the header slot on
+a physical phone.
+[Journey record](USER_JOURNEY_TESTING.md#stable-glass-quiet-notes-and-shared-header-slot---2026-12-08)
+
+## Quiet feedback, one-tap Back and route transitions - 2026-12-08, Asia/Bangkok
+
+The developer approved the bar, Note Back, and transition scope. The local
+changes in `work/combined-preview-2026-12-05` add one glass feedback bar and
+move app-wide errors and progress into it. Field feedback and data-review
+choices stay beside their controls. Note Back accepts an early tap, waits for
+local acceptance, and resumes after retry when needed. Tabs use page
+crossfades and the active route supplies the background styling.
+
+The developer approved pushing the tested candidate, including the earlier
+swipe-gap fix, to the protected `paing-branch` Preview. Check Note Back
+immediately after typing, Explore
+to Reflect, rapid tab taps, and the bar with the keyboard open. Keep the
+previous Imprint and account recovery deferrals.
+[Journey evidence](USER_JOURNEY_TESTING.md#quiet-feedback-one-tap-back-and-route-transitions---2026-12-08)
+
+## Open-space swipes on Today and Explore - 2026-12-08, Asia/Bangkok
+
+The developer approved the shared gesture fix, browser regression and records.
+The changes are uncommitted in `work/combined-preview-2026-12-05` at `c6e6429`.
+The handler checks the starting point when the browser sends an out-of-bounds
+touch to a carousel track. Only a touch that actually lands on open root space
+can move tabs. Nine Chromium checks passed against the compiled Preview CSS.
+Next, review and recheck the two gaps on a physical phone once this build is
+available there. Imprint and account recovery reviews are deferred.
+[Journey evidence](USER_JOURNEY_TESTING.md#open-space-swipes-on-today-and-explore---2026-12-08)
 
 ## Rickie-fiend main integration — 2026-12-01
 

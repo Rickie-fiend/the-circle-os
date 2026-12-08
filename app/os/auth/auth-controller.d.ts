@@ -13,7 +13,7 @@ export type AuthAdapter = {
   setPassword(password: string): Promise<Identity>; setAlias(alias: string): Promise<Identity>;
   signOut(): Promise<void>; message(error: unknown): string;
 };
-export function createAuthController(adapter: AuthAdapter): {
+export function createAuthController(adapter: AuthAdapter, options?: { nameInOnboarding?: boolean }): {
   getSnapshot(): AuthState; subscribe(listener: () => void): () => void;
   restore(): Promise<void>; signIn(email: string, password: string): Promise<void>;
   consumeLink(link: AuthLink): Promise<void>;
