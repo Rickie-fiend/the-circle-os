@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { InfoPage } from "./app-session";
 import { useAppBack } from "./app-back";
 import { CreativeButton } from "./button-engine";
@@ -8,9 +8,11 @@ import { useWritingSync } from "./writing-sync-provider";
 import { writingSyncLabel } from "./writing-conflict-model.js";
 import { canonicalWriting, type WritingCloudBundle, type WritingSnapshot } from "./writing-cloud-model.js";
 
-function CopyWords({ snapshot }: { snapshot: WritingSnapshot }) {
+function CopyWords({ snapshot, descriptionId }: { snapshot: WritingSnapshot; descriptionId?: string }) {
   const entry = snapshot.entry, version = entry?.versions.at(-1);
-  return <>{entry?.status === "trashed" ? <small>In Trash</small> : null}{entry?.source?.question ? <h2>{entry.source.question}</h2> : null}{version?.content.title ? <h2>{version.content.title}</h2> : null}<p>{version?.content.body || "Empty writing"}</p></>;
+  return <>{entry?.status === "trashed" ? <small>In Trash</small> : null}{entry?.source?.question ? <h2>{entry.source.question}</h2> : null}
+    {version?.content.title ? <h2 id={descriptionId && `${descriptionId}-title`}>{version.content.title}</h2> : null}
+    <p id={descriptionId}>{version?.content.body || "Empty writing"}</p></>;
 }
 export function WritingSyncPage({ onBack, notes, className = "", initialEntryId }: { onBack: () => void; notes: boolean; className?: string; initialEntryId?: string }) {
   const sync = useWritingSync(), navigation = useAppBack<"list" | "review" | "history">(initialEntryId ? "review" : "list");
@@ -19,6 +21,7 @@ export function WritingSyncPage({ onBack, notes, className = "", initialEntryId 
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [awaiting, setAwaiting] = useState<string | null>(null);
+  const choiceId = useId();
   const bundle = sync?.bundle;
   const remote = review?.bundle.cloud.conflicts[review.id], local = review?.bundle.state.entries[review.id];
   const queued = Boolean(review && bundle?.cloud.choices?.[review.id]);
@@ -42,16 +45,24 @@ export function WritingSyncPage({ onBack, notes, className = "", initialEntryId 
   }
   const action = (text: string, onClick: () => void, disabled = false) => <CreativeButton type="button" styleId="default" keepMountedOnSuccess disabled={disabled} onClick={onClick}>{text}</CreativeButton>;
   const copy = (snapshot: WritingSnapshot, name: string, key: string) => <button key={key} type="button" className="os-sync-copy" aria-label={`Open ${name} history`} onClick={event => navigation.flip("history", () => setHistory({ label: name, snapshot }), event.currentTarget)}><span className="os-sync-source">{name}</span><CopyWords snapshot={snapshot} /></button>;
+  const choiceDisabled = busy || queued || resolved || changed || !sync?.enabled || !sync.online;
+  const choice = (snapshot: WritingSnapshot, name: string, source: "local" | "cloud") => {
+    const descriptionId = `${choiceId}-${source}`;
+    return <button type="button" className="os-sync-copy" aria-label={`Keep ${name} copy`}
+      aria-describedby={`${descriptionId}-title ${descriptionId}`} disabled={choiceDisabled} onClick={() => { void choose(source); }}>
+      <span className="os-sync-source">{name}</span><CopyWords snapshot={snapshot} descriptionId={descriptionId} />
+    </button>;
+  };
   let body: ReactNode, footer: ReactNode;
   if (review && bundle?.state.tombstones[review.id]) {
     body = <p>Deleted forever.</p>;
   } else if (history && navigation.side === "history") {
     body = <div className="os-writing-review"><h3>{history.label}</h3>{historySnapshot?.entry?.versions.slice().reverse().map(version => <section className="os-sync-version" key={version.id}><time dateTime={version.savedAt}>{new Date(version.savedAt).toLocaleString()}</time>{version.content.title ? <h2>{version.content.title}</h2> : null}<p>{version.content.body || "Empty writing"}</p></section>)}</div>;
   } else if (review) {
-    body = <div className="os-writing-review">{resolved && currentEntry ? copy({ entry: currentEntry, tombstone: null }, "This note", "current") : null}{!resolved && remote && local ? <>{copy(remote.snapshot, "Cloud", "cloud")}{copy({ entry: local, tombstone: null }, "Device", "device")}</> : null}
+    body = <div className="os-writing-review">{resolved && currentEntry ? copy({ entry: currentEntry, tombstone: null }, "This note", "current") : null}{!resolved && remote && local ? <>{choice(remote.snapshot, "Cloud", "cloud")}{choice({ entry: local, tombstone: null }, "Device", "local")}</> : null}
       {Object.values(bundle?.cloud.resolved || {}).filter(item => item.request.entryId === review.id).map(item => <section key={item.request.requestId}>{copy(item.request.cloud.snapshot, "Cloud", "cloud")}{copy(item.request.local, "Device", "device")}</section>)}</div>;
     if (queued) footer = sync?.error && !sync.running ? <><p role="alert">Could not sync.</p>{action("Try again", () => sync.retry(), !sync.online)}</> : <p role="status">Syncing…</p>;
-    else if (!resolved) footer = changed ? action("Review updated copies", () => { if (bundle) { setReview({ id: review.id, bundle: structuredClone(bundle) }); setError(""); } }) : <>{action("Use Cloud", () => { void choose("cloud"); }, busy || !sync?.enabled || !sync.online)}{action("Use Device", () => { void choose("local"); }, busy || !sync?.enabled || !sync.online)}</>;
+    else if (!resolved && changed) footer = action("Review updated copies", () => { if (bundle) { setReview({ id: review.id, bundle: structuredClone(bundle) }); setError(""); } });
   } else {
     body = <div className="os-writing-list"><p role="status">{label}</p>{!sync?.enabled ? <p>Cloud sync is off.</p> : null}{sync?.error ? <p role="alert">Could not check writing sync.</p> : null}
       {entries.map(entry => {

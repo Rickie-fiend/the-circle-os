@@ -150,8 +150,9 @@ History conditionally shows Sync for pending saved work, conflicts or recoverabl
 errors, not drafts/completed sync alone. Retry is error-only and hides during
 recovery. Note autosave and the global header remain silent.
 
-Comparison shows Cloud/Device authored content. Tap a copy for dated read-only
-history; stacked Use Cloud/Use Device actions choose a current copy.
+Comparison shows Cloud and Device authored content. Tap the text of a copy
+or activate it with the keyboard to choose that copy. Selection is unavailable
+while offline, during a pending choice, or until changed copies are reviewed.
 Success returns silently to the list. Saved copies on the owning History row
 retains original branch histories and This note with its current saved history,
 independent of whether Sync is visible. New Note creates a separate entry.
@@ -286,6 +287,34 @@ Exact commands, attempts, accounts' bounded scopes and cleanups are in the
 and [reload evidence](USER_JOURNEY_TESTING.md#durable-hosted-reload-recovery-2026-11-06).
 Counts overlap and are not a sum of unique coverage.
 
+## Live session check
+
+On the combined protected Preview, global sign-out blocked refresh and the
+guarded Log route. The existing JWT could still read and save writing
+through the Data API before expiry. Migration
+`20261205001636_require_active_sync_session.sql` requires the verified
+account's token to name an existing Auth session owned by it. It rejects
+missing and invalid session IDs, removed sessions and rows past their
+explicit `not_after` deadline. The database check also covers Chapter, Log,
+Imprint, Routine, Week and Protocol operations using the same helper.
+
+The migration changes authorization only. It keeps saved records, receipts
+and device queues in place. An active session can retry its save exactly,
+and a fresh sign-in can recover the original history. Local Supabase Auth
+and PostgREST verified both behaviors and denied the same signed token after
+the migration. The isolated Imprint Preview has the same function under
+hosted migration `20261205003732 require_active_sync_session`. In the hosted
+check, a fresh sign-in after normal sign-out recovered the saved Note and its
+original receipt. A separate database check on Preview confirmed that removing
+a synthetic Auth session blocks reads, receipt access and new saves. The
+other active session and a new session recovered the same Note and receipt.
+The protected Preview browser check then confirmed that the app's Sign out
+removed the correct hosted Auth session. Another signed-in browser kept its
+writing access, and a fresh sign-in recovered the original Note and receipt.
+Direct writing API revocation after hosted sign-out remains unverified.
+[Journey evidence](USER_JOURNEY_TESTING.md#signed-out-session-access---2026-12-05) ·
+[Session behavior](https://supabase.com/docs/guides/auth/sessions)
+
 ## Verification and activation gates
 
 Focused commands from the repository root:
@@ -309,9 +338,11 @@ Do not apply an already-applied migration to satisfy an outdated checklist.
 
 Setting NEXT_PUBLIC_CIRCLE_WRITING_SYNC=enabled requires a separately approved
 environment/build change. No activation is authorized by this documentation.
-Real-device cold restart/offline load/eviction, true lock contention,
-manual account deletion, protected admin/log access, backup/restore and 30-day
-deleted-backup retention remain open release work.
+Real-device cold restart/offline load/eviction, true lock contention, manual
+account deletion and protected admin/log access remain open for the invited
+test. Hosted backup/restore and verification of the 30-day deleted-backup
+limit follow the test with the Supabase upgrade. See the
+[roadmap](ROADMAP.md#release-gates) and [backup runbook](BACKUP_RESTORE_RUNBOOK.md).
 
 The protocol's live-table scrubbing does not certify deletion from backups,
 disconnected devices, logs, external services or future AI indexes.

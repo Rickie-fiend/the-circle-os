@@ -1,0 +1,67 @@
+.circle-os .os-gallery-preview {
+  position: fixed;
+  inset: 0 auto auto 50%;
+  width: min(100%, 480px);
+  height: 100dvh;
+  transform: translateX(-50%);
+  overflow: hidden;
+  z-index: -2;
+  pointer-events: none;
+}
+.circle-os .os-gallery-scene {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 200%;
+  height: 100%;
+  background: var(--c-ink) url('/os-gallery-floor.webp') center / 100% 100% no-repeat;
+  transform: translate3d(-25%, 0, 0);
+  transition: transform 220ms ease-out;
+}
+.circle-os .os-gallery-scene > span {
+  position: absolute;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+.circle-os .os-gallery-current {
+  inset: 14% auto 0 0;
+  width: 50%;
+  background-image: url('/os-gallery-wave.webp');
+  mask-image: linear-gradient(to right, black 68%, transparent),
+    linear-gradient(transparent 29%, black 49% 89%, transparent);
+  mask-composite: intersect;
+  mix-blend-mode: lighten;
+}
+.circle-os .os-gallery-plinth {
+  /* The top rim is at 59.6% of the square source artwork. */
+  top: 74.6%;
+  left: 50%;
+  width: min(36%, 46dvh, 400px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -59.6%);
+}
+.circle-os .os-gallery-plinth::before,
+.circle-os .os-gallery-plinth::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/os-gallery-plinth.webp') center / 100% 100% no-repeat;
+}
+.circle-os .os-gallery-plinth::before {
+  mask-image: linear-gradient(transparent 80%, black 84%, transparent 97%),
+    linear-gradient(to right, transparent, black 7% 93%, transparent);
+  mask-composite: intersect;
+  mix-blend-mode: lighten;
+}
+.circle-os .os-gallery-plinth::after {
+  /* Trace the two tiers so the floor remains visible around their silhouette. */
+  clip-path: polygon(
+    12.8% 62%, 16% 60.7%, 28% 59.9%, 50% 59.5%, 72% 59.9%, 84% 60.7%, 87.2% 62%,
+    87.2% 67.2%, 93.2% 68%, 95% 69.4%, 95% 79.7%, 92.8% 81.2%, 82% 82.5%, 67% 83.4%,
+    50% 83.8%, 33% 83.4%, 18% 82.5%, 7.2% 81.2%, 5% 79.7%, 5% 69.4%, 6.8% 68%, 12.8% 67.2%
+  );
+}
+.circle-os .os-gallery-preview[data-gallery-view="today"] .os-gallery-scene { transform: translate3d(0, 0, 0); }
+.circle-os .os-gallery-preview[data-gallery-view="reflect"] .os-gallery-scene { transform: translate3d(-50%, 0, 0); }
+.circle-os .os-app-shell:has(> .os-gallery-preview) > .os-shared-imprint {
+  --imprint-bottom: max(calc(88px + env(safe-area-inset-bottom, 0px)), 24dvh);
+}

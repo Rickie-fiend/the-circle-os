@@ -4,6 +4,8 @@ import { flushSync } from 'react-dom';
 import Link from 'next/link';
 import { startProtocolTemplate } from '../../protocol-template-adoption.js';
 import { activeRoutineTemplate,addRoutineTemplate } from '../../routine-template-adoption.js';
+import { isSharedTaskSyncPilot } from '../../shared-task-sync-pilot';
+import { projectSharedTasks, queueProtocolPhase, queueSharedAdoption, readSharedTaskSync, syncSharedTasks } from '../../shared-task-sync-store';
 import { activeProtocolRun,mergeServerState,setAppSessionIndex } from '../../circle-os-model.js';
 import { loadCircleState,saveCircleState } from '../../circle-os-store';
 import { getAccountScope,assertAccountScope,accountStorageKey } from '../../account-scope.js';
@@ -187,10 +189,37 @@ export default function CatalogReader(){
   if(!navigator.locks)throw Error('This browser cannot safely add a template. Open '+(kind==='protocol'?'Protocol':'Routine')+' to create one.');
   await navigator.locks.request(accountStorageKey(scope,'circle-template-adoption'),{signal:scope.signal},async()=>{
   assertAccountScope(scope);const stored=await loadCircleState(scope);assertAccountScope(scope);
-  let saved:typeof state|undefined,problem:unknown;
-  flushSync(()=>updateState(current=>{const latest=mergeServerState(current,stored);try{const input={template,sourceId,version:edition.version,operationId,answers};const result=kind==='protocol'?startProtocolTemplate(latest,{...input,days:selection as number}):addRoutineTemplate(latest,{...input,ongoing:selection as boolean});saved=setAppSessionIndex(result.state,'today-habit',ROUTINE_APP_VERSION,kind==='protocol'?1:0);return saved;}catch(error){problem=error;return latest;}}));
+  const pilot = isSharedTaskSyncPilot(window.location.hostname);
+  const previous = pilot ? await readSharedTaskSync(scope) : null;
+  let saved:typeof state|undefined,problem:unknown,pendingId:string|undefined;
+  const pageIndex = kind === 'protocol' ? 1 : 0;
+  flushSync(()=>updateState(current=>{
+   const merged=mergeServerState(current,stored);
+   const latest=previous ? projectSharedTasks(merged,previous) : merged;
+   try {
+    const input={template,sourceId,version:edition.version,operationId,answers};
+    const result=kind==='protocol'
+     ? startProtocolTemplate(latest,{...input,days:selection as number})
+     : addRoutineTemplate(latest,{...input,ongoing:selection as boolean,shared:pilot});
+    if(pilot && result.state!==latest) pendingId=result.id;
+    saved=setAppSessionIndex(result.state,'today-habit',ROUTINE_APP_VERSION,pageIndex);
+    return pendingId ? current : saved ?? current;
+   } catch(error){problem=error;return latest;}
+  }));
   if(problem)throw problem;if(!saved)throw Error('Could not save. Your preview is retained.');
-  await saveCircleState(scope,saved);assertAccountScope(scope);sessionStorage.removeItem(key);(kind==='protocol'?openProtocol:openRoutine)();
+  if(pendingId) {
+   const ledger = kind === 'protocol' ? await queueProtocolPhase(scope,saved.protocol,pendingId,0)
+    : await queueSharedAdoption(scope,saved,pendingId);
+   assertAccountScope(scope);
+   flushSync(()=>updateState(current=>{
+    const projected=setAppSessionIndex(projectSharedTasks(current,ledger),'today-habit',ROUTINE_APP_VERSION,pageIndex) as typeof state;
+    saved=projected;
+    return projected;
+   }));
+  }
+  await saveCircleState(scope,saved);assertAccountScope(scope);
+  if(pendingId && navigator.onLine) void syncSharedTasks(scope,request).catch(()=>{});
+  sessionStorage.removeItem(key);(kind==='protocol'?openProtocol:openRoutine)();
   });
  }
  const adoption=templateKind==='protocol'?{blocked:Boolean(active&&active.sourceTemplate?.operationId!==savedOperation),open:openProtocol,start:(days:number,answers:Record<string,unknown>)=>adopt('protocol',days,answers)}:undefined;

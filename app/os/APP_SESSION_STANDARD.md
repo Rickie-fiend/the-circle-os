@@ -58,7 +58,10 @@ phase, detail, correction, confirmation and writing-sync view.
 
 All six tools and supporting views use Design's 24px anchors, shared full-page
 floor and natural growth. No checkbox-first or three-second goal delay remains.
-Completion faces share the Orange glass rim/liquid and immediate white Log ✓.
+Routine, its onboarding preview, Week, and Protocol use the shared App Box
+glass on their completion faces, with neutral shadows. Interactive faces
+retain the press and release motion, Orange liquid, and immediate white Log ✓.
+The onboarding face stays unchecked and read-only.
 Protocol uses a separate checkbox; passive kept words fill Orange in the same
 300ms liquid response without striking through. Word taps perform no action.
 Do not flatten Protocol editing, next-day agreement or authored day-seal behavior
@@ -146,8 +149,12 @@ itself. Reduced motion removes decorative arrival, not the accidental-swipe guar
 
 Published dwell/swipe declarations still validate immutable anatomy/destination;
 they do not create different terminal gestures. Unknown/conflicting endings fail
-the build; session names never select an ending. The new onboarding's final
-terminal placement still requires review against its longer screen sequence.
+the build; session names never select an ending.
+
+Replacement onboarding is the approved exception to the protected ending.
+Saving feeling is the final deliberate action. The finished Imprint reveal
+then opens signed-in Home automatically. Follow the
+[onboarding specification](../../docs/ONBOARDING_SPEC.md#approved-signed-in-imprint-pilot).
 
 Published id@version content is immutable. New wording requires a new version;
 unfinished old runs and completed answer readers retain their original definition.
@@ -160,6 +167,12 @@ Current Day One is to be replaced through the planned onboarding, not edited in 
   `/os#note` still open their tool. The bottom pill and Explore circle
   persist in tools and hide together for the keyboard. Explore has Chapters,
   Habit/Protocol and Articles discovery carousels.
+- A horizontal touch gesture that starts on open root space moves one stop
+  through Today, Home, Reflect and Explore in either direction. The sequence
+  stops at its ends. A gesture starting inside a carousel or Page belongs to
+  that surface, including at its ends. Controls, open tools, dialogs and setup
+  keep their local gestures. Vertical scroll and the keyboard path through the
+  bottom links remain available.
 - Opened pairs are Note/Deep Thoughts, Routine/Protocol and Log/Week.
   Manual swipes and tappable cues use the shared session engine.
 - Today previews use Explore's three independent horizontal rows. A panel opens
@@ -170,11 +183,10 @@ Current Day One is to be replaced through the planned onboarding, not edited in 
   Returning to Today restores focus and vertical scroll. If the plus disappears
   after saving, focus returns to the Log panel. The carousel supports Arrow keys,
   Home and End and follows reduced motion.
-- After any completed Day One, enter Home directly. Week/Log setup, weekly review
-  and daily greeting do not interrupt entry. A genuinely unfinished Day One
-  may appear. A newer version alone does not interrupt an older completion.
-- Planned onboarding ends at Home. Existing-user transition and replacement
-  delivery still need review.
+- With Imprint onboarding enabled, every account completes the Imprint setup
+  once, then enters Home directly. This completion also opens Protocol.
+  Week/Log setup, weekly review and daily greeting do not interrupt entry.
+- The current entry rules apply where the isolated Imprint pilot is disabled.
 
 ## Idle rotation
 
@@ -255,6 +267,9 @@ travel locked while reading a supporting view. History includes saved titles,
 activities or moments, not automatically empty days/future plans. Past views use
 their original blocks, never today's suggestions.
 
+Back in the main Log and Week headers returns to Today and restores the
+entry panel's focus and scroll. The footer cues switch between Log and Week.
+
 The current Log timeline begins at 06:00. The centered Orange plus below it
 adds one hour and disappears when 05:00 is shown. The row plus still
 opens the activity or moment editor for that hour.
@@ -274,10 +289,13 @@ outcomes or manufactures answers. Missing links/old wording stay unavailable.
 
 ## Reflect, declarations and editions
 
-The existing Reflect meaning is wanted life, actual life and the space between;
-Athena is not a fourth part. Its saved replacement proposal remains deferred.
-Chapters collect answers through existing delivery paths; do not add an
-unreviewed Reflect questionnaire or direct-discovery editor.
+Reflect’s overview has two glass panels with the Today inset and type roles.
+Athena’s readings opens the existing reading. What matters to me opens the
+declarations, and What I’m learning opens its empty detail until a discovery
+source is approved. Detail Back restores overview focus and scroll. The two
+panels use Today’s backdrop and edge highlights. Reflect’s suggestion, Chapter
+History and Resume Day One controls are removed. Saved chapter runs retain
+their existing storage and exact-version records.
 
 Vision, Character, Mission, Typical Tuesday and Six months are distinct records.
 Character is authoritative; Routine identity then Mission are labelled fallbacks.
@@ -285,8 +303,15 @@ Current visible Vision fronts remain Vision/Mission/Typical Tuesday.
 Only Save declaration creates a version; blur/reload/typing do not. History
 uses the shared App-back and never borrows newer wording.
 
-Current Athena keeps its four-Page reading. The cover label opens read-only
-History in the cover slot, not a fifth swipe Page. History locks outer travel,
+Opened declarations and Athena use the shared App Box with the compact
+reading minimum, 24px inset, and content that grows downward. Each declaration
+has its own Page heading. Set up and Save declaration use the App Box
+surface and rim with the neutral button shadow.
+
+Current Athena keeps its four-Page reading. Athena's Reading is the cover
+heading. Still learning appears when there is nothing to read. A dated
+current cover shows its publication date once. The History action opens
+the read-only archive in the cover slot. History locks outer travel,
 lists retained editions newest first and opens only that edition's prose.
 Missing parts stay missing. Back returns via History to the cover.
 No reply editor or publication side effect runs in an archive.

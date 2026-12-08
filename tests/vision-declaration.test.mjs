@@ -26,10 +26,7 @@ test("superseded declarations stay behind the shared App back", () => {
   assert.match(mirror, /versions\.slice\(1\)/);
   assert.match(mirror, /lifeBack\.flip\(/);
   assert.match(mirror, /aria-label=\{current \? `Show history for \$\{label\}`/);
-  // An indicator, not an action: it says which face this is, and it carries the
-  // shared label type so it lines up with the label opposite it.
-  assert.match(mirror, /<span className="os-card-label vision-history-indicator">/);
-  assert.doesNotMatch(mirror, /<button[^>]*>\s*History\s*<\/button>/s);
+  assert.match(mirror, /current \? "History" : "Back to current"/);
 });
 
 test("Athena's reading has no rough heuristic and can receive evidence replies", () => {
@@ -48,7 +45,7 @@ test("a declaration versions only through its explicit Save action", () => {
 });
 
 test("an empty declaration can use the existing editor directly", () => {
-  assert.match(mirror, /className="vision-declaration-setup" onClick=\{beginEditing\}/);
+  assert.match(mirror, /onClick=\{beginEditing\} type="button">\s*Set up/);
   assert.match(mirror, /onCommit\(clean\)/);
 });
 

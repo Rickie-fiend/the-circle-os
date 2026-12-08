@@ -20,9 +20,10 @@ function choices(value, field) {
 const ordered = values => values.map(value => JSON.stringify(value)).sort().map(value => JSON.parse(value));
 
 export function normalizePersonalImprintInput(input) {
-  const name = text(input?.name, "a name"), birthday = text(input?.birthday, "a birthday");
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(birthday) ? new Date(`${birthday}T00:00:00Z`) : null;
-  if (!date || !Number.isFinite(date.valueOf()) || date.toISOString().slice(0, 10) !== birthday || birthday.startsWith("0000")) throw new ImprintInputError("birthday", "Use a real birthday in YYYY-MM-DD form.");
+  const early = input?.inputVersion === 3;
+  const onboarding = early || input?.inputVersion === 2;
+  const identity = early ? { inputVersion: 3, ...normalizeIdentity(input) }
+    : onboarding ? { inputVersion: 2 } : normalizeIdentity(input);
   const answers = input?.answers || {}, pastEffort = answers.pastEffort;
   if (!["reported", "nothing-comes-to-mind"].includes(pastEffort?.kind)) throw new ImprintInputError("past experiences", "Choose reported experiences or Nothing comes to mind.");
   const items = pastEffort.items ?? [];
@@ -38,23 +39,41 @@ export function normalizePersonalImprintInput(input) {
     return [JSON.stringify(value), value];
   })).values()]);
   let primaryFocus = text(answers.primaryFocus, "primary focus", true);
-  if (wantedChanges.length === 1) primaryFocus = wantedChanges[0].choice;
-  if (!wantedChanges.some(item => item.choice === primaryFocus)) throw new ImprintInputError("primary focus", "Choose a focus from your wanted changes.");
+  const unsure = onboarding && wantedChanges.some(item => item.choice === "i’m not sure yet");
+  if (unsure) {
+    if (wantedChanges.length !== 1 || wantedChanges[0].detail || primaryFocus) throw new ImprintInputError("wanted changes", "Keep uncertainty as its own answer.");
+  } else {
+    if (wantedChanges.length === 1) primaryFocus = wantedChanges[0].choice;
+    if (!wantedChanges.some(item => item.choice === primaryFocus)) throw new ImprintInputError("primary focus", "Choose a focus from your wanted changes.");
+  }
   const time = (value, field) => {
     const result = text(value, field);
     if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(result)) throw new ImprintInputError(field, `Use a real ${field} in HH:MM form.`);
     return result;
   };
+  const startingPoint = {
+    ...identity,
+    situations: choices(answers.situations, "current situations"),
+    ...(onboarding ? {} : { lifeNow: text(answers.lifeNow, "life right now") }),
+    pastEffort: { kind: pastEffort.kind, items: experiences }, wantedChanges, primaryFocus,
+  };
+  if (early) return startingPoint;
+
   const habit = answers.habit;
   const kind = text(habit?.kind, "habit start or keep choice");
   if (!["start", "keep"].includes(kind)) throw new ImprintInputError("habit", "Choose Start or Keep for the sample habit.");
   return {
-    name, birthday,
-    situations: choices(answers.situations, "current situations"), lifeNow: text(answers.lifeNow, "life right now"),
-    pastEffort: { kind: pastEffort.kind, items: experiences }, wantedChanges, primaryFocus,
+    ...startingPoint,
     wake: time(answers.wake, "wake-up time"), bed: time(answers.bed, "bedtime"),
     habit: { kind, wording: text(habit.wording, "habit wording"), cue: { choice: text(habit.cue?.choice, "habit cue"), detail: text(habit.cue?.detail, "habit cue detail", true) } },
   };
+}
+
+function normalizeIdentity(input) {
+  const name = text(input?.name, "a name"), birthday = text(input?.birthday, "a birthday");
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(birthday) ? new Date(`${birthday}T00:00:00Z`) : null;
+  if (!date || !Number.isFinite(date.valueOf()) || date.toISOString().slice(0, 10) !== birthday || birthday.startsWith("0000")) throw new ImprintInputError("birthday", "Use a real birthday in YYYY-MM-DD form.");
+  return { name, birthday };
 }
 
 export async function createPersonalImprintRecipe(input) {

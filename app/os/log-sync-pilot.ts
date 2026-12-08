@@ -1,4 +1,5 @@
 export function isLogSyncPilot(host: string) {
+  if (host && host === process.env.CIRCLE_COMBINED_SYNC_PREVIEW_HOST) return true;
   if (!["localhost", "127.0.0.1"].includes(host)) return false;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
   switch (process.env.NEXT_PUBLIC_CIRCLE_LOG_SYNC) {

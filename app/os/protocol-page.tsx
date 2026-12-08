@@ -46,6 +46,7 @@ export type ProtocolPhaseRecord = {
   keptDays: number;
   startDateKey: string | null;
   endDateKey: string | null;
+  importedHistory?: boolean;
   terms: Array<{
     id: string;
     text: string;
@@ -89,15 +90,17 @@ type ProtocolPageProps = {
   navigation?: ReactNode;
   protocol: ProtocolView;
   phaseRecords: ProtocolPhaseRecord[];
+  historyImport?: ProtocolHistoryImportProps;
   canBegin: boolean;
   editingItemId: string | null;
+  saveEditsOnBlur?: boolean;
   onStart: () => void;
   onBack: () => void;
   onRename: (name: string) => void;
   onSetDays: (days: number) => void;
   onAddItem: (kind: "non-negotiable" | "negotiable") => void;
   onChangeItem: (itemId: string, text: string) => void;
-  onFinishItemEdit: (itemId: string) => void;
+  onFinishItemEdit: (itemId: string, text?: string) => void;
   onBegin: () => void;
   onToggleItem: (itemId: string) => void;
   onArchiveRecord: (runId: string) => void;
@@ -105,6 +108,83 @@ type ProtocolPageProps = {
   onEndRun: () => void;
   onDiscardDraft: () => void;
 };
+
+type ProtocolHistoryImportProps = {
+  account: string;
+  eligible: number;
+  pending: number;
+  conflicts: number;
+  rolledBack: number;
+  onConfirm: () => Promise<boolean>;
+};
+
+function ProtocolHistoryImport({ account, eligible, pending, conflicts, rolledBack, onConfirm }: ProtocolHistoryImportProps) {
+  const [reviewing, setReviewing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const review = useRef<HTMLElement>(null);
+  const returnFocus = useRef(false);
+
+  useEffect(() => {
+    if (reviewing) review.current?.focus();
+    else if (returnFocus.current) {
+      returnFocus.current = false;
+      (review.current?.querySelector("button") ?? review.current)?.focus();
+    }
+  }, [reviewing]);
+
+  async function save() {
+    setSaving(true);
+    setFailed(false);
+    try {
+      if (await onConfirm()) {
+        setSubmitted(true);
+        returnFocus.current = true;
+        setReviewing(false);
+      } else setFailed(true);
+    } catch {
+      setFailed(true);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (!eligible && !pending && !conflicts && !rolledBack && !submitted && !reviewing) return null;
+
+  return (
+    <section className="os-protocol-record" aria-label="Save older phases" ref={review} tabIndex={-1}>
+      {reviewing ? (
+        <>
+          <p className="os-protocol-invite">Save {eligible} older {eligible === 1 ? "phase" : "phases"} to {account}.</p>
+          {failed && <p className="os-protocol-invite" role="alert">Could not save the older phases. Try again.</p>}
+          <div className="os-protocol-record-meta">
+            <CreativeButton styleId="default" sizing="content" type="button" onClick={save} disabled={saving || !eligible}>
+              {saving ? "Saving…" : "Confirm save"}
+            </CreativeButton>
+            <RoutineHeaderButton className="os-card-label" type="button" disabled={saving} onClick={() => {
+              setFailed(false);
+              returnFocus.current = true;
+              setReviewing(false);
+            }}>
+              Cancel
+            </RoutineHeaderButton>
+          </div>
+        </>
+      ) : eligible > 0 ? (
+        <CreativeButton styleId="default" sizing="content" type="button" onClick={() => setReviewing(true)}>
+          Save older phases to this account
+        </CreativeButton>
+      ) : null}
+      <div role="status">
+        {pending > 0 && <p className="os-protocol-invite">{pending} {pending === 1 ? "phase" : "phases"} waiting to sync.</p>}
+        {conflicts > 0 && <p className="os-protocol-invite">{conflicts} competing phase {conflicts === 1 ? "copy" : "copies"} kept on this device.</p>}
+        {rolledBack > 0 && <p className="os-protocol-invite">An older phase import was undone. Original phases stay on their devices.</p>}
+        {submitted && !pending && !eligible && !conflicts && !rolledBack && <p className="os-protocol-invite">Older phases are saved to your account.</p>}
+      </div>
+    </section>
+  );
+}
 
 function ProtocolHome({
   navigation,
@@ -115,6 +195,7 @@ function ProtocolHome({
   onBack,
   onArchiveRecord,
   phaseRecords,
+  historyImport,
   running = false,
 }: {
   navigation?: ReactNode;
@@ -131,6 +212,7 @@ function ProtocolHome({
   onBack: () => void;
   onArchiveRecord: ProtocolPageProps["onArchiveRecord"];
   phaseRecords: ProtocolPhaseRecord[];
+  historyImport?: ProtocolHistoryImportProps;
   running?: boolean;
 }) {
   const [confirmingRemoval, setConfirmingRemoval] = useState<string | null>(null);
@@ -241,6 +323,7 @@ function ProtocolHome({
           <span className="os-protocol-past-count">{phaseRecords.length}</span>
         </summary>
       <div className="os-page-main os-protocol-home-records">
+        {historyImport && <ProtocolHistoryImport key={historyImport.account} {...historyImport} />}
         {phaseRecords.length ? phaseRecords.map((record) => {
           return (
             <article className="os-protocol-record" key={record.id}>
@@ -252,16 +335,17 @@ function ProtocolHome({
                 <p className="os-protocol-record-dates">
                   {record.startDateKey && record.endDateKey
                     ? `${record.startDateKey} — ${record.endDateKey}`
-                    : record.startDateKey || record.endDateKey || "Not started"}
+                    : record.startDateKey || record.endDateKey || (record.importedHistory ? "Dates unavailable" : "Not started")}
                 </p>
               </div>
               {record.terms.length ? (
                 <div className="os-protocol-record-terms">
                   {record.terms.map((term) => {
+                    const applicableDays = term.applicableDays ?? record.days;
                     const contents = (
                       <>
                         <span>{term.text}</span>
-                        <small>{term.keptDays}/{term.applicableDays ?? record.days}</small>
+                        {(!record.importedHistory || Number.isInteger(applicableDays)) && <small>{term.keptDays}/{applicableDays}</small>}
                         {term.wordingSource === "current" ? <small>Earlier wording unavailable</small> : null}
                       </>
                     );
@@ -315,8 +399,10 @@ export function ProtocolPage({
   navigation,
   protocol,
   phaseRecords,
+  historyImport,
   canBegin,
   editingItemId,
+  saveEditsOnBlur = false,
   onStart,
   onBack,
   onRename,
@@ -336,6 +422,7 @@ export function ProtocolPage({
   // were agreed before it began and the days do not come back. It asks once.
   const [confirmingEnd, setConfirmingEnd] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [nameDraft, setNameDraft] = useState<string | null>(null);
   const [rewarding, setRewarding] = useState(false);
   const protocolBack = useAppBack<"phase" | "home">("phase");
   const confirmTimer = useRef<number | null>(null);
@@ -391,6 +478,7 @@ export function ProtocolPage({
         onArchiveRecord={onArchiveRecord}
         onStart={onStart}
         phaseRecords={phaseRecords}
+        historyImport={historyImport}
       />
     );
   }
@@ -415,6 +503,7 @@ export function ProtocolPage({
           protocolBack.flip("phase", undefined, event.currentTarget)
         }
         phaseRecords={phaseRecords}
+        historyImport={historyImport}
         running
       />
     );
@@ -598,9 +687,14 @@ export function ProtocolPage({
             className="os-app-page-heading os-protocol-name-edit"
             data-os-app-heading
             maxLength={60}
-            onChange={(event) => onRename(event.target.value)}
+            onChange={(event) => saveEditsOnBlur ? setNameDraft(event.target.value) : onRename(event.target.value)}
+            onBlur={() => {
+              if (nameDraft === null) return;
+              onRename(nameDraft);
+              setNameDraft(null);
+            }}
             placeholder="Monk Mode"
-            value={run.name}
+            value={nameDraft ?? run.name}
           />
           {/* Length is not offered. The day counter and the ending are
               arithmetic on it, and a run that can be shortened when it gets
@@ -614,6 +708,7 @@ export function ProtocolPage({
         <div className="os-page-sub os-app-page-stacks os-protocol-terms">
           {run.sourceTemplate ? <ProtocolPreviewTerms items={protocol.editorNonNegotiable ?? nonNegotiable} label="Non-negotiable" /> : <ProtocolDraftGroup
             items={protocol.editorNonNegotiable ?? nonNegotiable}
+            saveEditsOnBlur={saveEditsOnBlur}
             editingItemId={editingItemId}
             kind="non-negotiable"
             label="Non-negotiable"
@@ -623,6 +718,7 @@ export function ProtocolPage({
           />}
           {run.sourceTemplate ? <ProtocolPreviewTerms items={protocol.editorNegotiable ?? negotiable} label="Negotiable" /> : <ProtocolDraftGroup
             items={protocol.editorNegotiable ?? negotiable}
+            saveEditsOnBlur={saveEditsOnBlur}
             editingItemId={editingItemId}
             kind="negotiable"
             label="Negotiable"
@@ -747,6 +843,7 @@ function ProtocolDraftGroup({
   onAddItem,
   onChangeItem,
   onFinishItemEdit,
+  saveEditsOnBlur = false,
 }: {
   items: ProtocolItemView[];
   editingItemId: string | null;
@@ -754,8 +851,10 @@ function ProtocolDraftGroup({
   label: string;
   onAddItem: (kind: "non-negotiable" | "negotiable") => void;
   onChangeItem: (itemId: string, text: string) => void;
-  onFinishItemEdit: (itemId: string) => void;
+  onFinishItemEdit: (itemId: string, text?: string) => void;
+  saveEditsOnBlur?: boolean;
 }) {
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
   return (
     <section className="os-protocol-group" aria-label={label}>
       <p className="os-record-label">{label}</p>
@@ -772,13 +871,24 @@ function ProtocolDraftGroup({
             className="os-protocol-block-edit"
             data-inline-editor-id={item.id}
             maxLength={120}
-            onBlur={() => onFinishItemEdit(item.id)}
-            onChange={(event) => onChangeItem(item.id, event.target.value)}
+            onBlur={(event) => {
+              onFinishItemEdit(item.id, saveEditsOnBlur ? event.currentTarget.value : undefined);
+              if (saveEditsOnBlur) setDrafts(current => {
+                const next = { ...current };
+                delete next[item.id];
+                return next;
+              });
+            }}
+            onChange={(event) => {
+              const text = event.target.value;
+              if (saveEditsOnBlur) setDrafts(current => ({ ...current, [item.id]: text }));
+              else onChangeItem(item.id, text);
+            }}
             placeholder={
               kind === "non-negotiable" ? "Journaling 1 line" : "Read 1 chapter"
             }
             rows={1}
-          value={item.text}
+            value={saveEditsOnBlur ? drafts[item.id] ?? item.text : item.text}
           />
         </div>
       ))}

@@ -187,7 +187,7 @@ test("a week read is written down, one row per week, and never rewritten", () =>
 
 // The review writes it, from his own answers, as he gave them.
 test("finishing a review is what writes the week down", () => {
-  assert.match(shell, /next = recordWeekReview\(next, reviewedWeek, \{/);
+  assert.match(shell, /next = recordWeekReview\(next, reviewedWeek, answers/);
   assert.match(shell, /chapterAnswerText\(nextRun, "review-kept"\)\.toLowerCase\(\) === "yes"/);
   for (const key of ["review-fed", "review-moved", "review-blocked", "review-keep"]) {
     assert.ok(

@@ -60,6 +60,47 @@ test("retry returns exact receipts; changing payload/operation identity cannot m
   assert.equal((await api.inventory(""))[0].snapshot.entry.versions[0].content.body, "Synthetic saved words");
 });
 
+test("revoking one verified session blocks its saved records and leaves fresh sessions recoverable", async () => {
+  const local = await database();
+  try {
+    const first = await upload(await save());
+    const later = await upload(await save(fixture(), { entryId: "later", body: "Pending on the device" }));
+    const secondSession = crypto.randomUUID();
+    const expiredSession = crypto.randomUUID();
+    const call = (sessionId, sql, args) => asAccount(local, A, async tx =>
+      (await tx.query(sql, args)).rows[0].result, "authenticated", sessionId);
+    const inventory = session => call(session, "select public.circle_writing_inventory() as result");
+    const apply = (session, request) => call(session, "select public.circle_writing_apply($1) as result", [request]);
+
+    const accepted = await apply(A, first);
+    const saved = await inventory(A);
+    assert.equal(accepted.status, "accepted");
+    assert.equal(saved[0].snapshot.entry.versions[0].content.body, "Synthetic saved words");
+    await local.query("insert into auth.sessions(id,user_id,not_after) values ($1,$3,null),($2,$3,now() - interval '1 second')",
+      [secondSession, expiredSession, A]);
+    for (const invalid of [null, "invalid", B, expiredSession]) {
+      await assert.rejects(inventory(invalid), { code: "42501" });
+    }
+
+    await local.query("delete from auth.sessions where id=$1", [A]);
+    await assert.rejects(inventory(A), { code: "42501" });
+    await assert.rejects(apply(A, first), { code: "42501" });
+    await assert.rejects(apply(A, later), { code: "42501" });
+    const ids = first.changes.map(change => change.operationId);
+    await assert.rejects(call(A, "select public.circle_writing_receipts($1) as result", [ids]), { code: "42501" });
+    assert.deepEqual(await inventory(secondSession), saved);
+
+    const signedInAgain = crypto.randomUUID();
+    await local.query("insert into auth.sessions(id,user_id) values ($1,$2)", [signedInAgain, A]);
+    assert.deepEqual(await inventory(signedInAgain), saved);
+    assert.deepEqual(await apply(signedInAgain, first), accepted);
+    assert.equal((await apply(signedInAgain, later)).status, "accepted");
+    assert.equal((await inventory(signedInAgain)).length, 2);
+  } finally {
+    await local.close();
+  }
+});
+
 test("two device edits preserve both copies and pause the competing upload", async () => {
   await reset();
   const api = remote(db), one = memoryStore(await save());

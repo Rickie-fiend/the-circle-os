@@ -1,34 +1,30 @@
 # Circle OS work plan
 
-Updated 2026-11-27, Asia/Bangkok. This is the working queue under
+Updated 2026-12-05, Asia/Bangkok. This is the working queue under
 [Roadmap](ROADMAP.md). A queued item is not approval to edit, provision, migrate,
 activate sync or deploy.
 
 ## Start here
 
-Basic Chapter sync passed on disposable hosted Supabase. Later Chapter review
-and deletion checks passed locally. Log sync and both conflict choices passed
-locally and in a disposable hosted rehearsal. The Log layout and Notes
-collection passed local checks. The Today preview carousels are implemented
-locally and ready for developer review in the
-[Home, Today and daily tool review order](#home-today-and-daily-tool-review-order).
-[Current task](CURRENT_TASK.md) · [Chapter evidence](USER_JOURNEY_TESTING.md#chapter-sync-and-conflict-choices--2026-11-23) ·
-[Hosted Log evidence](USER_JOURNEY_TESTING.md#hosted-log-sync-rehearsal--2026-11-25).
+Chapter and Log passed bounded hosted browser checks. The isolated Imprint
+Preview also passed the Routine and Week slices listed below. Direct and
+Explore Protocol starts and the Week review rollover passed hosted browser
+verification. The synthetic older-phase import passed locally. Real-history
+import review and integrated candidate verification remain open.
 
-The developer reviewed Home Imprint, reported checking published Chapters,
-and reported Protocol working. Device and build details for the latest
-Chapter and Protocol reports remain unrecorded. Replacement
-[onboarding](ONBOARDING_SPEC.md) and [Reflect redesign](REFLECT_PAGE_POTENTIAL_IMPLEMENTATION.md)
-remain future work.
+Verified Imprint onboarding is implemented and has bounded Preview evidence.
+The exact invited candidate still needs the
+[rollout checks](ONBOARDING_SPEC.md#invited-account-rollout). Notes and Deep
+Thoughts are first in the [deferred device queue](MANUAL_REVIEW_QUEUE.md).
+[Current task](CURRENT_TASK.md) · [Engineering readiness](#engineering-readiness)
 
-## Backup work deferred — 2026-11-23
+## Hosted backup work after the friends-and-family test
 
-The developer approved a maximum loss window of 24 hours for synced edits in
-the friends-and-family beta. Defer hosted backup work and spending until after
-the planned Supabase upgrade. Resume by checking the upgraded plan's database
-backup schedule and retention, then separately review media coverage, deletion
-and revocation safeguards, and an isolated hosted restore. Safe restore and the
-30-day deleted-backup limit remain beta requirements. [Backup runbook](BACKUP_RESTORE_RUNBOOK.md).
+The Supabase upgrade and hosted backup work follow the friends-and-family
+test. The planned backup work retains the 24-hour maximum loss window for
+synced edits and the 30-day deleted-backup limit. After upgrading, verify the
+backup schedule and retention, media coverage, deletion and revocation
+safeguards, and an isolated hosted restore. [Backup runbook](BACKUP_RESTORE_RUNBOOK.md).
 
 ## Local synthetic backup and restore — 2026-11-15
 
@@ -105,18 +101,103 @@ this bounded evidence. See [results and limits](USER_JOURNEY_TESTING.md#storage-
 | --- | --- | --- |
 | 0 | Content Admin/catalog/media | Habit/Protocol authoring, Explore and local adoption are implemented. Migration 004 is applied. Synthetic hosted/browser acceptance passed with exact cleanup. Second invitation, operational and device gaps remain open. [Template evidence](USER_JOURNEY_TESTING.md#approved-hosted-template-acceptance--2026-11-14) |
 | 1 | Critical journey and current-tool acceptance | Home Imprint review is complete. The developer reported checking published Chapters and reported Protocol working. Build and device details remain open, alongside broader phone/browser coverage and ResizeObserver notices. [Current gaps](../bugs.md#current-gaps) |
-| 2 | Production writing recovery and activation readiness | Both migrations and bounded hosted checks passed, including production-store recovery and session cases at mobile Chromium widths. Real-device restart, offline load and eviction, true lock contention and operational safeguards remain open. Automatic sync stays off. [Writing evidence and gates](ACCOUNT_WRITING_SYNC.md#verification-and-activation-gates) |
-| 3 | Remaining record sync and operating recovery | Chapter and Log pilots have bounded local and hosted evidence. Hosted checks of the later Chapter changes, wider domains, device recovery and operating checks remain pending. Personal import needs its own owner mapping, backup and rollback approval. |
-| 4 | Replacement onboarding and needed Home behavior | Use the planned required-answer/one-habit flow, replacing the old optional-action plan. Resolve records, existing-user transition, uncertain answers, final completion and Home mapping. Keep records/history and safe-sync prerequisites. |
-| 5 | Membership/admin | Server-enforced fixed-day grants, renewal/expiry/revocation, audit and usage reservations. Set actual amounts, reset math, spending/alert/pause controls and operations. |
-| 6 | Requested Athena | Provider/model, relevant same-owner evidence, English response/Burmese-input quality, short Reflect readings, optional question, separate replies and sourced correction controls. |
-| 7 | Beta readiness and authorized release | Real devices, installation/update, regions, privacy/deletion/recovery, support, feedback and rollback. Agree duration/devices/success criteria; release only on request. |
+| 2 | Production writing recovery and activation readiness | Both migrations and bounded hosted checks passed, including production-store recovery and session cases at mobile Chromium widths. Two-phone verification in the isolated Preview is next. Real-device restart, offline load and eviction, true lock contention and operational safeguards remain open. Production writing sync stays off. [Writing evidence and gates](ACCOUNT_WRITING_SYNC.md#verification-and-activation-gates) |
+| 3 | Remaining record sync and operating recovery | Chapter, Log, Routine and Week have bounded hosted browser evidence. Finish Protocol, define compatibility for older records and verify combined recovery on the invited candidate. Personal import needs separate owner mapping, backup and rollback approval. [Sync order](#friends-and-family-sync-scope) |
+| 4 | Invited Imprint onboarding and Home | The verified one-habit flow is implemented. Check the exact candidate for new invite-to-Home, returning accounts, existing records, direct entry and install/update. Production opt-in needs a separate rollout check. [Rollout](ONBOARDING_SPEC.md#invited-account-rollout) |
+| 5 | Friends-and-family readiness and authorized release | Automatic recovery of saved personal records, history and Imprint progress on a second phone gates the 10–20 person test. Also verify installation/update, regions, privacy, manual deletion, account recovery, support, feedback and rollback. Agree on duration, devices and success criteria. Release only on request. |
 
 A newly found data-safety or blocked-launch defect interrupts dependent work.
-Membership/Athena and onboarding scheduling can be refined within
-[Roadmap's dependencies](ROADMAP.md#dependency-sequence). No broad optimization
+Follow [Roadmap's dependencies](ROADMAP.md#dependency-sequence). No broad optimization
 or cosmetic checklist must finish before all other work. Each optimization
 needs a named measured problem and verification before/after.
+
+## Friends-and-family sync scope
+
+The 10–20 person test requires automatic sync of saved personal records.
+Drafts stay on the device where they were written. Offline saves stay there
+until the account confirms them. An earlier rehearsal with one or two people
+can gather onboarding and daily-use feedback while sync work continues. See
+the [release gates](ROADMAP.md#release-gates).
+
+| Order | Records | What to verify |
+| --- | --- | --- |
+| 1 | Notes and Deep Thoughts | Use the existing implementation on two real phones. Confirm exact saved writing and history, offline edits, retries, conflicts, clearing, deletion and owner isolation. Hosted desktop Chromium has bounded recovery evidence. The isolated Preview has writing sync enabled and production writing sync is off. [Preview evidence](USER_JOURNEY_TESTING.md#isolated-writing-sync-preview---2026-12-03) |
+| 2 | Chapter and Log | Hosted checks passed for Chapter original edition, conflict and offline reconnect after deletion, and for Log conflict choices and original Circle-day attribution. Keep both in the integrated and device checks. [Chapter evidence](USER_JOURNEY_TESTING.md#hosted-chapter-sync-browser-follow-up---2026-12-04) · [Log evidence](USER_JOURNEY_TESTING.md#hosted-log-sync-rehearsal--2026-11-25) |
+| 3 | Routine and Week | Hosted browser rehearsals passed for new one-time Week steps, standalone Routine tasks, new Routine habits and Imprint habit checks, template adoption and re-adoption, and newly completed Week reviews. Older records and integrated recovery remain open. [Hosted review and regressions](USER_JOURNEY_TESTING.md#hosted-completed-week-review-rehearsal---2026-12-04) |
+| 4 | Protocol | Hosted browser checks passed for direct and Explore starts, with dated checks, Undo, seals and history. Explore phases retain the exact edition, answers and fixed terms. Hosted Week rollover passed with offline retry and fresh-session recovery. Older phases, integrated verification and phone checks remain open. [Hosted starts](USER_JOURNEY_TESTING.md#hosted-protocol-direct-and-explore-starts---2026-12-04) · [Hosted Week rollover](USER_JOURNEY_TESTING.md#hosted-week-review-protocol-rollover---2026-12-04) |
+| 5 | Whole account | Sign in on a second physical phone and verify that the same account automatically restores saved records, history and Imprint progress. Confirm that local drafts and saves waiting for acknowledgement stay on the original phone. |
+
+### Engineering readiness
+
+1. Review ownership mapping, backup, and rollback before importing any real
+   older Protocol history. The local rollback pilot adds account and phase
+   approval and stale-retry rejection. The rendered disposable Supabase
+   rehearsal passed. Real ownership, backup restoration and an isolated
+   hosted rehearsal remain pending.
+   [Rollback procedure](BACKUP_RESTORE_RUNBOOK.md#local-protocol-import-rollback)
+2. Agree the invited environment and assemble one candidate with the
+   required sync paths and Imprint onboarding. Verify combined same-account
+   recovery, original dates and histories, and device-only drafts and
+   pending saves. Review compatibility and rollback for existing records.
+   The protected `paing-branch` Preview is deployed at `a90ae8e` with the
+   branch-only `CIRCLE_COMBINED_SYNC_PREVIEW=1` flag. Hosted route and RPC
+   recovery and the Edge task and habit repeat passed with disposable
+   accounts. Carry forward the first Undo timeout, invite inbox, rollback
+   and physical-device checks.
+   [Evidence](USER_JOURNEY_TESTING.md#combined-protected-preview-rehearsal---2026-12-05)
+   The signed-out session gap now has a local migration and real local Auth
+   verification. Rehearse that fix in the isolated Preview before dependent
+   release checks. [Session verification](USER_JOURNEY_TESTING.md#signed-out-session-access---2026-12-05)
+3. Verify invite delivery, account recovery and revocation, owner isolation,
+   deletion with a stale device, protected admin access, and install/update
+   on that candidate. Exercise rollback and document operating limits.
+4. Confirm supported browsers, Myanmar and Thailand connectivity, duration
+   and success criteria. Prepare data-use information, support and feedback.
+   The [roadmap gates](ROADMAP.md#release-gates) retain formal device
+   acceptance and release authorization.
+
+### Routine and Week evidence
+
+The local model proof kept a single task ID from Week creation through Routine
+completion and reload. Repeating tasks preserved old wording and dated undo.
+New one-time completions now save the original wording and Circle day. The
+Bangkok-to-UTC reload check verified Routine Record, Week History, Undo and
+the older-record fallback. A localhost-only pilot now connects new one-time
+Week steps to an account-scoped queue and exact receipts. The route/IndexedDB
+fixture passed in Edge with synthetic Auth and a disposable database. The
+later rendered browser test used local Supabase Auth and verified Week steps
+and new standalone Routine tasks together. Follow-up localhost checks covered
+new Routine habits, including checks for the Imprint habit, newly adopted
+Routine templates, and newly completed Week reviews. Hosted browser checks
+followed in the isolated Imprint Preview. Older records, integrated checks
+and physical-phone verification remain open.
+[Shared step evidence](USER_JOURNEY_TESTING.md#hosted-week-to-routine-rehearsal---2026-12-04) ·
+[Task evidence](USER_JOURNEY_TESTING.md#hosted-standalone-routine-task-rehearsal---2026-12-04) ·
+[Habit evidence](USER_JOURNEY_TESTING.md#hosted-routine-and-imprint-habit-rehearsal---2026-12-04) ·
+[Template evidence](USER_JOURNEY_TESTING.md#hosted-routine-template-adoption-rehearsal---2026-12-04) ·
+[Week review evidence](USER_JOURNEY_TESTING.md#hosted-completed-week-review-rehearsal---2026-12-04)
+
+### Two-phone writing verification
+
+Use two target phones with the same disposable verified account and a separate
+control account in an isolated test environment. Record the build, OS, browser,
+and whether each run uses the installed app.
+
+1. Save a Note and submit a Deep Thought on phone A. After the account confirms
+   each save, open a fresh session on phone B and compare text, dates and history.
+2. Save offline on A and cold-restart it while offline. Check that the exact
+   pending edits survive locally and only become recoverable on B once the
+   server acknowledges them. Drop one reply and verify retry produces one revision.
+3. Edit the same record on both phones. Verify both copies stay readable and
+   choosing one creates the expected current revision while preserving saved
+   history. Check real lock contention under the writing activation gates.
+4. Clear one record and permanently delete another. Reconnect a stale device
+   and verify the clear survives and the deleted record never returns. Verify
+   manual account deletion as a separate journey with an offline phone.
+5. Switch to the control account, sign out and check revoked or expired access.
+   Verify account separation, local offline entry boundaries, and that a stale
+   session cannot make remote writes. Record recovery and storage-loss limits
+   for testers. [Writing activation gates](ACCOUNT_WRITING_SYNC.md#verification-and-activation-gates)
 
 ## Home, Today and daily tool review order
 
@@ -172,11 +253,11 @@ set of interface proposals. The release dependencies remain in the
 
 | Before | Review |
 | --- | --- |
-| Sync/recovery | Production adapter/device evidence; live-role/session cases; real lock contention; operation/receipt retention; stale-device and restore suppression; deletion coverage/turnaround; log retention/read auditing |
-| Onboarding | Exact validation/uncertain answers; birthday eligibility; email-link recovery; final terminal placement; existing-user entry and preservation; owner/revision/history/deletion/sync contracts; feeling correction and multi-device prompting |
+| Sync/recovery | Production adapter/device evidence; live-role/session cases; real lock contention; operation/receipt retention; stale-device suppression; deletion coverage/turnaround; log retention/read auditing |
+| Onboarding | Exact validation and uncertain answers, birthday eligibility, email-link recovery, existing-user entry and recovery, owner/revision/history/deletion/sync contracts, feeling correction and multi-device prompting. [Approved pilot and handoff](ONBOARDING_SPEC.md#approved-signed-in-imprint-pilot). |
 | Home | Replacement-onboarding inputs, unanswered-question treatment and how to carry the current signed-in Imprint forward. The review's current mapping and timing are in the [Home brief](PERSONAL_IMPRINT_HOME.md#signed-in-home-imprint--2026-11-23). |
-| Athena | Wrong/Has changed/Forget scope, undo and recurrence prevention; old-reading qualifications; source invalidation; provider facts, tone/quality and budget |
-| Membership | Allowance/counting, Myanmar reset hour, monthly-cycle/renewal math, retry/no-change accounting, price/payment operations |
+| Athena, after the test | Wrong/Has changed/Forget scope, undo and recurrence prevention; old-reading qualifications; source invalidation; provider facts, tone/quality and budget |
+| Membership, after the test | Allowance/counting, Myanmar reset hour, monthly-cycle/renewal math, retry/no-change accounting, price/payment operations |
 | Release | Public signup rollout versus limited tester release; supported phones/browsers; Myanmar/Thailand connections; duration/success criteria; lost-email proof, data-use wording, support/feedback/rollback |
 
 Do not reopen settled choices merely because implementation is unfinished.
@@ -186,10 +267,11 @@ are still open. A chosen name need not be a real name.
 
 ## Deferred work
 
-- Reflect replacement layout, direct discovery writing and Keep in Reflect:
+- After the friends-and-family test: paid membership, requested live Athena,
+  Burmese UI translation, and the Supabase upgrade and hosted backup work.
+- Reflect discovery sources, direct discovery writing and Keep in Reflect:
   [saved proposal](REFLECT_PAGE_POTENTIAL_IMPLEMENTATION.md).
-- Personal form generation from replacement-onboarding answers and Home tool
-  shortcuts. [Home brief](PERSONAL_IMPRINT_HOME.md).
+- Home tool shortcuts. [Home brief](PERSONAL_IMPRINT_HOME.md).
 - Past Habit completion corrections, shared day view, advanced search,
   timers, leaderboards, broad optimization/refactors and further chapter
   simplification.
@@ -205,8 +287,9 @@ behavioral replacements. ResizeObserver notices remain open. Historical test
 results carry their original dates and scopes.
 
 The earlier writing test-store proof was followed by isolated hosted checks
-using the production store. Activation remains off. True lock contention, device
-eviction, hosted backup/retention and other-domain sync remain open.
+using the production store. Automatic production writing sync remains off.
+True lock contention, device eviction, the remaining sync paths and combined
+recovery remain open. Hosted backup and retention work follows the test.
 
 Use [bugs](../bugs.md), [journey evidence](USER_JOURNEY_TESTING.md) and
 [writing limits](ACCOUNT_WRITING_SYNC.md#verification-and-activation-gates).

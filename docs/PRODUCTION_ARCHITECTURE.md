@@ -175,7 +175,7 @@ Dated implementation history remains [archived](archive/2026-11-11-doc-cleanup/P
 | Main local state | IndexedDB plus localStorage copy, migrations and legacy outbox. Account-separated keys in account mode; circle-os-state-v2 in legacy mode. |
 | Account writing | Separate owner-scoped IndexedDB ledger and local queue/cloud state; not copied into CircleState or the legacy server payload. |
 | Writing cloud | Private SQL tables and authenticated RPC transport, conflict resolver/status UI; both migrations applied with bounded hosted checks. Automatic product sync flag remains off. |
-| Chapter and Log sync pilots | Separate owner-scoped IndexedDB ledgers keep each save with its pending upload. Private Supabase tables use server revisions and exact retry receipts. Accepted records feed the existing CircleState views. Both pilots require explicit test configuration. |
+| Chapter, Log and shared-task sync pilots | Separate owner-scoped IndexedDB ledgers keep each save with its pending upload. Private Supabase tables use server revisions and exact retry receipts. Accepted records feed the existing CircleState views. Each pilot requires explicit test configuration. |
 | Legacy server | local-ai/server.mjs and circle-os-ai.ts use external profile/day files, recovery/device attachment and prepared content. Account mode rejects that transport. |
 | Prepared Athena | Existing authored editions, memory/source models, chapters and deterministic local observations. No live provider integration is certified. |
 | Public quote catalog | Supabase catalog with Admin-managed add/remove and local offline cache; separate from private personal evidence. |
@@ -240,14 +240,101 @@ See [offline recovery](USER_JOURNEY_TESTING.md#real-app-offline-writing-recovery
 Published Chapter sync uses `app/os/catalog/chapter-sync/route.ts` and
 `app/os/chapters/chapter-sync-store.ts`. Log uses
 `app/os/log-sync/route.ts` and `app/os/log-sync-store.ts`.
-The Chapter and Log migrations were rehearsed in disposable stacks. Chapter
-basic sync also passed in a disposable hosted project that was removed.
-Chapter and Log conflict choices have local evidence. Pilot flags are
+The Chapter and Log migrations were rehearsed in disposable stacks. Basic
+Chapter sync passed in a disposable hosted project. The isolated Imprint
+Preview follow-up passed the exact-edition browser conflict review and stale
+offline reconnect after account deletion. Log conflict choices and original
+Circle-day attribution passed in a disposable hosted rehearsal. Pilot flags are
 `NEXT_PUBLIC_CIRCLE_CHAPTER_SYNC` and `NEXT_PUBLIC_CIRCLE_LOG_SYNC`.
-The app must run on localhost. Chapter's hosted test mode also requires one
-explicit test origin on the server. Live sync activation remains pending.
-[Chapter evidence](USER_JOURNEY_TESTING.md#chapter-sync-and-conflict-choices--2026-11-23) ·
-[Log evidence](USER_JOURNEY_TESTING.md#log-sync-and-conflict-choices--2026-11-24).
+The app must run on localhost. Hosted test mode also requires an explicit test
+origin on the server. Live sync activation remains pending.
+[Chapter evidence](USER_JOURNEY_TESTING.md#hosted-chapter-sync-browser-follow-up---2026-12-04) ·
+[Log evidence](USER_JOURNEY_TESTING.md#hosted-log-sync-rehearsal--2026-11-25)
+
+The one-time Week step pilot uses `app/os/shared-task-sync-store.ts` and
+`app/os/shared-task-sync/route.ts`. `NEXT_PUBLIC_CIRCLE_SHARED_TASK_SYNC=pilot`
+requires a localhost app and loopback Supabase URL. The `hosted-test` mode
+also requires a localhost app, with the hosted Supabase URL matching
+`CIRCLE_SHARED_TASK_SYNC_TEST_ORIGIN` on the server. The base Week-step
+migration remains installed in the isolated Imprint Preview after the
+[hosted rehearsal](USER_JOURNEY_TESTING.md#hosted-week-to-routine-rehearsal---2026-12-04).
+A save carries the task,
+step link and goal with one owner and operation ID. The account-scoped ledger
+keeps the change pending until the receipt matches the operation and expected
+revision. Competing edits remain on the device. Accepted records feed both
+Routine and Week. The localhost pilot also stores new manually created Routine
+task definitions and separately revisioned daily completions and Undo records.
+The follow-up migration extends the existing owner-scoped exchange and receipt
+ledger. Week links remain attached to their original task records. The rendered
+browser journey passed both the linked Week flow and the standalone Routine
+flow with local Supabase Auth and PostgREST, then with hosted Auth in the
+isolated Imprint Preview. The standalone migration remains installed there.
+[Hosted evidence](USER_JOURNEY_TESTING.md#hosted-standalone-routine-task-rehearsal---2026-12-04)
+[Pilot contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md#local-one-time-week-step-pilot) ·
+[Browser evidence](USER_JOURNEY_TESTING.md#standalone-routine-task-sync-pilot---2026-12-03)
+
+The Routine habit pilot uses the same localhost exchange, IndexedDB ledger and
+receipt table. Private habit heads keep new Routine definitions and dated
+habit checks independently revisioned. The exchange recognizes the existing
+Imprint habit ID only for checks and requires a completed setup for that owner.
+Imprint setup continues saving its own habit definition. Restored records feed
+the existing Routine and Record views. The habit migration remains installed
+in the isolated Imprint Preview after the hosted rehearsal of manual habits,
+the confirmed Imprint habit and both task regressions.
+[Hosted habit evidence](USER_JOURNEY_TESTING.md#hosted-routine-and-imprint-habit-rehearsal---2026-12-04)
+
+Routine template adoption adds a group snapshot and its tasks and habits in
+one transaction through the same account-scoped exchange. Its migration
+remains installed in the isolated Imprint Preview. Hosted checks used an
+unlisted catalog edition and verified retry, competing copies, dated checks
+and fresh adoption after the earlier group stopped.
+[Hosted template evidence](USER_JOURNEY_TESTING.md#hosted-routine-template-adoption-rehearsal---2026-12-04)
+
+The template pilot puts the adopted source and all initial definitions in one
+IndexedDB queue entry. The localhost exchange saves the immutable group and
+seeds the existing private task and habit heads in one transaction, with an
+exact receipt. The owner-scoped lock also checks for an active group from the
+same catalog source across versions. A losing offline copy stays in the
+device ledger. Routine projects source links from the group and continues to
+use the ordinary item and dated check revisions.
+[Template pilot evidence](USER_JOURNEY_TESTING.md#routine-template-sync-pilot---2026-12-03)
+
+The completed Week review pilot reuses the localhost sync queue, owner lock
+and receipt table. A private record is keyed by owner and Circle week start.
+Accepted rows project into `weeks` for Week History. The projection carries
+no Chapter runs or next-week outcomes. The review handler queues the completed
+row before closing the review. Explicit pilot drafts keep their device-only
+Chapter progress across reload. The Week review migration remains installed in
+the isolated Imprint Preview after hosted checks of offline recovery, retry,
+competing copies and fresh-session History.
+[Hosted Week review evidence](USER_JOURNEY_TESTING.md#hosted-completed-week-review-rehearsal---2026-12-04)
+
+The localhost Protocol pilot reuses the account's IndexedDB queue, owner lock
+and exact receipts. Each private phase head stores the run, term versions,
+completions and seals as one revision. An accepted start is linked to its
+preceding phase so a late concurrent start cannot replace the winner after
+the winner ends. Projection replaces only the records owned by that phase.
+[Protocol pilot evidence](USER_JOURNEY_TESTING.md#protocol-phase-sync-pilot---2026-12-04)
+
+Starting a published Protocol template from Explore uses the same phase
+exchange. The catalog reader queues the phase before opening Protocol. The
+phase carries its `sourceTemplate` snapshot with the published version,
+confirmed answers and resolved terms. Later revisions keep that snapshot and
+the agreed template terms fixed as checks and seals change. The same phase
+sequence governs competing direct and template starts. Preview answers stay
+temporary until Start.
+
+The direct, Explore, and Week Protocol migrations remain installed in the
+isolated Imprint Preview. Hosted direct and Explore starts passed in the
+signed-in localhost pilot with real hosted Auth and catalog data. The
+Imprint-enabled localhost build passed hosted Week rollover. It commits the
+review and its phase changes in one transaction, and restoring Week History
+does not replay the rollover. Older phase compatibility and the combined
+Imprint candidate remain open.
+[Hosted Protocol evidence](USER_JOURNEY_TESTING.md#hosted-protocol-direct-and-explore-starts---2026-12-04)
+[Hosted Week rollover evidence](USER_JOURNEY_TESTING.md#hosted-week-review-protocol-rollover---2026-12-04)
+[Record contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md#local-protocol-template-start-pilot) ·
+[Template start evidence](USER_JOURNEY_TESTING.md#protocol-template-start-sync-pilot---2026-12-04)
 
 - Goal steps are the same tasks Routine shows. Week groups open goals and filters
   steps by selected day; it does not duplicate task ownership. Goal/task archive
@@ -299,9 +386,9 @@ versions. Withdrawal preserves content/assets. Targeted image signing uses the
 caller token and Storage policies. Catalog migrations 003 and 004 are applied
 and have bounded hosted evidence. Direct Chapter readers resume existing local
 runs of the exact edition. For a signed-in reader, Begin saves a new run.
-Admin previews keep temporary answers. Reflect's History projection resolves saved runs
-against their original editions. Those editions stay readable after a newer
-version is published.
+Admin previews keep temporary answers. Saved runs retain their original edition
+references after a newer version is published. Reflect no longer renders the
+completed-run history or the legacy Day One resume control.
 [Hosted Chapter verification](USER_JOURNEY_TESTING.md#hosted-catalog-chapter-resume-and-finish--2026-11-23).
 
 [The Admin-first plan](CONTENT_ADMIN_PLAN.md) extends existing authoring with
@@ -332,8 +419,9 @@ optional public summaries, source revisions and derived memory.
 Local writes stay durable until exact server acknowledgement. Existing writing
 protocol is one bounded implementation, not a blanket protocol for every domain.
 Review schemas, policies, transaction/receipt/retention and migration per domain.
-Backups, manual deletion, restore suppression and account/session recovery are
-part of the release architecture, not assumed provider guarantees.
+Manual deletion and account/session recovery are part of the friends-and-family
+test architecture. Hosted backups and restore suppression follow the test
+with the Supabase upgrade.
 
 ### Replacement onboarding and Home
 
@@ -349,11 +437,16 @@ never rewrite a published id@version in place.
 
 The signed-in [Personal Imprint](PERSONAL_IMPRINT_HOME.md#signed-in-home-imprint--2026-11-23)
 combines saved activity from the owner-scoped writing ledger and Circle state.
-Its strand renderer uses attributed Circle days and timing to display growth
-and fading. The hosted review is configured for production `main` and the
-protected `paing-branch` preview. The latest deployed build still needs journey
-verification. Generating a personal form from onboarding and opening tools from
-Home remain planned. Feeling stays separate from activity state.
+The onboarding flow builds the personal form from a saved recipe. Hosted
+builds stream artwork from a packaged Node worker using temporary storage.
+The browser saves setup to the authenticated Supabase RPC. Home opens after
+the exact completion receipt and prepared artwork. Feeling stays separate
+from activity state.
+
+The production opt-in checks the Vercel environment, `main` and the live
+Supabase URL. The protected Preview still uses its isolated project. The live
+database has the verified-account helper and needs the setup migration before
+activation. Follow the [invited-account rollout](ONBOARDING_SPEC.md#invited-account-rollout).
 
 ### Athena access boundary
 
@@ -388,14 +481,18 @@ Singapore is the chosen database region. Actual project/connection and provider
 processing facts need their own evidence. Publish understandable data-use facts;
 the accepted lack of another AI opt-in prompt does not verify provider terms.
 
-## Required proof before wider use
+## Proof for the invited test and later releases
 
 Target-device writing recovery beyond the verified local desktop restart/offline
 production routes; hosted session expiry/revocation and lost
 devices; true database lock contention; regional connections; other-domain sync;
-approved legacy owner mapping/import/rollback; backup/restore/deletion/retention;
-protected admin/log operations; explicit entitlement/evidence boundaries; target
-phone/keyboard/install/update behavior; and actual hosted release journeys.
+approved legacy owner mapping/import/rollback where needed; manual deletion
+and stale-device suppression; protected admin/log operations; target
+phone/keyboard/install/update behavior; and actual hosted test journeys.
+
+After the invited test, the hosted backup work must prove restore suppression
+and retention. Paid membership and live Athena must prove entitlement and
+evidence boundaries before their rollout.
 
 Use the [roadmap release gates](ROADMAP.md#release-gates) and
 [journey record](USER_JOURNEY_TESTING.md). The local actual-route restart/offline

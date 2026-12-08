@@ -2,6 +2,7 @@
 
 import type { MouseEvent } from "react";
 import { PageLayout } from "./app-session";
+import { RoutineHeaderButton } from "./routine-controls";
 
 export type AthenaSavedEdition = {
   id: string;
@@ -26,9 +27,9 @@ export function AthenaHistoryPage({ editions, selectedId, onBack, onSelect }: {
   const edition = editions.find(item => item.id === selectedId);
   return <PageLayout
     className="athena-history-page"
-    headerLeft={<button className="os-card-label athena-history-back" type="button" onClick={onBack}>
-      <span aria-hidden="true">‹</span> {selectedId ? "History" : "Athena’s Reading"}
-    </button>}
+    headerLeft={<RoutineHeaderButton className="os-reflect-history-back" onClick={onBack} reflectionDirection="back">
+      {selectedId ? "History" : "Athena’s Reading"}
+    </RoutineHeaderButton>}
     heading={<h2>{selectedId ? "Reading" : "History"}</h2>}
     placement="content-flow" theme="dark"
   >

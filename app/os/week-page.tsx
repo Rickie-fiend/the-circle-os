@@ -15,7 +15,7 @@ function dateLabel(key: string, options: Intl.DateTimeFormatOptions) {
 
 export function WeekPage({
   weekKey, goals, days, selectedDay, todayKey, newEditorId, leavingGoalIds, fadingGoalIds,
-  onSelectDay, onHistory, onLog, onAddGoal, onAddStep, onGoalText,
+  onSelectDay, onHistory, onBack, onLog, onAddGoal, onAddStep, onGoalText,
   onFinishGoalEdit, onStepText, onFinishStepEdit, onToggleGoal, onToggleStep,
   review, leavingTaskIds, fadingTaskIds, onClearGoal, onClearStep,
 }: {
@@ -29,6 +29,7 @@ export function WeekPage({
   fadingGoalIds: string[];
   onSelectDay: (key: string) => void;
   onHistory: (event: MouseEvent<HTMLButtonElement>) => void;
+  onBack: () => void;
   onLog: () => void;
   onAddGoal: () => string;
   onAddStep: (goalId: string, dateKey: string) => void;
@@ -137,7 +138,7 @@ export function WeekPage({
   }
 
   return <PageLayout className="os-log-page os-log-week os-week-overview" theme="dark" placement="content-flow"
-    headerLeft={<span className="os-card-label">Week</span>}
+    headerLeft={<RoutineHeaderButton className="os-card-label" onClick={onBack}>Back</RoutineHeaderButton>}
     headerRight={<RoutineHeaderButton onClick={onHistory}>History</RoutineHeaderButton>}
     heading={<><h2>This week</h2><p className="os-week-date">{weekRange}</p></>}
     footer={review} footerNavigation={<RoutineSwipeCue back label="Log" onClick={onLog} />}>

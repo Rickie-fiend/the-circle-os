@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { weekHistory } from "../app/os/week-history.js";
-import { createEmptyState, normalizeState } from "../app/os/circle-os-model.js";
+import { groupWeekActivity, weekActivityHistory, weekHistory } from "../app/os/week-history.js";
+import { addGoalStep, addWeekGoal, goalSteps } from "../app/os/goal-model.js";
+import { addTask, completeTask, createEmptyState, getDateKey, habitHistoryDates, habitHistoryRecord, normalizeState, reopenTask, updateTask } from "../app/os/circle-os-model.js";
+import { weekDaySummary } from "../app/os/week-app-model.js";
 
 function fixture() {
   const state = createEmptyState();
@@ -46,4 +48,49 @@ test("normalization/reload retains review answers and historical assignment with
   assert.equal(weekHistory(state, "2020-01-12").length, 0);
   assert.equal(weekHistory(state, "2020-01-13").length, 1);
   assert.deepEqual(weekHistory(createEmptyState(), "2026-11-05"), []);
+});
+
+test("a one-time Week task preserves its Routine completion wording and day across time zones", () => {
+  const previousZone = process.env.TZ;
+  try {
+    const at = "2026-11-30T23:30:00.000Z";
+    process.env.TZ = "Asia/Bangkok";
+    const completionDay = getDateKey(new Date(at));
+    assert.equal(completionDay, "2026-12-01");
+    const week = "2026-11-30";
+    const goal = addWeekGoal(createEmptyState(), week, "goal");
+    const step = addGoalStep(goal.state, goal.id, state => addTask(state, "shared"), "step", at, week);
+    const open = updateTask(step.state, step.taskId, "Read five pages");
+    const completed = completeTask(open, step.taskId, completionDay, { id: "tick", at, timeZone: "Asia/Bangkok" });
+    const renamed = updateTask(completed, step.taskId, "Read ten pages");
+
+    process.env.TZ = "UTC";
+    assert.equal(getDateKey(new Date(at)), week);
+    const restored = normalizeState(JSON.parse(JSON.stringify(renamed)));
+    assert.deepEqual(Object.keys(restored.tasks.items), [step.taskId]);
+    assert.equal(goalSteps(restored, goal.id)[0].done, true);
+    assert.equal(weekDaySummary(restored, completionDay).tasks, 1);
+    assert.deepEqual(habitHistoryDates(restored, "2026-12-02"), [completionDay]);
+    assert.deepEqual(habitHistoryRecord(restored, completionDay).tasks, [{ id: step.taskId, text: "Read five pages" }]);
+    assert.equal(weekHistory(restored, "2026-12-07")[0].goals[0].steps[0].text, "Read five pages");
+    const [activity] = groupWeekActivity(weekActivityHistory(restored));
+    assert.equal(activity.dateKey, completionDay);
+    assert.equal(activity.goals[0].tasks[0].text, "Read five pages");
+
+    const legacy = structuredClone(restored);
+    delete legacy.tasks.items[step.taskId].completionSnapshot;
+    assert.deepEqual(habitHistoryDates(legacy, "2026-12-02"), [week]);
+    assert.equal(habitHistoryRecord(legacy, week).tasks[0].text, "Read ten pages");
+    assert.equal(groupWeekActivity(weekActivityHistory(legacy))[0].dateKey, week);
+
+    const undone = reopenTask(restored, step.taskId);
+    assert.equal(goalSteps(undone, goal.id)[0].done, false);
+    assert.deepEqual(habitHistoryRecord(undone, completionDay).tasks, []);
+    assert.deepEqual(weekActivityHistory(undone), []);
+    const checkedAgain = completeTask(undone, step.taskId, week, { id: "recheck", at, timeZone: "UTC" });
+    assert.deepEqual(habitHistoryRecord(checkedAgain, week).tasks, [{ id: step.taskId, text: "Read ten pages" }]);
+  } finally {
+    if (previousZone === undefined) delete process.env.TZ;
+    else process.env.TZ = previousZone;
+  }
 });

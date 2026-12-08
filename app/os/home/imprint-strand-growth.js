@@ -50,7 +50,7 @@ const smooth = value => {
   return x * x * (3 - 2 * x);
 };
 
-export function strandPaint(groups, days, now, excludedSources = new Set()) {
+export function strandPaint(groups, days, now, excludedSources = new Set(), startingExperiences = 0) {
   const byGroup = new Map(COLOR_GROUPS.map(group => [group, new Map()]));
   for (const day of days) {
     if (!(Date.parse(day.at) <= now) || !day.sources.some(source => !excludedSources.has(source))) continue;
@@ -64,14 +64,16 @@ export function strandPaint(groups, days, now, excludedSources = new Set()) {
   let hasColor = false;
   for (const group of COLOR_GROUPS) {
     const active = [...byGroup.get(group).values()].sort((a, b) => a.at.localeCompare(b.at) || a.day.localeCompare(b.day));
-    if (!active.length) continue;
+    const starting = group === "starting" && startingExperiences > 0 ? 3 + startingExperiences : 0;
+    if (!active.length && !starting) continue;
     const strands = groups[group];
-    const finish = strandFinishDay(active[0].day);
+    const finish = active.length ? strandFinishDay(active[0].day) : 366;
     const rates = strandSchedule(strands, finish);
-    const brightness = active.map(day => now < day.fadeAt);
+    const baseline = Math.min(starting, finish - 1);
+    const growth = baseline + active.length;
     for (const [index, strand] of strands.entries()) {
       const start = index + 1;
-      const length = coloredStrandLength(strand.length, start, active.length, rates);
+      const length = coloredStrandLength(strand.length, start, growth, rates);
       if (!length) break;
       hasColor = true;
       const full = length >= strand.length - 1e-5;
@@ -80,8 +82,9 @@ export function strandPaint(groups, days, now, excludedSources = new Set()) {
         const distance = step / (STRAND_STEPS - 1) * strand.length / 2;
         if (!full && distance >= length / 2) break;
         coverage[mooring + step] = full ? 255 : Math.round(255 * smooth((length / 2 - distance) / TIP_LENGTH));
-        const day = Math.min(active.length, firstColorDay(distance, start, rates));
-        if (brightness[day - 1]) fresh[mooring + step] = 1;
+        const day = Math.min(growth, firstColorDay(distance, start, rates));
+        const contribution = active[day - baseline - 1];
+        if (contribution && now < contribution.fadeAt) fresh[mooring + step] = 1;
       }
     }
   }

@@ -11,6 +11,7 @@ const primaryDestinations = [
 ] as const;
 const explore = { id: "explore", label: "Explore", href: "/os/explore" } as const;
 type Destination = typeof primaryDestinations[number] | typeof explore;
+export const rootDestinations = [...primaryDestinations, explore];
 
 function NavigationIcon({ name }: { name: Destination["id"] }) {
   return <svg aria-hidden="true" focusable="false" viewBox={name === "explore" ? "0 0 32 32" : "0 0 24 24"} fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">

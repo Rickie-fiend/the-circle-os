@@ -1,5 +1,1636 @@
 # Circle OS user-journey test record
 
+## Week goal completion sync and writing copy selection - 2026-12-08
+
+The developer's two-phone check found that completing a Week goal on A left
+it open on B, although step completion synced. The writing comparison still
+used separate choice buttons. The goal change adds an independently
+revisioned copy and uses the existing account scope, pending ledger and
+exact receipt path. The writing comparison uses the visible Cloud and
+Device copy text as the two controls.
+
+The shared-sync browser fixture used the actual route and IndexedDB on two
+sessions. It verified that a queued check survives reload and reaches the
+other session, a stale step change leaves it checked, the step itself stays
+open, and Undo reaches both sessions. The revised RPC also passed exact
+receipt, stale revision, owner-isolation and legacy-inventory checks. The
+focused database and model selection passed 31 tests.
+
+The Preview writing comparison passed four Chromium checks, covering Device
+text activation at 360px, Cloud selection by keyboard at 390px, both original
+histories, offline and stale-copy guards, a lost reply and retry, and long
+comparison scrolling and terminal deletion. Focused lint and the
+Preview-configured Webpack build with TypeScript passed. Hosted and
+physical-phone verification of these changes remains open.
+
+## Manual phone review and local Imprint follow-up - 2026-12-06
+
+On protected Preview, the developer reported that the selected feeling
+returned to a dash after browser reopen, Creating your Imprint… took over
+two minutes, and direct Notes entry showed the background only after visiting
+Home. Offline reload retained the Imprint, and signing in again retained both
+the artwork and the habit. The stable Preview was at `5d42e8f` when the report
+was reviewed.
+
+In the local candidate based on `5d42e8f`, the unsubmitted dial value now
+survives a browser reload in the account's device storage. Continue commits
+it through the existing setup flow. Direct Notes entry loads the saved artwork
+independently of writing activity loading. Verified-account timing measures
+cover artwork requests, transfer and decode, and time until the reveal can
+start. The existing first-frame measurement remains available at the surface.
+
+With `CIRCLE_TEST_IMPRINT_PREVIEW=1`, the compiled Chromium setup fixture
+passed dial selection and reload before Continue, exact completion retry after
+a lost reply, saved Imprint on reload with remote requests blocked, fresh
+same-account artwork recovery, and direct Notes entry in a new context with
+the render endpoint blocked. The same check exercised the exact record on the
+account and the conflicting-account setup path. In that synthetic still-image
+run, the first visible frame followed the saved feeling by 161 ms and the
+retry reached Home in 147 ms. The browser check used fixture artwork. Separately,
+the local renderer took 22.77 s for one synthetic recipe, with 11.97 s of
+geometry and 10.80 s of lighting. The Home and reveal responses were 4.21 MB
+and 4.46 MB uncompressed. These runs leave the reported hosted phone delay
+unexplained. Scoped ESLint passed. TypeScript still reports the existing
+unresolved `cloudflare:workers` import in `db/index.ts`.
+
+The developer approved pushing the exact four changed files to the fork's
+`paing-branch`. A Preview-configured local Next.js Webpack build passed,
+including its TypeScript check and the Imprint renderer trace script. Vercel
+marked `c6e6429` Ready and the stable protected alias resolved to its deployment
+`dpl_8R5Xf59Lu7bMjPc7C15AmHHV5sou`. Protected smoke requests to `/os`,
+`/os/auth/confirm`, and `/os/today` returned HTTP 200. Physical-phone dial
+reopen, direct Notes artwork, and timing from Continue to first visible
+artwork and Home are pending.
+
+Writing steps 2.1–2.4 and phone review steps 3.2–3.4 passed in the developer's
+run. Writing 2.5–2.6 and the fresh second-phone recovery in 4.4 were untested.
+The Today and Explore gaps missed root swipes. Week-to-Routine completion
+and offline Undo passed; rename propagation lagged and Record displayed the
+earlier name. The developer reported a color difference in one unidentified
+Imprint area. [Manual review queue](MANUAL_REVIEW_QUEUE.md)
+
+## Preview password setup controls - 2026-12-06
+
+The local candidate uses one Ink bar with Orange fill, four password rules,
+and white visible or Orange crossed-out controls for both fields. Compiled
+synthetic Chromium verified the position of the bar at 360px, all four fill
+increments, deleting and entering a complete value at once, the eye and
+slash states, reduced motion, and independent visibility. It also verified
+the shared unboxed errors, focused correction, blocked invalid submissions,
+and plain-text sign-out. Invitation and recovery still completed in the
+fixture. The final run passed all eight focused browser cases and 13 Auth
+unit tests. Focused ESLint and diff checks passed.
+
+The broader browser run passed 17, failed two, and skipped 13 production-only
+cases. Both failures also occurred on untouched `3ca2713`: the account-header
+fixtures at 360px and 390px expected a Day One dialog. TypeScript reported the
+same unresolved `cloudflare:workers` import in both checkouts.
+
+At the developer's request, the password change was pushed as `c3af479` on
+`paing-branch`. Vercel marked `dpl_6xrnfTf7fbp78RmqWE2ii9i6wg6D` Ready and
+assigned the stable protected Preview URL to that commit. Both `/os` and
+`/os/auth/confirm` returned HTTP 200 on that URL. The updated form still
+needs hosted visual review from a fresh email and a physical-phone check.
+
+## Local sign-in redesign - 2026-12-06
+
+Node 24.22.1 ran `node --test tests/supabase-auth.test.mjs` with 13 passes.
+The six selected cases in `tests/supabase-auth.browser.mjs` passed in Chromium
+using the compiled Vite fixture. The first run could not reach loopback under
+the sandbox. Sign-in and reset rendered at 360, 390 and 1280 pixels, with
+Bone focus and caret colors and a visible email field at least 44 pixels high.
+The fixture verified invitation, password and alias setup, reset request and
+recovery, expired links, and the invalid configuration state. Supabase
+responses were synthetic. Hosted email delivery, the reported Preview reset
+failure and review on a physical phone still need verification.
+
+After approval, the invitation and recovery bodies were saved in Supabase
+Imprint Preview. Reopening the invitation and reloading recovery showed the
+saved Circle OS copy and the expected invite and recovery callback types.
+The hosted template check did not involve sending email or using a one-use
+link. The signed-out web deployment was still `a90ae8e` on `paing-branch`.
+
+The first redesigned deployment `d6061e5` revealed two CSS conflicts in
+Opera: a shared input rule erased the border, and a public footer rule
+padded the help area. The six focused synthetic tests passed again after
+the fix. Vercel assigned the stable protected Preview alias to `551bab6`.
+In Opera, sign-in and reset had an Ink field fill, a visible neutral
+border and Bone caret. The email field measured about 53px high at the
+browser's current zoom, the help area had no footer padding, and Forgot
+password followed by Back to sign in returned to the form.
+
+The follow-up `4b8514f` passed all six focused Chromium cases again.
+At 360, 390 and 1280 px, keyboard entry into email and password kept
+the same border and caret, added no outline and tinted the field fill.
+The primary and secondary buttons shared the App Box fill, rim and shadow
+and measured at least 44 px tall. Once the stable Preview alias pointed to
+`4b8514f`, Opera confirmed the same typing behavior and both button finishes
+on sign-in and reset.
+
+The approved error-notice follow-up `aa2bec4` passed seven focused synthetic
+Chromium checks. At 360, 390 and 1280 px, the wrong-password message kept its
+wording and shared the panel glass and rim. A single live region persisted
+through sign-in. The decorative 24px white square with an Orange
+exclamation mark was hidden from the accessibility tree. Reset confirmation
+remained plain text. Hosted Opera reproduced and visually verified the same
+wrong-password notice after Vercel assigned the stable Preview alias.
+
+The email-validation correction `e0067b3` passed eight focused synthetic
+Chromium cases. At 360, 390 and 1280 px, sign-in and reset showed the glass
+message for an address without an `@`, focused the email field, and set
+its accessibility error association. Both request counters stayed at
+zero until a valid address was submitted. The corrected address reached
+the synthetic sign-in and reset endpoints. Hosted Opera confirmed the
+warning, focus and appearance on both forms, and the notice cleared
+when the address was corrected.
+
+The approved local styling follow-up passed eight focused Chromium cases.
+At 360, 390 and 1280 px, the invalid-email and wrong-password notices had
+no panel border or fill. The Orange exclamation mark in its white square
+remained visible. Forgot password and Back to sign in had no underline,
+border or fill. The checks verified at least 44 px of button height,
+keyboard focus on Forgot password and navigation in both directions.
+
+All eight cases passed again on the `3ca2713` Preview candidate. The hosted
+Opera check confirmed the missing-`@` notice had no fill, border or shadow
+and retained the Orange and white icon. Both recovery actions were 44px
+high with no underline, border or fill. The actions opened reset and
+returned to sign-in.
+
+## Preview password reset email - 2026-12-06
+
+The developer received an invite, reported that it opened sign-in, and also
+reported that a reset link failed. Hosted Auth confirmed the test account
+had a verified email and no password. The isolated Imprint Preview Reset
+password template used the default Supabase confirmation URL. With developer
+approval, its link was updated to the protected Preview callback using the
+one-use recovery hash. The subject and copy stayed the same. The new link
+persisted after reloading the dashboard. The 13 focused Auth tests passed,
+and hosted Auth returned HTTP 200 for a fresh reset request for that account.
+The developer reported opening the new reset email and landing on the Circle
+OS sign-in form. The password step was still blocked. The cause remains open.
+The developer deferred the [manual review queue](MANUAL_REVIEW_QUEUE.md)
+until the end-to-end Preview sign-in journey is complete. Fresh invitation,
+password setup, normal sign-in, and password recovery still need verification.
+
+On the approved follow-up, the hosted Preview callback returned HTTP 200.
+Supabase accepted a new reset request for the confirmed test account. Gmail
+received the Preview-branded message. Its one-use recovery code targeted
+the protected callback. Clicking the email link in Opera opened Set your
+password and cleared the code from the address bar. A new invitation sent
+from the Imprint Preview dashboard to a separate test alias also arrived and
+opened Set your password. Both hosted email clicks used the existing Opera
+profile. The previous reset failure was not reproduced and its cause remains
+open. No code or hosted configuration change was needed for these results.
+
+All 13 Auth unit tests passed. On the `3ca2713` Preview checkout, four focused
+synthetic Chromium checks passed for the two invite formats, expired recovery,
+and successful recovery. The browser runner needed the installed Playwright
+browser path and loopback access. A read-only hosted Auth check confirmed the
+fresh invited account was confirmed and had saved a password. First sign-in,
+password replacement and replay checks remain open.
+
+## Signed-out session access - 2026-12-05
+
+On the protected Preview, disposable-account sign-in, refresh rotation and
+fresh recovery of a Log record passed. Global sign-out denied the refresh
+token and the guarded Log route. The old access token still read and wrote
+through the writing RPCs with about an hour until token expiry. Cleanup
+removed all five disposable accounts and found zero rows across 19 checks.
+
+Two follow-up Edge runs completed and reopened Week-to-Routine steps after
+offline queueing and an exact lost-reply retry. The database showed revision
+4 and open status in both runs. One browser verification poll returned HTTP
+401. The previous deployment `c4bbcce` loaded through authenticated Vercel
+access while the stable Preview alias stayed on `a90ae8e`.
+
+Against the unpatched local database, the new authorization regression failed
+because a missing session claim could still read records. With the migration,
+40 focused PGlite tests passed. They cover the revoked-token read, saved retry
+and pending write cases, explicit expiry, mismatched ownership, and recovery
+in an active session. The writing, resolution, Chapter, Log, Imprint and
+shared Routine/Week/Protocol suites passed with session checks enabled.
+
+The disposable `circle-sync-revocation-local` stack used actual Supabase
+Auth, Postgres and PostgREST. Before applying the migration to that database,
+a signed token still read and wrote after global sign-out. After applying the
+migration, the same token was denied on inventory, an exact replay and a new
+save. A fresh sign-in recovered both saved records and the exact receipt. A
+local sign-out blocked that device while another verified device still read
+and saved. Cleanup found zero users, sessions, writing heads and receipts.
+The disposable containers and volumes were removed. Scoped ESLint and the
+diff checks passed.
+
+The approved hosted recovery check used the isolated CircleOS Imprint Preview.
+Supabase recorded the reviewed migration as
+`20261205003732 require_active_sync_session`. The installed function body
+matched the repository migration. A disposable confirmed account signed in
+through Supabase Auth, started with empty writing, and saved one synthetic
+Note. After normal sign-out, a separate verified Auth session recovered the
+exact Note and original save receipt through the writing API. Cleanup found
+zero users, identities, sessions, writing heads and receipts for the test
+account.
+
+A separate regression ran against the installed Preview database with
+synthetic Auth session rows. An active session saved one Note and read its
+receipt. After removing that session row, the writing inventory, receipt
+lookup and pending save returned SQLSTATE `42501`. The other active session
+and a newly created session read the same Note and receipt. The test rolled
+back its transaction, and a separate query confirmed zero users, sessions,
+writing heads and receipts for the fixture. This covered the hosted database
+authorization boundary.
+
+On the protected Preview at `a90ae8e`, two separate Edge contexts at 390 × 844
+signed in to the same disposable account. The writing API accepted a
+synthetic Note and both signed-in sessions retrieved it. After the first
+browser used Circle OS **Sign out**, hosted Auth confirmed local sign-out
+and reload returned to sign-in. A read-only query found the signed-out Auth
+session gone and the second session and fresh sign-in session still present.
+The second session retained writing access, and the fresh sign-in recovered
+the exact Note and original receipt. Cleanup found zero users, identities,
+sessions, writing heads and receipts for the account. Direct writing API
+revocation after hosted sign-out remains unverified.
+
+## Combined protected Preview rehearsal - 2026-12-05
+
+Vercel reported the protected `paing-branch` deployment Ready at `a90ae8e`.
+The stable branch URL resolved to that deployment and unauthenticated
+requests redirected to Vercel SSO. The combined flag was scoped to this
+branch and the rehearsals used the existing isolated Imprint database and
+disposable accounts. No migration was applied.
+
+The authenticated deployed Chapter, Log and shared-sync routes accepted and
+replayed synthetic saves. A fresh sign-in recovered the exact Chapter
+edition and page, dated Log entry, completed Week review and sealed Protocol
+evidence. The writing RPC recovered a Note and Deep Thought with their exact
+text, and the Imprint RPC recovered completed setup and its habit. The
+control account was isolated, older Protocol imports were rejected on the
+hosted route, and after deletion the old disposable token was denied by all
+three deployed sync routes and by writing and Imprint RPCs.
+
+The rendered Edge run at 390 × 844 timed out on Week-to-Routine Undo on the
+first pass. A fresh-account repeat showed the Undo reaching the hosted route
+and receiving the next revision, followed by the shared Week step, Imprint
+habit and standalone Routine task checks. The first timeout remains open.
+
+The writing browser checks used the current Notes and Deep Thoughts controls.
+A saved Note and a submitted Deep Thought appeared in a separate authenticated
+session. An unfinished answer remained in the originating IndexedDB ledger
+and the control account had no writing. The shared-task browser journey
+covered offline pending work and lost-reply retry. Cleanup removed four
+disposable accounts and the withdrawn Chapter fixture. A scoped query found
+zero remaining rows across 22 Auth, sync and catalog checks.
+
+The previous build still redirects to Vercel SSO. Switching the Preview alias
+back, invite inbox delivery, fresh onboarding from the message, installed-app
+updates and the two-phone check remain open.
+
+## Combined Preview local verification - 2026-12-05
+
+Next.js Webpack built with synthetic settings for the protected Preview,
+including the combined opt-in, Imprint onboarding and writing sync. Scoped
+ESLint and 17 focused gate and database tests passed. Gate cases covered
+production, another branch, the wrong Supabase project, missing opt-ins,
+missing writing sync, other hostnames and the existing localhost pilots.
+
+A smoke check called the built Chapter, Log and shared-sync POST handlers.
+They returned 404 on other hosts, rejected requests without sign-in, and
+forwarded authorized requests on the exact Preview host to the expected
+RPC with a private, non-cacheable response. The shared route rejected older
+Protocol import on the Preview host. Auth and RPC responses were mocked.
+The existing local Edge shared-sync fixture passed task, habit, Week and
+Protocol recovery, including atomic rollover. Hosted all-domain recovery,
+operating checks and phone acceptance remain open.
+
+The same verification passed on the isolated `af1bdcf` candidate with the
+23-path overlay. Webpack used the existing dependencies and warned that its
+trace root was the parent workspace because both directories have lockfiles.
+The Imprint trace script passed. The focused suite used local fixture copies
+and an in-memory database, and Edge served the candidate source. The compiled
+handler smoke checks again used mocked Auth and RPC responses. The review
+patch passed a reverse apply check against the candidate.
+
+## Local Protocol history rollback - 2026-12-08
+
+The disposable database test scoped rollback to one approved batch, forced
+an interruption before commit, verified repeated rollback, and replayed the
+original operation and a new operation for the revoked phase. The unrelated
+accepted phase survived. A Chromium fixture exercised the actual app route
+and shared sync ledger with a disposable PGlite database. A fresh session
+recovered the imported words before rollback. After rollback, the source
+and stale device kept their respective original wording, other sessions lost
+only the revoked account copy, and a control account stayed isolated.
+
+The database test restored a synthetic pre-import snapshot into an independent
+PGlite instance and matched the existing history and retry receipt. It also
+verified the wrong-account plan denial and denied direct authenticated calls
+to the private unchecked handler and operator rollback. The focused suite had
+15 passes, with the strengthened rollback case rerun separately. Focused
+ESLint and the final Preview-configured Webpack build with TypeScript passed.
+The compiled-CSS six-tool checks passed at 360 and 416px, and at 390px on
+isolated retry after the Notes header animation check missed its 240ms
+animation on the first run. Note, Deep Thoughts, Habit and Protocol measured
+the 670px floor and 24px body anchor without an inner scroller at 360 and
+390px.
+
+The rendered follow-up used Next Webpack build `io51R-mrfLJ9RUZhVkcn2`
+and disposable loopback Supabase Auth, PostgREST and Postgres. The fixture
+used `CIRCLE_SHARED_TASK_TEST_HISTORY_DB_CONTAINER` to seed approved phases
+for a disposable account. In the first run the exact lost-reply retry,
+second-device recovery, archive, batch rollback, repeat rollback, rejected
+stale replay and preservation of both originals passed. A cached-session
+assertion timed out reopening Protocol after rollback. The fixture now checks
+the cached session from its already-open Past phases page, and closes two
+completed browser sessions before the final checks. The full Chromium rerun
+passed at 390 × 844. Both source devices showed their own original wording
+after rollback. Cached and fresh sessions showed the rollback notice and
+the unrelated undated phase, with the revoked account copy absent. A repeated
+rollback removed zero rows and replay of the original operation returned
+`history-revoked`. Cleanup found zero users, sessions, approvals, imported
+phase heads and receipts before removing the disposable stack. Real backup
+restoration remains outside this rehearsal.
+
+## Older Protocol history import pilot - 2026-12-04
+
+The Next.js 16.2.6 Webpack build `j7mX_KeR_SbDkDV5k2Spx` ran the
+[rendered history import journey](../tests/shared-task-sync-live.browser.mjs)
+in Edge at 390 × 844 with disposable localhost Supabase Auth and PostgREST.
+The app used `NEXT_PUBLIC_CIRCLE_PROTOCOL_HISTORY_IMPORT=1` with the loopback
+shared sync pilot. `CIRCLE_SHARED_TASK_TEST_HISTORY_IMPORT=1` selects the
+journey. The local stack applied the
+[history migration](../supabase/migrations/20261204095032_protocol_history_import.sql).
+
+- Preview and cancel created no account records. Confirm showed the account
+  and queued three older phases, including one archived phase. The origin
+  draft and active phase stayed local. Pending state survived reload and a
+  lost reply retried the same operation.
+- The account kept one copy per ID. A competing browser retained its own
+  copy, and a device that joined later retained its differing record before
+  showing the account copy. A fresh sign-in showed the dated seal and check,
+  the missing wording label and an undated phase with unavailable dates.
+- Removing a recovered phase synced its archive marker. A stale import
+  attempt could not make that phase visible again. A control account had no
+  recovered phases and was denied access to the owner's operation.
+
+The shared-sync browser fixture passed. Across the focused database and model
+checks, 38 tests passed, including observed evidence with a missing duration.
+Scoped lint and diff checks passed. After cleanup the local database had zero
+test users, sessions, imported phases or shared receipts. Real-history import,
+integrated recovery and physical-phone checks remain pending.
+
+## Hosted Week review Protocol rollover - 2026-12-04
+
+The isolated Imprint Preview retains the
+[Week Protocol migration](../supabase/migrations/20261204084416_week_protocol_sync.sql),
+recorded there as `20261204092904 week_protocol_sync`. The shared RPC allowed
+authenticated callers and denied anonymous execution. The localhost
+Imprint-enabled Next.js 16.2.6 Webpack build `1PKrBCdMWiimcmEBXL70o` ran the
+[Week browser journey](../tests/shared-task-sync-live.browser.mjs) in Edge at
+390 × 844 with real hosted Auth and PostgREST. The build and 35 focused tests
+passed.
+
+- An unfinished review resumed locally. Two sessions finished offline. The
+  accepted review and phase survived reload, a dropped reply and an exact
+  retry. The competing copy stayed in its browser. A fresh sign-in restored
+  the original Circle week, timestamp, full agreement and missed-day answer.
+  Opening History kept the saved records and did not replay the local Week goal
+  or step.
+- Reviewing on the unsealed final day moved the previous phase to Ended and
+  started the next seven-day phase. The control account saved reviews with a
+  local draft and a separate older active phase, keeping those phases intact.
+- Before cleanup, the owner had two reviews and two phases. The control had
+  two reviews and zero phases. The two accounts had seven shared receipts.
+  Cleanup verified zero fixture users, identities, sessions, reviews, phases,
+  shared receipts, Imprint setups and Imprint receipts.
+
+Older phase recovery, integrated account recovery and physical-phone checks
+remain open.
+
+## Week review Protocol rollover - 2026-12-04
+
+The Next.js Webpack production build passed. Edge at 390 × 844 used disposable
+local Supabase Auth and PostgREST with the
+[Week Protocol migration](../supabase/migrations/20261204084416_week_protocol_sync.sql).
+The rendered Week review resumed before finish and recovered the offline save
+after reload. A lost reply retried the same operation. The accepted review and
+one new phase restored on fresh sign-in. The competing device kept its review
+words and phase changes in its own ledger. Week History showed the original
+review time and created no new records. The full agreement and missed-day
+answer survived beyond the Protocol editor's limits. A final-day phase without
+a seal appeared as ended. The device-only draft and older active phase stayed
+in place while their Week reviews synced. The Week-created goal and step stayed
+on the originating device.
+
+The isolated Edge fixture passed with the production route and an in-memory
+database. It verified that a pending phase edit goes before the rollover and
+a later edit to the new phase waits for it. It also checked exact retry,
+competing edits, fresh-session recovery and account separation. The rendered
+direct and Explore Protocol regressions also passed with local Supabase Auth
+and PostgREST. The focused database and model suite passed 35 tests, including
+transaction rollback, owner checks and a final seal retaining its existing
+completed revision. Scoped ESLint and diff checks passed. The local database
+had zero fixture users, Week reviews, Protocol phases, or receipts after cleanup.
+The new migration still needs an isolated hosted rehearsal. Older device-only
+phase migration, integrated recovery and physical-phone acceptance remain open.
+
+## Protocol template start sync pilot - 2026-12-04
+
+All 44 focused tests passed. The [migration](../supabase/migrations/20261203215243_protocol_template_sync.sql)
+tested exact retry, rejection of changed template provenance or terms,
+malformed answers, cross-account denial, and duplicate starts competing
+with both template and manual phases. The isolated Chromium fixture passed
+its manual Protocol and earlier sync checks. TypeScript and scoped lint passed.
+
+`CIRCLE_SHARED_TASK_TEST_PROTOCOL_TEMPLATE=1` selects the rendered
+[two-session journey](../tests/shared-task-sync-live.browser.mjs). It passed at
+390 × 844 with a synthetic catalog response and disposable local Supabase Auth
+and PostgREST. An earlier fixture used the wrong duration selector. The final
+run verified explicit Start, offline reload and a lost reply. Two different
+template versions and answers competed. The second session restored the
+first accepted version, kept its own answer in IndexedDB, and displayed the
+fixed terms and original answer. Checks, Undo and the final seal reached the
+other session. The control account used Open Protocol to return to its existing
+draft and its sync inventory stayed empty. Cleanup found zero test accounts,
+phase records or receipts before the disposable stack was removed. Existing
+GoTrue client notices recurred. Hosted and phone checks remain open.
+
+## Protocol phase sync pilot - 2026-12-04
+
+All 45 focused tests passed after correcting two JSON expression precedence
+errors in the [migration](../supabase/migrations/20261203093634_protocol_phase_sync.sql)
+and a stale Protocol footer assertion. The checks covered phase history,
+next-day wording at 06:00, exact retry, account denial, and rejection of a
+delayed competing start even after the first phase ended. The isolated
+Chromium store fixture passed and checked the retained competing copy.
+
+The rendered [two-session journey](../tests/shared-task-sync-live.browser.mjs)
+passed at 390 × 844 with local Supabase Auth and PostgREST. Use
+`CIRCLE_SHARED_TASK_TEST_PROTOCOL=1` to select it. It verified the draft stayed
+local, an offline-started phase survived reload, a dropped acknowledgement
+recovered, the other device converged on the accepted phase, checks and Undo
+restored, and the one-day final seal arrived with the completed phase. The
+three-day case retained first-day wording after a term edit, showed the edit
+on the next Circle day, then recorded an early ending in Phases. A separate
+control account stayed empty. An earlier run missed the transient seal reward
+during navigation. The final run checks the durable seal. TypeScript, scoped
+lint and diff checks passed. Cleanup found zero test accounts, phase records
+or receipts before the stack was removed. Existing GoTrue client notices
+recurred. Hosted and physical-phone checks remain open.
+
+## Completed Week review sync pilot - 2026-12-03
+
+All 32 focused tests passed. The [migration](../supabase/migrations/20261203092230_week_review_sync.sql)
+verified exact retry, competing same-week saves, original week and timestamp,
+independent weeks and account isolation. The isolated Chromium fixture also
+verified reload, the retained competing and older device-only copies, and
+the existing Week-step and Routine sync regressions.
+
+The rendered test passed at 390 × 844 against disposable local Supabase Auth
+and PostgREST. `CIRCLE_SHARED_TASK_TEST_REVIEW=1` selects it in the
+[shared sync suite](../tests/shared-task-sync-live.browser.mjs). Two sessions
+finished through the explicit Workshop entry while sync was blocked. The
+first session resumed its unfinished draft after reload, then recovered the
+completed review and an exact retry after a lost reply. The second session
+retained its local copy. A fresh same-account session displayed the accepted
+review and original recording time in Week History, with empty goal, step and
+Protocol records. The control account showed empty History. The browser
+fixture shifted calendar reads by one week while leaving the Auth clock
+alone. An earlier run hit a selector race as Continue advanced the Page.
+Vercel TypeScript, scoped ESLint and diff checks passed. Existing GoTrue client
+notices recurred. Cleanup found zero users, Week reviews or receipts before
+the disposable stack was removed. Hosted and physical-phone checks remain open.
+
+## Routine template sync pilot - 2026-12-03
+
+The focused migration, adoption, Routine schedule and Week selection passed
+27/27. The [template migration](../supabase/migrations/20261203090814_routine_template_sync.sql)
+rolled back a malformed group and passed exact retry, cross-account denial,
+re-adoption after stopping all items, and duplicate prevention across catalog
+versions. The rendered template test uses
+`CIRCLE_SHARED_TASK_TEST_TEMPLATE=1` in the [shared sync test](../tests/shared-task-sync-live.browser.mjs).
+It passed at 390 × 844 with two sessions on one disposable Supabase account
+and a separate control account. The synthetic catalog response supplied an
+exact edition, while Auth and the sync exchange used the local stack. Preview
+saved nothing. Both sessions added while sync was blocked. The first group
+survived reload and a lost reply. The second session restored its edition,
+answers, schedule and two items, and retained its own competing answer in
+IndexedDB. Both checks appeared in the other session and both Undo saves
+reached the account.
+Stopping the habit kept the task active. The control account stayed empty.
+Vercel TypeScript, scoped ESLint, the existing isolated Chromium regression
+and diff checks passed. Cleanup found zero test accounts, group heads, item
+heads or receipts before the disposable stack was removed. Existing GoTrue
+client notices recurred. Hosted and physical-phone acceptance remain open.
+
+## Routine habit sync pilot - 2026-12-03
+
+The focused shared-task database, Routine schedule, Week model/history and
+Imprint setup database selection passed 22/22. It covered the three schedule
+modes, dated revisions, retained wording, retry, stale Undo and archive,
+confirmed Imprint habit ownership and account isolation. The schedule model
+checked local 05:59 and 06:00 attribution. The pilot migration is
+[Routine habit sync](../supabase/migrations/20261203081256_routine_habit_sync.sql).
+The isolated Chromium fixture passed against the sync route and disposable
+PGlite. Separate browser profiles verified IndexedDB recovery, a lost Undo
+reply, the retained competing habit check, exact retry and account isolation.
+
+The [rendered browser journey](../tests/shared-task-sync-live.browser.mjs)
+passed at 390 × 844 in Chromium with disposable local Supabase Auth and
+PostgREST. With `CIRCLE_SHARED_TASK_TEST_IMPRINT=1`, the same onboarding
+habit appeared once, accepted a check and cleared it from the other session.
+The manual habit survived offline reload, recovered its lost reply, and
+restored its action, cue and identity. The new habit passed Once, Daily until
+stopped and Daily for a period. Pago Pago and Kiritimati sessions recorded
+two Circle days. Routine Record kept the earlier wording after rename and
+archive, and Undo changed only the later day. The separate control account
+stayed empty. The same run passed the Week-to-Routine and standalone task
+journeys. Earlier attempts hit a loopback timeout and a nested schedule test
+locator. Existing multiple GoTrue client notices recurred. Vercel TypeScript,
+scoped ESLint and `git diff --check` passed. Cleanup found zero test users,
+task heads, habit heads, Imprint setups or shared receipts. The disposable
+stack was stopped and removed. Hosted and physical-phone acceptance remain
+open.
+
+## Standalone Routine task sync pilot - 2026-12-03
+
+The focused database, Routine schedule, Week app and Week history tests
+passed 20/20. The new database case exercised a Once completion and Undo,
+independent dates for a daily task, preservation of the original words after
+a rename and schedule change, exact retry, stale-update rejection after Undo
+and archive, and cross-account denial. The migration applied on disposable
+local Supabase. TypeScript with `tsconfig.vercel.json` and scoped ESLint passed.
+
+Focused tests ran with `node --test tests/shared-task-sync-database.test.mjs
+tests/routine-schedule.test.mjs tests/week-history.test.mjs tests/week-app.test.mjs`.
+The standalone [migration](../supabase/migrations/20261203063936_routine_task_sync.sql)
+ran after the original Week task migration.
+
+The [rendered browser journey](../tests/shared-task-sync-live.browser.mjs)
+passed 1/1 in 390 × 844 Chromium with local Auth and PostgREST. Week-to-Routine
+sync passed in the same run. A saved standalone task survived reload with
+sync blocked, arrived once in the second session, completed as Once, and
+reopened with Undo. The test changed it to Daily until stopped, then Daily for
+a period. Browser sessions in Pago Pago and Kiritimati recorded distinct
+Circle days without changing the clock used by Auth. The earlier wording
+remained in Routine Record after rename, Undo affected only the later date,
+and archive preserved the earlier check. Hosted and physical-phone checks
+remain open. The existing multiple GoTrue client notice recurred.
+
+## Circle OS screenshot set - 2026-12-03
+
+The approved [gallery](../artifacts/circle-os-screenshots/index.html) indexes
+98 PNGs at a 390 × 844 Chromium viewport. The capture includes
+invited sign-in and password reset, the Imprint setup questions and
+conditional screens, Home, Today, Reflect, Explore, and the six daily tools.
+The tool set shows representative editors, saved entries, histories, and
+empty states. Explore shows sample Chapter, Habit template, Protocol template,
+and Article publications.
+
+The onboarding capture used the local Next app and its Imprint renderer.
+The automatic handoff timed out in Chromium. Home was reopened with a
+completed sample profile and the generated artwork. The other member
+screens used the repository’s isolated browser fixtures with the product
+components and styles. Catalog and account data were synthetic. Capture checks
+confirmed the PNG dimensions and reviewed the visible screens. Hosted auth
+and email, internal admin pages, legacy flows, and physical phone behavior
+were outside this capture.
+
+## Rendered Week-to-Routine sync check - 2026-12-03
+
+The [local browser test](../tests/shared-task-sync-live.browser.mjs) uses two
+independent 390 × 844 Chromium profiles for the same disposable account and
+a third profile for a separate account. It signs in through local Supabase
+Auth and uses the rendered Week and Routine controls. It seeds only the
+prerequisite Chapter runs and creates the task records through the app.
+
+Run `node --test tests/shared-task-sync-live.browser.mjs` with a disposable
+Supabase stack that has the repository migrations. Start the local Next app
+with Supabase Auth, the loopback Supabase URL and publishable key, and
+`NEXT_PUBLIC_CIRCLE_SHARED_TASK_SYNC=pilot`. Set
+`CIRCLE_SHARED_TASK_TEST_APP`, `CIRCLE_SHARED_TASK_TEST_SUPABASE`,
+`CIRCLE_SHARED_TASK_TEST_PUBLIC_KEY` and `CIRCLE_SHARED_TASK_TEST_ADMIN_KEY`
+for the runner. The runner creates and removes its own synthetic accounts.
+Both endpoints must be on loopback. The runner blocks nonlocal browser
+requests and uses the admin key only from Node.
+
+The rendered journey passed 1/1 in a webpack Next development server against
+disposable local Supabase Auth and PostgREST. A saved Week step reached the
+second session with one task identity. Routine completion appeared in Routine
+Record and under the saved day in Week History on both sessions. Undo
+reopened the same task. A blank step stayed off the account. A save made with
+the sync route blocked stayed visible after reload, then reached the second
+session once after retry. The control account stayed empty and the route
+returned 403 for a request targeting the other owner.
+
+The focused shared-task database, Week app and history, and Routine schedule
+selection passed 19/19. The test file passed scoped ESLint. Cold compilation
+and the move to Home after sign-in required adjustments to the runner.
+Chromium logged the existing multiple GoTrue client notice. Physical phones,
+hosted runs, and a fully offline app restart remain outside this evidence.
+
+## Routine and Week shared-task pilot - 2026-12-03
+
+A local model regression completed a Week step from Routine in Bangkok and
+reloaded in UTC after a rename. Routine Record and Week History preserved the
+original wording and Circle day. Undo reopened the same task, and re-completion
+captured the new wording and day. Older tasks kept their existing fallback.
+
+The [browser fixture](../tests/shared-task-sync.browser.mjs) passed in Edge
+with two independent profiles for one synthetic account and a profile for a
+separate control account. It used real IndexedDB, the shared-task route and
+the migration in disposable PGlite. The fixture checked an empty account,
+excluded blank drafts, restored a pending save after reload with sync requests
+blocked, and loaded one shared task in the other profile after sync. A lost
+reply left the operation pending until an exact retry succeeded. The accepted
+completion stayed visible after a conflict, and the device retained its
+competing edit. Undo and archive reached both profiles. The control account
+stayed empty, a request for the other account was denied, and the database
+counted four receipts for creation, completion, Undo and archive.
+
+The focused database and model selection passed 91/91. Scoped lint passed.
+Repository-wide TypeScript stopped on the unresolved `cloudflare:workers`
+import in `db/index.ts`. The Edge fixture used synthetic sign-in and called
+model actions. The [rendered local journey](#rendered-week-to-routine-sync-check---2026-12-03)
+covered the controls and local Supabase Auth in the follow-up. Physical phones are in the
+[deferred review queue](MANUAL_REVIEW_QUEUE.md).
+
+## Hosted Protocol direct and Explore starts - 2026-12-04
+
+With developer approval, the isolated Imprint Preview retained the existing
+Protocol phase and template migrations. The connector recorded them as
+`20261204055729 protocol_phase_sync` and `20261204055733 protocol_template_sync`.
+The shared RPC allowed authenticated execution and denied anonymous execution.
+
+The [browser runner](../tests/shared-task-sync-live.browser.mjs) passed three
+hosted journeys with real Auth in Edge 158.0.4370.45 at 390 × 844. Both builds
+used Next.js 16.2.6 Webpack and working-tree sources at `64407eb`.
+
+- Direct starts kept drafts local, restored an offline start and returned
+  the original receipt after a lost reply. Competing starts left one active
+  phase. Dated check and Undo synced, the final seal finished the first
+  phase, and the second phase kept sealed wording after a next-day term
+  edit and early ending. Both phases appeared in a fresh session.
+- Explore loaded editions 2 and 3 from the hosted unlisted catalog fixture.
+  Preview saved nothing. Edition 2 won and its answers, duration and fixed
+  terms survived exact retry, cross-session checks and Undo, final seal and
+  fresh-session history. The competing edition and answer stayed in its
+  browser ledger. Opening a template kept the existing control draft.
+- Completed Week History restored its original date and time without
+  creating a goal, step or Protocol phase.
+
+Protocol passed in the signed-in localhost pilot (build
+`ly-crr4cnL-cSJNj2CxTD`). Initial Protocol runs in the Imprint-enabled
+build timed out during browser navigation. That build
+(`gPUWExGKpPjNqw8tMx7Ff`) passed the Week regression. The combined candidate
+still needs verification. Both builds, 53 focused tests and scoped lint
+passed. Cleanup found zero fixture accounts, identities, sessions, phases,
+reviews, receipts, Imprint setups and catalog items, drafts or editions.
+
+## Hosted completed Week review rehearsal - 2026-12-04
+
+The existing [Week review migration](../supabase/migrations/20261203092230_week_review_sync.sql)
+was applied and retained in the isolated Imprint Preview. The connector
+recorded it as `20261204054453 week_review_sync`. The shared RPC continued
+to allow authenticated callers and deny anonymous execution.
+
+The [browser runner](../tests/shared-task-sync-live.browser.mjs) passed the
+Week review, Routine template adoption and re-adoption, and the combined
+task and habit regressions in three runs with real hosted Auth. Isolated
+Edge 158.0.4370.45 profiles used a 390 × 844 viewport. The localhost
+Next.js 16.2.6 Webpack build used working-tree sources at `64407eb`
+(build `QMbMTsF0Myx4eyQPiaL44`). The review fixture set the Workshop pin
+and adjusted calendar reads while preserving the Auth clock. It opened
+Today because the verified Imprint frame redirects the root entry to Home.
+
+- An unfinished draft resumed after reload with an empty account review
+  inventory. Two profiles completed the same review week with sync blocked.
+  A completed review survived reload and the dropped-reply retry returned
+  the original operation receipt. The owner had one review and one receipt.
+- The second profile rendered the accepted review and kept its competing
+  words locally. A fresh same-account session showed the accepted review in
+  Week History with the original Circle week and the exact timestamp saved
+  before sync. It had no goal, step or Protocol records. Control History
+  stayed empty.
+
+The Webpack build, 38 focused tests and scoped lint passed. Cleanup found
+zero fixture users, identities, sessions, reviews, task and habit heads,
+template groups, shared receipts, Imprint setups and receipts, catalog items,
+editions and drafts. Physical-device acceptance remains open.
+
+## Hosted Routine template adoption rehearsal - 2026-12-04
+
+The existing [Routine template migration](../supabase/migrations/20261203090814_routine_template_sync.sql)
+was applied and retained in the isolated Imprint Preview. The connector
+recorded it as `20261204030304 routine_template_sync`. Test accounts loaded
+edition 2 of an unlisted synthetic template through the hosted catalog.
+
+The [browser runner](../tests/shared-task-sync-live.browser.mjs) passed the
+template journey and a separate Week-to-Routine, standalone task, new habit
+and Imprint habit regression run using real hosted Auth. Isolated Edge
+158.0.4370.45 profiles used a 390 × 844 viewport. The localhost Next.js 16.2.6
+Webpack build used working-tree sources at `64407eb` (build
+`j27uuNTupbaOGjpPHBz9Y`).
+
+- Previewing and answering saved no account record. Explicit adoption saved
+  one group with both items, the original answer, edition and schedule.
+  The group survived a reload with sync blocked. Retrying a lost reply
+  returned the original operation receipt without creating a duplicate.
+- Two profiles added the same edition offline. The accepted habit and task
+  restored on the second profile, and its competing answer stayed in its
+  local ledger. The control account had no imported records.
+- Both items could be checked and undone across profiles. Stopping the habit
+  left the task active. After both stopped, explicit re-adoption created
+  one fresh group, preserved the prior group and dated records, and restored
+  one active habit and task. The host held exactly two accepted groups.
+
+The Webpack build, 31 focused tests and scoped lint passed. Cleanup queries
+found zero fixture users, identities, sessions, task or habit heads, groups,
+shared receipts, Imprint setups or receipts, catalog items, drafts and
+editions. Physical phones remain open.
+
+## Hosted Routine and Imprint habit rehearsal - 2026-12-04
+
+The existing [Routine habit migration](../supabase/migrations/20261203081256_routine_habit_sync.sql)
+was applied and retained in the isolated Imprint Preview with developer approval.
+The connector recorded it as `20261204024919 routine_habit_sync`.
+Authenticated callers could execute the shared RPC and anonymous callers could not.
+
+The [rendered browser runner](../tests/shared-task-sync-live.browser.mjs)
+passed the new Routine habit, the confirmed Imprint habit, and the Week-to-Routine
+and standalone task regressions in one run. It used real hosted Auth and
+isolated Edge 158.0.4370.45 profiles at 390 × 844. The localhost Webpack build
+used working-tree sources at `64407eb` and the existing Imprint Preview build
+configuration (build `w6lrT1lw97HXYxJCxhfCF`).
+
+- A new habit saved with sync blocked survived reload. Dropping the first
+  successful reply retried the exact save and returned the original revision.
+  Another profile restored the action, cue and identity. The three schedule
+  modes passed. Checks on two different Circle days kept their saved wording
+  through a rename, schedule change and archive. Undo changed only the later
+  day. The control account could not write for the owner and had no habit rows.
+- A completed synthetic Imprint setup showed one habit. A check from one
+  profile appeared in the other profile, which then undid it. Its check kept
+  the setup wording, and the account stored no separate Routine definition
+  for that habit.
+
+The Webpack build, 26 focused database and model tests, and scoped lint
+passed. Cleanup found zero fixture users, identities, sessions, task heads,
+habit heads, shared receipts, Imprint setups and Imprint receipts. Physical
+devices remain open.
+
+## Hosted standalone Routine task rehearsal - 2026-12-04
+
+The developer approved applying and retaining the standalone Routine migration
+in the isolated Imprint Preview. Repository migration
+`20261203063936_routine_task_sync.sql` was recorded by the connector as
+`20261204024124 routine_task_sync`. Inspection confirmed that the shared
+head permits standalone records and anonymous callers lack RPC access.
+
+The [rendered runner](../tests/shared-task-sync-live.browser.mjs) passed both
+the Week-to-Routine regression and the standalone Routine path in one run.
+It used real hosted Auth and Edge 158.0.4370.45 profiles at 390 × 844. The
+localhost Next.js 16.2.6 Webpack build used working-tree sources at
+`64407eb` (build `KsFULjn7H9Ca2EgQQ_RvU`).
+
+- A blank draft stayed local. A saved one-time task survived reload with
+  sync blocked. The lost-reply retry returned the original revision and a
+  second profile saw one task. Completion and Undo kept its task ID.
+- Pago Pago and Kiritimati sessions exercised separate Circle days. After
+  a rename and schedule change, the earlier Record entry retained its
+  wording. Undo affected the later day only, and archiving retained both
+  dated records.
+- A competing edit stayed in the originating profile's ledger while both
+  profiles showed the accepted words. The control account could neither
+  read nor write owner records. It had zero heads and receipts. The owner
+  had five heads and 17 receipts before cleanup.
+
+Post-cleanup queries found zero fixture users, identities, sessions, heads
+and receipts. The Webpack build, 25 focused database and model tests, and
+scoped lint passed. Physical devices and the wider Routine and Week paths
+remain open.
+
+## Hosted Week-to-Routine rehearsal - 2026-12-04
+
+The developer approved applying the base Week-step migration to the isolated
+CircleOS Imprint Preview when both Free project slots were occupied. Preview
+already had the writing prerequisite. Repository migration
+`20261203013238_shared_task_sync.sql` was applied and recorded by the connector
+as `20261204022715 shared_task_sync`. Inspection confirmed that authenticated
+callers can execute the RPC and anonymous callers cannot.
+
+The [rendered browser journey](../tests/shared-task-sync-live.browser.mjs)
+passed 1/1 using a localhost Next.js 16.2.6 Webpack build from the working
+tree at `64407eb` (build `IhIx9IA6pPCr_HH3Ik6AQ`), real hosted Auth and
+isolated Edge 158.0.4370.45 profiles at 390 × 844.
+
+- A blank step stayed off the account. A saved Week step kept one task ID
+  through Routine completion and Undo. Both histories kept the original
+  wording and Circle day after a synthetic rename through the signed-in
+  sync route. The completed row itself is read-only in the app.
+- A step saved with sync blocked survived a reload. The other profile received
+  it once after reconnect. The first successful reply was dropped, and the
+  browser retried the same operation. A competing edit stayed in the
+  originating profile's ledger while the accepted wording appeared in both.
+- The control account had an empty inventory, and attempts to read and write
+  for the owner returned 403. Before cleanup the owner had two task heads and
+  six receipts. The control had zero of each.
+
+The two disposable accounts were removed. Post-cleanup queries found zero
+fixture users, identities, sessions, heads and receipts. The migration remains
+installed in the isolated Preview. Physical phones and broader Routine and
+Week hosted acceptance are open.
+
+Seven shared-task database tests and the isolated Edge route and IndexedDB
+regression passed. The browser fixture covered local recovery, a lost reply,
+conflict retention, Undo, archive and account isolation. Six pilot gate cases
+and four route guard cases passed, including a missing or mismatched hosted
+test origin and a non-loopback app request. The route guard cases used mock
+upstream responses. TypeScript and scoped ESLint passed.
+
+## Hosted Chapter sync browser follow-up - 2026-12-04
+
+Both conflict choices and offline reconnect after account deletion passed
+against real Supabase Auth and the Chapter RPC in the isolated CircleOS
+Imprint Preview project. The localhost Next.js 16.2.6 Webpack build used
+working-tree sources based on `64407eb` (build `LzhDV4YQfumLZxfLnuWaZ`).
+Isolated Edge Chromium 158.0.4370.45 profiles used a 390 × 844 viewport and
+blocked service workers to control network loss.
+
+- With edition 2 listed in Explore, the conflict review opened edition 1
+  and showed both answers with the original question. Both choices survived
+  reload and a fresh profile resumed the selected progress. A newer synced
+  edit required another review. Dropping the server's successful reply
+  retried the same operation and left one run and three receipts. A synced
+  completion left both copies readable with no choice buttons.
+- Before deletion, the offline profile held reviewed copies and a pending
+  answer. Deleting the fixture's Auth user by exact ID and email in the
+  isolated database removed its one run and two receipts. The old session
+  could not read or upload. Upon reconnect the profile returned to sign-in,
+  and Explore and the exact-edition review stayed gated. Signing in with a
+  recreated account at the same email opened a fresh cover with empty Chapter
+  inventory. The control account's synced run matched before and after.
+
+The [browser journey](../tests/chapter-sync-deletion.browser.mjs) exited
+successfully. All seven focused Chapter database and history tests passed,
+along with scoped ESLint. Cleanup queries found zero fixture users, identities,
+sessions, runs, receipts, catalog items, editions and drafts. Physical-phone
+acceptance remains in the [manual review queue](MANUAL_REVIEW_QUEUE.md).
+
+## Hosted Chapter sync database follow-up - 2026-12-03
+
+The isolated CircleOS Imprint Preview project had the Chapter sync RPC. A
+transaction used two synthetic accounts and an unlisted Chapter with two
+editions. The authenticated RPC read edition one while edition two was current,
+kept the accepted head on a competing save, returned the exact receipt on a
+finish retry, and left one run and two receipts. The control inventory stayed
+empty. Deleting the synthetic owner removed its run and receipts, and the RPC
+denied a replay under that identity. The test rolled back the fixture and
+checked for residual account and catalog rows.
+
+`node --test tests/chapter-sync-database.test.mjs tests/chapter-history.test.mjs`
+passed 7/7 using bundled Node 24. The hosted test called the database functions
+under the authenticated role with synthetic claims. Hosted Auth and browser
+conflict review, offline reconnect after deletion, and physical-phone behavior
+remain unverified by this run. The available local configuration targets a
+different Supabase project. [Deferred device checks](MANUAL_REVIEW_QUEUE.md)
+
+## Isolated writing sync Preview - 2026-12-03
+
+The developer approved using one phone and the PC with disposable accounts on
+a protected Vercel Preview. The branch-scoped `NEXT_PUBLIC_CIRCLE_WRITING_SYNC`
+setting is enabled for `paing-branch`. Vercel reported Ready for the
+[protected build of c4bbcce](https://the-circle-rju34cui5-circle-os.vercel.app/os).
+Opera opened CircleOS sign-in on the PC. The branch settings point to the
+isolated CircleOS Imprint Preview project. Database inspection confirmed both
+writing migrations and authenticated-only execution grants for the five writing
+RPCs. Production writing sync remains off.
+
+The local model, database and transport selection passed 89/89. Focused
+Chromium selections passed 7/7 and 4/4, covering automatic upload, separate
+browser recovery, offline saves, lost replies, clearing, deletion, conflicts
+and account isolation. The isolated Next.js Webpack build and TypeScript passed.
+The broader writing browser selection passed 48/55. Seven cases waited for the
+older Note History control. The full-app auth/offline selection passed 12/25.
+Several cases stopped at the older Day One heading before reaching writing.
+The developer will return to the physical phone and PC check later. The
+disposable accounts had yet to be created at the last check. Manual account
+deletion and a second physical phone remain open.
+
+## Hosted Imprint phone report and offline Home refresh - 2026-12-02
+
+The developer reported that new and existing accounts completed onboarding on
+Vercel. The reveal felt slower than the earlier creation-page test. An offline
+reopen or reload showed Testing Sori. Home first looked off-center, then looked
+centered after scrolling to the bottom of Today and returning. The phone has a
+1080 × 2400 physical display. The deployed commit and browser were not recorded.
+
+Chromium reproduced a stale offline Home document from the real service worker
+after a simulated deployment and online app entry. Client navigation had not
+requested a new Home document. The worker now refreshes the offline shell on
+online entry and stores the new documents after their entry assets are cached.
+The account fixture checks the actual personal image after reload with setup
+and rendering requests blocked, as well as the existing account-isolation path.
+At 390 × 844 and 360 × 800, the artwork was horizontally centered and its Home
+bounds matched after scrolling Today and returning, with a 3× device pixel
+ratio. `CIRCLE_TEST_IMPRINT_PREVIEW=1 node --test tests/imprint-setup.browser.mjs`
+passed both Chromium cases. The build-gate and database selection passed 3/3.
+The physical-phone shift remains open. The glass treatment is pending design
+review.
+
+One local run of the renderer used by the hosted route took 12.63 s for a fresh
+synthetic recipe. Geometry took 1.60 s and lighting and artwork preparation took
+11.03 s. The Home and reveal JSON payloads were 4.21 MB and 4.46 MB respectively
+before transport compression. These timings exclude hosting, transfer, browser
+playback and the account save. The hosted save-to-first-frame timing remains open.
+
+## Default Supabase invite in Imprint Preview
+
+The first hosted email landed on the isolated project's localhost Site URL.
+The default template used Supabase's verification link, and the account had
+already been confirmed by the time the expired-link error was reported.
+The Preview callback now accepts the default invitation session at
+`/os/auth/confirm` and clears the fragment. The existing password gate
+continues across reload. The 15 focused unit checks, four Chromium Auth
+journeys, TypeScript and focused lint passed. A fresh email on a physical
+phone still needs verification.
+
+Vercel Preview build `c4bbcce` was Ready. The isolated Supabase project saved
+the branch callback as its Site URL. The Dashboard accepted a fresh invite
+and showed the pending Preview account. Inbox delivery, password setup and
+Home on the physical phone remain open.
+
+## Home glass and Ether background - 2026-12-01
+
+The signed-in Explore fixture verified that the top controls match the bottom
+pill and circle in horizontal position, size, radius, background, shadow and
+blur. The 60px account trigger opened its menu and recovered focus on Escape.
+The LAN preview uses Test mode, which supplies no account menu.
+
+Home measured zero vertical scroll at 360 × 740, 390 × 844 and 416 × 896.
+At 390px the wordmark pill measured 274 × 60px and the Imprint panel measured
+342 × 505px, enclosing the whole artwork. At 1100 × 860 the 438 × 550px panel
+fit below the alias and above the navigation. Chromium measured 50% opacity
+across the four roots and checked the extension behind the phone header.
+The six-tool geometry matrix passed at all three phone widths. The 390px case
+passed on isolated rerun after an intermittent animation assertion.
+Root swipe tests passed at 360, 390 and 416px with gestures starting on open
+glass beside the wordmark. Chromium had retargeted earlier swipes from the
+8px split onto the nearby full-width link.
+
+The full Imprint pilot journey timed out during reload. An isolated animated
+handoff replay passed at 360 × 740. It confirmed the artwork element and
+its bounds held from the reveal to completed Home, where the panel appeared.
+The physical-phone contrast review remains open.
+
+## Ether background review - 2026-12-01
+
+After the developer approved the wider view, a focused Chromium fixture
+decoded the background WebP and measured the rendered scale and opacity at
+360 × 800, 390 × 844, 416 × 900 and 1100 × 844. The image width was 75% of
+the previous rule at each size, with 32–33% of the panorama visible and
+0.8 artwork opacity over Ink. It checked the four pan positions, the edge
+mask, reduced motion and forced colors. Chromium at 390 × 844 and 3× pixel
+density requested and decoded the 117,084-byte 3402 × 1848 AVIF. With AVIF
+marked unsupported in the fixture, Chromium requested and decoded only the
+1701 × 924 WebP. All seven tests in `tests/explore.browser.mjs` passed with
+local fixture access. The live Imprint and foreground contrast still need a
+physical phone review.
+
+### Original framing
+
+The existing local Next server served `os-ether.webp` as `image/webp`
+with HTTP 200. The 1701 × 924 asset is 49,860 bytes. Explore's existing
+Chromium layout and carousel tests passed at 390, 416 and 1100px. The 360px
+test and the existing root swipe fixture timed out during startup.
+
+A separate Chromium check against the running app at 390 × 844 opened all
+four routes directly after seeding a completed synthetic Imprint setup. It
+confirmed the intended crops, full viewport coverage and reduced motion.
+Explore kept the background fixed during scrolling and showed Ink when the
+image request was blocked on reload. Root touch swipes reached Home, Reflect
+and Explore with the corresponding artwork crop. The final visual review of
+the live Imprint and glass cards is on a phone.
+
+## Required Imprint onboarding release candidate - 2026-12-01
+
+The Vercel production settings were rehearsed locally with a synthetic key.
+The Next.js Webpack build and post-build trace check passed. The trace kept
+the renderer worker, native Sharp binary, source-map dependency and generated
+CommonJS manifest. The source ESM manifest was excluded. Gate tests covered
+the Production opt-in, the wrong branch or Supabase target, and the existing
+isolated Preview. The selected model and database suite passed 10/10. Focused
+lint and `git diff --check` passed. The local Turbopack build stalled and was
+stopped during compilation.
+
+Chromium passed the verified setup journey against a disposable PostgreSQL
+fixture. Home stayed gated until exact completion acknowledgement. Retry,
+one saved habit, cached offline Home, a second browser and account isolation
+passed. The same fixture passed with the hosted direct RPC, including a
+dropped response after save. The local app journey reproduced a dropped
+Reflect tap after Home and Today. The shared Imprint shell now uses the
+existing page crossfade. The local replay passed with no Day One, unfinished
+Day One and completed Day One. Hosted invite delivery, physical-phone and
+installed-app update checks remain open.
+
+Vercel built `3cdb7cf` on the [protected Preview](https://the-circle-iy0kxgw9v-circle-os.vercel.app/os)
+with the isolated Supabase schema. The Turbopack build ran the renderer trace
+step. The protected entry and invite-confirm route returned Circle OS sign-in.
+The standalone development preview returned 404. The same candidate passed
+the isolated local Chromium entry, Day One and Home navigation replay. Invite
+delivery and token redemption still need a real email and phone journey.
+
+The full local question flow passed at 390px, including legacy draft resume,
+branching, retry and a fresh browser. The fixture treats an omitted feeling
+attribution as empty when checking older saved drafts. Preview commit
+`ef34781` records the test correction and evidence.
+
+The [earlier protected Preview](https://github.com/Rickie-fiend/the-circle-os/blob/44cb9f1/docs/USER_JOURNEY_TESTING.md#protected-vercel-imprint-preview--2026-11-29)
+used real hosted Auth and artwork from the habit step. It verified owner
+denial and recovery after the first completion response was dropped.
+
+## Imprint on Ink - 2026-12-01
+
+A focused Chromium run against the existing Next development server at
+`http://localhost:3226` used the Imprint pilot fixture with a cached synthetic
+Maya render. The animated handoff ran at 360×740 and the reduced-motion
+handoff ran at 390×844 and 416×896. The focus check held the same artwork
+element at the same bounds through the reveal-to-Home handoff and measured
+zero vertical scroll on Home. The frame heights were about 467, 537 and
+576px, with 4, 12 and 22px between the frame and navigation, respectively.
+Direct visits verified the shared art at the right edge on Today, left edge
+on Reflect, and center on Home at all three widths.
+
+Plain Ink and a temporary faint Charcoal light were compared at each size,
+with a saved synthetic experience adding a small Orange patch at 416px.
+Plain Ink kept the strands distinct without a visible pool of light behind
+them. The temporary style was removed after capture. Local screenshots use
+`outputs/imprint-ink-{360,390,416}.png` and
+`outputs/imprint-charcoal-{360,390,416}.png`. Physical-phone review is open.
+
+Focused shell ESLint and whitespace checks passed. The four archived assets
+matched their original SHA-256 hashes, and the active source and public
+directory no longer contain gallery references or assets. The unmodified
+`node --test tests/imprint-onboarding-pilot.browser.mjs` run timed out once
+waiting for the Reflect tab to change views and once waiting for a test
+session to open. The full suite remains unverified.
+
+## Museum gallery preview - 2026-12-01
+
+Local Chromium checked Home, Today and Reflect at 360×740, 390×844 and
+416×896 using a synthetic setup and a transparent Imprint from the preview
+renderer. All three WebP assets decoded and each navigation link selected its
+gallery view. Home showed the plinth rim and Greek key below the floating
+Imprint, Today showed the wave on the left, and Reflect used the open right
+side. Forced colors hid the gallery. The existing low contrast of the active
+Reflect tab over the Orange reading card was still visible. Focused shell
+ESLint passed. Physical-phone review remains open.
+
+## Gallery around the Imprint - 2026-12-01
+
+Local Chromium opened Home, Today and Reflect with an isolated test account
+at 360×740, 390×844 and 416×896. The transparent Imprint came from the local
+preview renderer. The estimated gap from the lowest visible strand to the
+plinth rim on Home was 12.9px, 14.8px and 16.3px, respectively. Screenshots
+showed the Greek-key face and current on Home, the partial current on Today,
+and Athena on Reflect, with both pillars removed. Computed gallery color was
+`rgb(25, 24, 19)` and the camera settled immediately with reduced motion.
+The three navigation links completed their routes at each size and the bar
+stayed in the viewport. Focused shell ESLint passed. Physical phone review is
+pending. At 390px, the original gallery CSS and the revised gallery both show
+low contrast for the active Reflect tab over the Orange reading card and the
+same top crop on Athena. The separate design-system check could not run
+because `.vinext/fonts` was missing.
+
+## Braided onboarding feeling dial — 2026-11-30
+
+The Next webpack production build and its TypeScript check passed. The
+compiled-CSS `feeling strand study` cases in `tests/writing.browser.mjs`
+passed at 360, 390 and 416px. The cases exercised the traveling cue in
+normal motion, still artwork in reduced motion, tap at 0, a drag to 5, drag
+cancellation, keyboard movement through 10, and the forced-colours track.
+
+On the actual development onboarding Page at 360px, the unanswered dial's
+cue travelled without selecting a value. A touch at 8 selected the answer
+and held its fill. The 360px capture shows the braid within the onboarding
+App Box. Physical phone rendering and cue pacing remain open.
+
+The signed-in synthetic Imprint pilot passed at 360 and 390px. It restored
+the selected dial value, played the reveal or loaded its reduced-motion still,
+and kept the canvas bounds through the return to Home. The first concurrent
+run timed out during a route reload. The warmed rerun passed.
+
+The 390px development preview also passed the focused `pending Imprint builds`
+case. Continue started disabled. Keyboard selection enabled it, a simulated
+save failure retained the selected value and fill, and retry reached
+Creating your Imprint. The fixture then retried a failed artwork response,
+opened Home and verified the saved feeling value. The test was updated to
+scope the save alert and match the existing artwork error wording.
+Focused ESLint and the repository diff check passed.
+
+## Completion checkbox panel glass - 2026-11-30
+
+The Next webpack production build and TypeScript check passed. With
+`CIRCLE_PRODUCTION_CSS=1`, the 13 selected `tests/writing.browser.mjs`
+cases passed. They cover the Routine checkbox and Record Undo, Week task
+completion, Protocol toggle and reload, liquid endpoints at device scale
+factors 1–3, and the six-tool matrix at 360px, 390px, and 416px.
+
+The face has a 28px diameter, a 22px liquid fill, a Bone border, and the
+shared 12px panel blur with a neutral shadow. Interactive targets are at
+least 44px. The Protocol press measured .86 scale. Its words and checkbox
+filled together, and the white checkmark appeared before the 300ms fill
+finished. Reduced-motion, reduced-transparency, and forced-colors checks
+passed. The short tool views measured a 670px floor and 24px content anchor
+in the matrix.
+
+The focused `onboarding habit preview uses panel glass` case in
+`tests/onboarding-preview.browser.mjs` passed at 390px in Chromium. Touching
+the unchecked face left the saved draft untouched. The broader preview
+branches cases stopped earlier at 360px and 390px because the expected
+draft omits the existing `feelingAttribution` field. Local browser runs
+required loopback access outside the sandbox. Physical-device review
+remains open.
+
+## One-tap habit and open Imprint reveal - 2026-11-29
+
+The isolated Chromium account journey at 390px confirmed one tap on Create habit
+opens feeling. It checked that the Habit created message is absent and that the
+reveal panel is transparent and has no shadow. Home still waited for the exact
+account receipt. The same artwork container retained its bounds through the
+handoff. Retry, competing drafts, a fresh browser for the same account, and
+returning with network requests blocked also passed.
+
+The production-CSS navigation journey passed at 360px, 390px and 416px.
+The bar stayed at the 24px shell inset and 60px height across all four root
+routes. It still matched the open Routine and Note frame. The harness emitted
+ResizeObserver notices during resize.
+The signed-in pilot harness also checked the bar across all four roots at
+360px and 390px after restoring completed Home offline.
+
+Fresh Sweep, Return and Curl renders passed the geometry checks and all
+six one-day activity colors were measurable at 390px. Their minimum Orange
+counts were 44, 48 and 52 pixels, respectively. The three full worker builds
+took about 45, 24 and 15 seconds. The synthetic Curl still showed a sharp lower
+fold. Its mean neighboring depth jump fell from 39.95 to 38.15 model units,
+with zero near crossings. Physical-phone appearance and playback timing
+remain open.
+
+## Verified Imprint setup pilot - 2026-11-29
+
+The 71 focused model, recipe, strand, Routine and database tests passed.
+The isolated PostgreSQL harness executed the migration and checked owner
+denial, exact replay, changed-payload rejection, a stale competing draft,
+feeling 0 across the 06:00 boundary, terminal habit archive, and account
+deletion. Repainting one qualifying day per tool across the six generated
+study forms produced 10–77 Orange pixels per case at 390px under the pixel
+check. Phone visibility and sustained motion remain open.
+
+The isolated Chromium journey at 390px used the application frame with a
+disposable PostgreSQL-backed transport. Create habit showed Habit created
+on the same Page. Home stayed gated after the database committed but the first
+response was lost. Retrying sent the identical completion operation. Chromium
+then opened Maya’s imprint on Home and reopened it with account and artwork
+requests blocked. The artwork container retained the same element and
+bounds through the handoff. A second account opened fresh setup and was
+able to inspect both drafts and keep the device copy after a conflict. A fresh
+browser for the original account opened its existing Imprint. The harness uses
+synthetic sign-in and prepared artwork. During the first runs it caught a JSONB
+recipe ordering issue and a skipped habit acknowledgement Page.
+
+The full local Supabase stack applied the migrations in a disposable project.
+Two verified GoTrue users signed in with passwords. Through PostgREST, the
+owner replayed the exact completion receipt and recovered the artwork. The
+second account had an empty setup and was denied access to the owner's
+artwork. Both test users were deleted. This API check was separate from the
+Chromium journey.
+
+The standalone preview checks against the existing server on port 3224 timed
+out waiting for page load. The earlier synthetic pilot entry check used that
+server without the pilot enabled. Those runs supply no regression evidence.
+
+## Imprint-only app pilot - 2026-11-29
+
+Local Chromium tested the pilot at 360px and 390px with three disposable
+development accounts. A fresh account and accounts seeded with unfinished
+or completed Day One each opened the Imprint setup, including from the direct
+Protocol link. Controlled reveal data exercised the normal animation on one
+account and the reduced-motion still on two accounts.
+
+All three reached `/os/home` and showed **Maya’s imprint**. The artwork
+container was the same element at the same bounds through the handoff.
+Reopening `/os` returned to Home, Reflect had no Day One entries, and the
+direct Protocol link reached the app after completion. Nineteen focused
+model tests also passed. The pilot uses disposable browser drafts.
+
+## Day One retention and resume - 2026-11-28
+
+At 360px and 390px, desktop Chromium in development account mode loaded
+a synthetic account with completed Day One v1 and unfinished Day One v2.
+Reflect showed the v1 answer in Chapter History and opened v2 at its
+original saved question. Saving an answer and reloading resumed the next
+original Page. Dismissing the sheet and starting a different test account
+hid both entries. The 14 Day One, history and bundled-run model checks,
+focused lint and the Vercel TypeScript check passed.
+
+These checks use disposable browser state. Recovering absent Day One
+runs and the signed-in onboarding save and Imprint handoff remain open.
+
+## Compact Imprint bases and split artwork - 2026-11-28
+
+The prepared family cache now stores full-precision strand coordinates
+once. The worker derives the surface and triangle order from those
+coordinates and checks the prepared file's checksum. The three ordinary
+bases are about 9.1 MiB each and the higher-resolution bases about 18.1 MiB,
+down from about 41 and 82 MiB. The previous prepared files can seed the
+compact cache. Across all three families at both resolutions, strand
+routes, vertices, triangle indices, fit and raster depth matched. A byte
+change in each compact file was rejected.
+
+The real preview API sends reveal data without a still for the normal
+animation. Reduced motion and unavailable WebGL request the transparent
+still directly. The still uses the same validated reveal geometry and
+lighting, which the API can reuse by recipe. Seven matching live artifacts
+and one transparent still matched the previous combined response byte for
+byte.
+
+In desktop Chromium at 392px and DPR 2.75, actual API requests using six
+fresh gallery recipes took 9.15–13.79 seconds from feeling save to the first
+visible live frame, and a prepared reveal took 1.20 seconds. The fixture
+began at wake-up with a saved recipe. The first fresh live case kept the
+same canvas bounds as Home opened. The reduced-motion request returned
+only the still and displayed it in 2.73 seconds. A separate browser with
+WebGL disabled requested that still and displayed the cached result in
+0.35 seconds.
+
+The generator suite and three focused browser journeys passed. A completed
+draft also reopened Home from the previous browser cache with the artwork
+network request blocked.
+
+The temporary HTTPS Wi-Fi preview opened a test session and supported
+recipe hashing in laptop Chromium. The preview uses a local certificate.
+The three-second fresh-reveal target remains open. Physical-phone timing
+and frame pacing still need device evidence.
+
+## Independent Imprint family loading - 2026-11-28
+
+The preview worker prefetches the three family files and decodes only the
+base needed by the requested recipe. The higher-resolution path still loads
+its own base on demand. Validation thresholds and render settings are
+unchanged.
+
+Chromium at 392px and DPR 2.75 used the real localhost preview endpoint.
+Before tuning the spatial grid, the six fresh artwork requests started as the
+fixture entered the wake-up Page with a saved recipe, then continued through
+feeling. The first case
+suppressed worker warmup to exercise cold startup. Its request also included
+11.3 seconds of Next.js development route compilation.
+
+| Case | API request | Feeling save to first frame |
+| --- | ---: | ---: |
+| Sweep, short answers, cold | 15.96 s | 11.35 s |
+| Sweep, several experiences | 8.41 s | 4.96 s |
+| Return, short answers | 12.07 s | 9.33 s |
+| Return, uncertainty | 8.20 s | 5.26 s |
+| Curl, several experiences | 12.04 s | 8.76 s |
+| Curl, uncertainty | 12.62 s | 9.82 s |
+| Prepared artwork, repeat Sweep | 0.19 s | 1.07 s |
+
+The API reported zero queued milliseconds for these single-user requests.
+The first case kept the canvas bounds as Home opened. Warm-worker cases
+still missed the three-second target, with different runs spending the most
+time in base loading, loop checks, or still generation. Physical-phone
+timing and frame pacing remain open.
+
+A read-only crossing profile tested six spatial grid sizes against those
+same gallery recipes. Changing the cell size from 2 to 2.5 reduced the
+median crossing check from 388 ms to 254 ms and was faster in five of six
+cases. Crossing counts, near-crossing counts and minimum clearances
+matched in all six and in a separate 6,144-sample Curl. A worker check also
+finished Sweep with both unrelated family reads intentionally held pending.
+
+With the final grid, a separate journey saved a new recipe at Wanted Change
+and called the real API. The first artwork frame arrived 9.84 seconds after
+feeling saved, and the artwork bounds stayed the same as Home opened.
+The worker spent 7.01 seconds getting the requested base and 2.51 seconds
+on loop checks in that run.
+
+## Imprint validation and save-to-frame timing - 2026-11-28
+
+The development preview measures from the successful local feeling save to
+the first visible artwork. An interrupted run that reloads directly into
+creation measures from the resumed Page. Worker timings separate family
+base loading, personal shape construction, loop and crossing checks, opening
+checks, strand samples, lighting, and still encoding.
+
+The preview uses smaller spatial bins to check crossings and stops a
+3,072-sample attempt as soon as it knows it needs the 6,144-sample retry.
+The retry runs every geometry check. The prewarm command prepares the bases
+for both resolutions. Archived Sori sources and artwork are still covered
+by the generator tests.
+
+The desktop browser regression suite passed the two viewport journeys and
+the pending-render, retry, restart and reduced-motion case. The production
+route check was skipped because the test had no production origin.
+
+The six renderer comparisons across Sweep, Return and Curl matched the
+reference checks and produced byte-identical artwork. In a separate desktop
+Chromium benchmark at 392px and DPR 2.75, the browser fixture loaded each of
+the six gallery recipes at wake-up and ran through feeling. It passed the
+render request to the updated worker directly and returned that result to the
+preview through Playwright. This measures the preview with a real worker
+and controlled request transport.
+
+| Case | Save to first visible frame |
+| --- | ---: |
+| Sweep, short answers | 11.17 s |
+| Sweep, several experiences | 10.26 s |
+| Return, short answers | 9.00 s |
+| Return, uncertainty | 10.80 s |
+| Curl, several experiences | 7.29 s |
+| Curl, uncertainty | 7.89 s |
+| Prepared artwork, repeat Sweep | 1.15 s |
+
+All fresh cases missed the target in this run. Loop checks remained the
+largest measured worker stage. The first Sweep kept its canvas bounds as
+Home opened. The physical-phone journey, visual and frame-pacing review,
+and integrated updated-worker API timing remain open.
+
+## Faster, transparent Imprint preview - 2026-11-28
+
+The worker uses prebuilt family geometry from
+`node scripts/lib/onboarding-imprint-render.mjs --prewarm`. It starts on
+preview entry, then applies each saved numeric recipe, checks its geometry and
+prepares transparent artwork. Queue wait, geometry and checks, lighting, image
+encoding, transfer and browser setup were logged separately.
+
+At 392px and DPR 2.75, desktop Edge ran the current six synthetic profiles
+through Wanted Change, the time wheels, habit and feeling without deliberate
+pauses. Each profile generated fresh personal artwork with prepared family
+bases. The timed finish was the first visible reveal frame after saving feeling.
+
+| Case | Wait after feeling |
+| --- | ---: |
+| Sweep, short answers | 5.24 s |
+| Sweep, several experiences | 6.37 s |
+| Return, short answers | 9.17 s |
+| Return, uncertainty | 4.19 s |
+| Curl, several experiences | 4.79 s |
+| Curl, uncertainty | 3.49 s |
+| Mean | 5.54 s |
+| Prepared artwork, repeat Sweep | 0.32 s |
+
+Geometry and validation took 4.42–7.79 s and the compact bake took 1.30–1.73 s.
+Transfer and decoding took 21–52 ms. The current runs miss the three-second
+target on fresh personal artwork. The standard and prepared Sweep reveals
+kept the same alpha-enabled canvas at the same bounds as Home opened. Reload
+redrew the final pose. The new lighting is a compact approximation of Sori's
+reference bake. Physical-phone playback and the user's visual review remain open.
+The focused browser test passed retry, restart, reduced-motion fallback and
+stable artwork bounds. Seventeen cached fallback assets had transparent
+pixels and visible strands. Focused ESLint and the documentation diff check passed.
+
+## Onboarding Imprint reveal and Home - 2026-11-28
+
+The development-only preview starts the render after Wanted Change saves.
+After the feeling answer, Creating your Imprint… waits for the artwork and
+plays the reveal in place. The budget remains 11.9 seconds. Reduced motion
+and unavailable WebGL use the finished still. After the reveal, preview Home
+uses the same saved recipe.
+
+The onboarding browser journeys passed at 360px and 390px. They cover
+existing branches, save failure, reload, isolated drafts and a prepared
+artwork handoff. The focused pending-build case held the render while the
+feeling answer was saved, returned a failure, and confirmed that Try again
+sent the same recipe and reached Home using the finished still. These
+browser journeys use a controlled artwork response. The production-route
+check was skipped because a production preview origin was not supplied.
+
+The real local worker and reveal were also exercised in Edge at a 392px
+viewport and DPR 2.75. The Curl example reached its first visible frame
+73.44 seconds after feeling was saved when the work was still running, and
+277 ms after feeling when the artwork had already arrived. These are single
+development runs. The renderer used its original 11.9-second timeline, and
+the wait measurement stops at the first submitted visible reveal frame.
+Both real runs reached Home and reloaded there with the same saved recipe.
+An earlier live run reloaded during the animation. The final runs used a
+render cache under `.next/cache` and completed playback and reload.
+Focused ESLint passed. Full TypeScript checking reports the existing missing
+`cloudflare:workers` declaration in `db/index.ts`. The integrated physical
+phone timing remains open.
+
+## Generated Imprint comparison - 2026-11-28
+
+The standalone `prepare-generated.mjs` script generated two synthetic
+onboarding forms each from Sweep, Return and Curl. All six had distinct
+render hashes and passed every geometry gate, including closed strands,
+curve continuity, depth clearance and small openings, at 3,072 samples.
+Every form exported Bone and fresh and faded Orange with the Home painter.
+
+| Desktop stage in the six-form batch | Observed time |
+| --- | ---: |
+| Recipe | 2–9 ms |
+| Fresh family geometry | 6.06–7.14 s |
+| Apply the personal geometry | 59–131 ms |
+| Geometry checks | 1.38–1.56 s |
+| Material render and lighting bake | 13.05–15.94 s |
+| Progress images and reveal asset export | 1.11–1.30 s |
+
+The second form in each family reused the family base in memory. The
+material timing includes the offline reference render and its outputs.
+The gallery uses prepared assets. The separate simulated Wanted Change
+path sends a fixed synthetic case to a local desktop worker, then draws the
+returned asset in the browser.
+
+At a 392px viewport and DPR 2.75, desktop Edge displayed all 18 stills.
+Each form showed measurable Orange coverage and a fresh-to-faded change.
+All six 990px WebGL reveals averaged 30 fps, with 357 submissions per
+reveal. The 95th-percentile intervals ranged from 33.5 to 49.9 ms and the
+longest was 50.2 ms. The desktop contact sheet showed the closest silhouettes
+in the two Curl examples. Physical-phone timing and visual review of these
+six forms remain open.
+
+The `verify.mjs --generated-build` check replayed the same short Sweep case
+through the simulated Wanted Change button. Both timing posts returned 204,
+and browser screenshots confirmed the first frame contained lit strands.
+The first frame uses the 0.35-second pose, drawn before playback. The browser
+time includes the worker request, transfer, upload and two animation frames.
+
+| Desktop worker and desktop Edge | Fresh build | Reused family geometry |
+| --- | ---: | ---: |
+| Recipe | 5 ms | 12 ms |
+| Family geometry | 9,833 ms | 0 ms |
+| Apply the personal geometry | 91 ms | 111 ms |
+| Geometry checks | 1,736 ms | 2,071 ms |
+| Material render and lighting bake | 15,183 ms | 16,044 ms |
+| Wanted Change to first visible frame | 27,128 ms | 18,442 ms |
+
+The earlier combined gallery check verified all six prepared playbacks and
+stills before stopping on its frame capture. The focused rerun used a browser
+screenshot of the composited canvas and passed both build paths. All timing
+posts are in the Git-ignored study log. The local desktop worker performs
+geometry checks and the reference-quality material bake in this trial.
+
+## Sori reference phone reveal - 2026-11-28
+
+Chrome on the physical Android phone used an Adreno 618, a 392px viewport,
+DPR 2.75 and local Wi-Fi. The Sori reveal rendered at 992px wide. Each run
+submitted 357 WebGL frames over the 11.9-second reveal. Times are Bangkok local.
+
+| Run time | Average fps | 95th percentile frame interval | Longest gap |
+| --- | ---: | ---: | ---: |
+| 13:18:29 | 30.0 | 33.4 ms | 49.9 ms |
+| 13:18:44 | 30.0 | 33.4 ms | 33.5 ms |
+| 13:18:59 | 30.0 | 33.4 ms | 33.5 ms |
+| 13:19:25 | 30.0 | 33.4 ms | 33.5 ms |
+
+All four runs shared one 553 ms preparation measurement. Cache state was
+unspecified. This measures loading and preparing supplied artwork. Geometry
+generation and lighting preparation from fresh onboarding answers remain
+unmeasured on the phone. Frame intervals are WebGL submissions.
+
+The earlier Deeper Shadows study on the same phone averaged 30 fps in all
+three 992px runs. Its 95th-percentile intervals were 33.4–33.5 ms, with a
+33.6 ms maximum. The two Reviewed Lighting runs averaged 30 fps and had
+maximum gaps of 33.5 and 49.2 ms. All five shared one 725 ms preparation
+measurement. Cache state was unspecified for that page load too.
+
+The standalone desktop check, `node outputs/onboarding-imprint/phone-quality-study/verify.mjs --sori`
+with `IMPRINT_STUDY_URL` set to the running study page, checked the artwork
+controls, three reveal positions, original Home Bone and
+fresh/faded progress renders, and successful timing posts. At 990px both
+desktop runs averaged 30 fps. Cold and warm preparation took 142.2 and
+136.5 ms. The 95th-percentile intervals were 49.8 and 49.9 ms, with a 50.2 ms
+maximum for both. The local raw log is in the Git-ignored study folder.
+
+## Earlier Imprint reveal phone benchmark - 2026-11-28
+
+The earlier standalone WebGL2 study used a prepared synthetic form. Chrome
+on the same phone sustained the following results over the 11.9-second reveal.
+Each cold load transferred 3.35 MB. Both warm loads used the browser cache.
+
+| Internal width | Cache | First shaded frame | Average fps | 95th percentile frame interval | Longest gap |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 1,536 | Cold | 1,348 ms | 19.75 | 134 ms | 183 ms |
+| 1,536 | Warm | 827 ms | 19.54 | 117 ms | 167 ms |
+| 1,170 | Cold | 820 ms | 23.24 | 100 ms | 133 ms |
+| 1,170 | Warm | 791 ms | 23.30 | 100 ms | 133 ms |
+
+The offline reveal's final frame matched its reference still pixel for pixel.
+At 1,536px the reference filter came 26% closer to the approved still by mean
+pixel-color difference than the prior filter. The desktop Intel GPU submitted
+357 frames in 11.91 seconds. Fine strands still differed slightly from the
+offline reference. The original preview and clip are in the Git-ignored
+`outputs/onboarding-imprint/live-renderer/` and
+`outputs/onboarding-imprint/orange-tip-growth/` folders.
+
+## Habit confirmation on the preview - 2026-11-28
+
+`node --test tests/onboarding-preview.browser.mjs` passed at 360px with
+standard motion and 390px with reduced motion. Cue Continue opened Your
+Habit page with the Habits heading at computed weight 700. Both former saved
+screens resumed there. A simulated save failure retained the row and offered
+retry. Successful confirmation displayed Habit created. Reload retained the
+saved entry, and reconfirming after an edit replaced it. The checkbox stayed
+unchecked when tapped. The production route check was skipped.
+
+## Habit setup preview - 2026-11-28
+
+`node --test tests/onboarding-preview.browser.mjs` passed against localhost in
+Chromium at 360px with standard motion and 390px with reduced motion. Both
+runs covered a suggested habit, a custom habit, and keeping an existing habit.
+The custom cue and custom habit blocked blank answers. The progress bar held
+between choice and confirmation. Simulated storage failure retained both
+answers. Retrying saved one confirmation. Back and reconfirmation replaced it,
+and reload restored the preview. Tapping the unchecked face left the draft
+unchanged. No page errors or external requests appeared.
+
+Focused ESLint and `git diff --check` passed. TypeScript still reports the
+unresolved `cloudflare:workers` import in `db/index.ts`. The production route
+check was skipped. Quick-tap timing and physical phone review remain open.
+
+## Your usual day labels - 2026-11-28
+
+`node --test tests/onboarding-preview.browser.mjs` passed at 360px with standard
+motion and 390px with reduced motion. The preview showed only Wake up and
+Bedtime in the activity column, beside the 07:00 and 01:00 hour labels. Changing
+bedtime to 02:01 moved Bedtime to the 02:00 row. Reload retained the updated row
+and the draft kept the exact selected times. Focused ESLint passed. The
+production route check was skipped, and physical phone review remains open.
+
+## Wanted Change and Log preview - 2026-11-28
+
+`node --test tests/onboarding-preview.browser.mjs` passed at 360px with standard
+motion and 390px with reduced motion against the running localhost preview.
+The journeys exercised a single focus, both directions of the exclusive unsure
+choice, and multiple choices with two follow-ups and a focus picked using the
+person's wording. Reload resumed a conditional question. A tap and keyboard
+input confirmed the time wheels. The read-only Log excerpt showed 07:01 before
+01:00 in Circle-day order, updated after Back changed bedtime to 01:01, and
+retained both times after reload. No page errors or external requests appeared.
+
+The legacy draft comparison now compares records by value. The frame check
+measures the panel's document position to account for automatic viewport
+scrolling. Focused ESLint and `git diff --check` passed. TypeScript still reports
+the unresolved `cloudflare:workers` import in `db/index.ts`. The production route
+check was skipped in this run. Physical phone review remains open.
+
+## Past-experience onboarding preview - 2026-11-28
+
+`node --test tests/onboarding-preview.browser.mjs` passed at 360px with standard
+motion and 390px with reduced motion. The test used the running localhost
+preview and fresh synthetic accounts. The journey covered the original four
+questions, earlier draft compatibility, the uncertain answer, blank description
+and status prevention, two separate entries, save retry, Back and reload. It
+measured the description heading and Back icon at 24px from the inner border
+after motion settled, matched the text field's type to the name field, and
+confirmed the progress bar holds during the experience loop. No page errors
+or external requests were observed.
+
+Focused ESLint and `git diff --check` passed. The production route check was
+skipped in this run. The repository-wide
+TypeScript check reported an unresolved `cloudflare:workers` import in
+`db/index.ts`. Quick-tap timing and physical phone review remain open.
+
+## Onboarding preview - 2026-11-28
+
+The development-only route is `http://127.0.0.1:3224/onboarding-preview` with
+`NEXT_PUBLIC_CIRCLE_AUTH_MODE=test`. Automated tests use synthetic data.
+
+- **Initial preview.** `node --test tests/onboarding-preview.browser.mjs`
+  passed at 360px and 390px in Chromium. It covered stable frame edges during
+  Page travel, reduced motion, touch and keyboard wheels, invalid and leap
+  dates, save retry, reload and a fresh isolated session. Focused ESLint and
+  TypeScript passed. The Next webpack production build served the route as 404.
+- **Visual follow-ups.** The in-app browser showed the arrow-only Back,
+  glass actions and bold choices with Orange selected text. Chromium layout
+  fixtures measured the arrow and heading at 24px from the inner border
+  at 360px and 390px, with a 44px by 44px button target.
+- **Shared shadows.** Chromium CSS fixtures at 360px, 390px and 416px
+  confirmed the Orange App Box shadow, neutral shadows on eight representative
+  controls, a neutral pressed action and Orange selected text.
+  `node --test tests/button-standard.test.mjs` passed 13 of 14 checks.
+  The pre-existing Dreamline check expects an old inline version literal.
+- **Still open.** Loopback permissions blocked the revised onboarding
+  browser suite and the six-tool matrix. The fixtures cover computed styles
+  and geometry. The revised full journey, quick-tap animation and physical
+  phone review remain open.
+
+## Log and Week Back — 2026-11-28
+
+The Next webpack production build, TypeScript and focused ESLint passed.
+All 12 selected Chromium checks passed with compiled CSS, using test-name
+pattern `Today previews share|Today Log plus follows|Week compact rows|tool consistency across six|shared App Box geometry`
+in `tests/writing.browser.mjs`.
+
+At 360, 390 and 416px, the Log keyboard exit and Week pointer exit restored
+the originating Today panel's focus and scroll. The arrows had at least
+44px targets. At 390px, Back restored focus to the Log plus while it
+was available and to the Log panel after saving removed it. Week's
+disclosures and History remained usable. The six-tool matrix passed at
+all three widths. At 360 and 390px the four reference App Boxes measured
+670px tall with 24px anchors and no nested scroll. Existing ResizeObserver
+notices appeared. Physical phones were outside this selection.
+
 ## Daily-tool icons — 2026-11-27
 
 Next webpack production build and TypeScript passed. Focused ESLint passed
@@ -7599,3 +9230,136 @@ Physical keyboards/devices, other engines, hosted sync, broad suite and Vinext
 build remain unverified in this slice. Local Next preview refreshed outside the
 sandbox on 3012; HTTP checks for /os/home and /os/explore each return 200.
 Prior work preserved; no staging, commit or deployment.
+
+## Reflect glass and panel removals — 2026-12-01
+
+The Next development route on port 3226 passed in Chromium at 360, 390 and
+416px. Both panels reported the shared 12px blur and 1.2 saturation. The
+suggestion box, Chapter History and Resume Day One were absent. The three
+detail paths, their return focus, and the empty and populated Athena archives
+continued to work.
+
+Six focused writing-harness cases passed. The overview cases at all three
+widths saved and reloaded a synthetic completed answer and unfinished Day
+One run without exposing a history or resume control. The 390px glass case
+matched Today’s computed background, border, radius, shadow, filter and edge
+highlights. In Chromium, a test stripe behind Reflect had a channel range of
+28 with the filter active and 237 with it disabled. Forced colors removed the
+filter. The 390px root and local swipe case and reading-reply case also passed.
+TypeScript and focused ESLint passed. Verification used desktop Chromium at
+phone widths.
+
+## Reflect app overview — 2026-12-01
+
+Playwright Chromium opened the actual Next development route `/os/mirror`
+at 360, 390 and 416px with isolated test accounts. An unsure onboarding
+choice stayed visible as entered. Two synthetic accounts with a chosen
+direction showed its entered detail and a dated authored reading. The empty
+account showed No readings yet with no date. Each of the three buttons opened
+its detail, and Back returned focus. The reading archive showed the saved
+edition or the empty archive as appropriate. No page errors were recorded.
+
+The focused writing harness passed the overview and saved Chapter History at
+all three widths, including opening a saved answer. Root gestures passed at
+all three widths, including declaration swipes inside Reflect. Immutable
+Athena History and declaration editing passed at 360 and 390px. Offline
+Athena History, account changes, and a reading reply through the writing
+ledger passed at 390px. The focused TypeScript and ESLint checks passed.
+
+The older Chapter History cases timed out on the retired Quest carousel
+selector. The broad Page-spacing audit stopped at two matching Today check-in
+sessions before it reached Reflect. Existing ResizeObserver notices recurred
+in reading History. No hosted deployment or physical-phone check ran.
+
+## Reflect glass panel draft — 2026-12-01
+
+Playwright Chromium checked the standalone export at 360, 390 and 416px.
+It found two glass panels and no visible overview heading. Athena’s readings
+occupied the top panel. Two separate buttons and an Orange divider occupied
+the lower panel. The panel gap measured 16px, with 24px screen gutters and
+insets. Computed type measured 28px for Athena’s heading, 18px for the
+personal row headings and 18px for the excerpts. Populated tap targets were
+at least 81px tall. Forced colors removed the glass blur.
+
+Keyboard and touch checks covered details, History, return focus and all
+three empty previews. The first-visit setting survived reload. The fragment
+script compiled and matched the standalone export. The live Reflect route
+and physical phones were outside the check.
+
+## Reflect draft review — 2026-12-01
+
+An inline Playwright Chromium check opened the standalone concept at 360,
+390 and 416px. It verified Athena’s readings first, then What matters to me
+and What I’m learning. Enter opened all three populated details. History Back
+and sample entries returned to the matching detail, and detail Back focused
+its opening row. Touch opened and returned from all three first-visit details.
+Empty details had no History button. Reload retained the first-visit setting
+after its storage write completed, and clearing the setting restored the
+examples. The three row targets measured 114, 88 and 114px. The navigation
+was 60px tall with an 8px gap before Explore. No page errors were reported.
+
+The editable script compiled with Node and matched the standalone export.
+The prototype used fictional data. Physical phones and the live `/os/mirror`
+journey were outside this check.
+
+## Artwork and root swipes — 2026-11-30
+
+The saved [Reflect concept](design/reflect-page-concept.html) opened its three
+detail views and their History pages in Chromium at 360, 390 and 416px.
+Overview targets measured 124–151px high. Returning to the overview always
+focused the first preview, and the mockup placed Home before Today. A Reflect
+build needs the actual bottom navigation, return focus to the opening preview,
+and a reviewed source for discoveries. The mockup uses fictional content.
+
+With the actual shell, Pages and carousel components in the synthetic writing
+fixture, six Chromium cases passed at 360, 390 and 416px. CDP touch events
+covered one-stop travel in both directions, both root boundaries, all six
+carousel rows and their stopping edges, a Reflect declaration Page swipe,
+vertical scrolling, and a diagonal that started vertically. Enter on a bottom
+link still moved to its destination. The dial cases covered the empty dash,
+the left endpoint, a drag to 5, cancellation, and keyboard steps through 10.
+The first test runs exposed a dropped rapid swipe during the route transition
+and a missed tap on the dial path endpoint. Using the shell route crossfade
+and rounding the study hit path resolved those cases.
+
+The Next webpack production build and its TypeScript check passed. The
+development-only route has status 404 in the production route metadata.
+The compiled-CSS suite includes three bottom-navigation regression cases.
+The 390px root swipe ran with normal motion and the other widths used reduced
+motion. The 360px bottom-bar run reproduced the existing ResizeObserver notices.
+Use the installed Node and Playwright browser paths with
+`CIRCLE_PRODUCTION_CSS=1` and run
+`node --test --test-name-pattern="root swipes respect|feeling strand study|bottom navigation routes" tests/writing.browser.mjs`.
+Focused ESLint and the diff check passed. The standalone root TypeScript
+configuration still reports the existing unresolved `cloudflare:workers`
+import.
+
+The actual development route returned HTTP 200. At 390px its dial measured
+248px and accepted touch at 0, 5 and 10. Reload restored the blank value. No
+uncaught errors or external requests occurred. Physical phone behavior
+remains open.
+## Athena and Vision detail redesign - 2026-12-08
+
+Chromium with compiled Next CSS opened both Reflect details at 360, 390 and
+416px from synthetic accounts. Athena showed the cover heading and one date
+for a current reading. The empty cover showed Still learning with no date
+or swipe cue. Saved editions retained their exact words and dates. History
+worked offline and closed on account change. A long saved edition grew to
+2456px at 360 and 390px with no inner scroller or horizontal overflow.
+
+Vision, Mission Statement and Typical Tuesday were reachable with keyboard
+navigation. Touch swipes stayed inside Reflect. At the three phone widths,
+short Vision Pages held the 344px frame height and a 24px inset. Set up
+used the App Box rim and 52px action height. The editor focused on entry,
+kept Save disabled for empty or unchanged text, and grew for a longer
+draft. Reload recovered the previously saved Mission Statement. Forced
+colors disabled the frame's backdrop blur at 416px.
+
+The six-tool consistency matrix passed at 360, 390 and 416px. Note, Deep
+Thoughts, Habit and Protocol home retained the 670px floor and 24px content
+anchor at the fixture's 844px height. The Next Webpack build with TypeScript,
+34 focused Node tests and scoped ESLint passed. All 19 selected Chromium
+cases passed. The separate broad Page-spacing audit stopped on Today before
+Reflect because its Check-in selector matched two elements at 360px and
+a hidden element at 390px. Existing ResizeObserver notices recurred during
+some transitions. A physical phone was outside the check.

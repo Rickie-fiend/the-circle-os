@@ -19,6 +19,22 @@ evidence/AI until explicit adoption. Reload restarts preview; no adoption or
 completion is inferred. Accepted source snapshots retain original choice labels
 as well as values. Catalog revisions never rewrite adopted records.
 
+### Local Routine template sync pilot
+
+Explicit Add to Routine queues one immutable adoption snapshot and every new
+item in the localhost pilot. The account accepts the group and its items in
+one transaction. Definition changes and dated checks use the existing task
+and habit revisions. Stopping an item preserves the group, original answers,
+and past checks. The saved source retains the exact catalog version and the
+initial schedule. Preview answers stay on the device until the person adds
+the template.
+
+Exact retry keeps one group. If another device already added the same source
+and any item is still active, that group stays current. The competing group's
+settings and pending item changes stay in the originating device's sync
+ledger. A deliberate fresh adoption after all items stop or expire can save
+another group. [Pilot evidence](USER_JOURNEY_TESTING.md#routine-template-sync-pilot---2026-12-03)
+
 
 ## Routine schedule records — 2026-11-13
 
@@ -44,6 +60,162 @@ operational recovery and requested live Athena remain incomplete.
 Each account has one profile. A task linked from Week and Routine is one source,
 not two actions. Different domains retain meaningful shapes rather than becoming
 an undifferentiated text record. Exact future schemas need reviewed slices.
+
+## Proposed Routine and Week shared-task sync contract
+
+Week creates one Routine task. The Week step stores its own link ID, goal ID,
+task ID and assigned Circle day. The task owns the words and completion state.
+The assigned day and the day of actual completion can differ. Both views
+must use the same task ID. Receiving or replaying the saved operation must
+never create another task or another Imprint contribution.
+
+| Record | Existing local behavior | Requirement for the first sync slice |
+| --- | --- | --- |
+| Saved Week step | `goals.steps` links a task in `tasks.items` with its goal and assigned day. | Publish the task and its required goal and step records together when the account lacks them. Apply them together on restore so both views use the same task. An empty account receives no sample or blank draft records. |
+| One-time task, including a Week step | New completions in `tasks.items` save the original wording and Circle day in `completionSnapshot`. Routine Record and Week History use it. Undo clears it, and a later completion saves a new snapshot. Older completions use the existing wording and date fallback. | Restore the saved snapshot with its task and preserve it on rename. Keep existing IDs and mark missing historical wording or day evidence as unknown where it cannot be established. |
+| Repeating Routine task | `tasks.completions` uses `Circle day:task ID`. The dated row keeps the wording and carries an explicit `completed: false` on undo. | Retain the dated completion or undo on restore. Keep earlier wording after renames and keep the undo from being overwritten by a stale copy. |
+
+Save changes to the device first. Keep unsaved drafts there. Queue each saved
+change with its owner, operation ID and base revision until the account confirms
+that exact operation. Apply a retry once. Independent edits to different tasks
+or completion days can both be saved. For competing edits to the same revision,
+preserve the account's accepted record and the pending device copy for review.
+The server revision controls acceptance. The device clock does not choose the
+winner. Conflict presentation and the exact remote schema need review before
+implementation.
+
+The first journey is a saved Week step restored on a second device, completed
+from Routine, then reflected in Week on both devices. Verify an empty account,
+an offline save and restart, acknowledgement and retry, a competing save, a
+rename after completion, and a dated undo. This slice covers the goal link and
+shared task journey. Habit definitions and completions, template adoption and
+completed Week reviews need their own coverage in the wider Routine and Week
+sync work.
+
+The local model proof used two serialized state snapshots. The task kept one
+ID, Week reflected the Routine completion once, and the empty snapshot stayed
+empty. A repeating task preserved the original wording after rename and its
+dated undo after reload. The initial one-time wording gap was fixed locally.
+The follow-up regression completed a Week step from Routine in Bangkok,
+renamed it, and reloaded in UTC. Routine Record and Week History used the
+original words and completion day, and Undo reopened the same shared task.
+The focused selection passed 90/90, including the legacy fallback and
+re-completion. [Work plan](WORK_PLAN.md#friends-and-family-sync-scope)
+
+### Local one-time Week step pilot
+
+On localhost with `NEXT_PUBLIC_CIRCLE_SHARED_TASK_SYNC=pilot` and a loopback
+Supabase URL, a newly saved one-time Week step adds an account-scoped queue
+entry containing its task, step link and goal. The IndexedDB ledger records the
+pending operation before projecting it into both tools. Imports supply a goal
+only if the device lacks it. The server stores a revision and a receipt keyed
+by owner and operation ID. The client retires that operation only when the
+receipt matches both its ID and expected revision. Competing device copies are
+retained locally while the accepted copy is shown. Clearing a saved open task
+archives it so a stale copy cannot make it open again following a retry.
+
+The automated Edge fixture used separate browser profiles, real IndexedDB,
+the test-only route, synthetic Auth and the migration in disposable PGlite.
+It verified restart with sync requests blocked, one shared task, dropped
+reply, conflict retention, Undo, archive and account isolation. The rendered
+Week-to-Routine flow also passed using local Supabase Auth.
+[Browser evidence](USER_JOURNEY_TESTING.md#rendered-week-to-routine-sync-check---2026-12-03)
+
+### Local standalone Routine task pilot
+
+The same localhost pilot also handles new tasks created with Routine's
+Add task control. The task keeps its ID and saved schedule. A one-time
+completion carries its wording and Circle day with the task. A repeating
+completion or Undo has its own revision for that task and Circle day.
+Changing a task's wording or schedule preserves existing days. Undo sends
+an explicit incomplete value for the selected day. Clearing an open task
+archives the definition and retains its completion history.
+
+Standalone tasks use no Week links. Saved changes queue on the originating
+device and retire on an exact receipt. Competing edits retain the device copy
+and use the account's accepted revision in the app. Existing standalone
+records, habits, template tasks, Week reviews and conflict-resolution controls
+remain separate work. Local database and rendered browser checks cover the new
+record shapes, dated Undo and Week compatibility. Hosted and device evidence
+remains open. [Verification](USER_JOURNEY_TESTING.md#standalone-routine-task-sync-pilot---2026-12-03)
+
+### Local Routine habit pilot
+
+The same localhost gate covers new habits saved from Routine and new checks
+or Undo for those habits and the confirmed Imprint habit. Routine definitions
+keep their ID, action, cue, identity and schedule. Blank drafts stay on the
+device. The Imprint setup record remains responsible for its habit definition.
+
+Each check has its own revision keyed by habit ID and the original local
+Circle day. Undo saves an explicit incomplete value for that day. Checks keep
+the action, cue and identity saved at the time. Renaming, rescheduling or
+archiving a definition preserves the earlier checks. The same owner-scoped
+queue and exact receipts handle offline saves and retry. Competing copies
+stay on the device while the accepted revision is shown. Older manually
+created records and template adoptions have separate sync scopes.
+[Verification](USER_JOURNEY_TESTING.md#routine-habit-sync-pilot---2026-12-03)
+
+### Local completed Week review pilot
+
+Finishing a review queues the existing Week record for the reviewed Circle
+week, with its answers and recorded time. One immutable review per account
+and week appears in Week History under the original week. The first accepted
+copy stands. The device ledger keeps competing words, including a device-only
+review already present for that week. The local queue keeps the saved review
+through reload and uses an exact receipt for retry.
+
+An unfinished pilot review stays on its device. Review sync restores only
+the completed Week record. Opening a copied review never triggers a next-week
+goal, step or Protocol outcome. [Pilot evidence](USER_JOURNEY_TESTING.md#completed-week-review-sync-pilot---2026-12-03)
+
+### Local manually started Protocol phase pilot
+
+Explicit Begin in Protocol records the agreed terms, start Circle day and
+duration. Drafts stay local. Each accepted phase revision carries its term
+versions, dated checks and seals together. A final seal and phase completion
+arrive together. An edit takes effect the next Circle day and the original
+term snapshots stay in history. A saved early ending or archive follows the
+same phase identity. Opening a restored phase makes no new evidence.
+
+The local queue keeps pending operations until the account acknowledges each
+exact revision. The account keeps one accepted phase start in sequence, and
+preserves its accepted revision when a competing edit arrives. Competing
+copies stay in the device ledger. This slice covers phases explicitly started
+in Protocol. [Pilot evidence](USER_JOURNEY_TESTING.md#protocol-phase-sync-pilot---2026-12-04)
+
+### Local Protocol template start pilot
+
+Explicit Start after Preview in the signed-in catalog queues the phase and
+its immutable template snapshot together. That snapshot keeps the exact
+edition, confirmed answers and resolved terms. The chosen duration and
+initial Circle day stay with the phase. Preview answers stay temporary.
+An existing active phase or local draft still opens through Open Protocol.
+
+Template starts follow the same phase sequence and exact receipts as a manual
+start. If one wins a concurrent start, the originating device retains the
+competing phase and answers. Later revisions carry checks, Undo, seals and
+phase history with the original fixed terms and source snapshot.
+[Pilot evidence](USER_JOURNEY_TESTING.md#protocol-template-start-sync-pilot---2026-12-04)
+
+### Local Week review Protocol rollover
+
+An explicit Week finish can end the current synced phase and start the next
+seven-day phase on the following Circle week. It keeps the exact agreement,
+the answer about what to do after a missed day, and the link ID for the local
+Week goal. A phase with its final-day seal is already complete. An active
+phase ends without losing its term versions, dated checks or seals. If the
+device holds a draft or an active older phase, it saves the Week review and
+leaves that phase in place. Next-week goals and steps still use the existing
+device save path.
+
+The review and any phase changes are staged together in the account's local
+queue. The server commits them in one transaction, with exact retry receipts.
+A competing review or a changed Protocol predecessor keeps the original
+attempt in its device ledger. The accepted account records take precedence.
+Week History and Protocol history read their own saved records. Reading a
+review creates no new outcome. Prior phases stored only on one device still
+need a separate recovery decision.
+[Verification](USER_JOURNEY_TESTING.md#week-review-protocol-rollover---2026-12-04)
 
 ## Sources, recovery and revisions
 
@@ -232,10 +404,44 @@ phases/seals, declarations, chapter versions/runs and reading editions.
 Repeated import must compare counts/content/links and replay no outcome.
 Unknown old snapshots/dates remain unknown.
 
+### Local Protocol history import pilot
+
+Past phases offers an explicit account confirmation for finished and ended
+phases already stored under the signed-in account on that device. The pilot
+copies the saved phase, wording, dated checks, seals, older corrections and
+archive state. It uses a local-only flag with the localhost shared sync pilot.
+Drafts and active device-only phases stay on their devices. The import
+preserves a phase’s original goal ID.
+
+Imported records use the existing account queue and exact receipts. A matching
+account copy counts as saved. A different copy with the same phase ID stays in
+the device ledger while the accepted account record remains authoritative. The
+history exchange is separate from the active phase sequence. Archive markers
+carry across devices and a stale retry cannot make an archived phase visible
+again. Missing dates or original wording stay unavailable. A real-history
+import still needs an ownership, backup and rollback review.
+[Verification](USER_JOURNEY_TESTING.md#older-protocol-history-import-pilot---2026-12-04)
+
+The local rollback pilot requires a database approval tied to the verified
+account, phase ID and operator batch. A rollback only removes server copies
+created by that batch. Revocation is checked before an old receipt can confirm
+a retry. On reconnect, devices discard the revoked account copy and preserve
+or restore any original local phase, including conflicting wording. Offline
+devices may show their last synced view until they reconnect. A revoked phase
+stays blocked from import in this pilot. Legacy unsigned records remain outside
+this mapping. [Procedure](BACKUP_RESTORE_RUNBOOK.md#local-protocol-import-rollback)
+
 The current 60-edition browser bound is not an unlimited archive promise.
 Review server history/paging rather than discarding received readings.
 External runtime files stay integrations until separately migrated. Never
 hand-edit generated profile/day data to make migration or tests pass.
+
+### Week goal completion sync
+
+Week goal completion and Undo use a separate account revision and the existing
+local queue. A step record may supply a missing goal. The accepted goal
+revision controls its checkmark and completion time. It preserves goal
+wording already on the device and does not complete any linked step.
 
 ## Verification and remaining work
 

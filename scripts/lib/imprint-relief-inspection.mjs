@@ -2,17 +2,29 @@ import { inspectLoopGeometry } from "./imprint-loop-inspection.mjs";
 import { createReliefGeometry, sampleReliefStrand } from "./imprint-relief-geometry.mjs";
 import { holes } from "../inspect-imprint-sori.mjs";
 
-export function inspectReliefGeometry(geometry) {
-  const checked = inspectLoopGeometry(geometry, { sampleStrand: sampleReliefStrand });
+export function inspectReliefGeometry(geometry, recordTiming, inspectLoops = inspectLoopGeometry) {
+  const started = performance.now();
+  const checked = inspectLoops(geometry, { sampleStrand: sampleReliefStrand });
+  if (!checked) {
+    recordTiming?.({ loopChecksMs: Math.round(performance.now() - started), openingsMs: 0, strandSamplesMs: 0 });
+    return null;
+  }
+  const openingsStarted = performance.now();
   const openings = holes(checked.mask);
   // Same relative rim limits as the accepted Sori inspection, rounded down.
   const gates = { ...checked.gates, smallOpenings: openings.every(hole => hole.widthRatio <= .16355 && hole.heightRatio <= .10324) };
+  const samplesStarted = performance.now();
   let maxSampleError = 0;
   for (const strand of geometry.strands) for (let j = 0; j <= geometry.steps; j += 256) {
     const sampled = sampleReliefStrand(geometry, strand, j / geometry.steps);
     maxSampleError = Math.max(maxSampleError, Math.hypot(...sampled.map((v, k) => v - strand.route[j][k])));
   }
   gates.actualSamples = maxSampleError < 1e-6;
+  recordTiming?.({
+    loopChecksMs: Math.round(openingsStarted - started),
+    openingsMs: Math.round(samplesStarted - openingsStarted),
+    strandSamplesMs: Math.round(performance.now() - samplesStarted),
+  });
   return { ...checked, gates, openings, maxSampleError };
 }
 

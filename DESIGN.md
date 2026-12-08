@@ -49,6 +49,8 @@ Earlier trials are [historical](docs/archive/2026-11-11-doc-cleanup/DESIGN.md).
 and reflect. It must not pressure someone through a score of their worth.
 
 Use the exact palette and typefaces in [brand-system.ts](app/brand-system.ts).
+Use the [Liquid Marble artwork rules](docs/ARTWORK_STYLE.md) when creating
+Circle OS artwork.
 
 | Token | Value | Role |
 | --- | --- | --- |
@@ -64,6 +66,19 @@ Solid Light/Orange/Dark themes remain available in existing compact/chapter
 contexts. The six opened tools use the approved dark glass family below.
 Glass reflections may derive from brand colors; decoration never implies data,
 progress or new evidence. Do not apply generic editorial motion to app controls.
+
+## Account entry
+
+Circle OS sign-in, password reset, password setup and first-time alias setup
+share one Ink and glass frame with the Circle mark and functional Geist.
+Use dark fields with a neutral resting border and Bone text and carets.
+Typing and keyboard focus tint the field without adding an outline.
+Use the App Box glass finish for the full-width main action. Forgot password
+and Back to sign in use plain text without underlines, with visible focus
+and 44px tap targets. Error notices sit directly below the form, with an Orange
+exclamation mark in a white square beside the text. Email format errors
+use this notice on sign-in and reset, with focus on the email field for
+correction.
 
 ## Shared tool contract - 2026-11-11
 
@@ -118,13 +133,15 @@ the top and left. Outer shadows use 16% Ink and 4% Orange. Use this finish for
 existing tool and content glass, Explore panels and the bottom navigation.
 Individual Notes collection panels use the shared Ink shadow and Bone inner
 reflections. The enclosing Notes App Box uses the full glass shadow.
-Controls have brighter silver reflections, 8px blur, Ink lower
-edges and faint Orange shadows. Verify vendor prefixes in compiled production CSS.
+Controls have brighter silver reflections, 8px blur and Ink lower edges.
+Within App Boxes, the Orange shadow belongs to the outer frame. Use neutral
+shadows for button faces in their resting, pressed and selected states.
+Verify vendor prefixes in compiled production CSS.
 
 | Control | Current visual rule |
 | --- | --- |
 | Glass action | Shared 52px height, 12px radius, 18px/700 label, full width between 24px anchors |
-| Completion face | 28px Orange glass rim, 2px Ink gap, 22px Orange liquid |
+| Completion face | Routine, its onboarding preview, Week, and Protocol use a 28px round face with the shared App Box glass wash, Bone border, blur, and neutral shadow. The 22px Orange liquid rises inside the face. |
 | Checkmark | Immediate white Geist ✓, 16px/400, matching Log's save mark |
 | Clear | 8px cross, 1.5px strokes, at least 44px target |
 | Every interactive control | At least 44px effective target and meaningful accessible name |
@@ -225,6 +242,12 @@ them, with at least 44px tap targets. The group stays available in opened
 tools and hides together for the keyboard. Home shows the signed-in Personal
 Imprint where enabled. Explore uses the three approved discovery rows above.
 
+The app header mirrors the navigation grid. The Circle mark and wordmark
+are centered in a 60px glass pill. An 8px gap separates it from the 60px
+account button. The glass uses the same material and accessibility fallbacks
+as the navigation. On completed Imprint Home, one shared glass panel sits
+behind the live art, below the alias heading.
+
 Reuse PageLayout, SwipeSession, useAppBack, RoutineHeaderButton, RoutineSwipeCue
 and the button engine. Their legacy names do not restrict reuse to one tool.
 Manual pairs remain Note/Deep Thoughts, Routine/Protocol and Log/Week. Deep
@@ -234,14 +257,39 @@ Opened tools sit over the same shell background as Today. The Personal Imprint
 is the artwork on Home, Today and Reflect, with Ink behind it. Honor
 reduced-transparency and motion preferences.
 
+### Ether background review
+
+The local review uses one landscape image across Today, Home, Reflect and
+Explore. The panorama displays at 75% of the original review scale and 80%
+opacity over Ink in the first review. The approved follow-up uses 50% opacity
+and reflects the upper edge into the available space behind the header. The
+bottom blends into Ink. The 3402 × 1848 AVIF is a 2× export of the original
+PNG, with WebP as the browser fallback. The flow gathers behind the live
+Imprint on Home. Two soft Ink washes lower the brightest
+reflections on Today and Reflect. The image stays fixed during vertical
+scrolling and travels between sections on root navigation. Reduced motion
+shows the destination immediately. Reduced transparency uses the existing
+solid background.
+
 ## Future design boundaries
 
 The [signed-in Personal Imprint](docs/PERSONAL_IMPRINT_HOME.md#signed-in-home-imprint--2026-11-23)
 uses the reviewed strand artwork and saved-activity color. A form generated from
 replacement-onboarding answers and tool shortcuts from Home remain future work.
 [Onboarding](docs/ONBOARDING_SPEC.md) is the replacement target, not implemented.
-The [Reflect proposal](docs/REFLECT_PAGE_POTENTIAL_IMPLEMENTATION.md) is saved
-for later; no new discovery-writing or declaration layout is adopted here.
+Reflect uses two stacked panels with Today’s glass, gutters and type roles.
+Athena’s readings occupies the first panel. What matters to me and What I’m
+learning share the second, with an Orange divider. Panel height follows the
+content. The settled route lets both panels blur the live Imprint backdrop.
+See the [Reflect plan](docs/REFLECT_PAGE_POTENTIAL_IMPLEMENTATION.md) for the
+remaining discovery choices.
+
+Opened Athena and Vision use the shared App Box material with the compact
+reading minimum and 24px inset. Athena's Reading is the cover heading. An
+empty reading says Still learning. Vision, Mission Statement and Typical
+Tuesday each use their own title as the heading. Set up and Save declaration
+use the App Box surface and rim with the neutral button shadow and shared
+pressed state.
 
 The developer decides visual language. Installed Taste skills can improve craft
 but cannot override Circle identity, this guide or the Page standard.

@@ -8,6 +8,7 @@ import { checkedArtwork, decodeArtwork, type ArtworkAsset } from "./imprint-artw
 import { strandPaint, type StrandGroups } from "./imprint-strand-growth.js";
 import { decodeStrandMap, renderStrandFrame, strandGroupIndices, type StrandMap } from "./imprint-strand-raster.js";
 import type { ImprintDay } from "./imprint-writing-activity";
+import type { SetupArtwork } from "../imprint-setup-store";
 
 type Variant = { width: number; height: number; bone: ArtworkAsset; coordinates: ArtworkAsset };
 type Scene = { art: ImageData; map: StrandMap };
@@ -18,6 +19,8 @@ type Props = {
   clock: number;
   revision: number;
   claimPulses: () => WritingImprintPulse[];
+  artwork?: SetupArtwork;
+  startingExperiences?: number;
 };
 
 const RISE_MS = 500;
@@ -72,24 +75,36 @@ function movingPixels(before: Uint8ClampedArray, peak: Uint8ClampedArray, rest: 
   return { indices: indices.subarray(0, count), left, top, width: right - left + 1, height: bottom - top + 1 };
 }
 
-export function StrandCanvas({ variants, groups, days, clock, revision, claimPulses }: Props) {
+async function loadSetupScene(artwork: SetupArtwork) {
+  const coordinates = Uint8Array.from(atob(artwork.coordinates), value => value.charCodeAt(0));
+  const stream = new Blob([coordinates]).stream().pipeThrough(new DecompressionStream("gzip"));
+  const [art, bytes] = await Promise.all([
+    fetch(artwork.bone).then(response => response.arrayBuffer()).then(bytes => decodeArtwork(bytes, "image/webp")),
+    new Response(stream).arrayBuffer(),
+  ]);
+  if (art.width !== artwork.width || art.height !== artwork.height) throw Error("Artwork size is incomplete.");
+  return { art, map: decodeStrandMap(bytes, art.width, art.height) };
+}
+
+export function StrandCanvas({ variants, groups, days, clock, revision, claimPulses, artwork, startingExperiences }: Props) {
   const element = useRef<HTMLCanvasElement>(null);
   const [scene, setScene] = useState<Scene | null>(null);
   const [colorFailed, setColorFailed] = useState(false);
 
   useEffect(() => {
     const [high, low] = variants;
-    const request = window.devicePixelRatio > 1 ? loadScene(high).catch(() => loadScene(low)) : loadScene(low);
+    const request = artwork ? loadSetupScene(artwork)
+      : window.devicePixelRatio > 1 ? loadScene(high).catch(() => loadScene(low)) : loadScene(low);
     let active = true;
     void request.then(value => { if (active) setScene(value); }).catch(() => { if (active) setColorFailed(true); });
     return () => { active = false; };
-  }, [variants]);
+  }, [variants, artwork]);
 
   useLayoutEffect(() => {
     const frame = restingFrames.get(getAccountScope().signal);
     const context = element.current?.getContext("2d");
-    if (frame && context) putFull(context, frame);
-  }, []);
+    if (!artwork && frame && context) putFull(context, frame);
+  }, [artwork]);
 
   useLayoutEffect(() => {
     const target = element.current;
@@ -116,13 +131,13 @@ export function StrandCanvas({ variants, groups, days, clock, revision, claimPul
       }
       const events = claimPulses();
       const now = Math.max(clock, Date.now());
-      const current = strandPaint(groups, days, now);
+      const current = strandPaint(groups, days, now, undefined, startingExperiences);
       const index = strandGroupIndices(groups);
       const rest = renderStrandFrame(data, map, current, index);
       const settled = new ImageData(rest, width, height);
       const finish = () => {
         putFull(context, settled);
-        restingFrames.set(signal, settled);
+        if (!artwork) restingFrames.set(signal, settled);
         canvas.dataset.ready = "true";
         canvas.dataset.pulsing = "false";
         delete canvas.dataset.pulseGroups;
@@ -133,7 +148,7 @@ export function StrandCanvas({ variants, groups, days, clock, revision, claimPul
       }
       const names = new Set(events.map(({ group }) => group as ImprintDay["group"]));
       const sources = new Set(events.flatMap(event => event.sources));
-      const before = renderStrandFrame(data, map, strandPaint(groups, days, now, sources), index);
+      const before = renderStrandFrame(data, map, strandPaint(groups, days, now, sources, startingExperiences), index);
       const peak = renderStrandFrame(data, map, current, index, names);
       const moved = movingPixels(before, peak, rest, width, height);
       if (!moved.indices.length) {
@@ -142,7 +157,7 @@ export function StrandCanvas({ variants, groups, days, clock, revision, claimPul
       }
       const image = new ImageData(new Uint8ClampedArray(before), width, height);
       putFull(context, image);
-      restingFrames.set(signal, settled);
+      if (!artwork) restingFrames.set(signal, settled);
       canvas.dataset.ready = "true";
       canvas.dataset.pulsing = "true";
       canvas.dataset.pulseGroups = [...names].sort().join(" ");
@@ -174,7 +189,7 @@ export function StrandCanvas({ variants, groups, days, clock, revision, claimPul
       cancelAnimationFrame(request);
       document.removeEventListener("visibilitychange", resume);
     };
-  }, [scene, days, groups, clock, revision, claimPulses]);
+  }, [scene, days, groups, clock, revision, claimPulses, artwork, startingExperiences]);
 
   return <>
     <canvas ref={element} width={390} height={585} className="imprint-loop-reference" role="img" aria-label="Activity colors on the accepted shape" />

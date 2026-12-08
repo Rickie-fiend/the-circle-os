@@ -1,13 +1,533 @@
 # Current task
 
-## Daily-tool icons — local review, 2026-11-27
+## Athena and Vision detail styling - 2026-12-08
+
+The developer approved the shared App Box for the two opened Reflect views.
+Athena's Reading and the three declaration titles now sit inside their
+Pages. Still learning is the empty reading copy. Vision's Set up and Save
+declaration buttons use the shared App Box surface and rim. The compiled
+Chromium checks passed at 360, 390 and 416px. The broad audit still stops
+on Today before Reflect. Next, review the two views on a physical phone.
+[Design decision](DECISION_LOG.md#2026-12-08---athena-and-vision-detail-styling) ·
+[Journey evidence](USER_JOURNEY_TESTING.md#athena-and-vision-detail-redesign---2026-12-08).
+
+## Week goal completion sync and writing copy selection - 2026-12-08
+
+The developer reported that a Week goal completed on one phone stayed open on
+the other, while step completion synced. They approved syncing goal completion
+and Undo and choosing a writing conflict copy by tapping its text. The
+changes are local. The next device check is the same two-phone journey on a
+protected Preview that includes the app changes and goal migration.
+[Journey record](USER_JOURNEY_TESTING.md#week-goal-completion-sync-and-writing-copy-selection---2026-12-08)
+
+## Older Protocol history rollback pilot - 2026-12-08
+
+The developer approved the local synthetic implementation. The pilot checks
+database approval for the signed-in account and exact phase ID, lets an
+operator revoke one batch, and reconciles revoked copies on reconnect while
+preserving original local history. The rendered Chromium journey passed on
+disposable Supabase Auth and PostgREST. Next, review the real owner mapping
+and backup restore before proposing an isolated hosted rehearsal.
+[Journey record](USER_JOURNEY_TESTING.md#local-protocol-history-rollback---2026-12-08)
+
+## Phone review and local Imprint fixes - 2026-12-06
+
+The developer reported a lost dial selection after reopening, a creation
+wait over two minutes, and a missing background on direct Notes entry.
+Compiled Chromium verified the restored dial selection and direct Notes
+artwork. With developer approval, `c6e6429` was pushed to the fork's
+`paing-branch` and is Ready on the protected Preview. The local render
+worker took 22.77 s for one synthetic recipe. Next, repeat dial reopen and
+direct Notes on a phone and record the elapsed time from Continue to the
+first visible artwork and to Home. The remaining phone findings and
+untested checks are in the [manual review queue](MANUAL_REVIEW_QUEUE.md).
+[Verification](USER_JOURNEY_TESTING.md#manual-phone-review-and-local-imprint-follow-up---2026-12-06)
+
+## One name question in Imprint Preview - 2026-12-06
+
+The developer approved removing the separate alias form from the protected
+Preview. After password setup, a verified account without an alias starts
+at What should we call you? The answer sets the alias before advancing.
+If saving fails, the typed name stays on screen with Try again. Existing
+accounts use their saved alias and resume their saved setup.
+
+The implementation and owning documents were pushed to `paing-branch` as
+`5d42e8f`. Seven focused Chromium checks, 15 unit and gate checks, and
+focused ESLint passed. Vercel marked the stable Preview Ready at this
+commit, and the sign-in and callback routes returned HTTP 200. A fresh
+hosted email journey still needs review.
+
+## Preview password setup controls - 2026-12-06
+
+The developer approved the four-rule Ink and Orange meter, animated eye
+controls, and shared error treatment. The protected Preview is Ready at
+`c3af479`. The sign-in and email callback routes returned HTTP 200.
+Open Forgot password on Preview and use a fresh email link to review the
+updated form before saving a password.
+[Verification](USER_JOURNEY_TESTING.md#preview-password-setup-controls---2026-12-06)
+
+## Sign-in redesign for Imprint Preview - 2026-12-06
+
+The approved redesign uses the Circle mark, Ink and App Box glass with
+neutral field borders and Bone carets. Focus tints the field background.
+The Preview invitation and recovery
+email sources are in `supabase/templates/`. Both templates were published
+to Imprint Preview and their saved content and callbacks were verified in
+the dashboard. The protected Preview is Ready at `e0067b3`. Hosted
+typing in email and password kept the resting border and added no outline.
+Sign-in and reset buttons matched the App Box glass. The wrong-password
+notice uses the same finish, an Orange exclamation mark in a white square,
+and a uniform rim in place of the separate left rule. A missing `@` on
+sign-in or reset shows the same styled notice and focuses the email field.
+The reported hosted recovery failure below remains open. CircleOS Server is
+a later rollout. Google is the only new provider in scope. Preview's Google
+provider is disabled with no client credentials configured, and new signups
+are currently allowed. Google access for existing invited accounts still
+needs a verified eligibility check.
+[Verification](USER_JOURNEY_TESTING.md#local-sign-in-redesign---2026-12-06)
+
+The protected Preview is Ready at `3ca2713`. The warning icon sits beside
+plain error text, and Forgot password and Back to sign in are text-only.
+Eight focused browser checks passed on the candidate. Hosted Opera verified
+the error style and both recovery actions.
+
+## Preview invite and password reset - 2026-12-06
+
+The invited Preview test account has a verified email and no password. The
+isolated Imprint Preview Reset password template now uses the one-use recovery
+hash on the protected callback. Dashboard reload confirmed the saved template,
+13 focused Auth tests passed, and hosted Auth accepted a new reset request.
+The developer reported that the new reset link still opened the Circle OS
+sign-in form. The reason remains open.
+
+A new recovery email and a separate fresh invitation both reached the test
+inbox and opened Set your password on the protected Preview in Opera. The
+earlier reset failure was not reproduced. Hosted Auth confirmed the disposable
+invited account saved its first password. Next, sign out and sign back in,
+then verify a fresh reset email and confirm that only the new password works.
+The [manual review queue](MANUAL_REVIEW_QUEUE.md) remains deferred.
+[Evidence](USER_JOURNEY_TESTING.md#preview-password-reset-email---2026-12-06)
+
+## Signed-out session access - 2026-12-05
+
+The protected Preview rehearsal recovered a saved Log entry after sign-in
+and denied refresh after global sign-out. The already-issued access token
+could still read and save writing directly before the session check was installed.
+Week-to-Routine Undo reopened both synthetic steps at the expected revision
+after lost-reply retry. One browser polling request hit HTTP 401, but the
+database confirmed both outcomes. The previous protected build loaded as
+a rollback target. The alias switch and email delivery are still pending.
+
+The migration makes the shared private record check require a live
+Auth session owned by the verified account. The disposable Auth/PostgREST
+stack reproduced the old behavior, then denied the same revoked token's
+reads and writes with the migration. A new sign-in recovered the original
+history and another device kept access after a local sign-out. The fix is
+installed on the isolated Imprint Preview. Hosted Auth and the writing API
+recovered the exact synthetic Note and receipt after normal sign-out and a
+fresh sign-in. A hosted database regression denied reads, receipt access and
+saves after removing the synthetic session. Both remaining active sessions
+recovered the Note and receipt. The protected Preview browser check confirmed
+that Circle OS Sign out removed the correct hosted Auth session and left the
+second browser working. Fresh sign-in recovered the Note and receipt.
+Direct writing API revocation after hosted sign-out remains a release gate.
+[Session check](ACCOUNT_WRITING_SYNC.md#live-session-check)
+
+## Combined friends-and-family Preview - 2026-12-05
+
+The approved local slice adds an opt-in for Chapter, Log and shared
+Routine/Week/Protocol sync on the existing protected `paing-branch` Preview.
+It requires the isolated Imprint project, verified-account onboarding and
+writing sync. The additional gate opens on the exact Preview hostname.
+Older Protocol history import remains local-only.
+
+The isolated candidate starts at `af1bdcf` with the 23 reviewed paths in
+`work/combined-preview-2026-12-05`. The build, 17 focused tests, compiled route
+checks and Edge shared-sync regression passed again on this candidate. The
+reviewed snapshot is `a90ae8e` on the protected `paing-branch` Preview.
+Hosted route and RPC recovery passed with disposable accounts. The first
+rendered Week-to-Routine Undo timed out. A fresh-account rerun passed Undo,
+tasks and habits. Notes and Deep Thoughts saved through the UI recovered in a
+fresh session, and an unfinished answer stayed on its original browser.
+Cleanup found zero fixture rows. Invite inbox delivery, Preview rollback
+and the two-phone acceptance remain open.
+[Verification](USER_JOURNEY_TESTING.md#combined-protected-preview-rehearsal---2026-12-05)
+[Engineering readiness](WORK_PLAN.md#engineering-readiness)
+
+## Older Protocol history import pilot - 2026-12-04
+
+Before any real import, review account ownership, the source backup and rollback.
+Past phases confirms the account and number of eligible records before
+saving. Edge verified exact retry and fresh-session history, retained a
+competing copy on its device, and kept archived phases hidden after a stale
+retry. Dated evidence survived when earlier terms or dates were unavailable.
+The migration ran on a disposable local stack.
+[Verification](USER_JOURNEY_TESTING.md#older-protocol-history-import-pilot---2026-12-04)
+
+## Hosted Week review Protocol rollover - 2026-12-04
+
+The isolated Imprint Preview retains `20261204092904 week_protocol_sync`.
+Edge with hosted Auth restored the saved review and Protocol phase together
+after offline reload, a lost reply and a competing save. A review on the
+unsealed final day ended the old phase and scheduled the next one. Reviews
+with a device-only draft or older active phase added no account phase. Cleanup
+found zero records for the two disposable accounts.
+[Verification](USER_JOURNEY_TESTING.md#hosted-week-review-protocol-rollover---2026-12-04)
+
+## Week review Protocol rollover - 2026-12-04
+
+The finished review and the next seven-day Protocol phase recover together on
+fresh sign-in. The outgoing synced phase preserves its dated evidence. A Week
+review leaves an existing draft or older device-only phase in place. Local
+Chromium verified offline reload, exact retry, competing review retention,
+full-length wording and the rollover on an unsealed final day.
+[Verification](USER_JOURNEY_TESTING.md#week-review-protocol-rollover---2026-12-04)
+
+## Hosted Protocol direct and Explore starts - 2026-12-04
+
+Direct and Explore starts, exact retry, competing starts, dated checks and
+Undo, seals and fresh-session history passed against the isolated Imprint
+Preview. The Week review regression passed. Both Protocol migrations stay
+installed, and disposable data was removed. Protocol passed in the signed-in
+pilot after navigation timeouts in the Imprint-enabled build. Combined
+candidate verification remains open.
+[Verification](USER_JOURNEY_TESTING.md#hosted-protocol-direct-and-explore-starts---2026-12-04)
+
+## Hosted completed Week review rehearsal - 2026-12-04
+
+The completed Week review journey passed in the isolated Imprint Preview.
+An unfinished draft resumed locally. The completed review survived reload,
+and exact retry kept one record. Week History restored the original Circle
+week and recording time from a fresh session without creating a goal, step
+or Protocol phase. The competing copy stayed on its originating browser.
+Task, habit and template regressions passed. The migration remains installed
+in Preview, and the fixture cleanup checks passed.
+[Verification](USER_JOURNEY_TESTING.md#hosted-completed-week-review-rehearsal---2026-12-04)
+
+## Hosted Routine template adoption rehearsal - 2026-12-04
+
+The isolated Imprint Preview passed exact-edition adoption from the hosted
+catalog, retry, competing offline adoptions, dated checks and Undo, and fresh
+adoption after both items stopped. Both task regressions and the new and
+Imprint habit paths passed against the updated route. The migration stays
+installed in Preview, and cleanup found no fixture rows or catalog records.
+[Verification](USER_JOURNEY_TESTING.md#hosted-routine-template-adoption-rehearsal---2026-12-04)
+
+## Hosted Routine and Imprint habit rehearsal - 2026-12-04
+
+The isolated Imprint Preview passed the new Routine habit and confirmed
+Imprint habit journeys with real hosted Auth. A saved habit recovered after
+offline reload and retry. Dated history kept its original wording, and Undo
+affected only the selected day. The Imprint habit appeared once and kept its
+definition in setup. Both task regressions passed. The habit migration stays
+installed in Preview, and cleanup found no fixture rows.
+[Verification](USER_JOURNEY_TESTING.md#hosted-routine-and-imprint-habit-rehearsal---2026-12-04)
+
+## Hosted standalone Routine task rehearsal - 2026-12-04
+
+The isolated Imprint Preview passed both the Week-to-Routine regression and
+the standalone Routine task journey. New one-time and repeating tasks
+survived the offline, retry, conflict, history and Undo checks. The standalone
+migration remains installed in Preview and cleanup found zero fixture rows.
+The habit follow-up is recorded above. Physical phones, template adoption
+and completed Week reviews still need hosted or device acceptance.
+[Verification](USER_JOURNEY_TESTING.md#hosted-standalone-routine-task-rehearsal---2026-12-04)
+
+## Hosted Week-to-Routine sync rehearsal - 2026-12-04
+
+The approved browser rehearsal passed against the isolated Imprint Preview.
+A Week step kept its task ID when completed in Routine, both histories kept
+the saved wording and Circle day, and Undo reopened the task. Offline
+recovery, exact retry, conflict retention and account isolation passed.
+The base migration remains installed in Preview and cleanup found no
+disposable account or task rows. The standalone Routine follow-up is recorded
+above. Physical phones and the wider Week paths still need acceptance.
+[Verification](USER_JOURNEY_TESTING.md#hosted-week-to-routine-rehearsal---2026-12-04)
+
+## Protocol template start sync pilot - 2026-12-04
+
+The approved localhost slice connects explicit Start from a published
+Protocol template to phase sync. Its provenance, answers and fixed terms
+stay attached through checks, seals and history. Existing drafts and phases
+retain the Open Protocol path. All 44 focused tests and both Chromium checks
+passed. Hosted and phone acceptance remain open.
+[Record contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md#local-protocol-template-start-pilot) ·
+[Verification](USER_JOURNEY_TESTING.md#protocol-template-start-sync-pilot---2026-12-04)
+
+## Protocol phase sync pilot - 2026-12-04
+
+The approved localhost slice covers new phases started directly in Protocol.
+It carries the agreed terms, dated checks, seals and finished/early-ended
+history across sessions. Drafts remain on the device. Pending operations and
+competing copies use the existing owner-scoped ledger. The 45 focused tests
+and both Chromium checks passed. Hosted and phone acceptance remain open.
+[Record contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md#local-manually-started-protocol-phase-pilot) ·
+[Verification](USER_JOURNEY_TESTING.md#protocol-phase-sync-pilot---2026-12-04)
+
+## Completed Week review sync pilot - 2026-12-03
+
+The localhost slice covers newly completed Week reviews. History shows the
+first review accepted for the account and original Circle week. Competing
+answers and unfinished reviews stay on their originating device. Restoring a
+review only adds its read-only Week record. All 32 focused tests and both
+Chromium checks passed. The hosted follow-up is recorded above.
+Physical-device acceptance remains open.
+[Contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md#local-completed-week-review-pilot) ·
+[Verification](USER_JOURNEY_TESTING.md#completed-week-review-sync-pilot---2026-12-03)
+
+## Routine template sync pilot - 2026-12-03
+
+The localhost slice covers new groups explicitly added from a published
+Routine template. It sends their exact edition, answers and initial schedule
+with their items and syncs item changes and dated checks. The account keeps
+the first active group when two devices add the same source. The 27 focused
+tests and both Chromium checks passed. The hosted follow-up is recorded above.
+Physical-device acceptance remains open.
+[Record contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md#local-routine-template-sync-pilot) ·
+[Verification](USER_JOURNEY_TESTING.md#routine-template-sync-pilot---2026-12-03)
+
+## Routine habit sync pilot - 2026-12-03
+
+The approved localhost slice implements new Routine habit definitions and
+dated checks and Undo for those habits and the confirmed Imprint habit.
+Imprint setup continues to own that habit's definition. The database and
+model selection passed 22/22. The rendered localhost journey passed against
+disposable Supabase Auth with the existing Week and Routine task paths.
+The hosted follow-up is recorded above. Existing device-only history and
+physical-device acceptance remain open.
+[Journey record](USER_JOURNEY_TESTING.md#routine-habit-sync-pilot---2026-12-03) ·
+[Record contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md#local-routine-habit-pilot)
+
+## Standalone Routine task sync pilot - 2026-12-03
+
+The localhost pilot is verified for new one-time Week steps and new tasks
+created with Routine's Add task control. A Week step keeps one shared task
+ID. Standalone tasks restore their saved schedule, and repeating checks
+and Undo keep a separate revision for each Circle day.
+
+The combined Chromium journey passed against disposable local Supabase.
+Twenty focused tests, Vercel TypeScript and scoped lint also passed.
+The hosted task and habit follow-ups are recorded above. Physical-device
+acceptance remains open.
+[Record contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md#local-standalone-routine-task-pilot) ·
+[Verification](USER_JOURNEY_TESTING.md#standalone-routine-task-sync-pilot---2026-12-03)
+
+## Circle OS screenshot set - 2026-12-03
+
+The approved mobile screenshot set is in the
+[gallery](../artifacts/circle-os-screenshots/index.html). It covers account
+entry, Imprint onboarding, the four member destinations, and the daily
+tools with sample data. Capture conditions and gaps are recorded in the
+[journey evidence](USER_JOURNEY_TESTING.md#circle-os-screenshot-set---2026-12-03).
+
+## Routine and Week shared-task sync pilot - 2026-12-03
+
+A rendered Chromium journey passed with two sessions on a disposable local
+Supabase stack and a separate control account. A Week step saved in one session
+was completed from Routine in the other. Both histories showed the saved
+wording and day, Undo reopened the same task, and a save recovered after reload
+with sync blocked. The focused database and model selection passed 19/19.
+The standalone Routine follow-up is recorded above. Physical phones remain
+in the [deferred review queue](MANUAL_REVIEW_QUEUE.md).
+[Pilot contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md#local-one-time-week-step-pilot) ·
+[Verification evidence](USER_JOURNEY_TESTING.md#rendered-week-to-routine-sync-check---2026-12-03)
+
+## Routine and Week shared-task sync preparation - 2026-12-03
+
+The local contract and verification pass is complete. All 26 focused tests
+passed. A model check across two serialized snapshots confirmed that a Week
+step keeps one task ID and reflects Routine completion. Repeating tasks
+preserve original wording and dated undo through reload. One-time completion
+history now reads the original wording and Circle day for new completions.
+The follow-up passed 90 focused tests, including the Bangkok-to-UTC reload,
+Undo and re-completion, and the legacy fallback.
+[Proposed contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md#proposed-routine-and-week-shared-task-sync-contract)
+· [Deferred device checks](MANUAL_REVIEW_QUEUE.md)
+
+## Chapter sync hosted verification - 2026-12-03
+
+The isolated Imprint Preview passed the hosted database follow-up and the
+December 4 browser follow-up. Both conflict choices preserved the original
+edition and both copies. The offline deletion journey passed through
+reconnect and same-email recreation, and all disposable fixtures were removed.
+Physical-phone acceptance remains in the [manual review queue](MANUAL_REVIEW_QUEUE.md).
+[Browser evidence](USER_JOURNEY_TESTING.md#hosted-chapter-sync-browser-follow-up---2026-12-04)
+
+## Isolated writing sync check - device test deferred 2026-12-03
+
+The protected `paing-branch` Preview is ready with automatic writing sync
+enabled against the isolated Imprint Preview database. The next sync task is
+verification on two real phones. The developer deferred the device check and
+can start with one phone and the PC when available. The disposable test and
+control accounts still need to be created. Resume with a saved Note and a
+submitted Deep Thought on one device and compare both on the other. Verify
+offline restart, retry, conflicts, deletion and account separation on the
+target phones. Production writing sync stays off.
+[Preview evidence](USER_JOURNEY_TESTING.md#isolated-writing-sync-preview---2026-12-03)
+· [Verification plan](WORK_PLAN.md#two-phone-writing-verification).
+
+## Imprint phone review - deferred 2026-12-03
+
+The developer will review the Imprint findings later. The offline Home fix
+passed local Chromium checks and awaits verification on a deployed phone build.
+First-entry centering, hosted time to the first frame, and the glass treatment
+across Home, Today and Reflect remain open. These items carry forward to the
+production rollout review.
+[Journey evidence](USER_JOURNEY_TESTING.md#hosted-imprint-phone-report-and-offline-home-refresh---2026-12-02).
+
+## Ether background review - approved 2026-12-01
+
+The developer approved the shared glass Home Imprint panel and matching
+header pill and account circle. The Ether panorama extends behind the header
+at 50% opacity and keeps the wider framing. Review the header, Imprint and
+card contrast together on a phone.
+See [Ether background review](../DESIGN.md#ether-background-review).
+
+## Required Imprint onboarding rollout - approved 2026-12-01
+
+Production activation and the hosted artwork and save paths are integrated
+with the newer Imprint and Home flow. Vercel built `ef34781` from `paing-branch`
+in the [protected Preview](https://the-circle-gw4u56lix-circle-os.vercel.app/os).
+The developer reported completing onboarding for new and existing accounts on
+Vercel. Exact-build acceptance, the remaining physical-phone checks, and the
+installed-app update check still need evidence under the
+[rollout plan](ONBOARDING_SPEC.md#invited-account-rollout). Production migration
+and activation follow a separate review of that evidence.
+
+## Reflect app overview - approved 2026-12-01
+
+The approved two-panel overview is local at `/os/mirror`. Athena’s readings
+and What matters to me open the existing readers. What I’m learning has an
+empty detail. The panels share Today’s glass finish and blur. The suggestion
+box, Chapter History and Resume Day One controls have been removed from Reflect.
+Saved chapter runs remain intact. The source for saved discoveries remains
+open. See the [latest checks](USER_JOURNEY_TESTING.md#reflect-glass-and-panel-removals--2026-12-01).
+
+## Reflect draft review - approved 2026-12-01
+
+The [interactive draft](design/reflect-page-concept.html) now gives Athena’s
+readings the top glass panel. What matters to me and What I’m learning share
+the lower panel. Use Preview first visit to review the empty sections. The
+next product decision is how a person adds a discovery. See the
+[proposal](REFLECT_PAGE_POTENTIAL_IMPLEMENTATION.md#reviewed-two-panel-draft--2026-12-01)
+and [browser checks](USER_JOURNEY_TESTING.md#reflect-glass-panel-draft--2026-12-01).
+
+## Imprint on Ink - approved 2026-12-01
+
+Home uses plain Ink and gives the live Imprint the space formerly reserved
+for the plinth. Today and Reflect show the corresponding edge of the same
+artwork. See the [gallery archive](archive/2026-12-01-museum-gallery/README.md)
+and the [Home rules](PERSONAL_IMPRINT_HOME.md#shared-pilot-background-and-starting-color--2026-11-29).
+The next visual review is on a physical phone.
+
+## Braided onboarding feeling dial - approved 2026-11-30
+
+The shared onboarding feeling question uses the approved braid and traveling
+Orange cue. Read the [onboarding spec](ONBOARDING_SPEC.md#preview-and-feeling-behavior)
+and [journey checks](USER_JOURNEY_TESTING.md#braided-onboarding-feeling-dial--2026-11-30).
+The next visual review is the cue and settled dial on a physical phone.
+
+## Artwork and root swipes - approved 2026-11-30
+
+Review the strand dial at `/onboarding-preview/feeling-study` in development.
+The root swipe order is Today, Home, Reflect, Explore. Start in open space;
+carousels and Pages keep their own gestures.
+[Journey evidence](USER_JOURNEY_TESTING.md#artwork-and-root-swipes--2026-11-30).
+
+**Next review.** Try the dial and root swipes on a physical phone. Gather
+visual references for pillars, statues and tiny circles. Review the source of
+Reflect discoveries before connecting the saved layout to personal records.
+
+## Verified Imprint setup pilot - approved 2026-11-29
+
+The isolated pilot connects local answer saves, exact Supabase receipts, one
+unchecked Routine habit and the generated six-area activity map. The first
+reveal waits on the completed account receipt and the artwork.
+See the [handoff](SESSION_HANDOFF.md#verified-imprint-setup-pilot--2026-11-29)
+for verification and remaining checks.
+
+## Earlier synthetic app pilot - approved 2026-11-29
+
+The [pilot](ONBOARDING_SPEC.md#approved-signed-in-imprint-pilot) now uses the
+Imprint flow on the app routes with development test accounts. It requires
+the same setup regardless of old Day One status. Completion automatically
+opens `/os/home` as `{alias}’s imprint`. The pilot excludes Day One from
+entry and Reflect and requires Imprint completion for direct tool links.
+
+The verified-account pilot above builds on this route and reveal work.
+
+## Signed-in Imprint pilot - approved 2026-11-28
+
+The developer approved the automatic handoff into `/os/home` after the
+Imprint animation. The visible heading becomes `{alias}’s imprint`, with
+the artwork held in place. The
+[approved proposal](ONBOARDING_SPEC.md#approved-signed-in-imprint-pilot)
+records the implementation order and pilot checks.
+
+Saved Day One runs now survive account loading. The December 1 Reflect update
+removed its legacy Chapter History and resume controls.
+Recovery of runs that are already absent needs a verified same-account copy.
+
+**Next action.** Review the versioned account writes and completion receipt,
+including exact acknowledgement, competing drafts, correction and deletion,
+against the [records and safe-sync contract](ROADMAP.md#dependency-sequence).
+Account onboarding and the signed-in Imprint handoff remain pending.
+
+## Replacement onboarding - Imprint wait and seamless Home, 2026-11-28
+
+The [localhost preview](http://127.0.0.1:3224/onboarding-preview) starts
+generation after Wanted Change saves the numeric Imprint recipe. The person
+continues through usual times, habit and feeling. After the feeling answer,
+Creating your Imprint… waits for the artwork if needed and plays the reveal
+on that Page. The same form then opens in preview Home. Retry reuses the saved
+recipe and a completed draft reloads into preview Home.
+
+The reveal canvas is transparent and stays in place as Home opens. The
+fallback image also has transparent space between the strands. The compact
+lighting bake keeps the same closed strand paths and uses the App Box
+background. The worker starts when the preview opens and can load three
+prepared family bases.
+
+In desktop Edge at a phone-sized viewport, the six quick runs with fresh
+personal artwork took 3.49–9.17 seconds after feeling, averaging 5.54.
+The ready-art run took 318 ms. The three-second target remains open.
+
+The approved visual reference is Home Sori. The standalone preview uses the
+same form with lighting sampled from the accepted render. Its finished progress
+examples use the Home renderer. Four runs on the physical phone averaged
+30 fps at 992 pixels wide. Preparing the supplied asset took 553 ms on that
+page load.
+
+The approved standalone comparison now includes six forms from the current
+preview inputs, two each from Sweep, Return and Curl. All passed the geometry
+checks. Each has a live reveal, Bone artwork, and fresh and faded Orange made
+with the Home painter. Its simulated Wanted Change action times fresh and
+reused desktop builds through the first drawn frame in the browser.
+In desktop Edge, all six prepared reveals averaged 30 fps. For the short
+Sweep case, the first frame took 27.13 s from a fresh build and 18.44 s
+with reused family geometry. The reference lighting bake remained the
+longest stage.
+
+**Next action.** Review the real-API timing after compact family bases and
+separate still encoding. The latest desktop fresh cases missed three seconds.
+Check lighting, stable Home handoff and frame pacing on a physical phone.
+The production onboarding generation path and account persistence remain open.
+[Latest benchmark](USER_JOURNEY_TESTING.md#compact-imprint-bases-and-split-artwork--2026-11-28) ·
+[Session handoff](SESSION_HANDOFF.md#onboarding-imprint-reveal-and-home--2026-11-28) ·
+[Benchmark evidence](USER_JOURNEY_TESTING.md#generated-imprint-comparison--2026-11-28).
+
+### Pending daily-tool review
 
 Plain Back in daily-tool headers uses an Orange left arrow. Notes and
 Log standalone plus marks share 16px/700. Week’s goal, record and History
 disclosures use the side chevron rotated down.
 [Verification](USER_JOURNEY_TESTING.md#daily-tool-icons--2026-11-27).
 
-**Next action.** Review the daily-tool icons on a phone. Any further icon
+The 2026-11-28 follow-up adds Back to the main Log and Week headers.
+It returns to Today and restores focus and scroll.
+[Follow-up checks](USER_JOURNEY_TESTING.md#log-and-week-back--2026-11-28).
+
+Review the daily-tool icons on a phone. Any further icon
 changes need their own review. Phone coverage for the Today previews also
 remains open.
 [Work plan](WORK_PLAN.md#home-today-and-daily-tool-review-order) ·

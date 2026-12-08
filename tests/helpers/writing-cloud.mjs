@@ -11,19 +11,27 @@ export async function database() {
   const db = await PGlite.create();
   await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
     create schema auth; create table auth.users(id uuid primary key, email_confirmed_at timestamptz default now());
+    create table auth.sessions(id uuid primary key, user_id uuid not null references auth.users(id) on delete cascade,
+      not_after timestamptz);
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
     create function auth.role() returns text language sql stable as $$ select current_setting('request.jwt.claim.role',true) $$;
+    create function auth.jwt() returns jsonb language sql stable as $$
+      select coalesce(nullif(current_setting('request.jwt.claims',true),'')::jsonb,'{}'::jsonb) $$;
     grant usage on schema auth to anon,authenticated,service_role;
-    insert into auth.users(id) values ('${A}'),('${B}');`);
+    insert into auth.users(id) values ('${A}'),('${B}');
+    insert into auth.sessions(id,user_id) select id,id from auth.users;`);
   await db.exec(await readFile(new URL("../../supabase/migrations/202611050001_account_writing.sql", import.meta.url), "utf8"));
   await db.exec(await readFile(new URL("../../supabase/migrations/202611060001_writing_resolution.sql", import.meta.url), "utf8"));
+  await db.exec(await readFile(new URL("../../supabase/migrations/20261205001636_require_active_sync_session.sql", import.meta.url), "utf8"));
   return db;
 }
-export async function asAccount(db, account, work, role = "authenticated") {
+export async function asAccount(db, account, work, role = "authenticated", sessionId = account) {
   if (!["authenticated", "anon", "service_role"].includes(role)) throw new Error("Invalid test role");
   return db.transaction(async tx => {
     await tx.exec(`set local role ${role}`);
-    await tx.query("select set_config('request.jwt.claim.sub',$1,true),set_config('request.jwt.claim.role',$2,true)", [account || "", role]);
+    const claims = JSON.stringify(sessionId === null ? {} : { session_id: sessionId });
+    await tx.query(`select set_config('request.jwt.claim.sub',$1,true),set_config('request.jwt.claim.role',$2,true),
+      set_config('request.jwt.claims',$3,true)`, [account || "", role, claims]);
     return work(tx);
   });
 }

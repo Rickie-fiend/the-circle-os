@@ -15,7 +15,39 @@ export function buildMaterialMesh(domain,heightAt,step=4){
     for(let k=0;k<intervals.length;k++){const count=Math.max(1,Math.ceil(Math.max(top[k][1]-top[k][0],bottom[k][1]-bottom[k][0])/step));for(let j=0;j<count;j++){const a=j/count,b=(j+1)/count,lerp=(v,t)=>v[0]+(v[1]-v[0])*t;const p=vertex(lerp(top[k],a),y0),q=vertex(lerp(top[k],b),y0),r=vertex(lerp(bottom[k],b),y1),s=vertex(lerp(bottom[k],a),y1);triangles.push([p,q,r],[p,r,s]);}}
   }return {id:"material-surface",vertices,triangles};
 }
-export function rasterDepth(mesh,width,height,scale=1){const depth=new Float32Array(width*height).fill(-Infinity);for(const tri of mesh.triangles){const[a,b,c]=tri.map(i=>mesh.vertices[i].map((v,k)=>k<2?v*scale:v)),area=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);if(Math.abs(area)<1e-10)continue;for(let y=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1])));y<=Math.min(height-1,Math.ceil(Math.max(a[1],b[1],c[1])));y++)for(let x=Math.max(0,Math.floor(Math.min(a[0],b[0],c[0])));x<=Math.min(width-1,Math.ceil(Math.max(a[0],b[0],c[0])));x++){const p=x+.5,q=y+.5,u=((p-a[0])*(c[1]-a[1])-(q-a[1])*(c[0]-a[0]))/area,v=((b[0]-a[0])*(q-a[1])-(b[1]-a[1])*(p-a[0]))/area;if(u>=0&&v>=0&&u+v<=1)depth[y*width+x]=Math.max(depth[y*width+x],(1-u-v)*a[2]+u*b[2]+v*c[2]);}}return depth;}
+export function rasterDepth(mesh, width, height, scale = 1) {
+  const depth = new Float32Array(width * height).fill(-Infinity);
+  for (const [first, second, third] of mesh.triangles) {
+    const [ax, ay, az] = mesh.vertices[first];
+    const [bx, by, bz] = mesh.vertices[second];
+    const [cx, cy, cz] = mesh.vertices[third];
+    const x0 = ax * scale, y0 = ay * scale;
+    const x1 = bx * scale, y1 = by * scale;
+    const x2 = cx * scale, y2 = cy * scale;
+    const edgeBX = x1 - x0, edgeBY = y1 - y0;
+    const edgeCX = x2 - x0, edgeCY = y2 - y0;
+    const area = edgeBX * edgeCY - edgeBY * edgeCX;
+    if (Math.abs(area) < 1e-10) continue;
+
+    const left = Math.max(0, Math.floor(Math.min(x0, x1, x2)));
+    const right = Math.min(width - 1, Math.ceil(Math.max(x0, x1, x2)));
+    const top = Math.max(0, Math.floor(Math.min(y0, y1, y2)));
+    const bottom = Math.min(height - 1, Math.ceil(Math.max(y0, y1, y2)));
+    for (let y = top; y <= bottom; y++) {
+      const dy = y + .5 - y0, row = y * width;
+      for (let x = left; x <= right; x++) {
+        const dx = x + .5 - x0;
+        const u = (dx * edgeCY - dy * edgeCX) / area;
+        const v = (edgeBX * dy - edgeBY * dx) / area;
+        if (u >= 0 && v >= 0 && u + v <= 1) {
+          const pixel = row + x;
+          depth[pixel] = Math.max(depth[pixel], (1 - u - v) * az + u * bz + v * cz);
+        }
+      }
+    }
+  }
+  return depth;
+}
 export function shaInput(value){return JSON.stringify(value);}
 export function createSurfaceQuery(mesh,foldAt){
  const bins=new Map(),size=8;

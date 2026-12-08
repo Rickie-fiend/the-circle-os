@@ -21,6 +21,8 @@ import { syncAccountWriting } from "/app/os/writing-cloud-sync.js";
 import { createWritingTransport } from "/app/os/writing-transport.ts";
 import { WritingProvider } from "/app/os/writing-provider.tsx";
 import { AccountWritingPage } from "/app/os/writing-pages.tsx";
+import { WritingSyncPage } from "/app/os/writing-sync-page.tsx";
+import { useWritingSync } from "/app/os/writing-sync-provider.tsx";
 import "/app/globals.css";
 import "/app/os/os-app.css";
 let account="${A}", authenticated=true;
@@ -28,9 +30,19 @@ scope.activateAccountScope(account);
 const client={auth:{getSession:async()=>({data:{session:authenticated?{user:{id:account},access_token:"fixture-"+account}:null},error:null}),
   getUser:async()=>({data:{user:{id:account,email_confirmed_at:at}},error:null})}};
 const at="2026-11-05T03:00:00.000Z";
+function ReviewFixture(){
+  const sync=useWritingSync();
+  return sync?.bundle ? React.createElement(WritingSyncPage,{notes:true,initialEntryId:"entry",onBack:()=>{}}) : null;
+}
 window.api={
   ui(connected=true){const root=createRoot(document.getElementById("root"));const content=React.createElement(WritingProvider,{scope:scope.getAccountScope(),enabled:true,answers:[],memory:{}},React.createElement("div",{className:"circle-os"},React.createElement("div",{className:"os-swipe-session"},React.createElement("div",{className:"os-app-window"},React.createElement(AccountWritingPage,{kind:"note"})))));
     root.render(connected?React.createElement(SupabaseConnection.Provider,{value:{client,config:{url:location.origin,key:"fixture-public"}}},content):content);},
+  review(){
+    const content=React.createElement(WritingProvider,{scope:scope.getAccountScope(),enabled:true,answers:[],memory:{}},
+      React.createElement("div",{className:"circle-os"},React.createElement(ReviewFixture)));
+    createRoot(document.getElementById("root")).render(React.createElement(SupabaseConnection.Provider,
+      {value:{client,config:{url:location.origin,key:"fixture-public"}}},content));
+  },
   runner(){const root=createRoot(document.getElementById("runner"));root.render(React.createElement(SupabaseConnection.Provider,
     {value:{client,config:{url:location.origin,key:"fixture-public"}}},React.createElement(WritingCloudRunner,{scope:scope.getAccountScope(),enabled:true})));},
   select(id){account=id;scope.activateAccountScope(id);},
@@ -132,10 +144,8 @@ async function conflictDevices(width) {
   await sync(one.page);await sync(two.page);
   return {one,two};
 }
-async function openSync(page,connected=true) {
-  await page.evaluate(connected=>window.api.ui(connected),connected);
-  await page.getByRole("button",{name:"History",exact:true}).click();
-  await page.getByRole("button",{name:"Sync",exact:true}).click();
+async function openSync(page) {
+  await page.evaluate(()=>window.api.review());
   await expect(page.locator(".os-writing-sync")).toBeVisible();
 }
 for(const width of [360,390]) {
@@ -150,49 +160,30 @@ for(const width of [360,390]) {
       await expect(one.page.locator(".os-note-page")).not.toContainText(/Saved on this device|Synced|Waiting to sync/);
     } finally {await one.context.close();}
   });
-  test(`mobile conflict choice retains histories and can be reopened at ${width}px`,{timeout:90000},async()=>{
+  test(`mobile conflict choice selects the text and retains both histories at ${width}px`,{timeout:90000},async()=>{
     await reset();const {one,two}=await conflictDevices(width);const errors=[];two.page.on("pageerror",e=>errors.push(e.message));
     try {
-      await openSync(two.page);await two.page.getByRole("button",{name:"Device branch Review copies"}).click();
+      await openSync(two.page);
       await expect(two.page.getByRole("button",{name:"Try again",exact:true})).toHaveCount(0);
-      await expect(two.page.getByRole("button",{name:"Open Device history",exact:true})).toBeVisible();
-      await expect(two.page.getByRole("button",{name:"Open Cloud history",exact:true})).toBeVisible();
+      const cloud = two.page.getByRole("button",{name:"Keep Cloud copy",exact:true});
+      const deviceChoice = two.page.getByRole("button",{name:"Keep Device copy",exact:true});
+      await expect(cloud).toBeVisible();
+      await expect(deviceChoice).toBeVisible();
       await expect(two.page.getByText("Saved history",{exact:true})).toHaveCount(0);
-      await two.page.getByRole("button",{name:"Open Cloud history",exact:true}).click();
-      await expect(two.page.locator(".os-sync-version")).toHaveCount(2);
-      await two.page.getByRole("button",{name:"Copies",exact:true}).click();
-      const cloudBox=await two.page.getByRole("button",{name:"Use Cloud",exact:true}).boundingBox();
-      const deviceBox=await two.page.getByRole("button",{name:"Use Device",exact:true}).boundingBox();
-      assert.ok(cloudBox.y+cloudBox.height<=deviceBox.y,"choice buttons stack Cloud above Device");
+      await expect(two.page.getByRole("button",{name:/^Use (Cloud|Device)$/})).toHaveCount(0);
       assert.equal(await two.page.locator(".os-writing-sync > .os-page-body").evaluate(el=>getComputedStyle(el).scrollbarWidth),"none");
-      const buttons=two.page.getByRole("button",{name:/^Use /});
-      for(const button of await buttons.all())assert.ok((await button.boundingBox()).height>=44);
+      for(const button of [cloud, deviceChoice])assert.ok((await button.boundingBox()).height>=44);
       await two.page.screenshot({path:`outputs/writing-conflict-${width}.png`});
       assert.equal(await two.page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-      await two.page.getByRole("button",{name:width===360?"Use Device":"Use Cloud",exact:true}).click();
-      await expect(two.page.getByRole("button",{name:/branch Synced/})).toBeVisible({timeout:20000});
+      if (width === 360) await deviceChoice.getByText("Device branch",{exact:true}).click();
+      else await cloud.press("Enter");
+      await expect.poll(async()=>Object.keys((await read(two.page)).cloud.resolved ?? {}).length,{timeout:20000}).toBe(1);
       await expect(two.page.getByText(/Your choice is saved/)).toHaveCount(0);
       const data=await read(two.page);assert.equal(Object.keys(data.queue.pending).length,0);assert.equal(Object.keys(data.cloud.resolved).length,1);
-      await two.page.getByRole("button",{name:/branch Synced/}).click();
-      await expect(two.page.getByRole("button",{name:"Open Cloud history",exact:true})).toBeVisible();
-      await two.page.getByRole("button",{name:"Sync",exact:true}).click();
-      await two.page.getByRole("button",{name:"History",exact:true}).click();
-      await expect(two.page.getByRole("button",{name:"Sync",exact:true})).toHaveCount(0);
-      await two.page.evaluate(()=>window.api.save("Newest saved words after resolving"));
-      await expect.poll(async()=>Object.keys((await read(two.page)).queue.pending).length).toBe(0);
-      await two.page.reload();await two.page.waitForFunction(()=>window.api);await two.page.evaluate(()=>window.api.ui());
-      await two.page.getByRole("button",{name:"History",exact:true}).click();
-      await two.page.getByRole("button",{name:"Saved copies",exact:true}).click();
-      await expect(two.page.getByRole("button",{name:"Open This note history",exact:true})).toContainText("Newest saved words after resolving");
-      await two.page.getByRole("button",{name:"Open This note history",exact:true}).click();
-      await expect(two.page.locator(".os-sync-version").first()).toContainText("Newest saved words after resolving");
-      await two.page.getByRole("button",{name:"Copies",exact:true}).click();
-      await two.page.getByRole("button",{name:"Open Cloud history",exact:true}).click();
-      await expect(two.page.locator(".os-sync-version")).toHaveCount(2);
-      await two.page.getByRole("button",{name:"Copies",exact:true}).click();
-      await two.page.getByRole("button",{name:"History",exact:true}).click();
-      await two.page.getByRole("button",{name:"Note",exact:true}).click();
-      await expect(two.page.getByRole("textbox",{name:"Write a note",exact:true})).toHaveValue("Newest saved words after resolving");
+      assert.equal(data.state.entries.entry.versions.at(-1).content.body, width === 360 ? "Device branch" : "Cloud branch");
+      const { request } = Object.values(data.cloud.resolved)[0];
+      assert.equal(request.cloud.snapshot.entry.versions.at(-1).content.body, "Cloud branch");
+      assert.equal(request.local.entry.versions.at(-1).content.body, "Device branch");
       assert.deepEqual(errors,[]);
     } finally {await one.context.close();await two.context.close();}
   });
@@ -200,20 +191,22 @@ for(const width of [360,390]) {
 test("review detects local changes and disables offline choices; lost reply survives reload",{timeout:90000},async()=>{
   await reset();const {one,two}=await conflictDevices(360);
   try {
-    await openSync(two.page);await two.page.getByRole("button",{name:"Device branch Review copies"}).click();
+    await openSync(two.page);
     await two.page.evaluate(()=>window.api.save("New local branch"));
     await expect(two.page.getByRole("button",{name:"Review updated copies"})).toBeVisible();
+    const cloud = two.page.getByRole("button",{name:"Keep Cloud copy",exact:true});
+    await expect(cloud).toBeDisabled();
     await two.page.getByRole("button",{name:"Review updated copies"}).click();
-    await two.context.setOffline(true);await expect(two.page.getByRole("button",{name:"Use Cloud",exact:true})).toBeDisabled();
+    await two.context.setOffline(true);await expect(cloud).toBeDisabled();
     await two.context.setOffline(false);
     await two.page.route("**/rpc/circle_writing_resolve",async route=>{await route.fetch();await route.abort();});
-    await two.page.getByRole("button",{name:"Use Cloud",exact:true}).click();
-    await expect(two.page.getByText("Could not sync.",{exact:true})).toBeVisible({timeout:20000});
+    await cloud.click();
+    await expect(two.page.getByText(/Could not sync\.|Couldn’t sync your choice\./)).toBeVisible({timeout:20000});
     assert.equal(Object.keys((await read(two.page)).cloud.choices).length,1);
     await two.page.unroute("**/rpc/circle_writing_resolve");
     await two.page.getByRole("button",{name:"Try again",exact:true}).click();
     await expect(two.page.getByRole("button",{name:"Try again",exact:true})).toHaveCount(0);
-    await two.page.reload();await two.page.waitForFunction(()=>window.api);await two.page.evaluate(()=>window.api.ui());
+    await two.page.reload();await two.page.waitForFunction(()=>window.api);await openSync(two.page);
     await expect.poll(async()=>Object.keys((await read(two.page)).cloud.choices).length).toBe(0);
     assert.equal(Object.keys((await read(two.page)).cloud.resolved).length,1);
     const rows=await db.query("select count(*)::int as count from circle_private.writing_resolutions");assert.equal(rows.rows[0].count,1);
@@ -224,14 +217,13 @@ test("long comparison scrolls without a scrollbar and deleted history stops rend
   await reset();const {one,two}=await conflictDevices(360);
   try {
     await two.page.evaluate(()=>window.api.save("Long device copy. ".repeat(150)));
-    await openSync(two.page);await two.page.getByRole("button",{name:/Review copies/}).click();
+    await openSync(two.page);
     const body=two.page.locator(".os-writing-sync > .os-page-body");
     assert.equal(await body.evaluate(el=>{el.scrollTop=120;return el.scrollTop>0&&el.scrollHeight>el.clientHeight;}),true);
-    await two.page.getByRole("button",{name:"Open Device history",exact:true}).click();
-    await expect(two.page.locator(".os-sync-version")).toHaveCount(3);
+    await expect(two.page.getByRole("button",{name:"Keep Device copy",exact:true})).toBeVisible();
     await two.page.evaluate(()=>window.api.lifecycle("trash"));await two.page.evaluate(()=>window.api.lifecycle("delete"));
     await expect(two.page.getByText("Deleted forever.",{exact:true})).toBeVisible();
-    await expect(two.page.locator(".os-sync-version")).toHaveCount(0);
+    await expect(two.page.getByRole("button",{name:"Keep Device copy",exact:true})).toHaveCount(0);
   } finally {await one.context.close();await two.context.close();}
 });
 

@@ -113,6 +113,25 @@ test("a completed phase is read from its real completion records", () => {
   );
 });
 
+test("imported history shows observed evidence with missing phase dates or duration", () => {
+  const state = sealedPhase();
+  const run = state.protocol.runs.correction;
+  Object.assign(run, { sharedProtocolHistory: true, days: null, endedAt: null });
+  state.protocol.termVersions = {};
+  const [incomplete] = protocolPhaseRecords(state);
+  assert.equal(incomplete.startDateKey, "2026-08-12");
+  assert.equal(incomplete.endDateKey, "2026-08-12");
+  assert.ok(incomplete.terms.some(term => term.text === "Write one line" && term.wordingSource === "snapshot"));
+
+  run.startDateKey = null;
+  state.protocol.seals = {};
+  state.protocol.completions = {};
+  const [undated] = protocolPhaseRecords(state);
+  assert.equal(undated.startDateKey, null);
+  assert.equal(undated.endDateKey, null);
+  assert.ok(undated.terms.every(term => term.wordingSource === "current"));
+});
+
 test("a phase ended early remains an honest record", () => {
   let state = phaseWithOneTerm("early", 7);
   state = toggleProtocolItem(state, "early-write", "2026-08-12");
@@ -177,8 +196,9 @@ test("Protocol home is the front at rest and one flip from a running phase", () 
 test("the running phase keeps one Footer action and ending lives in its editor", () => {
   const source = readFileSync("app/os/protocol-page.tsx", "utf8");
   const editorStart = source.indexOf("if (editing)");
-  const runningStart = source.lastIndexOf("  return (", source.indexOf("/** The block"));
-  const running = source.slice(runningStart, source.indexOf("/** The block"));
+  const blockStart = source.indexOf("function ProtocolBlock(");
+  const runningStart = source.lastIndexOf("  return (", blockStart);
+  const running = source.slice(runningStart, blockStart);
   const editor = source.slice(editorStart, runningStart);
 
   // Ending a protocol moved to the editor's top right, beside the App Label,

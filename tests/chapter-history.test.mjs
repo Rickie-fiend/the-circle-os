@@ -29,6 +29,15 @@ test("ambiguous original definitions never supply guessed questions", () => {
   assert.equal(chapterHistory({ x: legacy }, [definition, structuredClone(definition)])[0].title, "Original chapter");
 });
 
+test("a Day One completion remains visible when its original answers are missing", () => {
+  const completed = { ...run, runId: "day-one@1", chapterId: "day-one", answers: [] };
+  const original = { ...definition, id: "day-one", title: "Original Day One" };
+  const [saved] = chapterHistory({ [completed.runId]: completed }, [original]);
+  assert.equal(saved.title, "Original Day One");
+  assert.equal(saved.completedAt, completed.completedAt);
+  assert.deepEqual(saved.answers, []);
+});
+
 test("false, zero, arrays, blank answers and unknown completion dates remain honest", () => {
   const result = chapterHistory({ x: { ...run, completedAt: null, answers: [false, 0, ["a", "b"], ""].map((value, i) => ({ ...answer, pageId: "p"+i, answerKey: "k"+i, displaySnapshot: "", value })) } }, [definition])[0];
   assert.deepEqual(result.answers.map(item => item.text), ["false", "0", "a, b", ""]); assert.equal(result.completedAt, null);

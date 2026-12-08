@@ -15,20 +15,23 @@ export function weekActivityHistory(state) {
   for (const step of Object.values(state.goals?.steps || {})) {
     const task = state.tasks?.items?.[step.taskId];
     const parent = state.goals?.items?.[step.goalId];
-    if (!task || (!['completed', 'archived'].includes(task.status) && parent?.status !== 'done') || !task.text?.trim()) continue;
-    rows.push({ id: `task-${task.id}`, text: task.text, at: task.completedAt || (task.status === 'archived' ? task.updatedAt : parent?.removedAt || parent?.completedAt || parent?.updatedAt) || "", kind: "task", goalId: step.goalId, goalText: parent?.text || "" });
+    if (!task || (!['completed', 'archived'].includes(task.status) && parent?.status !== 'done')) continue;
+    const completion = task.status === 'completed' ? task.completionSnapshot : null;
+    const text = completion?.text ?? task.text;
+    if (!text?.trim()) continue;
+    rows.push({ id: `task-${task.id}`, text, at: task.completedAt || (task.status === 'archived' ? task.updatedAt : parent?.removedAt || parent?.completedAt || parent?.updatedAt) || "", dateKey: completion?.dateKey, kind: "task", goalId: step.goalId, goalText: parent?.text || "" });
   }
   return [...new Map(rows.map(row => [row.id, row])).values()].sort((a, b) => b.at.localeCompare(a.at));
 }
 
 /** Group event days, keeping each task under its own goal without copying state.
- * @param {Array<{id:string,text:string,at:string,kind:string,goalId?:string,goalText?:string}>} activity
+ * @param {Array<{id:string,text:string,at:string,dateKey?:string,kind:string,goalId?:string,goalText?:string}>} activity
  * @returns {Array<{dateKey:string,goals:Array<{id:string,text:string,tasks:Array<{id:string,text:string}>}>}>}
  */
 export function groupWeekActivity(activity) {
   const days = new Map();
   for (const row of activity) {
-    const dateKey = Number.isFinite(Date.parse(row.at)) ? getDateKey(new Date(row.at)) : "";
+    const dateKey = row.dateKey ?? (Number.isFinite(Date.parse(row.at)) ? getDateKey(new Date(row.at)) : "");
     if (!days.has(dateKey)) days.set(dateKey, { dateKey, goals: new Map() });
     const day = days.get(dateKey);
     const id = row.goalId || row.id;
@@ -39,7 +42,6 @@ export function groupWeekActivity(activity) {
 }
 
 /** Read saved weeks without normalizing, writing or replaying chapter outcomes.
- * Goal/task words are the saved records, not reconstructed historical versions.
  * @param {import("./circle-os-shell").CircleState} state
  * @param {string} todayKey
  */
@@ -57,7 +59,8 @@ export function weekHistory(state, todayKey = getDateKey()) {
         steps: Object.values(state.goals?.steps || {}).filter(step => step.goalId === goal.id)
           .sort((a, b) => String(a.createdAt || "").localeCompare(String(b.createdAt || ""))).map(step => {
             const task = state.tasks?.items?.[step.taskId];
-            return { id: step.id, dateKey: step.dateKey, text: task?.text || "", status: task ? task.status : "missing" };
+            const completion = task?.status === 'completed' ? task.completionSnapshot : null;
+            return { id: step.id, dateKey: step.dateKey, text: completion?.text ?? task?.text ?? "", status: task ? task.status : "missing" };
           }),
       })).filter(goal => goal.text.trim() || goal.steps.length);
     const saved = state.weeks?.[weekKey];
