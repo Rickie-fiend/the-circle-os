@@ -1,5 +1,23 @@
 # Current task
 
+## Shared primary button finish - 2026-12-08
+
+The developer approved using Create habit and Create task as the visual
+reference for primary actions across Circle OS. The change is local.
+The compiled comparisons passed at 360, 390 and 416px. Physical phone review
+is open. See the [design rule](../DESIGN.md#frame-and-controls) and
+[browser checks](USER_JOURNEY_TESTING.md#shared-primary-button-finish---2026-12-08).
+
+## Home glass stacks and Quick Add - 2026-12-08
+
+The developer approved the [Home stacks and Quick Add](PERSONAL_IMPRINT_HOME.md#home-stacks-and-quick-add--2026-12-08).
+Home lists today's habits and tasks, including Week steps, and goals with a
+step today. Its right-side checkbox completes the visible item in place.
+The **+** composer opens a text field. The Orange upward arrow opens the
+destination menu, and choosing a destination saves the text. See the
+[checks and phone review](SESSION_HANDOFF.md#home-glass-stacks-and-quick-add---2026-12-08).
+The [other UX ideas](UX_IDEAS.md) remain available for review.
+
 ## Merge the Preview branch into main - 2026-12-08
 
 The developer approved merging `paing-branch` at `775ce6f` into `main`.

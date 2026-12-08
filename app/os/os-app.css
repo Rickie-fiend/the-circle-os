@@ -66,7 +66,7 @@
 .circle-os .os-log-open .os-log-page:not(.os-log-week) .os-log-history-date { font-size: var(--os-type-meta); }
 
 
-.circle-os .os-log-entry { width: 100%; min-height: var(--os-glass-action-height); border-radius: var(--os-glass-action-radius); border: 1px solid var(--os-glass-action-border); background: var(--os-glass-action-background); box-shadow: var(--os-glass-action-shadow); color: var(--c-bone); font-size: var(--os-type-body); font-weight: var(--os-weight-bold); cursor: pointer; }
+.circle-os .os-log-entry { width: 100%; min-height: var(--os-glass-action-height); border-radius: var(--os-glass-action-radius); border: 1px solid var(--os-primary-action-border); background: var(--os-primary-action-background); box-shadow: var(--os-primary-action-shadow); color: var(--c-bone); font-size: var(--os-type-body); font-weight: var(--os-weight-bold); cursor: pointer; }
 
 /* Root navigation stays outside the route transition and tool frames. */
 .circle-os .os-app-shell {
@@ -168,6 +168,10 @@
   --os-glass-panel-neutral-shadow: inset 1px 1px 1px rgb(241 239 232 / 0.2), inset -1px -1px 1px rgb(241 239 232 / 0.09), 0 12px 32px rgb(25 24 19 / 0.16);
   --os-glass-panel-shadow: var(--os-glass-panel-neutral-shadow), 0 6px 18px rgb(227 107 55 / 0.04);
   --os-glass-window-background: linear-gradient(125deg, rgb(241 239 232 / 0.03), rgb(64 62 53 / 0.05) 32%, rgb(25 24 19 / 0.08) 70%, rgb(64 62 53 / 0.06));
+  --os-primary-action-background: var(--os-glass-window-background), var(--os-glass-panel-background);
+  --os-primary-action-border: var(--os-glass-panel-border);
+  --os-primary-action-shadow: var(--os-glass-panel-neutral-shadow);
+  --os-primary-action-disabled-opacity: 0.55;
   --os-glass-action-background: linear-gradient(160deg, rgb(241 239 232 / 0.28), rgb(64 62 53 / 0.08) 48%, rgb(241 239 232 / 0.1));
   --os-glass-action-border: rgb(241 239 232 / 0.72);
   --os-glass-action-shadow: inset 0 1px 1px rgb(241 239 232 / 0.85), inset 0 -1px 2px rgb(25 24 19 / 0.4), 0 3px 8px rgb(25 24 19 / 0.18);
@@ -5117,11 +5121,12 @@ html:has(.os-imprint-home) { overscroll-behavior-y: none; }
 }
 
 .circle-os .os-reflect-session .os-reflect-action.os-page-primary-action {
-  background: var(--os-glass-window-background), var(--os-glass-panel-background);
-  border: 1px solid var(--os-glass-panel-border);
+  background: var(--os-primary-action-background);
+  border: 1px solid var(--os-primary-action-border);
   border-radius: var(--os-glass-action-radius);
-  box-shadow: var(--os-glass-panel-neutral-shadow);
+  box-shadow: var(--os-primary-action-shadow);
   color: var(--c-bone);
+  font-size: var(--os-type-body);
   min-height: var(--os-glass-action-height);
   width: 100%;
 }
@@ -6240,10 +6245,10 @@ html:has(.os-imprint-home) { overscroll-behavior-y: none; }
 }
 .circle-os .os-auth button:focus-visible { outline: 2px solid var(--c-bone); outline-offset: 3px; }
 .circle-os .os-auth :is(.os-page-primary-action, .os-auth-link) {
-  border: 1px solid var(--os-glass-panel-border);
+  border: 1px solid var(--os-primary-action-border);
   border-radius: var(--os-glass-action-radius);
-  background: var(--os-glass-window-background), var(--os-glass-panel-background);
-  box-shadow: var(--os-glass-panel-neutral-shadow);
+  background: var(--os-primary-action-background);
+  box-shadow: var(--os-primary-action-shadow);
   color: var(--c-bone);
 }
 .circle-os .os-auth .os-page-primary-action {
@@ -7475,6 +7480,10 @@ body:has(.os-splash) .os-header .os-account-control { visibility: hidden; }
 .circle-os .os-page-primary-action:disabled {
   cursor: default;
   opacity: 0.35;
+}
+
+.circle-os :is(.os-auth, .os-reflect-session, .os-content-glass, .onboarding-preview-page) .os-page-primary-action:disabled {
+  opacity: var(--os-primary-action-disabled-opacity);
 }
 
 .circle-os .os-chapter-text-input {
@@ -10866,11 +10875,9 @@ body:has(.os-splash) .os-header .os-account-control { visibility: hidden; }
 /* Animate the face, keeping the completion control's 44px hit area fixed. */
 .circle-os .os-routine-open .os-routine-create,
 .circle-os .os-routine-open .os-protocol-add {
-  background: var(--os-glass-action-background);
-  border-color: var(--os-glass-action-border);
-  box-shadow: var(--os-glass-action-shadow);
-  -webkit-backdrop-filter: blur(var(--os-glass-control-blur)) saturate(1.2);
-  backdrop-filter: blur(var(--os-glass-control-blur)) saturate(1.2);
+  background: var(--os-primary-action-background);
+  border-color: var(--os-primary-action-border);
+  box-shadow: var(--os-primary-action-shadow);
   transition: transform 400ms var(--ease-out), box-shadow 400ms var(--ease-out);
 }
 .circle-os .os-routine-open .os-routine-create:active,
@@ -11142,6 +11149,9 @@ body:has(.os-splash) .os-header .os-account-control { visibility: hidden; }
 }
 .circle-os .os-routine-create-types button { font-weight: var(--os-weight-bold); }
 .circle-os .os-routine-create-panel .os-routine-create-commit {
+  background: var(--os-primary-action-background);
+  border-color: var(--os-primary-action-border);
+  box-shadow: var(--os-primary-action-shadow);
   min-height: var(--os-glass-action-height);
   font-size: var(--os-type-body);
   font-weight: var(--os-weight-bold);
@@ -11152,9 +11162,11 @@ body:has(.os-splash) .os-header .os-account-control { visibility: hidden; }
 }
 .circle-os .os-routine-create-panel fieldset input:focus { outline: none; }
 .circle-os .os-routine-create-panel button:disabled { opacity: 0.55; }
+.circle-os .os-routine-create-panel .os-routine-create-commit:disabled { opacity: var(--os-primary-action-disabled-opacity); }
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
   .circle-os .os-routine-sheet-scroll { background: transparent; }
   .circle-os .os-routine-create-panel :is(button, input) { background: transparent; box-shadow: none; }
+  .circle-os .os-routine-create-panel .os-routine-create-commit { background: transparent; box-shadow: none; }
 }
 .circle-os .os-notes-add { min-width: var(--touch-min); min-height: var(--touch-min); padding: 0; color: var(--c-orange); background: transparent; border: 0; cursor: pointer; }
 .circle-os :is(.os-notes-add, .os-add-moment, .os-expand-hour, button.os-today-log-plus) {
@@ -11217,17 +11229,15 @@ body:has(.os-splash) .os-header .os-account-control { visibility: hidden; }
   min-height: var(--os-glass-action-height);
 }
 .circle-os :is(.os-note-page, .os-deep-thoughts-page, .os-log-page, .os-protocol, .os-template-start) .os-creative-button-shell:not(.role-habit) .os-creative-button {
-  background: var(--os-glass-action-background);
-  border: 1px solid var(--os-glass-action-border);
+  background: var(--os-primary-action-background);
+  border: 1px solid var(--os-primary-action-border);
   border-radius: var(--os-glass-action-radius);
-  box-shadow: var(--os-glass-action-shadow);
+  box-shadow: var(--os-primary-action-shadow);
   color: var(--c-bone);
   font-size: var(--os-type-body);
   font-weight: var(--os-weight-bold);
   min-height: var(--os-glass-action-height);
   transform: none;
-  -webkit-backdrop-filter: blur(var(--os-glass-control-blur)) saturate(1.2);
-  backdrop-filter: blur(var(--os-glass-control-blur)) saturate(1.2);
   transition: transform 400ms var(--ease-out), box-shadow 400ms var(--ease-out);
 }
 .circle-os :is(.os-note-page, .os-deep-thoughts-page, .os-log-page, .os-protocol, .os-template-start) .os-creative-button-label { font-size: inherit; }
@@ -11238,8 +11248,7 @@ body:has(.os-splash) .os-header .os-account-control { visibility: hidden; }
   transition-duration: 150ms;
 }
 .circle-os :is(.os-note-page, .os-deep-thoughts-page, .os-log-page, .os-protocol, .os-template-start) .os-creative-button-shell:not(.role-habit) .os-creative-button:disabled {
-  box-shadow: none;
-  opacity: 0.5;
+  opacity: var(--os-primary-action-disabled-opacity);
   transform: none;
 }
 .circle-os :is(.os-note-page, .os-deep-thoughts-page, .os-log-page:not(.os-log-week)) :is(button, summary):focus-visible { outline: 2px solid var(--c-orange); outline-offset: 3px; }
@@ -11284,11 +11293,10 @@ body:has(.os-splash) .os-header .os-account-control { visibility: hidden; }
 
 .circle-os .os-log-open .os-log-week .os-routine-create {
   width: 100%; min-height: var(--os-glass-action-height); height: var(--os-glass-action-height);
-  border: 1px solid var(--os-glass-action-border); border-radius: var(--os-glass-action-radius);
-  background: var(--os-glass-action-background); box-shadow: var(--os-glass-action-shadow);
+  border: 1px solid var(--os-primary-action-border); border-radius: var(--os-glass-action-radius);
+  background: var(--os-primary-action-background); box-shadow: var(--os-primary-action-shadow);
   color: var(--c-bone); font: inherit; font-size: var(--os-type-body); font-weight: var(--os-weight-bold);
   display: flex; align-items: center; justify-content: center; padding: 0;
-  -webkit-backdrop-filter: blur(var(--os-glass-control-blur)); backdrop-filter: blur(var(--os-glass-control-blur));
 }
 .circle-os .os-log-open .os-log-page:not(.os-log-week) .os-timeline article {
   grid-template-columns: var(--space-14) minmax(0, 1fr) var(--space-4);

@@ -1,5 +1,67 @@
 # Session handoff
 
+## Shared primary button finish - 2026-12-08
+
+The developer approved the update on `main` at `208a0e7` in Asia/Bangkok.
+The live fork ref pointed to the same commit at the start of the task.
+The button changes are local and uncommitted alongside the Home work below.
+
+Routine's Create habit and Create task buttons provide the App Box wash,
+soft Bone rim and neutral shadow for primary actions. The CSS applies the
+finish to the daily-tool, Vision, sign-in and current glass Chapter and
+onboarding actions. The design guide records 52px minimum height, 12px
+radius, 18px bold text and 55% disabled opacity.
+
+The Next Webpack build with TypeScript, lint, the button engine checks and
+the compiled six-tool matrix passed. The final visual comparison matched
+Routine creation, Vision and Deep Thoughts at 360, 390 and 416px. The
+tests measured the 670px floor and 24px anchor in Note, Deep Thoughts, Habit
+and Protocol. Auth and the
+focused Habit onboarding checks passed. Broader checks found the birthday
+wheel text-fit and Protocol title-selector failures described in the
+[journey record](USER_JOURNEY_TESTING.md#shared-primary-button-finish---2026-12-08).
+
+**Next action.** Review the primary action finish on a physical phone
+alongside the pending Home review.
+
+## Home glass stacks and Quick Add - 2026-12-08
+
+The developer approved the local Home implementation on `main` at `208a0e7`
+on 2026-12-08, Asia/Bangkok. The working tree already held the approved docs.
+The [Home spec](PERSONAL_IMPRINT_HOME.md#home-stacks-and-quick-add--2026-12-08)
+records the three stacks, direct checkoff and Undo, and signed-in Quick Add
+with an Orange upward arrow. A goal is shown when a named Week step is due
+today. Log uses the current hour and adds a moment when it is occupied.
+
+The Next Webpack build with its TypeScript config passed. Five focused
+Chromium cases passed with source CSS and with `CIRCLE_PRODUCTION_CSS=1`
+at 360, 390 and 416px. They covered stack depth, touch and keyboard browsing,
+completion, all five destinations, reload, local goal save retry, and the
+06:00 Log rollover. The compiled selection passed 13 of 14 cases, including
+the six-tool geometry matrix with the established 670px floor and 24px
+anchor. The Week Monday-selection assertion also failed against the unchanged
+`208a0e7` code. The separate live Today Log rollover passed. All 54 selected
+model checks and `git diff --check` passed. Scoped ESLint reported the existing
+unused `_` warning. Standalone TypeScript still reports `cloudflare:workers`.
+
+Next, review the Imprint, touch motion and onscreen keyboard on a physical
+phone. No commit or deployment. [Other UX ideas](UX_IDEAS.md).
+
+The developer approved a Quick Add visual follow-up. The control now shows
+only the selected destination name. The open menu uses the App Box blur on
+its own surface. Its right edge aligns with the sheet and the menu overlaps
+the upper rim. The text field and selector share one continuous surface.
+The focused Chromium tests covered these changes at 360, 390 and 416px, and
+the running localhost page was checked at 390px. Scoped ESLint passed.
+
+The developer then moved the save choices to the Orange arrow. The sheet
+contains the text field. The arrow opens the same blurred menu upward, and
+choosing a destination saves immediately. A failed save keeps the text and
+the choices can be reopened. The running localhost page opened the arrow
+menu and saved a Note in an isolated test session. All five focused Chromium
+checks passed, including closing and reopening the menu with the keyboard,
+saving each destination, Log rollover and retry. Scoped ESLint passed.
+
 ## Merge the Preview branch into main - 2026-12-08
 
 The developer approved merging all twelve remaining `paing-branch` commits

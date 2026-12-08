@@ -263,6 +263,11 @@ set of interface proposals. The release dependencies remain in the
    build and physical-phone checks remain open.
    [Browser evidence](USER_JOURNEY_TESTING.md#birthday-and-shared-app-ui--2026-11-30).
 
+Today's glass stacks and Quick Add have an approved local implementation.
+See the [Home design](PERSONAL_IMPRINT_HOME.md#home-stacks-and-quick-add--2026-12-08),
+the [verification and phone review](SESSION_HANDOFF.md#home-glass-stacks-and-quick-add---2026-12-08),
+and the separate [UX ideas](UX_IDEAS.md).
+
 ## Decisions needed by slice
 
 | Before | Review |

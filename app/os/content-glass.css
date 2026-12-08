@@ -62,7 +62,16 @@
 .circle-os .os-content-glass .os-page-body { margin-top: 24px; align-content: start; }
 .circle-os .os-content-glass :is(.os-session-intro-copy,.os-page-main,.os-info-page-main) { margin: 0; padding-top: 0; }
 .circle-os .os-content-glass :is(.os-page-main h2,.os-info-page-main h2) { margin: 0; }
-.circle-os .os-content-glass :is(.os-chapter-continue,.os-chapter-option) { min-height: 52px; border-radius: var(--os-glass-action-radius); background: var(--os-glass-action-background); border: 1px solid var(--os-glass-action-border); box-shadow: var(--os-glass-action-shadow); color: var(--c-bone); }
+.circle-os .os-content-glass .os-chapter-continue {
+  min-height: var(--os-glass-action-height);
+  border-radius: var(--os-glass-action-radius);
+  background: var(--os-primary-action-background);
+  border: 1px solid var(--os-primary-action-border);
+  box-shadow: var(--os-primary-action-shadow);
+  color: var(--c-bone);
+  font-size: var(--os-type-body);
+}
+.circle-os .os-content-glass .os-chapter-option { min-height: 52px; border-radius: var(--os-glass-action-radius); background: var(--os-glass-action-background); border: 1px solid var(--os-glass-action-border); box-shadow: var(--os-glass-action-shadow); color: var(--c-bone); }
 .circle-os .os-content-glass .os-survey-choices button { min-height: 52px; border-radius: var(--os-glass-action-radius); background: var(--os-glass-action-background); border: 1px solid var(--os-glass-action-border); box-shadow: var(--os-glass-action-shadow); color: var(--c-bone); }
 .circle-os .os-content-glass .os-survey-choices button.selected { border-color: var(--c-orange); }
 .circle-os .os-content-glass :is(textarea,input[type=text],input[type=time]) { border: 0; background: transparent; color: inherit; }
@@ -76,11 +85,13 @@
 @media (prefers-reduced-transparency: reduce) {
   .circle-os :is(.os-content-glass, .os-chapter-session.os-content-glass) { background: var(--c-ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .circle-os .os-content-glass > .os-app-window { background: transparent; }
+  .circle-os .os-content-glass .os-chapter-continue { background: var(--c-charcoal); box-shadow: none; }
 }
 @media (forced-colors: active) {
   .circle-os :is(.os-content-glass, .os-chapter-session.os-content-glass) { background: Canvas; color: CanvasText; border-color: CanvasText; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .circle-os .os-content-glass-window { box-shadow: none; }
   .circle-os .os-content-glass > .os-app-window { background: transparent; }
+  .circle-os .os-content-glass .os-chapter-continue { background: ButtonFace; color: ButtonText; border-color: ButtonText; box-shadow: none; }
 }
 .circle-os .os-template-result-row { display: grid; grid-template-columns: minmax(0, 1fr) 28px; gap: var(--space-3); margin-block: var(--space-4); }
 .circle-os .os-template-result-row p { margin: 0; }

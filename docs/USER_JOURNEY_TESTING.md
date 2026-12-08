@@ -1,5 +1,28 @@
 # Circle OS user-journey test record
 
+## Shared primary button finish - 2026-12-08
+
+The production Next Webpack build, TypeScript, scoped ESLint and all 14
+button engine checks passed. The three final comparisons with
+`CIRCLE_PRODUCTION_CSS=1` matched Create habit, Create task, Vision setup
+and save, and Deep Thoughts Send at 360, 390 and 416px. They compared the
+fill, rim, shadow, radius, label and enabled or disabled opacity. Chromium
+verified the six-tool layout at 360, 390 and 416px and the 670px App Box
+floor and 24px content anchor at 360 and 390px. Routine retained keyboard
+return, draft recovery and failed-save retry. Vision, Deep Thoughts,
+Protocol, reduced transparency and the Chapter writing check passed.
+
+Three isolated Auth cases passed, including sign-in and reset appearance,
+password setup and a failed name save followed by retry. The localhost
+onboarding fixture confirmed the 52px minimum, 18px label, soft rim and
+neutral shadow on Create habit and the read-only completion face.
+
+Two broader onboarding cases stopped at the birthday wheel text-fit
+assertion. A separate Protocol adoption case matched two copies of the
+same title. Those failures were not verified against the baseline in this
+pass. Existing ResizeObserver notices recurred. Physical-device review is
+open.
+
 ## Merge the Preview branch into main - 2026-12-08
 
 The merged Next Webpack build with TypeScript passed. Thirty-eight focused

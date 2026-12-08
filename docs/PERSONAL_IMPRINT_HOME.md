@@ -1,5 +1,61 @@
 # Personal Imprint: Circle OS Home
 
+## Home stacks and Quick Add — 2026-12-08
+
+The developer chose these two designs for Home. The [work plan](WORK_PLAN.md#home-today-and-daily-tool-review-order) links this design, and [UX ideas](UX_IDEAS.md) holds the other proposals.
+
+### Glass stacks for today
+
+- Home has separate stacks for **Habits**, **Tasks & Week steps**, and **Goals**.
+  The scope is today. A later scheduled task or Week step, or a habit that is
+  not due today, is outside the stack. A Week step uses its existing shared
+  task record and appears once in **Tasks & Week steps**.
+- The **Goals** stack includes Week goals with a named step dated today.
+  Today's checked items stay in their stacks for Undo. Empty stacks are
+  hidden. Stacks sit below the Imprint where it is available.
+- With one item, show one glass bar with the item's text. With two, show the
+  second bar underneath as just its bottom border. With three or more, show a
+  faint peek of the third bar. Use the shared glass finish with a neutral
+  shadow in place of the App Box's Orange shadow.
+- Scroll each stack vertically to reach its items. The visible bar fades as
+  it moves out through the top. The second bar snaps into the front position
+  and shows its text, and the third takes the bottom-border position. Items
+  beyond the visible stack can be reached by continuing to scroll.
+- The visible bar has a checkbox on the right. Checking it completes the
+  item through its existing completion action and keeps the person on Home.
+  The item's text is passive.
+
+### Quick Add from Home
+
+- Place an Orange **+** directly above Explore. Give it the same circular
+  glass style and 60px size as Explore.
+- Tapping **+** opens a glass text sheet and focuses its text field for the
+  keyboard. The sheet is 60px tall, matching the bottom navigation bar.
+  Long text scrolls in the field with the scrollbar hidden.
+  An Orange upward arrow opens the save choices. It sits in its own glass circle to
+  the right, like Explore beside the navigation pill.
+- The sheet contains the text field. The arrow opens **Note**, **Task**,
+  **Habit**, **Goal**, and **Log** in a panel that expands upward with the
+  slower App Box motion. The panel aligns with the arrow's right edge and
+  uses the App Box blur. Choosing a destination saves the text immediately.
+- A Note saves the typed text as its body. A Task is one-time for today. A
+  Habit repeats every day. A Goal goes to the same planning week used by Week.
+  The accessible description gives the selected Task, Habit, or Log context.
+  Log uses the current hour and saves an
+  activity for an empty hour or adds a moment to an occupied hour. These use
+  the existing records and 06:00 Circle-day rules.
+- Blank text keeps the arrow disabled. A successful local save closes the
+  sheet and returns focus to **+**. A failed save keeps the text so the
+  person can open the menu and try again.
+  Quick Add uses the signed-in Notes store.
+
+For the phone review, check stacks with zero, one, two, three, and more than
+three items. Check that scrolling reaches the last item, the checkbox completes
+the visible record while Home stays open, and reduced motion still gives a
+clear change of item. Check the composer with the keyboard
+open, with the destination list expanded, and with long text. Review the
+selected destination, the saved record, and draft recovery after a failed save.
+
 ## Shared pilot background and starting color — 2026-11-29
 
 On completed Home the generated Imprint sits in front of the shared glass

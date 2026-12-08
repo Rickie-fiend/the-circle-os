@@ -311,7 +311,20 @@
   transition: transform 400ms var(--ease-out), box-shadow 400ms var(--ease-out);
 }
 
-.circle-os .onboarding-glass .onboarding-preview-page .onboarding-action::before { transition-duration: 450ms; }
+.circle-os .onboarding-glass .onboarding-preview-page .onboarding-action {
+  min-height: var(--os-glass-action-height);
+  border-radius: var(--os-glass-action-radius);
+  font-size: var(--os-type-body);
+}
+
+.circle-os .onboarding-glass .onboarding-preview-page .onboarding-action::before {
+  border-color: var(--os-primary-action-border);
+  background: var(--os-primary-action-background);
+  box-shadow: var(--os-primary-action-shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition-duration: 450ms;
+}
 
 .circle-os .onboarding-glass .onboarding-preview-page :is(.onboarding-choice:active, .onboarding-choice[aria-pressed="true"], .onboarding-action:enabled:active)::before {
   transform: translateY(2px) scale(0.985);

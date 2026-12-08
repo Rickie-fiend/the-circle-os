@@ -161,14 +161,15 @@ the top and left. Outer shadows use 16% Ink and 4% Orange. Use this finish for
 existing tool and content glass, Explore panels and the bottom navigation.
 Individual Notes collection panels use the shared Ink shadow and Bone inner
 reflections. The enclosing Notes App Box uses the full glass shadow.
-Controls have brighter silver reflections, 8px blur and Ink lower edges.
-Within App Boxes, the Orange shadow belongs to the outer frame. Use neutral
-shadows for button faces in their resting, pressed and selected states.
+Create habit and Create task set the finish for Circle OS primary actions.
+Use the App Box wash, 1px Bone rim at 16% opacity, neutral shadow and Bone
+label. Use 55% opacity when the action is disabled. Choice controls can use
+brighter silver reflections. The Orange shadow belongs to the outer frame.
 Verify vendor prefixes in compiled production CSS.
 
 | Control | Current visual rule |
 | --- | --- |
-| Glass action | Shared 52px height, 12px radius, 18px/700 label, full width between 24px anchors |
+| Primary glass action | Shared 52px minimum height, 12px radius and 18px/700 label. Full-width Page actions sit between 24px anchors. |
 | Completion face | Routine, its onboarding preview, Week, and Protocol use a 28px round face with the shared App Box glass wash, Bone border, blur, and neutral shadow. The 22px Orange liquid rises inside the face. |
 | Checkmark | Immediate white Geist ✓, 16px/400, matching Log's save mark |
 | Clear | 8px cross, 1.5px strokes, at least 44px target |

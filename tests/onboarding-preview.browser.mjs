@@ -625,6 +625,17 @@ test("onboarding habit preview uses panel glass and stays unchecked", { timeout:
     }, { markerKey, draftPrefix });
     await page.reload();
     await expect(page.getByRole("heading", { name: "Your Habit page" })).toBeVisible();
+    const create = page.getByRole("button", { name: "Create habit", exact: true });
+    await expect(create).toBeEnabled();
+    await expect(create).toHaveCSS("min-height", "52px");
+    await expect(create).toHaveCSS("font-size", "18px");
+    const actionFace = await create.evaluate(element => {
+      const style = getComputedStyle(element, "::before");
+      return { border: style.borderTopColor, shadow: style.boxShadow, blur: style.backdropFilter };
+    });
+    assert.equal(actionFace.border, "rgba(241, 239, 232, 0.16)");
+    assert.match(actionFace.shadow, /rgba\(25, 24, 19, 0\.16\) 0px 12px 32px/);
+    assert.equal(actionFace.blur, "none");
     const habits = page.getByRole("region", { name: "Habits" });
     const unchecked = habits.getByRole("img", { name: "Unchecked" });
     const face = unchecked.locator(".os-checkbox-face");

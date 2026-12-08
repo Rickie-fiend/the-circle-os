@@ -14,7 +14,8 @@ const hostedImprintReview = process.env.CIRCLE_TEST_HOSTED_IMPRINT === "1";
 const routineSyncFixture = process.env.CIRCLE_TEST_ROUTINE_SYNC === "1";
 const imprintAccount = hostedImprintReview ? true : "imprint";
 const imprintAssets = new Map(imprintVariants.flatMap(({bone,coordinates}) => [bone,coordinates]).map(asset => [`/${asset.path}`,asset]));
-const productionStylePaths=useProductionCSS?[...new Set([...readFileSync(".next/server/app/os.html","utf8").matchAll(/href="(\/_next\/static\/[^"?]+\.css)(?:\?[^" ]*)?"/g)].map(m=>m[1]))]:[];
+const productionStylePaths = useProductionCSS ? [...new Set(["os", "os/home"].flatMap(route =>
+  [...readFileSync(`.next/server/app/${route}.html`, "utf8").matchAll(/href="(\/_next\/static\/[^"?]+\.css)(?:\?[^" ]*)?"/g)].map(match => match[1])))]:[];
 if(useProductionCSS)assert.ok(productionStylePaths.length,"build Next before production-CSS checks");
 const productionStyles=productionStylePaths.map(path=>readFileSync(`.next${path.slice("/_next".length)}`,"utf8")).join("\n");
 
@@ -29,6 +30,24 @@ async function expectPanelGlassCheckbox(button) {
   });
   assert.doesNotMatch(shadow, /227, 107, 55/);
   assert.ok(width >= 44 && height >= 44);
+}
+
+function primaryActionFinish(button) {
+  return button.evaluate(el => {
+    const style = getComputedStyle(el);
+    return {
+      background: style.backgroundImage,
+      fill: style.backgroundColor,
+      border: style.borderTop,
+      radius: style.borderRadius,
+      shadow: style.boxShadow,
+      color: style.color,
+      size: style.fontSize,
+      weight: style.fontWeight,
+      minHeight: style.minHeight,
+      opacity: style.opacity,
+    };
+  });
 }
 
 // Actual product components/CSS/stores with a test-only router and synthetic
@@ -110,7 +129,7 @@ before(async()=>{
     NODE_ENV:"development", NEXT_PUBLIC_CIRCLE_WRITING_SYNC:"enabled", CIRCLE_IMPRINT_HOSTED_REVIEW: hostedImprintReview ? "enabled" : "disabled",
     CIRCLE_COMBINED_SYNC_PREVIEW_HOST: routineSyncFixture ? "127.0.0.1" : "",
   })},
-    plugins:[react(),{name:"writing-ui-fixture",resolveId(id){if(id==="virtual:writing-ui")return "\0writing-ui.tsx";},load(id){if(id==="\0writing-ui.tsx")return useProductionCSS?harness.replace('import "/app/globals.css";','').replace('import "/app/os/os-app.css";','').replace('import "/app/os/content-glass.css";',''):harness;if(useProductionCSS&&id.endsWith("/app/os/explore/explore.css"))return "";},
+    plugins:[react(),{name:"writing-ui-fixture",resolveId(id){if(id==="virtual:writing-ui")return "\0writing-ui.tsx";},load(id){if(id==="\0writing-ui.tsx")return useProductionCSS?harness.replace('import "/app/globals.css";','').replace('import "/app/os/os-app.css";','').replace('import "/app/os/content-glass.css";',''):harness;if(useProductionCSS&&["/app/os/explore/explore.css", "/app/os/home/home-actions.css"].some(path=>id.replaceAll("\\", "/").endsWith(path)))return "";},
       configureServer(vite){vite.middlewares.use(async(request,response,next)=>{
         if(useProductionCSS&&request.url==="/fixture-production.css"){response.setHeader("Content-Type","text/css; charset=utf-8");response.end(productionStyles);return;}
         const pathname=request.url?.split("?")[0];
@@ -264,6 +283,174 @@ async function touchTravel(session, points, cancelled = false) {
   }
   await session.send("Input.dispatchTouchEvent", { type: cancelled ? "touchCancel" : "touchEnd", touchPoints: [] });
 }
+
+for (const width of [360, 390, 416]) test(`Home stacks and Quick Add at ${width}px`, { timeout: 90_000 }, async () => isolated(width, async (page, context) => {
+  await page.clock.setSystemTime(new Date("2026-12-08T05:55:00+07:00"));
+  await page.evaluate(async () => {
+    const api = window.api;
+    const goals = await import("/app/os/goal-model.js");
+    const { weekStartKey } = await import("/app/os/week-app-model.js");
+    const today = api.getDateKey();
+    const week = weekStartKey(today);
+    window.circle.updateState(state => {
+      for (let i = 1; i <= 4; i++) {
+        state = api.updateHabitDefinition(api.addHabitDefinition(state, `home-habit-${i}`).state, `home-habit-${i}`, `Habit ${i}`);
+      }
+      state = api.updateTask(api.addTask(state, "home-task").state, "home-task", "Today's task");
+      state = api.updateTask(api.addTask(state, "future-task").state, "future-task", "Future task");
+      state = api.setRoutineSchedule(state, "task", "future-task", "once", 1, "2026-12-08");
+      state = goals.updateGoal(goals.addWeekGoal(state, week, "home-goal").state, "home-goal", "Goal with a step");
+      state = goals.updateGoal(goals.addWeekGoal(state, week, "other-goal").state, "other-goal", "Goal without a step");
+      const step = goals.addGoalStep(state, "home-goal", api.addTask, "home-step", undefined, today);
+      return api.updateTask(step.state, step.taskId, "Today's Week step");
+    });
+  });
+  await page.getByRole("link", { name: "Home", exact: true }).click();
+  const home = page.getByRole("main", { name: "Home" });
+  const habits = home.getByRole("region", { name: "Habits" }).getByRole("group");
+  const tasks = home.getByRole("region", { name: "Tasks & Week steps" }).getByRole("group");
+  const goal = home.getByRole("checkbox", { name: "Complete: Goal with a step" });
+  await expect(habits).toHaveAttribute("data-depth", "3");
+  await expect(tasks).toHaveAttribute("data-depth", "2");
+  await expect(goal).toBeVisible();
+  await expect(home.getByText("Goal without a step", { exact: true })).toHaveCount(0);
+  await expect(home.getByText("Future task", { exact: true })).toHaveCount(0);
+  await goal.check();
+  await home.getByRole("checkbox", { name: "Undo: Goal with a step" }).uncheck();
+  await tasks.press("ArrowDown");
+  await tasks.getByRole("checkbox", { name: "Complete: Today's Week step" }).check();
+  await expect(tasks.getByRole("checkbox", { name: "Undo: Today's Week step" })).toBeChecked();
+  await habits.scrollIntoViewIfNeeded();
+  const rect = await habits.boundingBox();
+  const touch = await context.newCDPSession(page);
+  await touchTravel(touch, [0, 12, 26, 40].map(offset => ({ x: rect.x + 35, y: rect.y + 35 - offset })));
+  await expect(habits).toHaveAccessibleName(/2 of 4/);
+  await habits.press("ArrowDown");
+  await expect(habits).toHaveAttribute("data-depth", "2");
+  await habits.press("ArrowDown");
+  await expect(habits).toHaveAttribute("data-depth", "1");
+  const last = habits.getByRole("checkbox", { name: "Complete: Habit 4" });
+  await last.check();
+  await expect(habits.getByRole("checkbox", { name: "Undo: Habit 4" })).toBeChecked();
+
+  const plus = home.getByRole("button", { name: "Quick Add" });
+  const explore = page.getByRole("link", { name: "Explore", exact: true });
+  const [addBox, exploreBox] = await Promise.all([plus.boundingBox(), explore.boundingBox()]);
+  assert.equal(addBox.x, exploreBox.x);
+  assert.equal(addBox.width, exploreBox.width);
+  assert.equal(addBox.height, 60);
+  assert.ok(addBox.y + addBox.height < exploreBox.y);
+  const compose = page.getByRole("dialog", { name: "Quick Add" });
+  const input = compose.getByRole("textbox", { name: "Text to save" });
+  const arrow = compose.getByRole("button", { name: "Choose where to save" });
+  const menu = compose.getByRole("group", { name: "Save as" });
+  async function add(destination, value) {
+    await plus.click();
+    await expect(input).toBeFocused();
+    await expect(menu).toBeHidden();
+    await expect(arrow).toBeDisabled();
+    await expect(compose.locator(".os-home-composer-field").getByRole("button")).toHaveCount(0);
+    await input.fill(value);
+    await arrow.click();
+    await expect(arrow).toHaveAttribute("aria-expanded", "true");
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue(value);
+    await expect(menu).toHaveCSS("backdrop-filter", "blur(12px) saturate(1.2)");
+    await expect(menu.getByRole("button")).toHaveText(["Note", "Task", "Habit", "Goal", "Log"]);
+    const [arrowBox, expanded] = await Promise.all([arrow.boundingBox(), menu.boundingBox()]);
+    assert.ok(Math.abs(arrowBox.x + arrowBox.width - expanded.x - expanded.width) < 1);
+    assert.ok(expanded.y < arrowBox.y, "menu opens above the arrow");
+    if (destination === "Note") {
+      assert.equal(await page.evaluate(async () => Object.keys((await window.api.load()).entries).length), 0);
+      await input.press("Escape");
+      await expect(menu).toBeHidden();
+      await expect(input).toHaveValue(value);
+      await expect(arrow).toBeFocused();
+      await arrow.press("Enter");
+    }
+    await menu.getByRole("button", { name: destination, exact: true }).click();
+    await expect(compose).not.toBeVisible();
+    await expect(plus).toBeFocused();
+  }
+  await add("Note", "A quick note\nwith two lines");
+  await add("Task", "Quick one-time task");
+  await add("Habit", "Quick daily habit");
+  await add("Goal", "Quick Week goal");
+  await add("Log", "Early walk");
+  await add("Log", "Saw the moon");
+  await page.reload();
+  await ready(page);
+  await expect.poll(() => page.evaluate(async () => {
+    const writing = await window.api.load();
+    const state = window.circle.state;
+    const block = state.days["2026-12-07"].timeBlocks.find(item => item.start === "05:00");
+    return {
+      note: Object.values(writing.entries).some(entry => entry.versions.at(-1).content.body === "A quick note\nwith two lines"),
+      task: Object.values(state.tasks.items).some(item => item.text === "Quick one-time task" && item.schedule?.mode === "once"),
+      habit: Object.values(state.habits.definitions).some(item => item.action === "Quick daily habit" && item.schedule?.mode === "ongoing"),
+      goal: Object.values(state.goals.items).some(item => item.text === "Quick Week goal" && item.scope === "week"),
+      log: [block?.title, block?.moments?.[0]],
+    };
+  })).toEqual({ note: true, task: true, habit: true, goal: true, log: ["Early walk", "Saw the moon"] });
+}, { clock: true, reducedMotion: width === 390 ? "no-preference" : "reduce" }));
+
+test("Home Quick Add retains invalid Log text and follows the 06:00 rollover", { timeout: 90_000 }, async () => isolated(390, async page => {
+  await page.clock.setSystemTime(new Date("2026-12-08T05:59:00+07:00"));
+  await page.getByRole("link", { name: "Home", exact: true }).click();
+  await page.getByRole("button", { name: "Quick Add" }).click();
+  const compose = page.getByRole("dialog", { name: "Quick Add" });
+  const input = compose.getByRole("textbox", { name: "Text to save" });
+  const arrow = compose.getByRole("button", { name: "Choose where to save" });
+  const log = compose.getByRole("button", { name: "Log", exact: true });
+  const words = "Too long for the title of one Log activity. ".repeat(2);
+  await input.fill(words);
+  await arrow.click();
+  await expect(log).toHaveAccessibleDescription("05:00 · Activity");
+  await log.click();
+  await expect(compose.getByRole("alert")).toContainText("60 characters");
+  await expect(input).toHaveValue(words);
+  await page.clock.setSystemTime(new Date("2026-12-08T06:00:00+07:00"));
+  await input.fill("Breakfast");
+  await arrow.click();
+  await expect(log).toHaveAccessibleDescription("06:00 · Activity");
+  await log.click();
+  await expect(compose).not.toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.circle.state.days["2026-12-08"]?.timeBlocks[0]?.activity)).toBe("Breakfast");
+}, { clock: true }));
+
+test("Home Quick Add retries a failed local goal save once", { timeout: 90_000 }, async () => isolated(390, async page => {
+  await page.getByRole("link", { name: "Home", exact: true }).click();
+  await page.getByRole("button", { name: "Quick Add" }).click();
+  const compose = page.getByRole("dialog", { name: "Quick Add" });
+  const input = compose.getByRole("textbox", { name: "Text to save" });
+  await input.fill("Finish the photo album");
+  await page.evaluate(() => {
+    const setItem = Storage.prototype.setItem;
+    const put = IDBObjectStore.prototype.put;
+    Storage.prototype.setItem = function(key, value) {
+      if (window.failHomeSave && key.startsWith("circle-os-state-v2")) throw new Error("Synthetic local failure");
+      return setItem.call(this, key, value);
+    };
+    IDBObjectStore.prototype.put = function(value, key) {
+      if (window.failHomeSave && key === "circle-os-state-v2") throw new Error("Synthetic indexed failure");
+      return put.call(this, value, key);
+    };
+    window.failHomeSave = true;
+  });
+  const arrow = compose.getByRole("button", { name: "Choose where to save" });
+  const goal = compose.getByRole("button", { name: "Goal", exact: true });
+  await arrow.click();
+  await goal.click();
+  await expect(compose.getByRole("alert")).toContainText("Try again");
+  await expect(input).toHaveValue("Finish the photo album");
+  await page.evaluate(() => { window.failHomeSave = false; });
+  await arrow.click();
+  await goal.click();
+  await expect(compose).not.toBeVisible();
+  await page.reload();
+  await ready(page);
+  await expect.poll(() => page.evaluate(() => Object.values(window.circle.state.goals.items).filter(goal => goal.text === "Finish the photo album").length)).toBe(1);
+}));
 
 for (const width of [360, 390, 416]) {
   test(`root swipes respect local gestures at ${width}px`, { timeout: 120_000 }, () => isolated(width, async (page, context) => {
@@ -819,6 +1006,64 @@ async function createRoutineItem(page, kind, action, cue) {
 async function chooseRoutineOption(panel, label, option) {
   await panel.getByRole("button", { name: new RegExp(`^${label} `) }).click();
   await panel.getByRole("group", { name: `${label} options` }).getByRole("button", { name: option, exact: true }).click();
+}
+
+for (const width of [360, 390, 416]) test(`Primary actions match Routine creation at ${width}px`, { timeout: 90_000 }, async () => {
+  let reference;
+  await isolated(width, async page => { reference = await compareRoutineAndVisionActions(page); });
+  await isolated(width, async page => {
+    const writing = await thoughts(page);
+    const send = writing.getByRole("button", { name: "Send", exact: true });
+    await expect(send).toBeDisabled();
+    await expect.poll(() => primaryActionFinish(send)).toEqual(reference.disabled);
+    await writing.getByRole("textbox", { name: "Answer the deep thought", exact: true }).fill("Take time to notice.");
+    await expect.poll(() => primaryActionFinish(send)).toEqual(reference.enabled);
+  });
+});
+
+async function compareRoutineAndVisionActions(page) {
+  await openRoutineTool(page);
+  const panel = await openRoutineCreate(page);
+  const habit = panel.getByRole("button", { name: "Create habit", exact: true });
+  await expect(habit).toBeDisabled();
+  const disabled = await primaryActionFinish(habit);
+  assert.equal(disabled.opacity, "0.55");
+  await panel.getByLabel("What will you do?").fill("Read a page");
+  await expect(habit).toBeEnabled();
+  await expect(habit).toHaveCSS("opacity", "1");
+  const enabled = await primaryActionFinish(habit);
+  assert.equal(enabled.border, "1px solid rgba(241, 239, 232, 0.16)");
+  assert.equal(enabled.minHeight, "52px");
+  assert.equal(enabled.radius, "12px");
+  assert.equal(enabled.size, "18px");
+  assert.equal(enabled.weight, "700");
+  assert.equal(enabled.opacity, "1");
+  assert.deepEqual(disabled, { ...enabled, opacity: "0.55" });
+
+  await panel.getByRole("button", { name: "Task", exact: true }).click();
+  const task = panel.getByRole("button", { name: "Create task", exact: true });
+  await expect.poll(() => primaryActionFinish(task)).toEqual(enabled);
+  await panel.getByLabel("What will you do?").clear();
+  await expect(task).toBeDisabled();
+  await expect.poll(() => primaryActionFinish(task)).toEqual(disabled);
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+
+  await page.evaluate(() => window.goto("/os/mirror"));
+  await ready(page);
+  await page.getByRole("button", { name: "What matters to me", exact: true }).click();
+  const sheet = page.locator(".vision-life-apps .os-app-page.current");
+  const setup = sheet.getByRole("button", { name: "Set up", exact: true });
+  await expect.poll(() => primaryActionFinish(setup)).toEqual(enabled);
+  await setup.press("Enter");
+  const save = sheet.getByRole("button", { name: "Save declaration", exact: true });
+  await expect.poll(() => primaryActionFinish(save)).toEqual(disabled);
+  await sheet.getByRole("textbox", { name: "Edit Vision: The life", exact: true }).fill("Make time to read.");
+  await sheet.getByRole("textbox", { name: "Edit Vision: Why it is worth wanting", exact: true }).fill("It helps me slow down.");
+  await expect(save).toBeEnabled();
+  await expect.poll(() => primaryActionFinish(save)).toEqual(enabled);
+
+  return { enabled, disabled };
 }
 
 for (const width of [360, 390, 416]) test(`Routine orange plus opens the creation panel at ${width}px`, { timeout: 90_000 }, async () => isolated(width, async page => {

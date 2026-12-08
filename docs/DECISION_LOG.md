@@ -1,5 +1,23 @@
 # Circle OS decision log
 
+## 2026-12-08 - Shared primary button finish
+
+The developer approved the Routine creation buttons as the visual reference
+for primary actions across Circle OS. The shared finish uses the App Box wash,
+soft Bone rim and neutral shadow. [Design guide](../DESIGN.md#frame-and-controls).
+
+## 2026-12-08 - Home glass stacks and Quick Add
+
+The developer chose three glass stacks scoped to today for Habits, Tasks &
+Week steps, and Goals. Each stack scrolls to the next item with a fade and
+snap. A checkbox on the right of the visible bar completes the item on Home.
+Goals must have a step dated today. The Home **+** matches Explore's circular
+glass and opens a keyboard composer with a separate Orange upward arrow.
+The arrow expands the destination list upward. Choosing a destination
+saves the text.
+[Home design](PERSONAL_IMPRINT_HOME.md#home-stacks-and-quick-add--2026-12-08) ·
+[Other UX ideas](UX_IDEAS.md).
+
 ## 2026-12-08 - Athena and Vision detail styling
 
 The developer approved the shared App Box for the opened Athena and Vision

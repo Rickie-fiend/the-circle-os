@@ -1164,7 +1164,7 @@ type CircleStateContextValue = {
   ) => void;
   updateState: (transform: (state: CircleState) => CircleState) => void;
   saveRoutineItem: (item: RoutineCreation) => Promise<void>;
-  toggleRoutineHabit: (id: string) => void;
+  toggleRoutineHabit: (id: string, completed?: boolean) => void;
   changeTaskCompletion: (id: string, completed: boolean, origin?: TaskOrigin) => void;
   sharedTaskPilot: boolean;
   protocolHistorySync: ReturnType<typeof protocolHistoryImportStatus> | null;
@@ -1179,6 +1179,8 @@ type CircleStateContextValue = {
   updateChapterState: (run: ChapterRun, transform: (state: CircleState) => CircleState) => void;
   saveChapterState: (run: ChapterRun, transform: (state: CircleState) => CircleState) => Promise<void>;
   saveLogChange: (date: string, transform: (day: CircleDay) => CircleDay) => Promise<void>;
+  saveHomeGoal: (id: string, text: string) => Promise<void>;
+  saveHomeLog: (id: string, text: string, date: string, hour: number, blockId?: string) => Promise<void>;
   logConflicts: LogConflict[];
   savedLogCopies: LogCopyPair[];
   resolveLogCopy: (conflict: LogConflict, useDevice: boolean) => Promise<void>;
@@ -1313,6 +1315,11 @@ function ScopedCircleStateProvider({ children, scope }: { children: ReactNode; s
   const historyImportPilot = sharedTaskPilot && isProtocolHistoryImportPilot(window.location.hostname);
   const [historySyncStatus, setHistorySyncStatus] = useState(() => protocolHistoryImportStatus({}));
   const chapterSaves = useRef(new Map<string, { run: ChapterRun; settle: (saved: boolean) => void }>());
+  const homeSaves = useRef(new Map<string, {
+    included: (state: CircleState) => boolean;
+    undo: (state: CircleState) => CircleState;
+    settle: (saved: boolean) => void;
+  }>());
   const routineSaves = useRef(new Map<string, {
     kind: RoutineCreation["kind"];
     earlierHabit?: CircleState["habits"]["definitions"][string];
@@ -1555,7 +1562,14 @@ function ScopedCircleStateProvider({ children, scope }: { children: ReactNode; s
       const record = entry.kind === "habit" ? state.habits.definitions[id] : state.tasks.items[id];
       return record?.text.trim() ? [{ id, entry, record }] : [];
     });
+    const homeWrites = [...homeSaves.current].filter(([, entry]) => entry.included(state));
     const finishActivity = (saved: boolean) => {
+      for (const [id, entry] of homeWrites) {
+        if (homeSaves.current.get(id) !== entry) continue;
+        homeSaves.current.delete(id);
+        if (!saved && isAccountScopeCurrent(scope)) setState(entry.undo);
+        entry.settle(saved && isAccountScopeCurrent(scope));
+      }
       for (const { id, entry, record } of routineWrites) {
         if (routineSaves.current.get(id) !== entry) continue;
         routineSaves.current.delete(id);
@@ -1599,7 +1613,7 @@ function ScopedCircleStateProvider({ children, scope }: { children: ReactNode; s
           ? previous : { habits: completions, tasks, seals, days, chapters: runs });
       }
     };
-    void saveCircleState(scope, state, reviewImprint || routineWrites.length > 0).then(() => finishActivity(true)).catch(() => {
+    void saveCircleState(scope, state, reviewImprint || routineWrites.length > 0 || homeWrites.length > 0).then(() => finishActivity(true)).catch(() => {
       finishActivity(false);
       if (isAccountScopeCurrent(scope)) console.error("Circle local state could not be saved.");
     });
@@ -1789,6 +1803,82 @@ function ScopedCircleStateProvider({ children, scope }: { children: ReactNode; s
     const after = transform(before);
     if (after === before || (pilot && await saveLogDay(scope, before, after))) return;
     updateDay(key, day => ({ ...day, timeBlocks: after.timeBlocks, logCorrections: after.logCorrections }), "day-log");
+  }
+
+  function saveHomeChange<T>(id: string, select: (state: CircleState) => T,
+    change: (state: CircleState) => CircleState, undo: (state: CircleState, before: T) => CircleState) {
+    assertAccountScope(scope);
+    return new Promise<void>((resolve, reject) => {
+      const settle = (saved: boolean) => saved ? resolve() : reject(new Error("Couldn’t save on this phone."));
+      updateState(current => {
+        try {
+          const next = change(current);
+          const written = select(next);
+          homeSaves.current.set(id, {
+            included: state => select(state) === written,
+            undo: state => select(state) === written ? undo(state, select(current)) : state,
+            settle,
+          });
+          return next;
+        } catch (error) {
+          reject(error);
+          return current;
+        }
+      });
+    });
+  }
+
+  function saveHomeGoal(id: string, text: string) {
+    const now = new Date();
+    const dayHour = now.getHours() < CIRCLE_DAY_START_HOUR ? now.getHours() + 24 : now.getHours();
+    const week = planningWeekStartKey(getDateKey(now), dayHour);
+    const at = now.toISOString();
+    return saveHomeChange(id, state => state.goals.items[id], state => {
+      const added = addWeekGoal(state, week, id, at);
+      return updateGoal(added.state, added.id, text, at);
+    }, state => {
+      const items = { ...state.goals.items };
+      delete items[id];
+      return { ...state, goals: { ...state.goals, items } };
+    });
+  }
+
+  async function saveHomeLog(id: string, text: string, date: string, hour: number, blockId?: string) {
+    assertAccountScope(scope);
+    const now = new Date();
+    if (getDateKey(now) !== date || now.getHours() !== hour) throw new Error("The hour changed. Check the time and try again.");
+    const start = hourLabel(hour);
+    const end = hourLabel(hour + 1);
+    const dayHour = hour < CIRCLE_DAY_START_HOUR ? hour + 24 : hour;
+    const at = now.toISOString();
+    const edit = (day: CircleDay) => {
+      const block = day.timeBlocks.find(item => item.start === start);
+      if (block?.id !== blockId) throw new Error("The hour changed. Check the time and try again.");
+      if (text.length > (block ? 100 : 60)) throw new Error(block ? "Use 100 characters or fewer for a moment." : "Use 60 characters or fewer for an activity.");
+      if (block) return upsertTimeBlock(day, {
+        ...block, note: "", moments: [...(block.moments?.length ? block.moments : block.note ? [block.note] : []), text], updatedAt: at,
+      });
+      return upsertTimeBlock(day, {
+        id, start, end, activity: text, title: text, note: "", createdAt: at, updatedAt: at,
+        ...(reviewImprint ? { imprintLog: captureLogImprint(date, start, end) } : {}),
+      });
+    };
+    if (scope.kind === "account" && isLogSyncPilot(window.location.hostname)) {
+      const current = projectLogSync(stateRef.current, await readLogSync(scope));
+      const before = ensureDay(current, date).days[date];
+      if (await saveLogDay(scope, before, edit(before))) return;
+    }
+    return saveHomeChange(id, state => state.days[date], state => {
+      const current = ensureDay(state, date);
+      const day = edit(current.days[date]);
+      const extended = setDayLogRange(day, CIRCLE_DAY_START_HOUR, Math.max(dayHour, day.logRange?.endHour ?? CIRCLE_DAY_START_HOUR));
+      return { ...current, days: { ...current.days, [date]: extended } };
+    }, (state, before) => {
+      const days = { ...state.days };
+      if (before) days[date] = before;
+      else delete days[date];
+      return { ...state, days };
+    });
   }
 
   function updateProfile(
@@ -2017,17 +2107,19 @@ function ScopedCircleStateProvider({ children, scope }: { children: ReactNode; s
     return save;
   }
 
-  function toggleRoutineHabit(id: string) {
+  function toggleRoutineHabit(id: string, completed?: boolean) {
     if (!isAccountScopeCurrent(scope)) return;
+    const alreadySet = (current: CircleState, day: string) => completed !== undefined &&
+      completed === Boolean(current.habits.completions[habitCompletionId(id, day)]?.completed);
     if (!reviewImprint) {
       const day = sharedTaskPilot ? getDateKey() : dateKey;
-      saveSharedHabitChange(id, current => toggleHabitForDay(current, id, day), day);
+      saveSharedHabitChange(id, current => alreadySet(current, day) ? current : toggleHabitForDay(current, id, day), day);
       return;
     }
     const at = new Date();
     const day = getDateKey(at);
     const habit = stateRef.current.habits.definitions[id];
-    if (!habit || habit.status !== "active" || !routineHabitVisible(stateRef.current, habit, day)) return;
+    if (!habit || habit.status !== "active" || alreadySet(stateRef.current, day) || !routineHabitVisible(stateRef.current, habit, day)) return;
     const action = { id: crypto.randomUUID(), at: at.toISOString(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone };
     const key = habitCompletionId(id, day);
     activityActions.current.set(routineImprintSource(key), {
@@ -2037,7 +2129,7 @@ function ScopedCircleStateProvider({ children, scope }: { children: ReactNode; s
         return completion && { operation: completion.imprintOperation, completed: completion.completed };
       },
     });
-    saveSharedHabitChange(id, current => toggleHabitForDay(current, id, day, action), day);
+    saveSharedHabitChange(id, current => alreadySet(current, day) ? current : toggleHabitForDay(current, id, day, action), day);
   }
 
   function changeTaskCompletion(id: string, completed: boolean, origin?: TaskOrigin) {
@@ -2205,6 +2297,8 @@ function ScopedCircleStateProvider({ children, scope }: { children: ReactNode; s
     updateChapterState,
     saveChapterState,
     saveLogChange,
+    saveHomeGoal,
+    saveHomeLog,
     logConflicts,
     savedLogCopies,
     resolveLogCopy: (conflict: LogConflict, useDevice: boolean) => chooseLogCopy(scope, conflict, useDevice),
@@ -2293,7 +2387,7 @@ function useShellGeometry() {
 const localSwipeTargets = [
   ".os-explore-carousel", ".os-swipe-session", ".os-bottom-nav",
   "a", "button", "input", "textarea", "select", "label", "summary", "[contenteditable]",
-  "[role='slider']", "[role='dialog']",
+  "[role='slider']", "[role='dialog']", ".os-home-stack", ".os-home-composer",
 ].join(",");
 
 export function OSFrame({
@@ -2929,7 +3023,10 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
   );
   const logEndHour = Math.min(
     CIRCLE_DAY_START_HOUR + 23,
-    Math.max(defaultLogEndHour, today.logRange?.endHour ?? defaultLogEndHour),
+    today.timeBlocks.reduce((end, block) => {
+      const hour = hourFromTime(block.start, CIRCLE_DAY_START_HOUR);
+      return Math.max(end, hour < CIRCLE_DAY_START_HOUR ? hour + 24 : hour);
+    }, Math.max(defaultLogEndHour, today.logRange?.endHour ?? defaultLogEndHour)),
   );
   const visibleHours = Array.from(
     { length: Math.max(logEndHour, logToolOpen ? logPreviewHour ?? logEndHour : logEndHour) - CIRCLE_DAY_START_HOUR + 1 },
