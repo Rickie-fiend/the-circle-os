@@ -20,7 +20,7 @@ function ExploreCatalog() {
   const [items, setItems] = useState<ExploreItem[]>([]);
   const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState("loading");
-  const [message, setMessage] = useState("Opening Explore…");
+  const [message, setMessage] = useState("");
   const [chapterCopies, setChapterCopies] = useState<ChapterRun[]>([]);
 
   useEffect(() => {
@@ -51,7 +51,10 @@ function ExploreCatalog() {
 
   return <ContentRequest.Provider value={request}><PublishedImages.Provider value={true}>
     <main className="os-explore" aria-label="Explore" aria-busy={status === "loading"}>
-      {message ? <div className="os-explore-status" role={status === "error" ? "alert" : "status"}>{message}{status === "error" ? <button type="button" onClick={() => { setStatus("loading"); setMessage("Opening Explore…"); setAttempt(value => value + 1); }}>Try again</button> : null}</div> : null}
+      {status === "error" ? <div className="os-explore-status" role="alert">
+        {message}
+        <button type="button" onClick={() => { setStatus("loading"); setAttempt(value => value + 1); }}>Try again</button>
+      </div> : null}
       <ExploreCarousel title="Chapters" items={items.filter(item => item.kind === "chapter")} />
       {chapterCopies.length > 0 && <ul className="os-explore-status" aria-label="Saved Chapter copies">
         {chapterCopies.map(run => {

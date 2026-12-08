@@ -389,8 +389,9 @@ deployment and retain the additive schema and any saved setup records.
 ## Localhost preview
 
 Open `http://127.0.0.1:3224/onboarding-preview` on the development server with
-`NEXT_PUBLIC_CIRCLE_AUTH_MODE=test`. The preview starts at the name question and
-stops at the read-only Habit preview. It uses one stable glass App Box, shared
+`NEXT_PUBLIC_CIRCLE_AUTH_MODE=test`. The preview starts at the name question,
+continues through habit and feeling, and reveals the generated Imprint
+before showing preview Home. It uses one stable glass App Box, shared
 Page travel, and a thin Orange progress bar above the box. The bar holds at
 the past-experience stage while someone describes, gives a status for, or adds
 another experience.
@@ -414,17 +415,17 @@ the Routine row, with an unchecked, read-only box. Create habit saves one
 confirmation and opens How do you feel right now?
 Back allows edits. Reconfirmation replaces the single draft confirmation. Drafts
 saved at the former confirmation or final preview resume on this page. A failed
-confirmation keeps both answers in view for retry. The preview's circular dial requires a whole
-number from 0 to 10 and shows the scale below it. Saving records the answer in
-the synthetic draft and shows Feeling saved. Account habit creation remains a
-later step.
+confirmation keeps both answers in view for retry. The preview's circular
+dial requires a whole number from 0 to 10 and shows the scale below it.
+Saving feeling records the answer in the synthetic draft and opens
+**Creating your Imprint…**.
 
 Completing Wanted Change saves a versioned numeric Imprint recipe using name,
 birthday, current situation, past experiences and Wanted Change answers.
-Usual times, habit and feeling are separate setup answers. The standalone
-Sori reveal uses prepared artwork. The preview currently ends with Feeling
-saved. Finalization, artwork preparation from a fresh recipe and the Home
-transition remain open.
+Usual times, habit and feeling are separate setup answers. The localhost
+preview prepares artwork from the saved recipe. The creation screen waits
+for the artwork when needed, plays the reveal and changes to preview Home.
+Retry reuses the saved recipe. A completed draft reopens preview Home.
 
 Choose a category, write a short description and select a status. Add another
 experience saves the entry and opens the next picker. Continue saves it and
@@ -435,8 +436,9 @@ draft. The preview accepts drafts from the original four-screen version.
 
 Continue and the Back arrow save the current step and answers to the synthetic
 account's local draft. Reload resumes at that step. Open a private browser
-session to start fresh. The compact birthday wheels open on 1 Jan 2026 until a
-date is saved. Interact with a wheel to confirm the displayed date before
+session to start fresh. The birthday wheels open on 1 Jan 2026 until a date
+is saved. The Year wheel is wider than the Day and Month wheels to fit four
+digits. Interact with a wheel to confirm the displayed date before
 continuing. Actual calendar dates are saved as dates. Age eligibility remains
 a product decision.
 

@@ -38,7 +38,16 @@ another group. [Pilot evidence](USER_JOURNEY_TESTING.md#routine-template-sync-pi
 
 ## Routine schedule records — 2026-11-13
 
-Standalone definitions may carry a schedule (mode, start Circle day, inclusive end or no end, chosen days). Changing the mode or period starts the new schedule today; unchanged saves do nothing. Old completion records remain untouched. Repeating task completions live in tasks.completions, keyed by Circle day and task ID, with saved wording and explicit dated undo values. Normalization and the existing record merge retain these records independently of the current definition. This is bounded local behavior, not certification of other-domain hosted sync. Week steps retain their existing one-task ownership.
+Standalone definitions may carry a schedule with a mode and a starting
+Circle day. **Daily for a period** records a whole number of consecutive
+Circle days and an inclusive end date. **Once** stays pending until completed
+or archived. **Daily until stopped** has no end date. The current editor
+starts a changed mode or period on the current Circle day. An identical
+save writes nothing. Repeating task completions live in `tasks.completions`,
+keyed by Circle day and task ID, with saved wording and dated Undo values.
+Normalization and the existing record merge keep these historical records
+independent of the current definition. This is local behavior. Week steps
+use the existing goal-to-task link and their assigned dates.
 
 
 Updated: 2026-11-11, Asia/Bangkok. This owns source, revision, time, correction,
@@ -379,16 +388,17 @@ personal evidence. No provider receives database administrator credentials.
 
 ## Replacement onboarding records
 
-[The planned onboarding](ONBOARDING_SPEC.md) replaces the old optional-action
+[Replacement onboarding](ONBOARDING_SPEC.md) supersedes the old optional-action
 plan. Account identity, private birthday, reported situations/experiences,
 wanted changes, usual times, confirmed habit and feeling remain distinct.
 A habit need not serve a stated ambition. Self-reported experience is not a
 measured trait or completed life percentage.
 
-Review owners, revisions/history, correction/deletion/sync, uncertain answers,
-eligibility, existing-user transition and one-time outcome receipts before code.
-One explicitly confirmed daily habit must not duplicate on resume/retry.
-No new record schema or migration is chosen by aligning this target.
+The implemented pilot stores an owner-scoped setup head, artwork and exact
+operation receipts. The phone retains pending changes until acknowledgement.
+One confirmed, initially unchecked habit is reused across resume and retry.
+The setup migration has local verification. Hosted recovery, deployment and
+the separate production migration review remain open.
 
 ## Migration and compatibility
 

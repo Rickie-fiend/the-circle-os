@@ -18,13 +18,22 @@ The exact invited candidate still needs the
 Thoughts are first in the [deferred device queue](MANUAL_REVIEW_QUEUE.md).
 [Current task](CURRENT_TASK.md) · [Engineering readiness](#engineering-readiness)
 
-## Hosted backup work after the friends-and-family test
+The developer reviewed Home Imprint, reported checking published Chapters,
+and reported Protocol working. Device and build details for the latest
+Chapter and Protocol reports remain unrecorded. Imprint onboarding has bounded
+protected Preview evidence. The current branch also has locally verified
+birthday, Week, Log, Routine preview, Explore and header changes.
+[Latest local checks](USER_JOURNEY_TESTING.md#birthday-and-shared-app-ui--2026-11-30).
+
+## Hosted backups after the invited test
 
 The Supabase upgrade and hosted backup work follow the friends-and-family
-test. The planned backup work retains the 24-hour maximum loss window for
-synced edits and the 30-day deleted-backup limit. After upgrading, verify the
-backup schedule and retention, media coverage, deletion and revocation
-safeguards, and an isolated hosted restore. [Backup runbook](BACKUP_RESTORE_RUNBOOK.md).
+test. Check the upgraded plan's database backup schedule and retention, then
+review media coverage, deletion and revocation safeguards, and an isolated
+hosted restore. The hosted backup targets are a 24-hour maximum loss window
+for synced edits and a 30-day deleted-backup limit. The invited test still
+requires manual deletion, account recovery, owner isolation and stale-device
+suppression. [Backup runbook](BACKUP_RESTORE_RUNBOOK.md).
 
 ## Local synthetic backup and restore — 2026-11-15
 
@@ -248,14 +257,20 @@ set of interface proposals. The release dependencies remain in the
    marks match, and Week disclosures use the side chevron turned downward.
    Review further changes individually. The bottom navigation has its own
    color treatment. [Browser evidence](USER_JOURNEY_TESTING.md#daily-tool-icons--2026-11-27).
+9. **Birthday and shared app UI.** Local checks cover the Year wheel, Week
+   Add step and date rail, Log alignment, both Back arrows, Today Routine
+   completion copy, quiet Explore loading and header alignment. The hosted
+   build and physical-phone checks remain open.
+   [Browser evidence](USER_JOURNEY_TESTING.md#birthday-and-shared-app-ui--2026-11-30).
 
 ## Decisions needed by slice
 
 | Before | Review |
 | --- | --- |
-| Sync/recovery | Production adapter/device evidence; live-role/session cases; real lock contention; operation/receipt retention; stale-device suppression; deletion coverage/turnaround; log retention/read auditing |
+| Sync/recovery | Production adapter/device evidence; live-role/session cases; real lock contention; operation/receipt retention; stale-device and restore suppression; deletion coverage/turnaround; log retention/read auditing |
 | Onboarding | Exact validation and uncertain answers, birthday eligibility, email-link recovery, existing-user entry and recovery, owner/revision/history/deletion/sync contracts, feeling correction and multi-device prompting. [Approved pilot and handoff](ONBOARDING_SPEC.md#approved-signed-in-imprint-pilot). |
 | Home | Replacement-onboarding inputs, unanswered-question treatment and how to carry the current signed-in Imprint forward. The review's current mapping and timing are in the [Home brief](PERSONAL_IMPRINT_HOME.md#signed-in-home-imprint--2026-11-23). |
+| Routine creation panel | Review the Habit/Task entry, schedule and cue fields, draft behavior, and what Save and dismissal do. |
 | Athena, after the test | Wrong/Has changed/Forget scope, undo and recurrence prevention; old-reading qualifications; source invalidation; provider facts, tone/quality and budget |
 | Membership, after the test | Allowance/counting, Myanmar reset hour, monthly-cycle/renewal math, retry/no-change accounting, price/payment operations |
 | Release | Public signup rollout versus limited tester release; supported phones/browsers; Myanmar/Thailand connections; duration/success criteria; lost-email proof, data-use wording, support/feedback/rollback |

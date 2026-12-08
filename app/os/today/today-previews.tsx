@@ -49,7 +49,11 @@ export function TodayPreviews({
             </div>)}
           </div> : null;
         })}
-        <p className="os-today-preview-meta">{routine.remaining ? <>{routine.remaining} left <span className="os-today-preview-dot">·</span>{" "}</> : null}{routine.completed} checked off</p>
+        <p className="os-today-preview-meta">
+          {routine.remaining
+            ? <>{routine.remaining} left <span className="os-today-preview-dot">·</span> {routine.completed} checked off</>
+            : "All done for today"}
+        </p>
       </> : null },
       { tool: "protocol", name: "Protocol", content: protocol ? <>
         {protocol.name ? <strong className="os-today-preview-title">{protocol.name}</strong> : null}

@@ -11,6 +11,7 @@ import imprintVariants from "../app/os/home/imprint-art-variants.json" with { ty
 // Exercise the exact minified styles served by Next as well as editable CSS.
 const useProductionCSS=process.env.CIRCLE_PRODUCTION_CSS==="1";
 const hostedImprintReview = process.env.CIRCLE_TEST_HOSTED_IMPRINT === "1";
+const routineSyncFixture = process.env.CIRCLE_TEST_ROUTINE_SYNC === "1";
 const imprintAccount = hostedImprintReview ? true : "imprint";
 const imprintAssets = new Map(imprintVariants.flatMap(({bone,coordinates}) => [bone,coordinates]).map(asset => [`/${asset.path}`,asset]));
 const productionStylePaths=useProductionCSS?[...new Set([...readFileSync(".next/server/app/os.html","utf8").matchAll(/href="(\/_next\/static\/[^"?]+\.css)(?:\?[^" ]*)?"/g)].map(m=>m[1]))]:[];
@@ -50,6 +51,7 @@ import * as logHistory from "/app/os/log-history.js";
 import * as circleStore from "/app/os/circle-os-store.ts";
 import * as writingStore from "/app/os/writing-store.ts";
 import * as writingModel from "/app/os/writing-model.js";
+import {readSharedTaskSync} from "/app/os/shared-task-sync-store.ts";
 import {openDevelopmentTestSession} from "/app/os/auth/development-test-session.js";
 import * as chapterPublications from "/app/os/chapters/chapter-publication-store.ts";
 import {useWriting} from "/app/os/writing-provider.tsx";
@@ -78,7 +80,7 @@ function Root(){const [path,setPath]=useState(location.pathname);const move=next
  return React.createElement(AppRouterContext.Provider,{value:router},React.createElement(PathnameContext.Provider,{value:path},
 React.createElement(CircleStateProvider,null,React.createElement(Probe),path==="/onboarding-preview/feeling-study"?React.createElement(FeelingStudy):React.createElement(OSFrame,null,path==="/os/home"?React.createElement(Home):path==="/os/explore"?React.createElement(Explore):path==="/os/type-chapter"?React.createElement(TypeChapterFixture):path==="/os/mirror"?React.createElement(Mirror):path==="/os/admin"?React.createElement(ChapterEditor):React.createElement(TodayExperience,{key:launch?"launch":"today",launch})))));}
 const root=createRoot(document.getElementById("root"));
-window.api={...scopes,...circle,...logHistory,...circleStore,...writingStore,...writingModel,...chapterPublications,createChapterRun,chapterRunId,publishedChapters,fixture,writePinnedChapter,readPinnedDoor,openDevelopmentTestSession,
+window.api={...scopes,...circle,...logHistory,...circleStore,...writingStore,...writingModel,...chapterPublications,createChapterRun,chapterRunId,publishedChapters,fixture,writePinnedChapter,readPinnedDoor,openDevelopmentTestSession,readSharedTaskSync,
  async init(account=true){if(account==="imprint")openDevelopmentTestSession();else if(account)scopes.activateAccountScope("synthetic-writer-a");if(account!=="fresh-imprint")await circleStore.saveCircleState(scopes.getAccountScope(),fixture());sessionStorage.setItem("writing-fixture-ready",account==="imprint"?"imprint":"yes");root.render(React.createElement(Root));},
  mount(){root.render(React.createElement(Root));},
  load(){return writingStore.loadWritingState(scopes.getAccountScope());}
@@ -100,8 +102,9 @@ test('adopted Routine template renders real rows, source details and dated compl
  assert.equal(await page.evaluate(()=>Object.keys(window.circle.state.templateAdoptions).length),1);assert.equal(await page.evaluate(()=>Object.values(window.circle.state.tasks.completions).filter(c=>c.completed).length),1);
 }));
 before(async()=>{
-  server=await createServer({configFile:false,define:{"process.env":JSON.stringify({
+  server=await createServer({configFile:false,cacheDir:"outputs/.vite-writing-tests",define:{"process.env":JSON.stringify({
     NODE_ENV:"development", CIRCLE_IMPRINT_HOSTED_REVIEW: hostedImprintReview ? "enabled" : "disabled",
+    CIRCLE_COMBINED_SYNC_PREVIEW_HOST: routineSyncFixture ? "127.0.0.1" : "",
   })},
     plugins:[react(),{name:"writing-ui-fixture",resolveId(id){if(id==="virtual:writing-ui")return "\0writing-ui.tsx";},load(id){if(id==="\0writing-ui.tsx")return useProductionCSS?harness.replace('import "/app/globals.css";','').replace('import "/app/os/os-app.css";','').replace('import "/app/os/content-glass.css";',''):harness;if(useProductionCSS&&id.endsWith("/app/os/explore/explore.css"))return "";},
       configureServer(vite){vite.middlewares.use(async(request,response,next)=>{
@@ -150,7 +153,7 @@ test('Routine and Week open without legacy setup completion and preserve unfinis
     assert.ok(!Object.values(runs).some(run => run.chapterId === 'routine-surface'), 'opening tools never saves their presentation run');
   };
   await openRoutineTool(page);
-  await expect(page.getByRole('button', { name: 'New habit', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add to Routine', exact: true })).toBeVisible();
   await expect(page.locator('.os-habit-session .os-chapter-cover')).toHaveCount(0);
   await page.locator('.os-habit-session').getByRole('button', { name: 'Back', exact: true }).click();
   await page.getByRole('button', { name: 'Log', exact: true }).click();
@@ -159,7 +162,7 @@ test('Routine and Week open without legacy setup completion and preserve unfinis
   await verifyRuns();
   await page.evaluate(() => history.replaceState(null, '', '/os'));
   await page.reload(); await ready(page); await openRoutineTool(page);
-  await expect(page.getByRole('button', { name: 'New habit', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add to Routine', exact: true })).toBeVisible();
   await verifyRuns();
 }));
 
@@ -213,17 +216,16 @@ test('completed Habit restores its result without replay on reopen and edit retu
 }, { reducedMotion: 'no-preference' }));
 test('Routine schedules repeat tasks, preserve Record and recover after reload', {timeout:120_000}, async()=>isolated(390, async page=>{
   await openRoutineTool(page);
-  await page.getByRole('button',{name:'Add task',exact:true}).click();
-  const task=page.getByRole('textbox',{name:'Edit task: New Task',exact:true});
-  await task.fill('Synthetic daily reading');
-  const row=page.locator('.os-task-row').filter({hasText:'Schedule'}).last();
-  await row.locator('summary').click();
-  await row.getByLabel('Repeat',{exact:true}).selectOption('daily');
-  await row.getByLabel('Number of days').fill('0');
-  await row.getByLabel('Number of days').blur();
-  await expect(row.getByRole('alert')).toContainText('at least 1');
-  await row.getByLabel('Number of days').fill('2');
-  await row.getByLabel('Number of days').blur();
+  const panel = await openRoutineCreate(page, "Task");
+  await panel.getByLabel("What will you do?").fill("Synthetic daily reading");
+  await chooseRoutineOption(panel, "Repeat", "Daily for a period");
+  await panel.getByLabel("Number of days").fill("0");
+  await expect(panel.getByRole("alert")).toContainText("at least 1");
+  await panel.getByLabel("Number of days").fill("2");
+  await panel.getByRole("button", {name:"Create task"}).click();
+  await expect(panel).toBeHidden();
+  const row = page.locator(".os-task-row");
+  await expect(row.getByText("Schedule", {exact:true})).toHaveCount(0);
   const edges=await row.evaluate(el=>{const text=el.querySelector('textarea').getBoundingClientRect(),tick=el.querySelector('.os-row-tick').getBoundingClientRect();return {textTop:text.top,tickTop:tick.top};});
   assert.ok(Math.abs(edges.textTop-edges.tickTop)<24,JSON.stringify(edges));
   await row.screenshot({path:'outputs/routine-schedule.png'});
@@ -387,13 +389,11 @@ for(const [width,height] of [[360,740],[390,844],[416,844]]) test(`writing pair 
   await openRoutineTool(page);
   const routine=page.locator(".os-habit-session");
   const reference=await routine.evaluate(el=>{
-    const habit=el.querySelector(".os-routine-create"),tasks=el.querySelector("#task-session-title"),add=el.querySelectorAll(".os-routine-create")[1],cue=el.querySelector(".os-routine-swipe-cue button");
-    const range=document.createRange();range.selectNodeContents(tasks);const heading=range.getBoundingClientRect();
-    const text=[...cue.childNodes].find(n=>n.nodeType===Node.TEXT_NODE&&n.textContent.trim());range.selectNodeContents(text);const wording=range.getBoundingClientRect();
-    return {section:tasks.getBoundingClientRect().top-habit.getBoundingClientRect().bottom,visibleSection:heading.top-habit.getBoundingClientRect().bottom,cue:wording.top-add.getBoundingClientRect().bottom};
+    const habits=el.querySelector(".os-habit-body-session"),tasks=el.querySelector(".os-task-body-session"),add=el.querySelector(".os-notes-add");
+    return {section:tasks.getBoundingClientRect().top-habits.getBoundingClientRect().bottom,button:add.getBoundingClientRect().height};
   });
   console.log("Writing cue reference",width,JSON.stringify(reference));
-  assert.equal(reference.section,40);assert.ok(Math.abs(reference.cue-reference.visibleSection)<1,JSON.stringify(reference));
+  assert.equal(reference.section,40);assert.equal(reference.button,44);
   await routine.screenshot({path:`outputs/writing-pair-routine-${width}.png`});
   await nav.getByRole("link",{name:"Today",exact:true}).click();
   await page.getByRole("button",{name:"Note",exact:true}).click();
@@ -735,6 +735,262 @@ test("Today Deep Thoughts opens either question and recovers both drafts after r
   }
 }));
 
+test("Today shows a plain completed habit and an all-done status until Undo", { timeout: 90_000 }, async () => isolated(390, async page => {
+  const card = page.getByRole("group", { name: "Routine", exact: true });
+  const summary = card.locator(".os-today-preview-meta").last();
+  await expect(card).not.toContainText("All done for today");
+  await page.evaluate(() => window.circle.updateState(state => {
+    const { api } = window;
+    const habit = api.addHabitDefinition(state, "reading-preview");
+    const routine = api.updateHabitDefinitionParts(habit.state, habit.id, {
+      action: "Read one page", cue: "After lunch", identity: "A reader",
+    });
+    return api.updateTask(api.addTask(routine, "call-preview").state, "call-preview", "Call Mum");
+  }));
+  await expect(summary).toHaveText("2 left · 0 checked off");
+  await openRoutineTool(page);
+  const box = page.locator(".os-routine-open .os-habit-session");
+  await box.getByRole("button", { name: "Mark done: Read one page", exact: true }).click();
+  await expect(box.getByRole("button", { name: "Edit habit behind: A reader" })).toBeVisible();
+  await box.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(summary).toHaveText("1 left · 1 checked off");
+  await openRoutineTool(page);
+  await box.getByRole("button", { name: "Complete task: Call Mum", exact: true }).click();
+  await box.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(summary).toHaveText("All done for today");
+  await expect(card).toContainText("Read one page");
+  await expect(card).not.toContainText("To become");
+  await page.reload();
+  await ready(page);
+  await expect(summary).toHaveText("All done for today");
+  await openRoutineTool(page);
+  await box.getByRole("button", { name: "Undo: Read one page", exact: true }).click();
+  await box.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(summary).toHaveText("1 left · 1 checked off");
+}));
+
+async function openRoutineCreate(page, kind = "Habit") {
+  await page.getByRole("button", { name: "Add to Routine", exact: true }).click();
+  const panel = page.getByRole("dialog", { name: "Add to routine" });
+  await panel.getByRole("button", { name: kind, exact: true }).click();
+  return panel;
+}
+
+async function createRoutineItem(page, kind, action, cue) {
+  const panel = await openRoutineCreate(page, kind);
+  await panel.getByLabel("What will you do?").fill(action);
+  if (cue) {
+    await chooseRoutineOption(panel, "When", "Write a cue");
+    await panel.getByLabel("Cue", { exact: true }).fill(cue);
+  }
+  await panel.getByRole("button", { name: `Create ${kind.toLowerCase()}`, exact: true }).click();
+  await expect(panel).toBeHidden();
+}
+
+async function chooseRoutineOption(panel, label, option) {
+  await panel.getByRole("button", { name: new RegExp(`^${label} `) }).click();
+  await panel.getByRole("group", { name: `${label} options` }).getByRole("button", { name: option, exact: true }).click();
+}
+
+for (const width of [360, 390, 416]) test(`Routine orange plus opens the creation panel at ${width}px`, { timeout: 90_000 }, async () => isolated(width, async page => {
+  await openRoutineTool(page);
+  const add = page.getByRole("button", { name: "Add to Routine", exact: true });
+  await expect(add).toHaveText("+");
+  await expect(add).toHaveCSS("color", "rgb(227, 107, 55)");
+  const sections = page.locator(".os-routine-body > section");
+  await expect(sections).toHaveCount(2);
+  const heights = await sections.evaluateAll(items => items.map(item => item.getBoundingClientRect().height));
+  assert.ok(heights[0] > 100 && Math.abs(heights[0] - heights[1]) < 1, JSON.stringify(heights));
+  const target = await add.boundingBox();
+  assert.ok(target.width >= 44 && target.height >= 44);
+  const panel = await openRoutineCreate(page);
+  await expect(panel.getByRole("heading", {name:"Add to routine"})).toHaveCSS("text-transform", "none");
+  const actionInput = panel.getByPlaceholder("What will you do?");
+  await expect(actionInput).toHaveValue("");
+  await actionInput.press("Tab");
+  await actionInput.focus();
+  await expect(actionInput).toHaveCSS("outline-style", "none");
+  await expect.poll(() => actionInput.evaluate(el => getComputedStyle(el.parentElement, "::after").transform)).toBe("matrix(1, 0, 0, 1, 0, 0)");
+  if (width === 390) await page.screenshot({path:"outputs/routine-creation-390.png"});
+  await expect(panel.getByRole("button", { name: "Create habit" })).toBeDisabled();
+  await panel.getByLabel("What will you do?").fill("Read one page");
+  await chooseRoutineOption(panel, "When", "Write a cue");
+  await panel.getByLabel("Cue", { exact: true }).fill("After lunch");
+  await panel.getByLabel("Who this makes you").fill("A reader");
+  await page.keyboard.press("Escape");
+  await expect(add).toBeFocused();
+  await page.reload();
+  await ready(page);
+  await expect(add).toBeVisible();
+  await openRoutineCreate(page);
+  await expect(panel.getByLabel("Who this makes you")).toHaveValue("A reader");
+  await panel.getByRole("button", { name: "Create habit" }).click();
+  await expect(panel).toBeHidden();
+  await page.getByRole("button", { name: "Mark done: Read one page", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Edit habit behind: A reader" })).toBeVisible();
+  await openRoutineCreate(page, "Task");
+  await expect(panel.getByRole("button", { name: "Repeat Once" })).toBeVisible();
+  await panel.getByLabel("What will you do?").fill("Call a friend");
+  await chooseRoutineOption(panel, "Repeat", "Daily for a period");
+  await panel.getByLabel("Number of days").fill("3");
+  await expect(panel.getByText(/^Through /)).toBeVisible();
+  await chooseRoutineOption(panel, "When", "Choose a time");
+  await panel.getByRole("listbox", { name: "Hour", exact: true }).press("Enter");
+  await panel.getByRole("button", { name: "Create task" }).click();
+  await expect(panel).toBeHidden();
+  await expect(page.getByRole("button", { name: "Complete task: Call a friend" })).toBeVisible();
+  await expect(page.getByText("At 06:00", { exact: true })).toBeVisible();
+  await expect.poll(() => page.evaluate(async () => {
+    const state = await window.api.loadCircleState(window.api.getAccountScope());
+    return Object.values(state.tasks.items).filter(task => task.text === "Call a friend").map(task => task.schedule.days);
+  })).toEqual([3]);
+  await openRoutineCreate(page);
+  await panel.getByLabel("What will you do?").fill("Discard this");
+  await panel.getByRole("button", { name: "Discard draft" }).click();
+  await openRoutineCreate(page);
+  await expect(panel.getByLabel("What will you do?")).toHaveValue("");
+  await panel.getByRole("button", { name: "Close" }).click();
+}));
+
+for (const reducedMotion of ["no-preference", "reduce"]) test(`Routine pickers use shared sheet growth with ${reducedMotion}`, { timeout: 90_000 }, async () => isolated(390, async page => {
+  await openRoutineTool(page);
+  const panel = await openRoutineCreate(page, "Task");
+  for (const label of ["Habit", "Task"]) {
+    await expect(panel.getByRole("button", { name: label, exact: true })).toHaveCSS("font-weight", "700");
+  }
+  const closeInset = await panel.locator(".os-routine-create-close span").evaluate(icon => {
+    const dialog = icon.closest("dialog");
+    return dialog.getBoundingClientRect().right - parseFloat(getComputedStyle(dialog).borderRightWidth) - icon.getBoundingClientRect().right;
+  });
+  assert.ok(Math.abs(closeInset - 24) <= 0.5, `Close inset: ${closeInset}px`);
+  await expect(panel.locator("select")).toHaveCount(0);
+  await expect(panel.locator(".os-routine-sheet-scroll")).toHaveCSS("scrollbar-width", "none");
+  const repeat = panel.getByRole("button", { name: "Repeat Once", exact: true });
+  await repeat.press("Enter");
+  const options = panel.getByRole("group", { name: "Repeat options" });
+  await expect(options.getByRole("button", { name: "Once", exact: true })).toHaveCount(0);
+  assert.equal(await options.evaluate(el => el.parentElement.classList.contains("os-routine-picker-glass")), true);
+  await page.keyboard.press("Escape");
+  await expect(options).toHaveCount(0);
+  await expect(repeat).toBeFocused();
+  await expect.poll(() => panel.evaluate(el =>
+    !el.getAnimations().some(animation => animation.playState === "running") &&
+    Math.abs(el.getBoundingClientRect().height - el.firstElementChild.getBoundingClientRect().height - 2) < 1,
+  )).toBe(true);
+  const result = await panel.evaluate(async el => {
+    const starting = el.getBoundingClientRect();
+    el.querySelector(".os-routine-create-types button").click();
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const growth = el.getAnimations().find(animation => animation.effect.getKeyframes().some(frame => frame.height));
+    const duration = growth?.effect.getTiming().duration ?? 0;
+    if (growth) growth.currentTime = 300;
+    const middle = el.getBoundingClientRect();
+    await growth?.finished;
+    const end = el.getBoundingClientRect();
+    return { duration, start: starting.height, middle: middle.height, end: end.height,
+      bottom: Math.max(Math.abs(starting.bottom - middle.bottom), Math.abs(starting.bottom - end.bottom)) };
+  });
+  assert.equal(result.duration, reducedMotion === "reduce" ? 0 : 600);
+  assert.ok(result.end > result.start && result.bottom <= 1, JSON.stringify(result));
+  if (reducedMotion !== "reduce") assert.ok(result.middle > result.start && result.middle < result.end, JSON.stringify(result));
+  await chooseRoutineOption(panel, "When", "Write a cue");
+  await expect(panel.getByLabel("Cue", { exact: true })).toBeVisible();
+  await panel.getByRole("button", { name: "When Write a cue", exact: true }).click();
+  await expect(panel.getByRole("group", { name: "When options" }).getByRole("button", { name: "Write a cue", exact: true })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await chooseRoutineOption(panel, "When", "Choose a time");
+  await expect(panel.getByRole("group", { name: "Planned time" })).toBeVisible();
+  await chooseRoutineOption(panel, "When", "Any time");
+  await expect(panel.getByRole("group", { name: "Planned time" })).toHaveCount(0);
+  const close = panel.getByRole("button", { name: "Close", exact: true });
+  if (reducedMotion === "no-preference") {
+    const exit = await panel.evaluate(el => {
+      el.querySelector('[aria-label="Close"]').click();
+      const animation = el.getAnimations().find(candidate => candidate.effect.getKeyframes().some(frame => frame.transform === "translateY(100%)"));
+      return animation?.effect.getTiming().duration;
+    });
+    assert.equal(exit, 220);
+  } else await close.click();
+  await expect(panel).toBeHidden();
+  await expect(page.getByRole("button", { name: "Add to Routine", exact: true })).toBeFocused();
+}, { reducedMotion }));
+
+test("Routine creation keeps a failed save available for one retry", { timeout: 90_000 }, async () => isolated(390, async page => {
+  await openRoutineTool(page);
+  const panel = await openRoutineCreate(page, "Task");
+  await panel.getByLabel("What will you do?").fill("Keep this task");
+  await page.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    const put = IDBObjectStore.prototype.put;
+    Storage.prototype.setItem = function(key, value) {
+      if (window.failRoutineSave && key.startsWith("circle-os-state-v2")) throw new Error("Synthetic local failure");
+      return write.call(this, key, value);
+    };
+    IDBObjectStore.prototype.put = function(value, key) {
+      if (window.failRoutineSave && key === "circle-os-state-v2") throw new Error("Synthetic indexed failure");
+      return put.call(this, value, key);
+    };
+    window.failRoutineSave = true;
+  });
+  const create = panel.getByRole("button", {name:"Create task"});
+  await create.click();
+  await expect(panel.getByRole("alert")).toHaveText("Could not save this item. Try again.");
+  await expect(panel.getByLabel("What will you do?")).toHaveValue("Keep this task");
+  await page.evaluate(() => { window.failRoutineSave = false; });
+  await create.click();
+  await expect(panel).toBeHidden();
+  await expect(page.getByRole("button", {name:"Complete task: Keep this task"})).toHaveCount(1);
+}));
+
+test("Routine sync keeps one durable task and habit from the creation panel", { timeout: 90_000, skip: !routineSyncFixture }, async () => isolated(390, async (page, context) => {
+  await openRoutineTool(page);
+  const panel = await openRoutineCreate(page, "Task");
+  await panel.getByLabel("What will you do?").fill("Keep this synced task");
+  await context.setOffline(true);
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function(value, key) {
+      if (window.failSharedCreation && this.transaction.db.name.startsWith("circle-shared-task-sync:") && key === "ledger") {
+        throw new Error("Synthetic ledger failure");
+      }
+      return put.call(this, value, key);
+    };
+    window.failSharedCreation = true;
+  });
+  const create = panel.getByRole("button", {name: "Create task"});
+  await create.click();
+  await expect(panel.getByRole("alert")).toHaveText("Could not save this item. Try again.");
+  await expect(panel.getByLabel("What will you do?")).toHaveValue("Keep this synced task");
+  await page.evaluate(() => { window.failSharedCreation = false; });
+  await create.click();
+  await expect(panel).toBeHidden();
+  await createRoutineItem(page, "Habit", "Keep this synced habit", "After lunch");
+  const pending = await page.evaluate(async () => {
+    const ledger = await window.api.readSharedTaskSync(window.api.getAccountScope());
+    return Object.values(ledger).flatMap(entry => (entry.pending ?? []).map(operation => operation.record));
+  });
+  assert.equal(pending.length, 2);
+  assert.equal(pending.find(record => record.task).task.text, "Keep this synced task");
+  assert.equal(pending.find(record => record.habit).habit.action, "Keep this synced habit");
+  await context.setOffline(false);
+  await page.reload();
+  await ready(page);
+  await expect(page.getByRole("button", {name: "Complete task: Keep this synced task"})).toHaveCount(1);
+  await expect(page.getByRole("button", {name: "Mark done: Keep this synced habit"})).toHaveCount(1);
+}));
+
+test("Routine creation drafts are scoped to the active account", { timeout: 90_000 }, async () => isolated(390, async page => {
+  await openRoutineTool(page);
+  const panel = await openRoutineCreate(page);
+  await panel.getByLabel("What will you do?").fill("First account draft");
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => window.api.activateAccountScope("other-routine-account"));
+  await ready(page);
+  if (!await page.getByRole("button", {name:"Add to Routine", exact:true}).isVisible()) await openRoutineTool(page);
+  await openRoutineCreate(page);
+  await expect(panel.getByLabel("What will you do?")).toHaveValue("");
+}));
+
 test("Today Log plus follows 06:00 and Week shows the planned date range", { timeout: 90_000 }, async () => isolated(390, async page => {
   const overview = page.locator(".os-today-previews");
   const log = overview.getByRole("group", { name: "Log", exact: true });
@@ -746,6 +1002,13 @@ test("Today Log plus follows 06:00 and Week shows the planned date range", { tim
   await expect(week).toContainText("Nov 23 - 29");
   await page.clock.fastForward(60_000);
   await expect(week).toContainText("Nov 30 - Dec 6");
+  await week.getByRole("button", { name: "Week", exact: true }).click();
+  const planning = page.locator(".os-week-overview");
+  await planning.getByRole("button", { name: "+ Add goal", exact: true }).click();
+  await planning.getByRole("textbox", { name: "Goal for this week", exact: true }).fill("Plan next week");
+  await expect(planning.locator('[data-date-key="2026-11-30"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(planning.getByRole("button", { name: "+ Add step", exact: true })).toBeVisible();
+  await planning.getByRole("button", { name: "Back", exact: true }).click();
 
   await page.clock.setSystemTime(new Date("2026-11-30T05:59:00+07:00"));
   await page.reload();
@@ -856,6 +1119,11 @@ for(const width of [360,390]) test(`Log quiet hour controls at ${width}px`,{time
   assert.equal(style.color,"rgb(227, 107, 55)");assert.equal(style.bg,"rgba(0, 0, 0, 0)");assert.equal(style.size,"16px");assert.ok(style.width>=44&&style.height>=44);
   await box.getByRole("textbox",{name:/^Main activity at/}).fill("Quiet synthetic activity");await save.click();
   const row=box.locator(".os-timeline article").filter({hasText:"Quiet synthetic activity"});
+  const rowGeometry = await box.locator(".os-timeline article").evaluateAll(rows => rows.map(el => ({
+    left: el.querySelector(".os-log-copy > button, .os-empty-hour").getBoundingClientRect().left,
+    padding: getComputedStyle(el).paddingTop,
+  })));
+  assert.ok(rowGeometry.every(entry => entry.left === rowGeometry[0].left && entry.padding === "8px"), JSON.stringify(rowGeometry));
   await checkRightAnchor(row.locator('.os-add-moment'));
   await expect(row.locator('.os-add-moment')).toHaveCSS('font-weight','700');
   await row.getByRole("button",{name:/Add a small moment/}).click();await row.getByRole("textbox",{name:/^Small moment at/}).fill("Quiet synthetic moment");
@@ -878,15 +1146,17 @@ for(const width of [360,390]) test(`Log quiet hour controls at ${width}px`,{time
 }));
 
 for(const width of [360,390,416]) test(`Week day-filtered tasks and shared history at ${width}px`,{timeout:120_000},async()=>isolated(width,async(page)=>{
+  await page.clock.install({ time: new Date("2026-12-01T14:00:00+07:00") });
+  await page.reload();
+  await ready(page);
   await page.getByRole('button',{name:'Log',exact:true}).click();await page.getByRole('button',{name:'Open Week',exact:true}).click();
   const week=page.locator('.os-week-overview');
   await week.getByRole('button',{name:'+ Add goal',exact:true}).click();
   const goal=week.getByRole('textbox',{name:'Goal for this week',exact:true});await goal.fill('Family time');await goal.blur();
   await page.evaluate(()=>window.circle.updateState(s=>({...s,goals:{...s.goals,items:{...s.goals.items,abandoned:{...Object.values(s.goals.items)[0],id:'abandoned',text:'',previousText:''}}}})));
   await expect(goal).toHaveCount(1);
-  await expect(week.getByRole('button',{name:'+ Add step',exact:true})).toHaveCount(0);
+  await expect(week.getByRole('button',{name:'+ Add step',exact:true})).toBeVisible();
   await expect(week.getByRole('combobox')).toHaveCount(0);
-  await week.getByRole('button',{name:'Show steps for Family time',exact:true}).click();
   await week.getByRole('button',{name:'+ Add step',exact:true}).click();
   let task=week.getByRole('textbox',{name:'One step toward this goal',exact:true});await task.fill('Call Mum');await task.blur();
   const today=await page.evaluate(()=>window.api.getDateKey());
@@ -909,7 +1179,7 @@ for(const width of [360,390,416]) test(`Week day-filtered tasks and shared histo
   await page.locator('.os-week-history-page').getByRole('button',{name:'Week',exact:true}).click();
   await week.getByRole('button',{name:'+ Add goal',exact:true}).click();await goal.blur();await expect(goal).toHaveCount(0);
   await week.getByRole('button',{name:'+ Add goal',exact:true}).click();await goal.fill('Write a note');await goal.blur();
-  await week.getByRole('button',{name:'Show steps for Write a note',exact:true}).click();await week.getByRole('button',{name:'+ Add step',exact:true}).click();await task.fill('A small note');await task.blur();
+  await week.getByRole('button',{name:'+ Add step',exact:true}).click();await task.fill('A small note');await task.blur();
   await week.getByRole('button',{name:'Complete step: A small note',exact:true}).click();await expect(task).toHaveCount(0);
   await week.getByRole('button',{name:'Complete goal: Write a note',exact:true}).click();await expect(goal).toHaveCount(0);
   await week.getByRole('button',{name:'History',exact:true}).click();await expect(page.getByLabel('Finished goals and tasks')).toContainText('Write a note');await expect(page.getByLabel('Finished goals and tasks').locator('.os-week-history-day > summary').first()).toContainText(/[A-Za-z]+, [A-Za-z]+ [0-9]+/);
@@ -918,6 +1188,9 @@ for(const width of [360,390,416]) test(`Week day-filtered tasks and shared histo
 }));
 
 for(const width of [360,390,416]) test(`Week compact rows and folded records at ${width}px`,{timeout:90_000},async()=>isolated(width,async page=>{
+  await page.clock.install({ time: new Date("2026-12-01T14:00:00+07:00") });
+  await page.reload();
+  await ready(page);
   await page.getByRole('button',{name:'Log',exact:true}).click();const frame=page.locator('.os-log-session');await logSettled(frame);
   const headerInk=async()=>frame.locator('.os-page-header-right button').evaluate(el=>{const range=document.createRange();range.selectNodeContents(el);const r=range.getBoundingClientRect(),f=el.closest('.os-log-session').getBoundingClientRect();return {top:r.top-f.top-1,right:f.right-1-r.right};});
   const logHeader=await headerInk();await page.getByRole('button',{name:'Open Week',exact:true}).click();await logSettled(frame);const week=page.locator('.os-week-overview');const weekHeader=await headerInk();
@@ -942,7 +1215,6 @@ for(const width of [360,390,416]) test(`Week compact rows and folded records at 
   await page.keyboard.press('Space');
   await expect(record).not.toHaveAttribute('open');
   await week.getByRole('button',{name:'+ Add goal',exact:true}).click();const goal=week.getByRole('textbox',{name:'Goal for this week',exact:true});await goal.fill('Walk');await goal.blur();
-  await week.getByRole('button',{name:'Show steps for Walk',exact:true}).click();
   await expect(week.getByRole('button',{name:'Hide steps for Walk',exact:true}).locator('span')).toHaveCSS('rotate','90deg');
   for(const words of ['First step','Second step']){await week.getByRole('button',{name:'+ Add step',exact:true}).click();await week.getByRole('textbox',{name:'One step toward this goal',exact:true}).last().fill(words);await week.getByRole('textbox',{name:'One step toward this goal',exact:true}).last().blur();}
   const metrics=await week.evaluate(el=>{const frame=el.closest('.os-log-session').getBoundingClientRect(),head=el.querySelector('.os-week-goal-head'),input=head.querySelector('textarea'),arrow=head.querySelector('.os-week-goal-disclosure span'),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),font=getComputedStyle(input);ctx.font=font.font;const textRight=input.getBoundingClientRect().left+ctx.measureText(input.value).width;const rows=[head,...el.querySelectorAll('.os-week-step')];return {arrowGap:arrow.getBoundingClientRect().left-textRight,arrowColor:getComputedStyle(arrow).color,rims:rows.map(row=>{const r=row.querySelector('.os-checkbox-face').getBoundingClientRect();return {right:frame.right-1-r.right,center:r.top+r.height/2,size:r.width};}),crosses:rows.map(row=>row.querySelector('.os-routine-clear-cross').getBoundingClientRect().left-frame.left-1),goalGap:rows[1].getBoundingClientRect().top-head.getBoundingClientRect().bottom,taskGap:rows[2].getBoundingClientRect().top-rows[1].getBoundingClientRect().bottom};});
@@ -950,12 +1222,22 @@ for(const width of [360,390,416]) test(`Week compact rows and folded records at 
   const alignment=await week.evaluate(el=>{const left=target=>target.getBoundingClientRect().left,group=el.querySelector('.os-week-goal-group'),goal=group.querySelector('textarea'),steps=[...group.querySelectorAll('.os-week-step')],addStep=group.querySelector('.os-week-text-action'),addGoal=el.querySelector('.os-week-open-goals > .os-week-text-action');return {goalLeft:left(goal),taskLeft:left(steps[0].querySelector('textarea')),crossLeft:left(steps[0].querySelector('.os-routine-clear-cross')),addGoalLeft:left(addGoal),addStepLeft:left(addStep),addStepGap:addStep.getBoundingClientRect().top-steps.at(-1).getBoundingClientRect().bottom,addGoalGap:addGoal.getBoundingClientRect().top-group.getBoundingClientRect().bottom,taskFont:getComputedStyle(steps[0].querySelector('textarea')).fontWeight};});
   console.log('Week indentation metrics',width,JSON.stringify(alignment));assert.ok(Math.abs(alignment.crossLeft-alignment.goalLeft)<=1);assert.equal(alignment.taskLeft-alignment.goalLeft,20);assert.equal(alignment.addGoalLeft,alignment.goalLeft-20);assert.equal(alignment.addStepLeft,alignment.goalLeft);assert.equal(alignment.addStepGap,8);assert.equal(alignment.addGoalGap,8);assert.equal(alignment.taskFont,'400');
   const corrected=await week.evaluate(el=>{const groups=el.querySelector('.os-week-open-goals'),goal=groups.querySelector('textarea'),step=groups.querySelector('.os-week-step textarea'),addGoal=groups.querySelector(':scope > .os-week-add-action'),addStep=groups.querySelector('.os-week-goal-steps > .os-week-add-action'),left=node=>node.getBoundingClientRect().left;return {goalLabel:left(addGoal.lastElementChild)-left(goal),stepLabel:left(addStep.lastElementChild)-left(step),goalPlus:left(addGoal.firstElementChild)-left(groups.querySelector('.os-week-goal-head .os-routine-clear-cross')),stepPlus:left(addStep.firstElementChild)-left(groups.querySelector('.os-week-step .os-routine-clear-cross')),forehead:el.querySelector('.os-page-heading').getBoundingClientRect().top-el.querySelector('.os-page-header-left').getBoundingClientRect().bottom};});console.log('Week corrected anchors',width,JSON.stringify(corrected));for(const key of ['goalLabel','stepLabel','goalPlus','stepPlus'])assert.ok(Math.abs(corrected[key])<=1,JSON.stringify(corrected));assert.equal(corrected.forehead,24);
-  for(const header of [week.locator('.os-page-header-left .os-card-label'),week.getByRole('button',{name:'History',exact:true})]){await expect(header).toHaveCSS('font-size','16px');await expect(header).toHaveCSS('font-weight','700');}
+  await expect(week.getByRole('button',{name:'History',exact:true})).toHaveCSS('font-size','16px');
+  await expect(week.getByRole('button',{name:'History',exact:true})).toHaveCSS('font-weight','700');
+  await expect(week.getByRole('button',{name:'Back',exact:true})).toHaveText('←');
+  const rail = week.getByRole('group',{name:'Days of this week',exact:true});
+  await rail.evaluate(el => { el.scrollLeft = 0; });
+  await expect(rail).toHaveAttribute('data-overflow-right','');
+  await expect(rail).not.toHaveAttribute('data-overflow-left');
+  await rail.evaluate(el => { el.scrollLeft = el.scrollWidth; });
+  await expect(rail).toHaveAttribute('data-overflow-left','');
+  await expect(rail).not.toHaveAttribute('data-overflow-right');
   await expect(week.locator('.os-week-step-text').first()).toHaveCSS('font-size','18px');await expect(week.getByRole('button',{name:'+ Add step',exact:true})).toHaveCSS('font-size','16px');await expect(week.getByRole('button',{name:'+ Add step',exact:true})).toHaveCSS('font-weight','400');
   await week.getByRole('button',{name:'+ Add goal',exact:true}).click();await expect(week.locator('.os-week-goal-group')).toHaveCount(2);const groupGap=await week.evaluate(el=>{const groups=[...el.querySelectorAll('.os-week-goal-group')];return groups[1].getBoundingClientRect().top-groups[0].getBoundingClientRect().bottom;});assert.equal(groupGap,24);await week.getByRole('textbox',{name:'Goal for this week',exact:true}).last().blur();await expect(week.locator('.os-week-goal-group')).toHaveCount(1);
   await page.evaluate(()=>window.circle.updateState(s=>{const key=window.api.getDateKey();return {...s,days:{...s.days,[key]:{...s.days[key],timeBlocks:[{id:'walk',start:'08:00',end:'09:00',title:'Morning walk',moments:['Birdsong','Met a friend']},{id:'read',start:'20:00',end:'21:00',title:'Reading',moments:['A good line']}]}}};}));
   await expect(record).not.toHaveAttribute('open');await expect(record.getByText('Morning walk',{exact:true})).toBeHidden();await summary.click();await expect(record.locator('article')).toHaveCount(2);await expect(record.locator('article').first().locator('strong')).toHaveText('Morning walk');await expect(record.locator('article').first().locator('time')).toHaveText('08:00');await expect(record.locator('article').first().locator('li')).toHaveText(['Birdsong','Met a friend']);await expect(record.locator('li').first()).toHaveCSS('font-size','16px');
   await expect(record.getByRole('button',{name:/Open Log/})).toHaveCount(0);
+  await expect(record.locator('time').first()).toHaveCSS('color','rgb(241, 239, 232)');
   await week.screenshot({path:`outputs/week-compact-${width}.png`,animations:'disabled'});
   await week.getByRole('button',{name:'Clear task: Second step',exact:true}).click();await expect(week.getByRole('textbox',{name:'One step toward this goal',exact:true})).toHaveCount(1);
   await week.getByRole('button',{name:'Clear goal: Walk',exact:true}).click();await expect(goal).toHaveCount(0);assert.ok(await page.evaluate(()=>Object.values(window.circle.state.tasks.items).every(task=>task.status==='archived')));
@@ -967,7 +1249,7 @@ for(const width of [360,390,416]) test(`Week compact rows and folded records at 
 }));
 
 test('Week tasks fade immediately with the shared checkbox response',{timeout:90_000},async()=>isolated(390,async page=>{
-  await page.getByRole('button',{name:'Log',exact:true}).click();await page.getByRole('button',{name:'Open Week',exact:true}).click();const week=page.locator('.os-week-overview');await week.getByRole('button',{name:'+ Add goal',exact:true}).click();const goal=week.getByRole('textbox',{name:'Goal for this week',exact:true});await goal.fill('A small start');await goal.blur();await week.getByRole('button',{name:'Show steps for A small start',exact:true}).click();await week.getByRole('button',{name:'+ Add step',exact:true}).click();const text=week.getByRole('textbox',{name:'One step toward this goal',exact:true});await text.fill('Take one step');await text.blur();
+  await page.getByRole('button',{name:'Log',exact:true}).click();await page.getByRole('button',{name:'Open Week',exact:true}).click();const week=page.locator('.os-week-overview');await week.getByRole('button',{name:'+ Add goal',exact:true}).click();const goal=week.getByRole('textbox',{name:'Goal for this week',exact:true});await goal.fill('A small start');await goal.blur();await week.getByRole('button',{name:'+ Add step',exact:true}).click();const text=week.getByRole('textbox',{name:'One step toward this goal',exact:true});await text.fill('Take one step');await text.blur();
   const button=week.getByRole('button',{name:'Complete step: Take one step',exact:true});await expect(button).toHaveAttribute('aria-busy','false');
   await expectPanelGlassCheckbox(button);
   const samples=await button.evaluate(async el=>{const row=el.closest('.os-week-step'),text=row.querySelector('textarea'),liquid=el.querySelector('.os-checkbox-liquid'),out=[],start=performance.now();el.click();for(let i=0;i<70&&row.isConnected;i++){await new Promise(requestAnimationFrame);out.push({checked:el.getAttribute('aria-pressed'),t:performance.now()-start,fill:Math.min(1,Number(liquid.getAnimations()[0]?.currentTime??300)/300),text:Number(getComputedStyle(text).opacity)});}return out;});
@@ -1377,11 +1659,11 @@ for (const width of [360,390]) test(`Record matches Habits and clear glyph spaci
   const geometry=await box.locator(".os-routine-body").evaluate(el=>[...el.querySelectorAll("section")].map(section=>{
     const row=section.querySelector(".os-extra-mission");
     if(!row)return null;
-    const head=section.querySelector("h2").getBoundingClientRect(),cross=row.querySelector(".os-routine-clear-cross").getBoundingClientRect(),copy=row.querySelector(".os-habit-copy-swap,textarea").getBoundingClientRect(),create=section.querySelector(".os-routine-create").getBoundingClientRect(),frame=section.closest('.os-habit-session'),box=frame.getBoundingClientRect(),style=getComputedStyle(frame);
-    return {head:head.left,cross:cross.left,copy:copy.left,left:create.left-box.left-parseFloat(style.borderLeftWidth),right:box.right-create.right-parseFloat(style.borderRightWidth),height:create.height,width:create.width};
+    const head=section.querySelector("h2").getBoundingClientRect(),cross=row.querySelector(".os-routine-clear-cross").getBoundingClientRect(),copy=row.querySelector(".os-habit-copy-swap,textarea").getBoundingClientRect();
+    return {head:head.left,cross:cross.left,copy:copy.left};
   }).filter(Boolean));
-  assert.equal(geometry.length,2,"measure both Habit and Task row/button alignment");
-  for(const g of geometry){assert.ok(Math.abs(g.cross-g.head)<0.5);assert.ok(Math.abs(g.copy-g.head-20)<0.5);assert.ok(Math.abs(g.left-24)<0.5&&Math.abs(g.right-24)<0.5,'creation buttons have equal 24px inside-border gutters');assert.equal(g.height,52);assert.equal(g.width,width-98);}
+  assert.equal(geometry.length,2,"measure both Habit and Task row alignment");
+  for(const g of geometry){assert.ok(Math.abs(g.cross-g.head)<0.5);assert.ok(Math.abs(g.copy-g.head-20)<0.5);}
   const glass=await box.evaluate(el=>{const window=el.querySelector(".os-app-window"),surface=getComputedStyle(el);return {surfaceZ:surface.zIndex,filter:surface.backdropFilter,old:getComputedStyle(window,"::after").content};});
   assert.equal(glass.surfaceZ,"1");assert.equal(glass.old,"none");assert.match(glass.filter,/blur\(12px\).*saturate\(1.2\)/);
   await box.screenshot({path:`outputs/routine-cross-glass-${width}.png`});
@@ -1443,7 +1725,7 @@ test("Routine reduced transparency uses solid glass and keeps cross targets usab
   const cdp=await context.newCDPSession(page);await cdp.send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-transparency",value:"reduce"},{name:"prefers-reduced-motion",value:"reduce"}]});
   await expect(box.locator(".os-app-window")).toHaveCSS("backdrop-filter","none");
   await expect(box).toHaveCSS("backdrop-filter","none");
-  await expect(box.getByRole("button",{name:"New habit",exact:true})).toHaveCSS("backdrop-filter","none");
+  await expect(box.getByRole("button",{name:"Add to Routine",exact:true})).toHaveCSS("backdrop-filter","none");
   const fallback=await box.locator('.os-row-tick .os-checkbox-face').first().evaluate(el=>({filter:getComputedStyle(el).backdropFilter,background:getComputedStyle(el).backgroundColor,sheen:getComputedStyle(el.querySelector('.os-checkbox-liquid')).backgroundImage}));
   assert.deepEqual(fallback,{filter:"none",background:"rgb(25, 24, 19)",sheen:"none"});
   await box.getByRole("button",{name:"Clear habit: Read a line",exact:true}).click();await expect(box.locator(".os-repeated-habit")).toHaveCount(0);
@@ -1480,15 +1762,15 @@ for (const width of [360, 390]) test(`Routine field hierarchy and one-click clea
   await expect(box).toContainText("Walk outside");
   await expect(box.locator(".os-record-label").first()).toHaveCSS("font-size","28px");
   await box.getByRole("button",{name:"Back",exact:true}).click();
-  await box.getByRole("button",{name:"New habit",exact:true}).click();
-  await box.getByRole("textbox",{name:"Who this makes you: New Habit",exact:true}).fill("A patient reader");
-  await box.getByRole("button",{name:"Clear habit: New Habit",exact:true}).click();
+  const panel = await openRoutineCreate(page);
+  await panel.getByLabel("Who this makes you").fill("A patient reader");
+  await panel.getByRole("button", { name: "Discard draft" }).click();
   await expect(box.locator(".os-repeated-habit")).toHaveCount(0);
-  await box.getByRole("button",{name:"New habit",exact:true}).click();
-  await expect(box.getByRole("textbox",{name:"Who this makes you: New Habit",exact:true})).toHaveValue("");
-  await box.getByRole("textbox",{name:"Edit habit: New Habit",exact:true}).fill("Read another line");
-  await box.getByRole("button",{name:"Add task",exact:true}).click();
-  await box.getByRole("textbox",{name:"Edit task: New Task",exact:true}).fill("Keep the finished record");
+  await openRoutineCreate(page);
+  await expect(panel.getByLabel("Who this makes you")).toHaveValue("");
+  await panel.getByRole("button", { name: "Close" }).click();
+  await createRoutineItem(page, "Habit", "Read another line");
+  await createRoutineItem(page, "Task", "Keep the finished record");
   await box.getByRole("button",{name:"Complete task: Keep the finished record",exact:true}).click();
   await expect(box.locator(".os-task-row")).toHaveCount(0);
   await box.getByRole("button",{name:"Record",exact:true}).click();
@@ -1497,13 +1779,18 @@ for (const width of [360, 390]) test(`Routine field hierarchy and one-click clea
 
 for (const reducedMotion of ["no-preference", "reduce"]) test(`Routine resize survives typing and clearing with ${reducedMotion} motion`, { timeout:60_000 }, async()=>isolated(390,async page=>{
   await page.evaluate(()=>window.circle.updateState(s=>{
-    for(let i=0;i<7;i++){const a=window.api.addHabitDefinition(s,`resize-${i}`);s=window.api.updateHabitDefinitionParts(a.state,a.id,{action:`Read ${i}`,cue:"After breakfast",identity:"A reader"});}return s;
+    for(let i=0;i<7;i++){const a=window.api.addHabitDefinition(s,`resize-${i}`);s=window.api.updateHabitDefinitionParts(a.state,a.id,{action:`Read ${i}`,cue:"After breakfast",identity:"A reader"});}
+    // The taller section determines the height of both halves. Grow that section.
+    for (let i = 0; i < 12; i++) {
+      const id = `resize-task-${i}`;
+      s = window.api.updateTask(window.api.addTask(s, id).state, id, `Task ${i + 1}`);
+    }
+    return s;
   }));
   await openRoutineTool(page);await page.waitForTimeout(2100);
   const box=page.locator('.os-habit-session'),frame=box.locator('.os-app-window');
   await frame.evaluate(el=>{const animate=el.animate.bind(el);el.animate=(...args)=>{const animation=animate(...args);window.activeResize=animation;animation.playbackRate=0.01;return animation;};});
-  await box.getByRole('button',{name:'Add task',exact:true}).click();
-  await box.getByRole('textbox',{name:'Edit task: New Task',exact:true}).fill('Read and reflect on the world each morning. '.repeat(4));
+  await createRoutineItem(page, "Task", 'Read and reflect on the world each morning. '.repeat(4));
   if(reducedMotion==='no-preference') assert.equal(await page.evaluate(()=>window.activeResize?.playState),'running','typing retains the running structural expansion');
   await page.evaluate(()=>{if(window.activeResize)window.activeResize.playbackRate=1;});
   await frame.evaluate(el=>{delete el.animate;});
@@ -1628,7 +1915,7 @@ test("Routine shares Task typography and retains unchanged Habit words on check-
     }return s;
   }));
   await openRoutineTool(page);const box=page.locator(".os-habit-session");
-  await box.getByRole("button",{name:"Add task",exact:true}).click();await box.getByRole("textbox",{name:"Edit task: New Task",exact:true}).fill("Bring a book");await box.getByRole("button",{name:"Add task",exact:true}).focus();
+  await createRoutineItem(page, "Task", "Bring a book");
   const metrics=await box.evaluate(el=>{
     const style=e=>{const s=getComputedStyle(e);return {size:s.fontSize,weight:s.fontWeight,line:s.lineHeight};};
     return {heads:[style(el.querySelector("#habit-session-title")),style(el.querySelector("#task-session-title"))],texts:[...el.querySelectorAll(".os-mission-text-edit:not(.os-habit-cue-edit),.os-habit-identity-copy")].map(style),align:[...el.querySelectorAll(".os-extra-mission")].map(row=>{const t=row.querySelector(".os-mission-text-edit"),c=row.querySelector(".os-row-tick"),r=t.getBoundingClientRect(),b=c.getBoundingClientRect();return Math.abs(r.top+parseFloat(getComputedStyle(t).lineHeight)/2-(b.top+b.height/2));})};
@@ -1655,7 +1942,7 @@ test("Routine Record uses local slow resize through the full App-back lifecycle"
   assert.ok(middle,'Record visibly grows during its 600ms transition');
   assert.equal(middle.duration,'0.6s');
   await expect(box).not.toHaveClass(/os-app-flip/);const end=await frame.evaluate(el=>({height:el.getBoundingClientRect().height,page:el.querySelector('.os-app-page.current').getBoundingClientRect().height}));console.log('Record resize',JSON.stringify({before,middle,end}));assert.ok(end.height>middle.height);
-  await expect(box.getByRole("button",{name:"History",exact:true})).toHaveCount(0);await box.getByRole("button",{name:"Back",exact:true}).click();await expect(box.getByRole("button",{name:"Add task",exact:true})).toBeVisible();
+  await expect(box.getByRole("button",{name:"History",exact:true})).toHaveCount(0);await box.getByRole("button",{name:"Back",exact:true}).click();await expect(box.getByRole("button",{name:"Add to Routine",exact:true})).toBeVisible();
 },{reducedMotion:"no-preference"}));
 
 for (const reducedMotion of ["no-preference", "reduce"]) {
@@ -1665,22 +1952,15 @@ for (const reducedMotion of ["no-preference", "reduce"]) {
       return window.api.updateHabitDefinitionParts(added.state, added.id, { action: "Read a line", identity: "I am a reader" });
     }));
     await openRoutineTool(page);
-    const box = page.locator(".os-habit-session"), create = box.getByRole("button", { name: "New habit", exact: true });
+    const box = page.locator(".os-habit-session"), create = box.getByRole("button", { name: "Add to Routine", exact: true });
     await logSettled(box);
     const tick = box.getByRole("button", { name: "Mark done: Read a line", exact: true });
     const scale = locator => locator.evaluate(el => new DOMMatrix(getComputedStyle(el.querySelector('.os-checkbox-face')).transform).m11);
     const geometry = () => box.locator(".os-app-window").evaluate(el => el.getBoundingClientRect().height);
     const frameHeight = await geometry();
     for(const name of ["Back", "Record"]) await expect(box.getByRole("button",{name,exact:true})).toHaveCSS("font-weight","700");
-    for (const name of ["New habit", "Add task"]) {
-      const face = box.getByRole("button", { name, exact: true });
-      await expect(face).toHaveCSS("border-top-color", "rgba(241, 239, 232, 0.72)");
-      await expect(face).toHaveCSS("backdrop-filter", "blur(8px) saturate(1.2)");
-      await expect(face).toHaveCSS("height", "52px");
-      await expect(face).toHaveCSS("border-radius", "12px");
-      await expect(face).toHaveCSS("font-weight", "700");
-      assert.match(await face.evaluate(el=>getComputedStyle(el).boxShadow), /rgba\(227, 107, 55, 0\.1\) 0px 3px 9px/);
-    }
+    await expect(create).toHaveCSS("height", "44px");
+    await expect(create).toHaveCSS("color", "rgb(227, 107, 55)");
     const material = await tick.evaluate(el => {
       const rim = getComputedStyle(el.querySelector('.os-checkbox-face')), frame = getComputedStyle(el.closest(".os-habit-session"));
       return { border: rim.borderTopColor, filter: rim.backdropFilter, frame: frame.backdropFilter };
@@ -1692,10 +1972,8 @@ for (const reducedMotion of ["no-preference", "reduce"]) {
     const rect = await create.boundingBox();
     await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
     await page.mouse.down();
-    await expect.poll(() => create.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).m42)).toBe(reducedMotion === "reduce" ? 0 : 2);
     await page.mouse.move(1, 1); await page.mouse.up();
-    await expect(create).toHaveCSS("transform", "none");
-    await expect(box.getByRole("textbox", { name: "Edit habit: New Habit", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("dialog", { name: "Add to routine" })).toHaveCount(0);
     const hit = await tick.boundingBox();
     await page.mouse.move(hit.x + hit.width / 2, hit.y + hit.height / 2);
     await page.mouse.down();
@@ -1727,7 +2005,7 @@ for (const reducedMotion of ["no-preference", "reduce"]) {
     await expect(undo).toHaveAttribute("aria-busy", "false"); await undo.click();
     await expect(tick).toHaveAttribute("aria-pressed", "false");
     await create.focus(); await page.keyboard.press("Space");
-    await expect(box.getByRole("textbox", { name: "Edit habit: New Habit", exact: true })).toBeFocused();
+    await expect(page.getByRole("dialog", { name: "Add to routine" }).getByRole("button", { name: "Close" })).toBeFocused();
   }, { reducedMotion }));
 }
 
@@ -1787,13 +2065,11 @@ for (const reducedMotion of ["no-preference", "reduce"]) {
       });
       observer.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
     });
-    await box.getByRole("button", { name: "New habit", exact: true }).click();
+    await createRoutineItem(page, "Habit", "A new daily walk");
     // Ensure the next action really interrupts growth even on a slow test host.
     await box.locator('.os-app-window').evaluate(el=>{for(const animation of el.getAnimations())if(animation.effect instanceof KeyframeEffect&&animation.effect.getKeyframes().some(k=>k.height))animation.playbackRate=0.1;});
-    await box.getByRole("textbox", { name: "Edit habit: New Habit", exact: true }).fill("A new daily walk");
     // Add another kind of row while the edge is still moving.
-    await box.getByRole("button", { name: "Add task", exact: true }).click();
-    await box.getByRole("textbox", { name: "Edit task: New Task", exact: true }).fill("Bring a book");
+    await createRoutineItem(page, "Task", "Bring a book");
     await page.waitForTimeout(2600);
     const result = await page.evaluate(() => ({ calls: window.routineGrowth, rows: window.newRowMotion.map(({ frames, timing }) => ({ frames, timing })) }));
     console.log("Routine growth and row motion", JSON.stringify(result));
@@ -1993,8 +2269,8 @@ for (const [width, height] of [[360, 667], [390, 844]]) {
     });
     assert.deepEqual(metrics.padding, ["24px", "24px", "24px", "24px"]);
     assert.ok(Math.abs(metrics.textTops[0] - metrics.textTops[1]) < 0.5, "Header words align");
-    await expect(box.getByRole("button", { name: "New habit", exact: true })).toHaveCSS("height", "52px");
-    await expect(box.getByRole("button", { name: "New habit", exact: true })).toHaveCSS("font-size", "18px");
+    await expect(box.getByRole("button", { name: "Add to Routine", exact: true })).toHaveCSS("height", "44px");
+    await expect(box.getByRole("button", { name: "Add to Routine", exact: true })).toHaveCSS("font-size", "16px");
     await expect(page.locator(".os-nav")).toBeHidden();
     for (const name of ["Habits", "Tasks"]) {
       const heading = box.getByRole("heading", { name, exact: true });
@@ -2003,19 +2279,14 @@ for (const [width, height] of [[360, 667], [390, 844]]) {
       await expect(heading).toHaveCSS("text-transform", "none");
       await expect(heading).toHaveCSS("color", "rgb(241, 239, 232)");
     }
-    await expect(box.getByRole("button", { name: "New habit", exact: true })).toBeVisible();
-    await expect(box.getByRole("button", { name: "Add task", exact: true })).toBeVisible();
-    await box.getByRole("button", { name: "New habit", exact: true }).click();
-    await box.getByRole("textbox", { name: "Edit habit: New Habit", exact: true }).fill("Read ten pages");
-    await box.getByRole("textbox", { name: "When you do it: Read ten pages", exact: true }).fill("After breakfast");
-    await box.getByRole("button", { name: "New habit", exact: true }).focus();
-    await box.getByRole("button", { name: "Add task", exact: true }).click();
-    const focused = box.getByRole("textbox", { name: "Edit task: New Task", exact: true });
+    await createRoutineItem(page, "Habit", "Read ten pages", "After breakfast");
+    await createRoutineItem(page, "Task", "Update my CV");
+    const focused = box.getByRole("textbox", { name: "Edit task: Update my CV", exact: true });
+    await focused.focus();
     await expect(focused).toBeFocused();
     const editorStyle = await focused.evaluate(el => { const s = getComputedStyle(el); return { background: s.backgroundColor, border: s.borderWidth, outline: s.outlineStyle, shadow: s.boxShadow }; });
     assert.deepEqual(editorStyle, { background: "rgba(0, 0, 0, 0)", border: "0px", outline: "none", shadow: "none" });
-    await box.getByRole("textbox", { name: "Edit task: New Task", exact: true }).fill("Update my CV");
-    await box.getByRole("button", { name: "Add task", exact: true }).focus();
+    await focused.blur();
     await box.getByRole("button", { name: "Mark done: Read ten pages", exact: true }).click();
     const done = box.getByRole("button", { name: "Undo: Read ten pages", exact: true });
     await expect(done).toHaveAttribute("aria-pressed", "true");
@@ -3005,7 +3276,6 @@ test("Week task check colors Log/Week, Routine Undo removes it, and Routine re-c
     const goal = week.getByRole("textbox", { name: "Goal for this week", exact: true });
     await goal.fill("Read more");
     await goal.blur();
-    await week.getByRole("button", { name: "Show steps for Read more", exact: true }).click();
     await week.getByRole("button", { name: "+ Add step", exact: true }).click();
     const step = week.getByRole("textbox", { name: "One step toward this goal", exact: true });
     await step.fill("Read one page");
@@ -3842,14 +4112,10 @@ for(const width of [360,390])test(`Day One v3 Routine task controls at ${width}p
     return {...state,chapters:{...state.chapters,runs},habits:{...state.habits,definitions:{}}};
   }));
   const routine=page.locator(".os-habit-session");
-  const add=routine.getByRole("button",{name:"Add task",exact:true});
+  const add=routine.getByRole("button",{name:"Add to Routine",exact:true});
   await expect(add).toBeVisible();
-  await add.click();
-  const task=routine.getByRole("textbox",{name:"Edit task: New Task",exact:true});
-  await task.fill("Synthetic task after v3");await routine.getByRole("textbox",{name:"Edit task: Synthetic task after v3",exact:true}).blur();
-  await routine.getByRole("button",{name:"New habit",exact:true}).click();
-  const habit=routine.getByRole("textbox",{name:"Edit habit: New Habit",exact:true});
-  await habit.fill("Synthetic habit after v3");await routine.getByRole("textbox",{name:"Edit habit: Synthetic habit after v3",exact:true}).blur();
+  await createRoutineItem(page, "Task", "Synthetic task after v3");
+  await createRoutineItem(page, "Habit", "Synthetic habit after v3");
   const habitTick=routine.locator(".os-repeated-habit .os-row-tick-habit");
   const taskTick=routine.getByRole("button",{name:"Complete task: Synthetic task after v3",exact:true});
   for(const tick of [habitTick,taskTick]){
@@ -3922,34 +4188,23 @@ for(const width of [360,390])test(`Habit dated history scrolls separately and ke
   assert.equal(await page.evaluate(()=>window.circle.state.habits.completions[Object.keys(window.circle.state.habits.completions).find(k=>k.endsWith(":history-snapshot"))].completed),true);
   await page.reload();await ready(page);await routine.getByRole("button",{name:"Record",exact:true}).click();await expect(historyButton).toHaveCount(0);await expect(originalCopy().locator("p")).toHaveText(["Original walk","after coffee","A steady walker"]);
   assert.equal(await page.evaluate(()=>window.circle.state.habits.completions[window.api.getDateKey()+":history-today"].completed),false);
-  await routine.getByRole("button",{name:"Back",exact:true}).click();await expect(routine.getByRole("button",{name:"Add task",exact:true})).toBeVisible();
+  await routine.getByRole("button",{name:"Back",exact:true}).click();await expect(routine.getByRole("button",{name:"Add to Routine",exact:true})).toBeVisible();
 },{reducedMotion:width===390?"no-preference":"reduce",height:width===360?667:844}));
 
-for(const width of [360,390])test(`new Habit accepts cue and identity before its required name at ${width}px`,{timeout:90_000},async()=>isolated(width,async page=>{
+for (const width of [360,390]) test(`Routine creation recovers earlier Habit drafts at ${width}px`, {timeout:90_000}, async () => isolated(width, async page => {
+  await page.evaluate(() => window.circle.updateState(state => {
+    const added = window.api.addHabitDefinition(state, "earlier-draft", { draft: true });
+    return window.api.updateHabitDefinitionDraft(added.state, added.id, { cue: "After lunch", identity: "A steady walker" });
+  }));
   await openRoutineTool(page);
-  const routine=page.locator(".os-habit-session"),add=routine.getByRole("button",{name:"New habit",exact:true});
-  const action=()=>routine.getByRole("textbox",{name:"Edit habit: New Habit",exact:true});
-  const cue=()=>routine.getByRole("textbox",{name:"When you do it: New Habit",exact:true});
-  const identity=()=>routine.getByRole("textbox",{name:"Who this makes you: New Habit",exact:true});
-  const revision=await page.evaluate(()=>window.circle.state.evidence.localRevision);
-  await add.click();await expect(identity()).toBeVisible();await cue().fill("After lunch");await identity().fill("A steady walker");
-  await expect(action()).toHaveValue("");await expect(routine.getByRole("button",{name:"Mark done: New Habit",exact:true})).toBeDisabled();
-  await routine.getByRole("button",{name:"New habit",exact:true}).focus();await expect(action()).toHaveCount(0);
-  const draft=await page.evaluate(()=>Object.values(window.circle.state.habits.definitions).find(h=>h.status==="draft"));assert.equal(draft.cue,"After lunch");assert.equal(draft.identity,"A steady walker");
-  assert.equal(await page.evaluate(()=>window.circle.state.evidence.localRevision),revision,"unnamed fields do not save an active habit");
-  await expect.poll(()=>page.evaluate(async()=>Object.values((await window.api.loadCircleState(window.api.getAccountScope())).habits.definitions).find(h=>h.status==="draft")?.identity)).toBe("A steady walker");
-  await page.reload();await ready(page);await expect(action()).toHaveCount(0);await add.click();await expect(cue()).toHaveValue("After lunch");await expect(identity()).toHaveValue("A steady walker");
-  await action().fill("Cue first walk");await routine.getByRole("textbox",{name:"When you do it: Cue first walk",exact:true}).focus();
-  await routine.getByRole("button",{name:"New habit",exact:true}).focus();await expect(routine.getByRole("textbox",{name:"Edit habit: Cue first walk",exact:true})).toBeVisible();
-  await add.click();await identity().fill("A reader");await cue().fill("Before bed");await action().fill("Identity first read");await routine.getByRole("button",{name:"New habit",exact:true}).focus();
-  await expect.poll(()=>page.evaluate(()=>Object.values(window.circle.state.habits.definitions).filter(h=>h.status==="active"&&h.text.trim()).length)).toBe(2);
-  const names=await page.evaluate(()=>Object.values(window.circle.state.habits.definitions).filter(h=>h.status==="active").map(h=>({action:h.action,cue:h.cue,identity:h.identity})));assert.deepEqual(names,[{action:"Cue first walk",cue:"After lunch",identity:"A steady walker"},{action:"Identity first read",cue:"Before bed",identity:"A reader"}]);
-  await add.click();await cue().fill("Unfinished cue");await action().fill("   ");await routine.getByRole("button",{name:"New habit",exact:true}).focus();await expect(action()).toHaveCount(0);
-  assert.equal(await page.evaluate(()=>Object.values(window.circle.state.habits.definitions).filter(h=>h.status==="draft").length),1);
-  await routine.getByRole("button",{name:"Mark done: Cue first walk",exact:true}).click();
-  await expect.poll(()=>page.evaluate(()=>Object.values(window.circle.state.habits.completions).find(c=>c.snapshot?.action==="Cue first walk")?.completed)).toBe(true);
-  await expect.poll(()=>page.evaluate(async()=>Object.values((await window.api.loadCircleState(window.api.getAccountScope())).habits.definitions).filter(h=>h.status==="active"&&h.text.trim()).length)).toBe(2);
-  await page.reload();await ready(page);await expect(routine.getByRole("textbox",{name:"Edit habit: Identity first read",exact:true})).toBeVisible();await expect(action()).toHaveCount(0);
+  const panel = await openRoutineCreate(page);
+  await expect(panel.getByLabel("Cue", {exact:true})).toHaveValue("After lunch");
+  await expect(panel.getByLabel("Who this makes you")).toHaveValue("A steady walker");
+  await expect(panel.getByRole("button", {name:"Create habit"})).toBeDisabled();
+  await panel.getByLabel("What will you do?").fill("A short walk");
+  await panel.getByRole("button", {name:"Create habit"}).click();
+  await expect(panel).toBeHidden();
+  await expect.poll(() => page.evaluate(() => window.circle.state.habits.definitions["earlier-draft"].action)).toBe("A short walk");
 }));
 
 for(const width of [360,390])test(`empty Habit History keeps the shared resting frame at ${width}px`,{timeout:90_000},async()=>isolated(width,async page=>{
@@ -4114,7 +4369,7 @@ for(const width of [360,390,416])test(`Routine approved edges and navigation at 
     return {head:left(frame.querySelector('#habit-session-title')),cross:left(frame.querySelector('.os-routine-clear-cross')),copy:left(frame.querySelector('.os-habit-copy-swap')),back:left(frame.querySelector('.os-page-header-left .os-routine-nav-text')),record:right(frame.querySelector('.os-page-header-right .os-routine-nav-text')),cue:right(frame.querySelector('.os-routine-swipe-cue button')),arrowGap:getComputedStyle(frame.querySelector('.os-routine-swipe-cue button')).gap,sectionGap:getComputedStyle(frame.querySelector('.os-routine-body')).gap,buttons:[...frame.querySelectorAll('.os-routine-create')].map(el=>({left:left(el),right:right(el),height:el.getBoundingClientRect().height,size:getComputedStyle(el).fontSize})),tick:right(frame.querySelector('.os-row-tick'))+8};
   });
   for(const key of ['head','cross','back','record','cue','tick'])assert.ok(Math.abs(geometry[key]-24)<.6,`${key}: ${JSON.stringify(geometry)}`);
-  assert.ok(Math.abs(geometry.copy-44)<.6);assert.equal(geometry.arrowGap,'4px');assert.equal(geometry.sectionGap,'40px');
+  assert.ok(Math.abs(geometry.copy-44)<.6);assert.equal(geometry.arrowGap,'4px');
   for(const button of geometry.buttons){assert.ok(Math.abs(button.left-24)<.6&&Math.abs(button.right-24)<.6);assert.equal(button.height,52);assert.equal(button.size,'18px');}
   const evidence=await page.evaluate(()=>JSON.stringify(window.circle.state.habits));
   const cueEdge=await box.locator('.os-routine-swipe-cue button span').evaluate(el=>{const frame=el.closest('.os-habit-session').getBoundingClientRect(),glyph=el.getBoundingClientRect();return {right:frame.right-glyph.right-1,bottom:frame.bottom-glyph.bottom-1};});
@@ -4134,22 +4389,23 @@ for(const [width,height] of [[360,740],[390,844],[416,844]])test(`Routine first 
   for(const [habit,task] of [[false,false],[true,false],[false,true],[true,true]]){
     await page.evaluate(()=>window.circle.updateState(()=>window.api.fixture()));
     if(habit){
-      await page.getByRole('button',{name:'New habit',exact:true}).click();
-      await page.locator('.os-repeated-habit textarea').first().fill('Read a page');
-      await page.locator('.os-habit-cue-edit').fill('After breakfast');
-      await page.locator('#habit-session-title').click();
+      await createRoutineItem(page, "Habit", "Read a page", "After breakfast");
     }
     if(task){
-      await page.getByRole('button',{name:'Add task',exact:true}).click();
-      await page.locator('.os-task-row textarea').fill('Call a friend');
-      await page.locator('#task-session-title').click();
+      await createRoutineItem(page, "Task", "Call a friend");
     }
     await expect(page.locator('.os-repeated-habit')).toHaveCount(habit?1:0);
     await expect(page.locator('.os-task-row')).toHaveCount(task?1:0);
     const fit=await page.evaluate(()=>{const b=document.querySelector('.os-habit-session').getBoundingClientRect();return {viewport:innerHeight,document:document.scrollingElement.scrollHeight,frameTop:b.top,frameBottom:b.bottom,frameHeight:b.height};});
     console.log('Routine phone fit',width,height,{habit,task,...fit});
-    assert.ok(fit.document<=height+1,JSON.stringify({habit,task,...fit}));
     assert.ok(fit.frameTop>=0&&fit.frameBottom<=height+1);
+    const split = await page.locator(".os-routine-body").evaluate(body => {
+      const habits = body.querySelector("#habit-session-title").getBoundingClientRect();
+      const tasks = body.querySelector("#task-session-title").getBoundingClientRect();
+      const add = body.querySelector(".os-notes-add").getBoundingClientRect();
+      return [tasks.top - habits.top, add.top - tasks.top];
+    });
+    assert.ok(Math.abs(split[0] - split[1]) <= 1, JSON.stringify(split));
   }
 },{height}));
 
@@ -4162,6 +4418,63 @@ test('Routine header reflection stays inside text and respects reduced motion',{
   assert.deepEqual(await back.locator('span').evaluate(el=>el.getAnimations()[0].effect.getKeyframes().map(f=>f.backgroundPosition)),['0% 0px','100% 0px']);
   await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(260);await record.dispatchEvent('pointerdown');assert.equal(await record.locator('span').evaluate(el=>el.getAnimations().length),0);
 },{reducedMotion:'no-preference'}));
+
+test("Routine task timing aligns with Habit and does not replay on swipe return", { timeout: 90_000 }, async () => isolated(390, async page => {
+  await openRoutineTool(page);
+  const habitSheet = await openRoutineCreate(page, "Habit");
+  await habitSheet.getByPlaceholder("What will you do?").fill("Read");
+  await chooseRoutineOption(habitSheet, "When", "Choose a time");
+  await habitSheet.getByRole("listbox", { name: "Hour", exact: true }).press("Enter");
+  await habitSheet.getByRole("button", { name: "Create habit" }).click();
+  await expect(habitSheet).toBeHidden();
+  const taskSheet = await openRoutineCreate(page, "Task");
+  await taskSheet.getByPlaceholder("What will you do?").fill("Drink");
+  await chooseRoutineOption(taskSheet, "When", "Choose a time");
+  await taskSheet.getByRole("listbox", { name: "Hour", exact: true }).press("Enter");
+  await taskSheet.getByRole("button", { name: "Create task" }).click();
+  await expect(taskSheet).toBeHidden();
+  const routine = page.locator(".os-habit-session");
+  const read = routine.locator(".os-repeated-habit");
+  const drink = routine.locator(".os-task-row");
+  const offsets = row => row.evaluate(el => {
+    const name = el.querySelector(".os-mission-text-edit").getBoundingClientRect();
+    const time = el.querySelector(".os-habit-cue-edit, .os-record-cue").getBoundingClientRect();
+    const check = el.querySelector(".os-row-tick").getBoundingClientRect();
+    return { time: time.top - name.bottom, check: (check.top + check.bottom - name.top - name.bottom) / 2 };
+  });
+  const habit = await offsets(read);
+  const task = await offsets(drink);
+  assert.ok(Math.abs(task.time - habit.time) <= 1 && Math.abs(task.check - habit.check) <= 1, JSON.stringify({ habit, task }));
+  const swipe = deltaX => routine.evaluate((el, deltaX) =>
+    el.dispatchEvent(new WheelEvent("wheel", { deltaX, bubbles: true, cancelable: true })), deltaX);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await swipe(500);
+    await expect(routine.locator(".os-protocol-home")).toBeVisible();
+    await page.waitForTimeout(450);
+    await swipe(-500);
+    await expect(drink).toBeVisible();
+    await expect(drink).toHaveCSS("animation-name", "none");
+    await page.waitForTimeout(450);
+  }
+  await page.evaluate(() => window.circle.updateState(state => {
+    for (let index = 0; index < 12; index++) {
+      const id = `long-routine-${index}`;
+      state = window.api.updateTask(window.api.addTask(state, id).state, id, `Task ${index + 1}`);
+    }
+    return state;
+  }));
+  await expect(drink).toHaveCount(13);
+  const longLayout = await routine.locator(".os-routine-body").evaluate(body => {
+    const [habits, tasks, footer] = body.children;
+    return {
+      sections: [habits, tasks].map(section => section.getBoundingClientRect().height),
+      lastRowBottom: tasks.querySelector(".os-task-row:last-child").getBoundingClientRect().bottom,
+      addTop: footer.getBoundingClientRect().top,
+    };
+  });
+  assert.ok(Math.abs(longLayout.sections[0] - longLayout.sections[1]) <= 1 &&
+    longLayout.lastRowBottom < longLayout.addTop, JSON.stringify(longLayout));
+}, { reducedMotion: "no-preference" }));
 
 for(const width of [360,390])test(`shared App Box geometry at ${width}px`,{timeout:90_000},async()=>isolated(width,async page=>{
   async function measure(selector){await expect.poll(()=>page.locator(selector).evaluate(el=>el.closest(".os-swipe-session").getBoundingClientRect().height)).toBe(670);return page.locator(selector).evaluate(el=>{

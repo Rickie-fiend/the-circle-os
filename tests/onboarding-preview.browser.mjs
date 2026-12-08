@@ -137,6 +137,19 @@ for (const [width, reducedMotion] of [[360, "no-preference"], [390, "reduce"]]) 
       }
       const [dayBox, monthBox] = await Promise.all([day.boundingBox(), month.boundingBox()]);
       assert.equal(monthBox.x - dayBox.x - dayBox.width, 4);
+      for (const option of [year.getByRole("option").first(), year.getByRole("option").last()]) {
+        await option.click();
+        await expect(option).toHaveAttribute("aria-selected", "true");
+        assert.ok(await option.evaluate(button => {
+          const range = document.createRange();
+          range.selectNodeContents(button);
+          const text = range.getBoundingClientRect();
+          const wheel = button.parentElement.getBoundingClientRect();
+          return text.left >= wheel.left && text.right <= wheel.right;
+        }), "all four year digits fit inside the wheel");
+      }
+      await year.press("ArrowUp");
+      await expect(year.getByRole("option", { selected: true })).toHaveText("1901");
       if (width === 360) {
         await touchScroll(page, day);
         await expect(day.getByRole("option", { selected: true })).toHaveCount(1);

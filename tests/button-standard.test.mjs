@@ -222,7 +222,8 @@ test("the Dreamline is off, and nothing about it was deleted", () => {
   assert.match(shell, /!SHOW_DREAMLINE \|\| !dreamlineEditing/);
   // The saved page index has to forget the old order, or a phone that rested on
   // a Dreamline Page reopens past the end of the App Box.
-  assert.match(shell, /const habitAppVersion = "habit-protocol-v5"/);
+  assert.match(shell, /const ROUTINE_APP_VERSION = ['"]habit-protocol-v5['"]/);
+  assert.match(shell, /const habitAppVersion = ROUTINE_APP_VERSION/);
   assert.match(shell, /<DreamlineIdlePage/);
   assert.match(shell, /<DreamlineSheetPage/);
 });

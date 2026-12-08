@@ -8,6 +8,7 @@ import { RoutineHeaderButton, RoutineSwipeCue } from "./routine-controls";
 import { RoutineBody, RoutineItemCopy, routineFrame } from './routine-presentation';
 import { TemplateSource, type TemplateSourceSnapshot } from './template-source';
 import { RoutineScheduleControl, type RoutineSchedule } from './routine-schedule-control';
+import { RoutineCreatePanel, type RoutineCreation } from "./routine-create-panel";
 import { scheduleActive } from './routine-schedule.js';
 import { usePathname, useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
@@ -98,6 +99,7 @@ import {
   toggleHabitForDay,
   habitCompletionId,
   updateHabitDefinition,
+  updateHabitDefinitionParts,
   updateHabitDefinitionDraft,
   updateDreamlineSetup,
   updateDreamlineStep,
@@ -1160,6 +1162,7 @@ type CircleStateContextValue = {
     reason?: string,
   ) => void;
   updateState: (transform: (state: CircleState) => CircleState) => void;
+  saveRoutineItem: (item: RoutineCreation) => Promise<void>;
   toggleRoutineHabit: (id: string) => void;
   changeTaskCompletion: (id: string, completed: boolean, origin?: TaskOrigin) => void;
   sharedTaskPilot: boolean;
@@ -1309,6 +1312,11 @@ function ScopedCircleStateProvider({ children, scope }: { children: ReactNode; s
   const historyImportPilot = sharedTaskPilot && isProtocolHistoryImportPilot(window.location.hostname);
   const [historySyncStatus, setHistorySyncStatus] = useState(() => protocolHistoryImportStatus({}));
   const chapterSaves = useRef(new Map<string, { run: ChapterRun; settle: (saved: boolean) => void }>());
+  const routineSaves = useRef(new Map<string, {
+    kind: RoutineCreation["kind"];
+    earlierHabit?: CircleState["habits"]["definitions"][string];
+    settle: (saved: boolean) => void;
+  }>());
   const syncing = useRef(false);
   const syncPending = useRef(false);
   const lastServerSignature = useRef("");
@@ -1542,7 +1550,31 @@ function ScopedCircleStateProvider({ children, scope }: { children: ReactNode; s
   useEffect(() => {
     if (!ready) return;
     if (!isAccountScopeCurrent(scope)) return;
+    const routineWrites = [...routineSaves.current].flatMap(([id, entry]) => {
+      const record = entry.kind === "habit" ? state.habits.definitions[id] : state.tasks.items[id];
+      return record?.text.trim() ? [{ id, entry, record }] : [];
+    });
     const finishActivity = (saved: boolean) => {
+      for (const { id, entry, record } of routineWrites) {
+        if (routineSaves.current.get(id) !== entry) continue;
+        routineSaves.current.delete(id);
+        if (!saved && isAccountScopeCurrent(scope)) {
+          setState(current => {
+            if (entry.kind === "habit") {
+              if (current.habits.definitions[id] !== record) return current;
+              const definitions = { ...current.habits.definitions };
+              if (entry.earlierHabit) definitions[id] = entry.earlierHabit;
+              else delete definitions[id];
+              return { ...current, habits: { ...current.habits, definitions } };
+            }
+            if (current.tasks.items[id] !== record) return current;
+            const items = { ...current.tasks.items };
+            delete items[id];
+            return { ...current, tasks: { ...current.tasks, items } };
+          });
+        }
+        entry.settle(saved && isAccountScopeCurrent(scope));
+      }
       for (const [id, { run, settle }] of chapterSaves.current) {
         if (state.chapters.runs[id] !== run) continue;
         chapterSaves.current.delete(id);
@@ -1566,7 +1598,7 @@ function ScopedCircleStateProvider({ children, scope }: { children: ReactNode; s
           ? previous : { habits: completions, tasks, seals, days, chapters: runs });
       }
     };
-    void saveCircleState(scope, state, reviewImprint).then(() => finishActivity(true)).catch(() => {
+    void saveCircleState(scope, state, reviewImprint || routineWrites.length > 0).then(() => finishActivity(true)).catch(() => {
       finishActivity(false);
       if (isAccountScopeCurrent(scope)) console.error("Circle local state could not be saved.");
     });
@@ -1865,6 +1897,66 @@ function ScopedCircleStateProvider({ children, scope }: { children: ReactNode; s
     });
   }
 
+  function saveRoutineItem(item: RoutineCreation) {
+    assertAccountScope(scope);
+    const { id, kind, action, cue, identity, mode, days } = item;
+    const day = getDateKey();
+    const habit = stateRef.current.habits.definitions[id];
+    const earlierHabit = kind === "habit" && habit &&
+      (habit.status === "draft" || (habit.status === "active" && !habit.text.trim())) ? habit : undefined;
+    if (stateRef.current.tasks.items[id] || (habit && !earlierHabit)) return Promise.resolve();
+    function create(current: CircleState, shared: boolean): CircleState {
+      if (current.tasks.items[id] || (current.habits.definitions[id] && current.habits.definitions[id] !== earlierHabit)) return current;
+      let next: CircleState;
+      if (kind === "habit") {
+        next = updateHabitDefinitionParts(addHabitDefinition(current, id, { draft: true }).state, id, { action, cue, identity });
+      } else {
+        next = updateTask(addTask(current, id).state, id, action);
+        next.tasks.items[id] = { ...next.tasks.items[id], cue };
+      }
+      next = setRoutineSchedule(next, kind, id, mode, days, day);
+      if (shared && kind === "habit") {
+        const { sharedHabitDraft: _, ...created } = next.habits.definitions[id];
+        next.habits.definitions[id] = { ...created, sharedHabitRevision: created.sharedHabitRevision ?? 0 };
+      }
+      if (shared && kind === "task") next.tasks.items[id] = { ...next.tasks.items[id], sharedTaskRevision: 0 };
+      return next;
+    }
+
+    if (sharedTaskPilot) {
+      const saved = sharedTaskSaves.current.then(async () => {
+        assertAccountScope(scope);
+        const current = stateRef.current;
+        const next = create(current, true);
+        if (next === current) return;
+        const ledger = kind === "habit" ? await queueSharedHabit(scope, next, id) : await queueSharedTask(scope, next, id);
+        assertAccountScope(scope);
+        if (!ledger) throw new Error("The item could not be saved.");
+        const apply = (latest: CircleState) => {
+          if (kind === "habit") {
+            const local = latest.habits.definitions[id];
+            if (local === earlierHabit && local?.sharedHabitDraft) {
+              return projectSavedHabit(latest, ledger, id, undefined, earlierHabit);
+            }
+          }
+          return projectSharedTasks(latest, ledger);
+        };
+        stateRef.current = apply(stateRef.current);
+        updateState(apply);
+        if (navigator.onLine) void syncSharedTasks(scope, chapterSyncRequest).catch(() => {});
+      });
+      sharedTaskSaves.current = saved.catch(() => {});
+      return saved;
+    }
+
+    return new Promise<void>((resolve, reject) => {
+      routineSaves.current.set(id, {
+        kind, earlierHabit, settle: saved => saved ? resolve() : reject(new Error("The item could not be saved.")),
+      });
+      updateState(current => create(current, false));
+    });
+  }
+
   function updateChapterState(run: ChapterRun, transform: (state: CircleState) => CircleState, acknowledge?: (saved: boolean) => void) {
     if (!isAccountScopeCurrent(scope)) return;
     const { runId, completedAt } = run;
@@ -2097,6 +2189,7 @@ function ScopedCircleStateProvider({ children, scope }: { children: ReactNode; s
     recoverProfile,
     updateProfile,
     updateState,
+    saveRoutineItem,
     toggleRoutineHabit,
     changeTaskCompletion,
     sharedTaskPilot,
@@ -2448,7 +2541,7 @@ function hourFromTime(value: string, fallback: number) {
 
 export function TodayExperience({ launch = false }: { launch?: boolean }) {
   const saveSetupHabit = useContext(SetupHabitSave);
-  const { state, today, ready, dateKey, updateState, updateToday, updateChapterState, saveChapterState, stageWeekReview, toggleRoutineHabit, changeTaskCompletion, sharedTaskPilot, protocolHistorySync, importProtocolHistory, saveSharedTaskChange, saveWeekGoalCompletion, saveSharedHabitChange, saveProtocolChange, sealProtocolForDay, trackLogImprint, saveLogChange, logConflicts, savedLogCopies, resolveLogCopy } =
+  const { state, today, ready, dateKey, updateState, saveRoutineItem, updateToday, updateChapterState, saveChapterState, stageWeekReview, toggleRoutineHabit, changeTaskCompletion, sharedTaskPilot, protocolHistorySync, importProtocolHistory, saveSharedTaskChange, saveWeekGoalCompletion, saveSharedHabitChange, saveProtocolChange, sealProtocolForDay, trackLogImprint, saveLogChange, logConflicts, savedLogCopies, resolveLogCopy } =
     useCircleState();
   const writing = useWriting();
   const accountIdentity = useAccountIdentity();
@@ -2675,12 +2768,19 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
   const [newProtocolItemId, setNewProtocolItemId] = useState<string | null>(null);
   const [sealedProtocolDay, setSealedProtocolDay] =
     useState<ProtocolSealView | null>(null);
-  const [newHabitId, setNewHabitId] = useState<string | null>(null);
+  const [creatingRoutineItem, setCreatingRoutineItem] = useState(false);
+  const [createdRoutineId, setCreatedRoutineId] = useState("");
+  const routineAddButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => creatingRoutineItem ? holdBodyStill() : undefined, [creatingRoutineItem]);
+  useEffect(() => {
+    if (!createdRoutineId) return;
+    const timer = window.setTimeout(() => setCreatedRoutineId(""), 600);
+    return () => window.clearTimeout(timer);
+  }, [createdRoutineId]);
   // Sai: "identity edit, only show when i tap on text to edit. default should
   // not show identity. only action and cue." The row opens when anything in it
   // takes focus and closes when focus leaves it altogether.
   const [editingHabitId, setEditingHabitId] = useState<string | null>(null);
-  const [newTaskId, setNewTaskId] = useState<string | null>(null);
   const [clearingRoutineRows, setClearingRoutineRows] = useState<string[]>([]);
   const routineClearTimers = useRef<Record<string, number>>({});
   useEffect(() => () => {
@@ -3192,8 +3292,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
   const habits = Object.values(state.habits.definitions)
     .filter((habit) =>
       clearingRoutineRows.includes(`habit:${habit.id}`) ||
-      (habit.status === "active" && Boolean(habit.text.trim()) && routineHabitVisible(state, habit, dateKey)) ||
-      ((habit.status === "draft" || habit.status === "active") && habit.id === newHabitId),
+      (habit.status === "active" && Boolean(habit.text.trim()) && routineHabitVisible(state, habit, dateKey)),
     )
     .sort((left, right) => left.createdAt.localeCompare(right.createdAt));
   useEffect(() => {
@@ -3288,7 +3387,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
     ? protocolHistoryImportIds(state.protocol).filter(id => protocolHistorySync.approved.includes(id)) : [];
 
   useEffect(() => {
-    const editorId = newHabitId || newTaskId || newProtocolItemId || newGoalEditorId;
+    const editorId = newProtocolItemId || newGoalEditorId;
     if (!editorId) return;
     const editor = document.querySelector<HTMLTextAreaElement>(
       `[data-inline-editor-id="${editorId}"]`,
@@ -3297,9 +3396,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
   }, [
     habits.length,
     newGoalEditorId,
-    newHabitId,
     newProtocolItemId,
-    newTaskId,
     oneTimeTasks.length,
   ]);
   const logSetupRun = useMemo(() => {
@@ -3604,42 +3701,14 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
     return result.error;
   }
 
-  function beginNewHabit() {
-    const existing = Object.values(state.habits.definitions).find(
-      (habit) => habit.status === "draft" || (habit.status === "active" && !habit.text.trim()),
-    );
-    if (existing) {
-      updateState((current) => addHabitDefinition(current, existing.id, { draft: true }).state);
-      setNewHabitId(existing.id);
-      return;
-    }
-    const id = freshInlineEditorId("habit");
-    updateState(current => {
-      const next = addHabitDefinition(current, id, { draft: true }).state as CircleState;
-      if (!sharedTaskPilot) return next;
-      return { ...next, habits: { ...next.habits, definitions: { ...next.habits.definitions,
-        [id]: { ...next.habits.definitions[id], sharedHabitRevision: 0, sharedHabitDraft: true },
-      } } };
-    });
-    setNewHabitId(id);
+  function closeRoutineCreatePanel() {
+    setCreatingRoutineItem(false);
+    window.requestAnimationFrame(() => routineAddButton.current?.focus({ preventScroll: true }));
   }
 
-  function beginNewTask() {
-    const existing = oneTimeTasks.find((task) => !task.text.trim());
-    if (existing) {
-      setNewTaskId(existing.id);
-      return;
-    }
-    const id = freshInlineEditorId("task");
-    updateState((current) => {
-      const next = addTask(current, id).state as CircleState;
-      if (!sharedTaskPilot) return next;
-      return { ...next, tasks: { ...next.tasks, items: { ...next.tasks.items,
-        [id]: { ...next.tasks.items[id], sharedTaskRevision: 0, sharedTaskDraft: true },
-      } } };
-    });
-    setNewTaskId(id);
-  }
+  const earlierRoutineDraft = creatingRoutineItem ? Object.values(state.habits.definitions).find(habit =>
+    (habit.status === "draft" || (habit.status === "active" && !habit.text.trim())) &&
+    Boolean(habit.action || habit.cue || habit.identity)) : undefined;
 
   function changeHabitDraft(id: string, parts: { action?: string; cue?: string; identity?: string }) {
     updateState(current => {
@@ -3696,7 +3765,6 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
         id,
       );
     });
-    if (leavingRow) setNewHabitId((current) => (current === id ? null : current));
   }
 
   function changeTask(id: string, text: string) {
@@ -3726,7 +3794,6 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
     if (id === setupHabitId && saveSetupHabit && habit) saveSetupHabit({ ...habit, status: "archived" });
     else saveSharedHabitChange(id, current => archiveHabitDefinition(current, id));
     setEditingHabitId((current) => current === id ? null : current);
-    setNewHabitId((current) => current === id ? null : current);
   }
 
   function clearTask(id: string) {
@@ -3734,13 +3801,11 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
     clearTaskExit(id);
     setLeavingMissionIds((ids) => ids.filter((item) => item !== id));
     setFadingMissionIds((ids) => ids.filter((item) => item !== id));
-    setNewTaskId((current) => current === id ? null : current);
     saveSharedTaskChange(id, current => archiveTask(current, id));
   }
 
   function finishTaskEdit(id: string) {
     saveSharedTaskChange(id, current => discardEmptyTask(current, id));
-    setNewTaskId((current) => (current === id ? null : current));
   }
 
   function toggleHabit(id: string) {
@@ -3815,6 +3880,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
 
   // Retain the shared swipe session and its saved page index.
   function saveHabitAppIndex(index: number) {
+    if (index !== 0) setCreatedRoutineId("");
     updateState((current) =>
       setAppSessionIndex(current, "today-habit", habitAppVersion, index),
     );
@@ -3969,6 +4035,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
   }
 
   function closeRoutineTool() {
+    setCreatedRoutineId("");
     window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
     setRoutineOpen(false);
     if (!restoreTodayPreview()) window.requestAnimationFrame(() => {
@@ -5092,7 +5159,9 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
     })),
     ...previewTasks.map(task => ({ id: `task:${task.id}`, kind: "task" as const, text: task.text })),
   ].slice(0, 3) : ready ? [
-    ...todaySoFar.habits.map(habit => ({ id: `habit:${habit.id}`, kind: "habit" as const, text: todayHabitWording.get(habit.id)?.text || habit.text })),
+    ...todaySoFar.habits.map(habit => ({
+      id: `habit:${habit.id}`, kind: "habit" as const, text: todayHabitWording.get(habit.id)?.parts?.action ?? "",
+    })),
     ...todaySoFar.tasks.map(task => ({ id: `task:${task.id}`, kind: "task" as const, text: task.text })),
   ].filter(item => item.text.trim()).slice(0, 2) : [];
   const previewProtocol = ready && protocol && !protocol.isDraft && !protocol.isOver && protocol.day >= 1 ? (() => {
@@ -5305,7 +5374,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
                 </section>
               </>) : null}
               idleContent={habitMode !== "habit" ? undefined : (
-                <RoutineBody>
+                <RoutineBody balanced>
                   <section className="os-habit-body-session" aria-labelledby="habit-session-title">
                     <h2 className="os-record-label" id="habit-session-title">Habits</h2>
                     <div className="os-repeated-habits">
@@ -5317,8 +5386,8 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
                         const identity = habit.identity.trim();
                         return (
                           <article
-                            className={`os-extra-mission os-repeated-habit${newHabitId === habit.id ? " is-new" : ""}${completed ? " completed" : ""}${
-                              editingHabitId === habit.id || newHabitId === habit.id ? " is-editing" : ""
+                            className={`os-extra-mission os-repeated-habit${createdRoutineId === habit.id ? " is-new" : ""}${completed ? " completed" : ""}${
+                              editingHabitId === habit.id ? " is-editing" : ""
                             }`}
                             key={habit.id}
                             inert={clearingRoutineRows.includes(`habit:${habit.id}`)}
@@ -5364,7 +5433,6 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
                                 <textarea
                                   aria-label={`Edit habit: ${action || "New Habit"}`}
                                   aria-required
-                                  autoFocus={newHabitId === habit.id}
                                   data-inline-editor-id={habit.id}
                                   className="os-extra-mission-copy os-mission-text-edit"
                                   maxLength={240}
@@ -5444,7 +5512,6 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
                               keepMountedOnSuccess
                               onClick={() => {
                                 setEditingHabitId((current) => current === habit.id ? null : current);
-                                setNewHabitId((current) => current === habit.id ? null : current);
                                 toggleHabit(habit.id);
                               }}
                               release="latch"
@@ -5456,14 +5523,13 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
                         );
                       })}
                     </div>
-                    <button className="os-routine-create" type="button" onClick={beginNewHabit}>New habit</button>
                   </section>
                   <section className="os-task-body-session" aria-labelledby="task-session-title">
                     <h2 className="os-task-session-label" id="task-session-title">Tasks</h2>
                     <div className="os-one-time-tasks">
                       {oneTimeTasks.map((task) => (
                         <article
-                          className={`os-extra-mission os-task-row${newTaskId === task.id ? " is-new" : ""}${task.status === "completed" ? " completed" : ""}${fadingMissionIds.includes(task.id) ? " leaving" : ""}${goalStepForTask(state, task.id) ? " from-week" : ""}`}
+                          className={`os-extra-mission os-task-row${createdRoutineId === task.id ? " is-new" : ""}${task.status === "completed" ? " completed" : ""}${fadingMissionIds.includes(task.id) ? " leaving" : ""}${goalStepForTask(state, task.id) ? " from-week" : ""}`}
                           key={task.id}
                           inert={clearingRoutineRows.includes(`task:${task.id}`)}
                           data-clearing={clearingRoutineRows.includes(`task:${task.id}`) || undefined}
@@ -5474,19 +5540,21 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
                             onClick={() => clearTask(task.id)}
                             type="button"
                           ><span aria-hidden="true" className="os-routine-clear-cross" /></button>
-                          <textarea
-                            aria-label={`Edit task: ${task.text || "New Task"}`}
-                            autoFocus={newTaskId === task.id}
-                            data-inline-editor-id={task.id}
-                            className={`os-extra-mission-copy os-mission-text-edit${task.status === "completed" ? " completed" : ""}`}
-                            maxLength={240}
-                            onBlur={() => finishTaskEdit(task.id)}
-                            onChange={(event) => changeTask(task.id, event.target.value)}
-                            placeholder="New Task"
-                            rows={1}
-                            value={task.text}
-                          />
-                          {(task.cue || task.identity) && <div className="os-template-task-cues">{task.cue && <p className="os-record-cue">{task.cue}</p>}{task.identity && <p className="os-record-cue">{task.identity}</p>}</div>}
+                          <RoutineItemCopy>
+                            <textarea
+                              aria-label={`Edit task: ${task.text || "New Task"}`}
+                              data-inline-editor-id={task.id}
+                              className={`os-extra-mission-copy os-mission-text-edit${task.status === "completed" ? " completed" : ""}`}
+                              maxLength={240}
+                              onBlur={() => finishTaskEdit(task.id)}
+                              onChange={(event) => changeTask(task.id, event.target.value)}
+                              placeholder="New Task"
+                              rows={1}
+                              value={task.text}
+                            />
+                            {task.cue && <p className="os-record-cue">{task.cue}</p>}
+                            {task.identity && <p className="os-record-cue">{task.identity}</p>}
+                          </RoutineItemCopy>
                           {!goalStepForTask(state, task.id) && <RoutineScheduleControl day={dateKey} schedule={task.schedule} defaultMode="once" onChange={(mode, days) => saveSharedTaskChange(task.id, current => setRoutineSchedule(current, 'task', task.id, mode, days, dateKey))} />}
                           <TemplateSource source={task.templateAdoptionId ? state.templateAdoptions[task.templateAdoptionId] : undefined} />
                           <CreativeButton
@@ -5504,8 +5572,16 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
                         </article>
                       ))}
                     </div>
-                    <button className="os-routine-create" type="button" onClick={beginNewTask}>Add task</button>
                   </section>
+                  <div className="os-notes-footer">
+                    <button className="os-notes-add" type="button" ref={routineAddButton} aria-label="Add to Routine"
+                      onClick={() => setCreatingRoutineItem(true)}>+</button>
+                  </div>
+                  {creatingRoutineItem && <RoutineCreatePanel day={dateKey} earlier={earlierRoutineDraft}
+                    discardEarlier={id => saveSharedHabitChange(id, current => archiveHabitDefinition(current, id))} onCreate={item => {
+                    setCreatedRoutineId(item.id);
+                    return saveRoutineItem(item);
+                  }} onClose={closeRoutineCreatePanel} />}
                 </RoutineBody>
               )}
               idlePlacement={

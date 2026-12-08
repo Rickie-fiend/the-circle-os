@@ -1,5 +1,16 @@
 # Circle OS user-journey test record
 
+## Main integration with Routine creation and sync - 2026-12-08
+
+The production Webpack build and TypeScript check passed. Twenty compiled
+Chromium cases exercised 360, 390 and 416px root gestures, Routine panel
+entry and drafts, Reflect and Athena History. Both earlier Habit draft
+recovery cases passed. In the separate synthetic sync pilot, an IndexedDB
+failure left the typed task and retry message in the panel. Retry queued
+one task. A habit queued independently while offline. Both appeared once
+after reload. Existing ResizeObserver notices recurred during some
+transitions.
+
 ## Week goal completion sync and writing copy selection - 2026-12-08
 
 The developer's two-phone check found that completing a Week goal on A left
@@ -1150,6 +1161,122 @@ branches cases stopped earlier at 360px and 390px because the expected
 draft omits the existing `feelingAttribution` field. Local browser runs
 required loopback access outside the sandbox. Physical-device review
 remains open.
+
+## Required Imprint onboarding release candidate - 2026-12-01
+
+The local Next.js Webpack build passed with production configuration and a
+synthetic key. The packaged worker, native Sharp binary, source-map dependency
+and generated CommonJS manifest were present. The selected 10 model and
+database tests and focused lint passed. Local Chromium with the disposable
+database confirmed the exact setup receipt, one habit, retry, second-browser
+return, owner isolation and cached offline Home. The local Turbopack build was
+stopped after it stalled during compilation. The first Preview build compiled
+with Turbopack and served `/os` and `/os/auth/confirm`. The standalone
+development preview returned 404.
+
+The local app journey reproduced a dropped Reflect tap after Home and Today.
+The shared Imprint shell now uses the existing page crossfade. The local
+Chromium replay passed with no Day One, unfinished Day One and completed Day
+One, including direct tool links and the same artwork across root routes. The
+hosted invite, installed-app update and physical-phone checks remain open.
+
+The full local question flow passed at 390px, including legacy draft resume,
+branching, retry and a fresh browser. The fixture treats an omitted feeling
+attribution as empty when checking older saved drafts.
+
+## Birthday and shared app UI — 2026-11-30
+
+Both UI passes were checked with local Chromium on the `paing-branch`
+worktree at `44cb9f1` plus uncommitted changes. The tests used synthetic
+accounts and local fixtures. The hosted and physical-phone checks for these
+edits remain open.
+
+### Birthday, Week and Log
+
+- In `tests/onboarding-preview.browser.mjs`, both **onboarding preview
+  branches** cases passed at 360px and 390px against local Next in test auth
+  mode. The first and last four-digit years fit inside the wheel. The cases
+  covered touch, keyboard selection, invalid dates and return to a saved
+  birthday.
+- In `tests/writing.browser.mjs`, all six **Week day-filtered** and **Week
+  compact rows** cases passed at 360px, 390px and 416px. A new goal exposed
+  Add step after text entry. Past days kept their record view. The date rail
+  only faded at the edge with more dates beyond it, and Day's Record times
+  used Bone. The visual check at 390px showed the fade at the clipped edge.
+  The **Today Log plus follows** case passed with the Sunday-to-Monday
+  planning rollover and the 06:00 Circle-day boundary.
+- **Log quiet hour** passed at 360px and 390px. Row padding was 8px, current
+  and other activity starts aligned, and controls kept 44px targets.
+  **Today previews share** passed at 360px, 390px and 416px and verified
+  both Back arrows, keyboard and pointer return, focus and scroll.
+- `node --test tests/week-refinement.test.mjs tests/week-planning.test.mjs
+  tests/week-history.test.mjs tests/log-history.test.mjs
+  tests/imprint-preview-gate.test.mjs` passed 30 of 30.
+
+### Routine, Explore and header
+
+- The focused `tests/writing.browser.mjs` run passed all eight cases
+  selected by **Today shows a plain**, **completed Habit restores**, **Habit
+  result fades**, **tool consistency across six** and **shared App Box
+  geometry**. It covered an empty day, both item types checked off,
+  **All done for today** after reload, Undo, and the user's Habit result.
+- In `tests/explore.browser.mjs`, the three **Shared app header** cases
+  passed across all four root routes at 360px, 390px and 416px. Measurements
+  found an 8px logo gap, visible ink within 2px of the 24px gutters, and
+  at least 44px targets. Enter opened the account menu and Escape returned
+  focus. The delayed-load and retry case passed. The glass rows stayed
+  visible during loading and the failure exposed **Try again**.
+- Routine measured 670px high with a 24px content anchor at 360px and
+  390px in the six-tool fixture. Notes, Deep Thoughts and the short
+  Protocol frame matched that reference. Longer content could grow.
+  `node --test tests/habit-identity.test.mjs tests/routine-schedule.test.mjs`
+  passed 22 of 22. Focused ESLint, Vercel TypeScript and diff checks passed.
+
+The two app design source assertions also fail against the committed
+baseline. One rejects an existing Today heading font shorthand and the
+other rejects an existing literal `8px` Routine schedule gap. The final
+browser passes ran separately after parallel fixtures interfered through
+Vite's dependency cache. Existing ResizeObserver notices remain.
+
+## Protected Vercel Imprint preview — 2026-11-29
+
+Commit `c715a95` passed on the
+[protected deployment](https://the-circle-2vvtwmlg5-circle-os.vercel.app/os).
+The branch-scoped settings point to a separate Free Plan Supabase project
+with the repository migrations applied. Two confirmed synthetic accounts
+signed in through hosted Auth. The second had an empty setup and was
+denied access to the first account's artwork.
+
+Chromium at 390px verified one-tap habit creation, two live artwork responses,
+a completed save of about 4.21 MB, exact replay after dropping the first
+response, automatic Home handoff, and cached Home after reload with the setup
+RPC and artwork requests blocked. The test started from a synthetic draft at
+the habit step and used password sign-in. The two fixture accounts were removed.
+Invitation links, a full journey from the first question, existing Day One
+fixtures and a physical phone remain unverified on this deployment.
+
+Early hosted runs exposed Next.js route packaging errors. The preview build
+now excludes the source ESM package boundary from the renderer function trace
+and retains the Next.js source-map dependency. Artwork transfers use a longer
+timeout after the first hosted replay failed to reach Home. The local preview
+browser regression check passed after the timeout change.
+
+## Vercel Imprint preview local verification — 2026-11-29
+
+The default Next.js build and the Webpack build passed with synthetic Preview
+settings. The deployment trace included the worker, material settings and
+native Sharp dependency. The built route streamed the actual reveal in 69
+chunks and reused Home artwork from temporary storage. The build gate rejected
+production, other branches and mismatched Supabase origins.
+
+Chromium passed in both hosted-config and loopback development modes using
+synthetic sign-in and a disposable PostgreSQL fixture. One tap created the
+habit. After a connection reset following database acknowledgement, retry
+sent the identical completion operation and Home opened automatically.
+Reload with setup and artwork requests blocked restored Home. A second account
+in the same browser profile started its own setup. These checks exercised
+local code and fixtures. Hosted authentication, Linux function runtime and
+physical-phone verification remain pending.
 
 ## One-tap habit and open Imprint reveal - 2026-11-29
 

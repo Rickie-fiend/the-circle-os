@@ -41,14 +41,18 @@ Git owns code and repository documents; external runtime files remain integratio
 
 ## Current product and data
 
-- /os: Today and full-page Note/Deep Thoughts, Routine/Protocol, Log/Week pairs.
-- /os/mirror: existing Reflect declarations, readings and chapter/Quest paths.
-- /os/home and /os/explore: bottom-nav roots, intentionally empty for now.
+- `/os` opens Home on normal entry. `/os/today` opens Today and its full-page
+  Note/Deep Thoughts, Routine/Protocol and Log/Week pairs.
+- `/os/home` shows the signed-in Personal Imprint where enabled.
+- `/os/mirror` opens Reflect, with declarations, readings and chapter/Quest paths.
+- `/os/explore` shows Chapters, Habit/Protocol and Articles.
 - / and /brand: public Circle site and identity system.
 
-Verified Supabase entry and account-separated local stores exist. The planned
-onboarding will replace current Day One; its new screens/signup are not built
-by a documentation decision.
+Verified Supabase invitation entry and account-separated local stores exist.
+Imprint setup runs in local development and on the protected `paing-branch`
+Vercel Preview with an isolated Supabase project. Production uses the existing
+entry flow. Production Imprint migration and activation are pending, and
+public signup remains planned. [Onboarding](docs/ONBOARDING_SPEC.md#approved-signed-in-imprint-pilot).
 
 Main records use IndexedDB with localStorage copy/migrations. Account writing
 has a separate owner-scoped ledger. Both writing SQL migrations have bounded

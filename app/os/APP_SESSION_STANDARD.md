@@ -166,7 +166,9 @@ Current Day One is to be replaced through the planned onboarding, not edited in 
   Normal entry through `/os` opens Home. Older tool links such as
   `/os#note` still open their tool. The bottom pill and Explore circle
   persist in tools and hide together for the keyboard. Explore has Chapters,
-  Habit/Protocol and Articles discovery carousels.
+  Habit/Protocol and Articles discovery carousels. Its glass rows are
+  visible during loading. The page exposes a busy state for assistive
+  technology. Failed loads show an error and **Try again**.
 - A horizontal touch gesture that starts on open root space moves one stop
   through Today, Home, Reflect and Explore in either direction. The sequence
   stops at its ends. A gesture starting inside a carousel or Page belongs to
@@ -242,7 +244,14 @@ Public/private publication, cache and delivery use the existing shared engines.
 
 Routine Record shows today with Undo and read-only older completions in one
 view. Saved name, cue and result remain distinct. Missing original wording is
-not reconstructed. New habit accepts fields in any order; an action is required
+not reconstructed. Checking a habit shows the person's **Who this makes you**
+wording when present. With an empty result the action and cue remain visible.
+Undo restores the action and cue. Today uses the saved action for completed
+habits when available. Its preview shows **All done for today** when at least
+one item was completed and no due items remain. An empty day has no
+completion message.
+
+New habit accepts fields in any order. An action is required
 to become an active visible habit. Unnamed work remains a recoverable draft;
 leaving hides it and New habit reopens it. Deliberate clear archives saved work.
 
@@ -282,7 +291,11 @@ restoration. Cancel writes nothing; reload/account changes close unsaved editors
 New past entries and time/date changes remain separately reviewed work.
 
 Week goals and Routine steps share records. Day tabs filter steps, not open
-goals. Current task creation is today/future only. History groups by event day,
+goals. Adding a goal opens its steps. **Add step** appears once the goal has
+text and the selected date is eligible. If Week has rolled over and today
+is Sunday of the previous week, adding a goal selects Monday of the new
+planned week. Step creation is available for today and future days in the
+planned week. History groups by event day,
 then goal; old calendar weeks/reviews remain available separately.
 Completed reviews stay read only. Browsing never replays next-week/Protocol
 outcomes or manufactures answers. Missing links/old wording stay unavailable.
