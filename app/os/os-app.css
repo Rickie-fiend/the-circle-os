@@ -589,6 +589,14 @@ html:has(.os-imprint-home) { overscroll-behavior-y: none; }
   z-index: 2;
 }
 
+/* Home glass needs to sample the artwork behind the route stage. */
+.circle-os[data-os-root="home"]:has(.os-home-stacks) .os-route-stage {
+  view-transition-name: none;
+}
+.circle-os[data-os-root="home"]:has(.os-home-stacks) .os-route-stage.is-ready > div > .os-route-content {
+  animation-fill-mode: none;
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -11468,7 +11476,7 @@ body:has(.os-splash) .os-header .os-account-control { visibility: hidden; }
   pointer-events: none;
   transition: transform 400ms var(--ease-out);
 }
-.circle-os :where(.os-routine-open, .os-week-overview, .os-protocol) .os-checkbox-face.os-checkbox-face.os-checkbox-face {
+.circle-os :where(.os-routine-open, .os-week-overview, .os-protocol, .os-home-stack) .os-checkbox-face.os-checkbox-face.os-checkbox-face {
   border-color: var(--os-glass-panel-border);
   background: var(--os-glass-window-background), var(--os-glass-panel-background);
   box-shadow: var(--os-glass-panel-neutral-shadow);

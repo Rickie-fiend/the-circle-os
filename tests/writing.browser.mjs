@@ -102,7 +102,7 @@ function Root(){const [path,setPath]=useState(location.pathname);const move=next
  return React.createElement(AppRouterContext.Provider,{value:router},React.createElement(PathnameContext.Provider,{value:path},
 React.createElement(CircleStateProvider,null,React.createElement(Probe),path==="/onboarding-preview/feeling-study"?React.createElement(FeelingStudy):React.createElement(OSFrame,null,path==="/os/home"?React.createElement(Home):path==="/os/explore"?React.createElement(SupabaseConnection.Provider,{value:window.testFeedback?catalogConnection:null},React.createElement(Explore)):path==="/os/type-chapter"?React.createElement(TypeChapterFixture):path==="/os/mirror"?React.createElement(Mirror):path==="/os/admin"?React.createElement(ChapterEditor):React.createElement(TodayExperience,{key:launch?"launch":"today",launch})))));}
 const root=createRoot(document.getElementById("root"));
-function renderFixture(){const app=React.createElement(Root);const connected=window.auditWritingSync?React.createElement(SupabaseConnection.Provider,{value:{...catalogConnection,config:{url:location.origin,key:"fixture-key"}}},app):app;root.render(window.testFeedback?React.createElement(FeedbackProvider,null,connected):connected);}
+function renderFixture(){const app=React.createElement(Root);const connected=window.auditWritingSync?React.createElement(SupabaseConnection.Provider,{value:{...catalogConnection,config:{url:location.origin,key:"fixture-key"}}},app):app;const contents=window.testFeedback?React.createElement(FeedbackProvider,null,connected):connected;root.render(window.strictMode?React.createElement(React.StrictMode,null,contents):contents);}
 window.api={...scopes,...circle,...logHistory,...circleStore,...writingStore,...writingModel,...chapterPublications,createChapterRun,chapterRunId,publishedChapters,fixture,writePinnedChapter,readPinnedDoor,openDevelopmentTestSession,readSharedTaskSync,
  async init(account=true){if(account==="imprint")openDevelopmentTestSession();else if(account)scopes.activateAccountScope("synthetic-writer-a");if(account!=="fresh-imprint")await circleStore.saveCircleState(scopes.getAccountScope(),fixture());sessionStorage.setItem("writing-fixture-ready",account==="imprint"?"imprint":"yes");renderFixture();},
  mount:renderFixture,
@@ -265,12 +265,13 @@ test('Routine schedules repeat tasks, preserve Record and recover after reload',
   await expect(page.getByRole('button',{name:'Complete task: Synthetic daily reading',exact:true})).toBeVisible();
 }));
 async function ready(page){await page.waitForFunction(()=>Boolean(window.api),{},{timeout:60_000});await expect(page.locator(".os-route-stage")).toHaveAttribute("aria-busy","false",{timeout:30_000});await page.evaluate(()=>document.fonts.ready);}
-async function isolated(width,work,{account=true,reducedMotion="reduce",height=844,clock=false,deviceScaleFactor=1,feedback=false,writingSync=false}={}){
+async function isolated(width,work,{account=true,reducedMotion="reduce",height=844,clock=false,deviceScaleFactor=1,feedback=false,writingSync=false,strictMode=false}={}){
   const context=await browser.newContext({viewport:{width,height},deviceScaleFactor,isMobile:true,hasTouch:true,timezoneId:"Asia/Bangkok",reducedMotion});
   const errors=[],external=[];context.on("page",page=>page.on("pageerror",cause=>errors.push(cause.message)));
   await context.addInitScript(()=>{window.resizeNotifications=0;window.addEventListener("error",event=>{if(event.message.includes("ResizeObserver"))window.resizeNotifications++;});});
   if(feedback)await context.addInitScript(()=>{window.testFeedback=true;});
   if(writingSync)await context.addInitScript(()=>{window.auditWritingSync=true;});
+  if(strictMode)await context.addInitScript(()=>{window.strictMode=true;});
   await context.route("**/*",route=>{if(new URL(route.request().url()).origin===baseURL)return route.continue();external.push(route.request().url());return route.abort();});
   try{const page=await context.newPage();page.setDefaultTimeout(30_000);if(clock)await page.clock.install();await open(page);await page.evaluate(account=>window.api.init(account),account);await ready(page);await work(page,context);await auditAppType(page);assert.deepEqual(errors,[],"no uncaught errors");assert.deepEqual(external,[],"no external backend/model traffic");if(account)assert.deepEqual(await page.evaluate(()=>window.backendCalls),[],"account writing never calls the legacy transport");}
   finally{await context.close();}
@@ -299,8 +300,9 @@ for (const width of [360, 390, 416]) test(`Home stacks and Quick Add at ${width}
       state = api.updateTask(api.addTask(state, "home-task").state, "home-task", "Today's task");
       state = api.updateTask(api.addTask(state, "future-task").state, "future-task", "Future task");
       state = api.setRoutineSchedule(state, "task", "future-task", "once", 1, "2026-12-08");
-      state = goals.updateGoal(goals.addWeekGoal(state, week, "home-goal").state, "home-goal", "Goal with a step");
-      state = goals.updateGoal(goals.addWeekGoal(state, week, "other-goal").state, "other-goal", "Goal without a step");
+      const earlier = "2026-12-06T12:00:00+07:00";
+      state = goals.updateGoal(goals.addWeekGoal(state, week, "home-goal", earlier).state, "home-goal", "Goal with a step");
+      state = goals.updateGoal(goals.addWeekGoal(state, week, "other-goal", earlier).state, "other-goal", "Goal without a step");
       const step = goals.addGoalStep(state, "home-goal", api.addTask, "home-step", undefined, today);
       return api.updateTask(step.state, step.taskId, "Today's Week step");
     });
@@ -309,29 +311,83 @@ for (const width of [360, 390, 416]) test(`Home stacks and Quick Add at ${width}
   const home = page.getByRole("main", { name: "Home" });
   const habits = home.getByRole("region", { name: "Habits" }).getByRole("group");
   const tasks = home.getByRole("region", { name: "Tasks & Week steps" }).getByRole("group");
-  const goal = home.getByRole("checkbox", { name: "Complete: Goal with a step" });
+  const goal = home.getByRole("button", { name: "Complete: Goal with a step" });
   await expect(habits).toHaveAttribute("data-depth", "3");
   await expect(tasks).toHaveAttribute("data-depth", "2");
   await expect(goal).toBeVisible();
+  await expectPanelGlassCheckbox(goal);
+  await expect(home.locator('input[type="checkbox"]')).toHaveCount(0);
   await expect(home.getByText("Goal without a step", { exact: true })).toHaveCount(0);
   await expect(home.getByText("Future task", { exact: true })).toHaveCount(0);
-  await goal.check();
-  await home.getByRole("checkbox", { name: "Undo: Goal with a step" }).uncheck();
+  await goal.click();
+  const undoGoal = home.getByRole("button", { name: "Undo: Goal with a step" });
+  await expect(undoGoal).toHaveAttribute("aria-busy", "false");
+  await undoGoal.click();
+  await expect(goal).toHaveAttribute("aria-pressed", "false");
   await tasks.press("ArrowDown");
-  await tasks.getByRole("checkbox", { name: "Complete: Today's Week step" }).check();
-  await expect(tasks.getByRole("checkbox", { name: "Undo: Today's Week step" })).toBeChecked();
+  const step = tasks.getByRole("button", { name: "Complete: Today's Week step" });
+  await expectPanelGlassCheckbox(step);
+  await step.click();
+  await expect(tasks.getByRole("button", { name: "Undo: Today's Week step" })).toHaveAttribute("aria-pressed", "true");
+  const front = habits.locator(".os-home-bar-current");
+  const second = habits.locator(".os-home-rim-second");
+  await expect(front).toHaveCSS("backdrop-filter", "blur(12px) saturate(1.2)");
+  await expect(second).toHaveCSS("backdrop-filter", "blur(12px) saturate(1.2)");
+  await expect(second).toHaveCSS("border-bottom-left-radius", "26px");
+  await expect(second).toHaveCSS("clip-path", /100% - 7px/);
+  const rightGap = await front.evaluate(bar => bar.getBoundingClientRect().right - bar.querySelector("button").getBoundingClientRect().right);
+  assert.ok(Math.abs(rightGap - 9) < 1, "checkbox stays against the right padding of the bar");
   await habits.scrollIntoViewIfNeeded();
   const rect = await habits.boundingBox();
   const touch = await context.newCDPSession(page);
+  const pauseMotion = width === 390 ? await page.addStyleTag({ content: `
+    .circle-os .os-home-stack :is(.os-home-bar-outgoing, .os-home-bar-current, .os-home-rim-second) { animation-play-state: paused !important; }
+  ` }) : null;
   await touchTravel(touch, [0, 12, 26, 40].map(offset => ({ x: rect.x + 35, y: rect.y + 35 - offset })));
   await expect(habits).toHaveAccessibleName(/2 of 4/);
+  if (width === 390) {
+    const motion = await habits.evaluate(stack => {
+      const measure = selector => {
+        const element = stack.querySelector(selector);
+        const animation = element.getAnimations()[0];
+        animation.pause();
+        const duration = animation.effect.getTiming().duration;
+        const samples = [0, .25, .5, .75].map(progress => {
+          const time = duration * progress;
+          animation.currentTime = time;
+          const css = getComputedStyle(element);
+          return { opacity: Number(css.opacity), scale: new DOMMatrix(css.transform).a };
+        });
+        return { duration, samples, animation };
+      };
+      const leaving = measure(".os-home-bar-outgoing");
+      const incoming = measure(".os-home-bar-current");
+      const promoting = measure(".os-home-rim-second");
+      leaving.animation.finish();
+      incoming.animation.finish();
+      promoting.animation.finish();
+      return {
+        duration: [leaving.duration, promoting.duration],
+        shrinks: leaving.samples[1].scale < leaving.samples[0].scale,
+        fades: leaving.samples[1].opacity < leaving.samples[0].opacity,
+        separate: leaving.samples[2].opacity === 0 && incoming.samples[2].opacity === 0 && incoming.samples[3].opacity > 0,
+        grows: promoting.samples[3].scale > promoting.samples[2].scale,
+        brightens: promoting.samples[3].opacity > promoting.samples[2].opacity,
+      };
+    });
+    assert.deepEqual(motion, { duration: [500, 500], shrinks: true, fades: true, separate: true, grows: true, brightens: true });
+    await pauseMotion.evaluate(style => style.remove());
+  }
   await habits.press("ArrowDown");
-  await expect(habits).toHaveAttribute("data-depth", "2");
+  await expect(habits).toHaveAccessibleName(/3 of 4/);
   await habits.press("ArrowDown");
-  await expect(habits).toHaveAttribute("data-depth", "1");
-  const last = habits.getByRole("checkbox", { name: "Complete: Habit 4" });
-  await last.check();
-  await expect(habits.getByRole("checkbox", { name: "Undo: Habit 4" })).toBeChecked();
+  await expect(habits).toHaveAccessibleName(/4 of 4/);
+  const last = habits.getByRole("button", { name: "Complete: Habit 4" });
+  await expectPanelGlassCheckbox(last);
+  await last.click();
+  await expect(habits.getByRole("button", { name: "Undo: Habit 4" })).toHaveAttribute("aria-pressed", "true");
+  await habits.press("ArrowDown");
+  await expect(habits).toHaveAccessibleName(/1 of 4/);
 
   const plus = home.getByRole("button", { name: "Quick Add" });
   const explore = page.getByRole("link", { name: "Explore", exact: true });
@@ -340,6 +396,10 @@ for (const width of [360, 390, 416]) test(`Home stacks and Quick Add at ${width}
   assert.equal(addBox.width, exploreBox.width);
   assert.equal(addBox.height, 60);
   assert.ok(addBox.y + addBox.height < exploreBox.y);
+  const glyph = await plus.locator("svg").boundingBox();
+  assert.ok(Math.abs(glyph.x + glyph.width / 2 - addBox.x - addBox.width / 2) < .1);
+  assert.ok(Math.abs(glyph.y + glyph.height / 2 - addBox.y - addBox.height / 2) < .1);
+  await expect(plus.locator("svg")).toHaveAttribute("stroke-width", "1.5");
   const compose = page.getByRole("dialog", { name: "Quick Add" });
   const input = compose.getByRole("textbox", { name: "Text to save" });
   const arrow = compose.getByRole("button", { name: "Choose where to save" });
@@ -368,9 +428,12 @@ for (const width of [360, 390, 416]) test(`Home stacks and Quick Add at ${width}
       await expect(arrow).toBeFocused();
       await arrow.press("Enter");
     }
-    await menu.getByRole("button", { name: destination, exact: true }).click();
+    const choice = menu.getByRole("button", { name: destination, exact: true });
+    if (destination === "Note") await choice.press("Enter");
+    else await choice.click();
     await expect(compose).not.toBeVisible();
     await expect(plus).toBeFocused();
+    if (destination === "Note") await expect(plus).toHaveCSS("outline-style", "none");
   }
   await add("Note", "A quick note\nwith two lines");
   await add("Task", "Quick one-time task");
@@ -393,6 +456,55 @@ for (const width of [360, 390, 416]) test(`Home stacks and Quick Add at ${width}
     };
   })).toEqual({ note: true, task: true, habit: true, goal: true, log: ["Early walk", "Saw the moon"] });
 }, { clock: true, reducedMotion: width === 390 ? "no-preference" : "reduce" }));
+
+test("Home stacks blur the rendered backdrop outside the route content", { timeout: 90_000 }, async () => isolated(390, async page => {
+  await page.evaluate(() => {
+    const { addHabitDefinition, updateHabitDefinition } = window.api;
+    window.circle.updateState(state => updateHabitDefinition(addHabitDefinition(state, "glass-test").state, "glass-test", "Blur test"));
+  });
+  await page.getByRole("link", { name: "Home", exact: true }).click();
+  const bar = page.locator(".os-home-bar-current");
+  await expect(bar).toBeVisible();
+  await bar.scrollIntoViewIfNeeded();
+  // Unlike a computed-style check, stripes outside the route reveal whether
+  // the bar's filter can actually sample the shell behind it.
+  await bar.evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    const shell = element.closest(".os-app-shell");
+    const bounds = shell.getBoundingClientRect();
+    const probe = document.createElement("div");
+    Object.assign(probe.style, {
+      position: "absolute", zIndex: 1, pointerEvents: "none",
+      top: `${rect.top - bounds.top - 20}px`, left: `${rect.left - bounds.left}px`,
+      width: `${rect.width}px`, height: `${rect.height + 40}px`,
+      background: "repeating-linear-gradient(90deg, white 0px 4px, black 4px 8px)",
+    });
+    shell.append(probe);
+  });
+
+  async function stripeContrast() {
+    const screenshot = await bar.screenshot({ animations: "disabled" });
+    const { data, info } = await sharp(screenshot).extract({ left: 165, top: 14, width: 100, height: 24 })
+      .removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    let contrast = 0;
+    for (let y = 0; y < info.height; y++) {
+      for (let x = 0; x < info.width - 4; x++) {
+        const pixel = (y * info.width + x) * info.channels;
+        contrast += Math.abs(data[pixel] - data[pixel + 4 * info.channels]);
+      }
+    }
+    return contrast / (info.height * (info.width - 4));
+  }
+
+  const blurred = await stripeContrast();
+  await bar.evaluate(element => {
+    element.style.setProperty("backdrop-filter", "none");
+    element.style.setProperty("-webkit-backdrop-filter", "none");
+  });
+  const visibleStripes = await stripeContrast();
+  assert.ok(visibleStripes > 80, `test backdrop must be visible with the filter off, got ${visibleStripes}`);
+  assert.ok(blurred < visibleStripes * .35, `blur must soften the visible stripes, got ${blurred} versus ${visibleStripes}`);
+}, { reducedMotion: "no-preference" }));
 
 test("Home Quick Add retains invalid Log text and follows the 06:00 rollover", { timeout: 90_000 }, async () => isolated(390, async page => {
   await page.clock.setSystemTime(new Date("2026-12-08T05:59:00+07:00"));
@@ -418,8 +530,11 @@ test("Home Quick Add retains invalid Log text and follows the 06:00 rollover", {
   await expect.poll(() => page.evaluate(() => window.circle.state.days["2026-12-08"]?.timeBlocks[0]?.activity)).toBe("Breakfast");
 }, { clock: true }));
 
-test("Home Quick Add retries a failed local goal save once", { timeout: 90_000 }, async () => isolated(390, async page => {
+test("Home Quick Add retries a failed local goal save once in Strict Mode", { timeout: 90_000 }, async () => isolated(390, async page => {
+  await page.clock.setSystemTime(new Date("2026-12-09T05:59:00+07:00"));
   await page.getByRole("link", { name: "Home", exact: true }).click();
+  const goals = page.getByRole("region", { name: "Goals", exact: true });
+  await expect(goals).toBeHidden();
   await page.getByRole("button", { name: "Quick Add" }).click();
   const compose = page.getByRole("dialog", { name: "Quick Add" });
   const input = compose.getByRole("textbox", { name: "Text to save" });
@@ -443,14 +558,22 @@ test("Home Quick Add retries a failed local goal save once", { timeout: 90_000 }
   await goal.click();
   await expect(compose.getByRole("alert")).toContainText("Try again");
   await expect(input).toHaveValue("Finish the photo album");
+  await expect(goals).toBeHidden();
   await page.evaluate(() => { window.failHomeSave = false; });
   await arrow.click();
   await goal.click();
   await expect(compose).not.toBeVisible();
+  await expect(goals.getByText("Finish the photo album")).toBeVisible();
   await page.reload();
   await ready(page);
+  await expect(goals.getByText("Finish the photo album")).toBeVisible();
   await expect.poll(() => page.evaluate(() => Object.values(window.circle.state.goals.items).filter(goal => goal.text === "Finish the photo album").length)).toBe(1);
-}));
+  await page.clock.setSystemTime(new Date("2026-12-09T06:00:00+07:00"));
+  await page.reload();
+  await ready(page);
+  await expect(goals).toBeHidden();
+  assert.equal(await page.evaluate(() => Object.values(window.circle.state.goals.items).filter(goal => goal.text === "Finish the photo album").length), 1);
+}, { clock: true, strictMode: true }));
 
 for (const width of [360, 390, 416]) {
   test(`root swipes respect local gestures at ${width}px`, { timeout: 120_000 }, () => isolated(width, async (page, context) => {

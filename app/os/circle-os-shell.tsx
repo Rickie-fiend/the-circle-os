@@ -1829,17 +1829,34 @@ function ScopedCircleStateProvider({ children, scope }: { children: ReactNode; s
   }
 
   function saveHomeGoal(id: string, text: string) {
+    assertAccountScope(scope);
     const now = new Date();
     const dayHour = now.getHours() < CIRCLE_DAY_START_HOUR ? now.getHours() + 24 : now.getHours();
     const week = planningWeekStartKey(getDateKey(now), dayHour);
     const at = now.toISOString();
-    return saveHomeChange(id, state => state.goals.items[id], state => {
-      const added = addWeekGoal(state, week, id, at);
-      return updateGoal(added.state, added.id, text, at);
-    }, state => {
-      const items = { ...state.goals.items };
-      delete items[id];
-      return { ...state, goals: { ...state.goals, items } };
+    const previous = stateRef.current.goals.items[id];
+    const included = (state: CircleState) => {
+      const goal = state.goals.items[id];
+      return goal?.scope === "week" && goal.text === text && goal.updatedAt === at && !goal.removedAt;
+    };
+    return new Promise<void>((resolve, reject) => {
+      // React may replay the updater. Register once and match the committed
+      // goal by its saved fields, which are stable across those replays.
+      homeSaves.current.set(id, {
+        included,
+        undo: state => {
+          if (!included(state)) return state;
+          const items = { ...state.goals.items };
+          if (previous) items[id] = previous;
+          else delete items[id];
+          return { ...state, goals: { ...state.goals, items } };
+        },
+        settle: saved => saved ? resolve() : reject(new Error("Couldn’t save on this phone.")),
+      });
+      updateState(current => {
+        const added = addWeekGoal(current, week, id, at);
+        return updateGoal(added.state, added.id, text, at);
+      });
     });
   }
 

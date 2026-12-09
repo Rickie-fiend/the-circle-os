@@ -1,5 +1,24 @@
 # Session handoff
 
+## Quick Add goal save and Home visibility - 2026-12-09
+
+The developer approved fixing the Quick Add goal save and showing goals
+created today on Home. Before the fix, a localhost session saved one goal
+but left the composer busy. The save was recognized by a temporary goal
+object from a React updater. React could replay that updater and commit a
+different object for the same goal. The save is now registered once and
+matched against the saved goal's fields.
+
+The localhost journey created a Task and then a Goal. The Goal closed the
+composer, appeared on Home and survived reload as one record. A goal from
+an earlier Circle day appears when it has a named step today. The focused
+browser fixture passed the failed save, retry, reload, and 06:00 rollover in
+React Strict Mode with source and compiled CSS. The other focused journeys
+passed at 390 and 416px. The 360px case timed out in the combined source run
+and passed on its own with compiled CSS. The production build and TypeScript
+passed. Scoped ESLint reported the existing unused `_` warning.
+[Home design](PERSONAL_IMPRINT_HOME.md#home-stacks-and-quick-add--2026-12-08).
+
 ## Shared primary button finish - 2026-12-08
 
 The developer approved the update on `main` at `208a0e7` in Asia/Bangkok.
@@ -61,6 +80,30 @@ the choices can be reopened. The running localhost page opened the arrow
 menu and saved a Note in an isolated test session. All five focused Chromium
 checks passed, including closing and reopening the menu with the keyboard,
 saving each destination, Log rollover and retry. Scoped ESLint passed.
+
+The developer approved a further Home polish pass. The stack moves in 500 ms.
+The outgoing bar shrinks and fades, the faint third bar grows and brightens
+into the rounded second rim, and advancing past the last item returns to the
+first. Home uses Routine's glass checkbox on the right. The Orange plus is
+drawn with centered 20px strokes, and Quick Add uses a Bone keyboard outline.
+The production build, scoped lint, and eight compiled Chromium cases passed.
+Checks measured the 500 ms animation, growth and fade, right-side checkbox
+alignment, wraparound, and keyboard focus at phone widths. Localhost also
+showed the rounded rim and supported wraparound with saved test habits.
+
+The developer approved clipping the lower rims to the area below the front
+bar, removing the Quick Add outlines, and having the first bar shrink into
+the top and fade before the next bar rises. Verification was skipped at the
+developer's request.
+
+The developer then reported that the Home artwork still appeared sharp through
+the glass. Toggling the filter on the previous Home bar produced identical
+pixels. Home now uses the opened App Box approach to route capture when
+stacks are visible. A localhost comparison of the actual artwork shows the
+background softening when blur is on. A Chromium regression compares stripe
+contrast through the glass with the filter on and off. The pixel check passed
+with source and compiled CSS. The Next Webpack build, scoped lint, and all nine
+selected browser cases passed, including root swipes at 360, 390 and 416px.
 
 ## Merge the Preview branch into main - 2026-12-08
 

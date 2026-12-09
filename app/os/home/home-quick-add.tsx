@@ -130,7 +130,11 @@ export function HomeQuickAdd({ writing }: { writing: WritingContextValue }) {
         setClock(new Date());
         dialog.current?.showModal();
         input.current?.focus({ preventScroll: true });
-      }}>+</button>
+      }}>
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+        <path d="M12 2v20M2 12h20" />
+      </svg>
+    </button>
     <dialog ref={dialog} className="os-home-composer" aria-labelledby={titleId}
       onCancel={event => {
         event.preventDefault();

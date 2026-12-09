@@ -10,25 +10,30 @@ The developer chose these two designs for Home. The [work plan](WORK_PLAN.md#hom
   The scope is today. A later scheduled task or Week step, or a habit that is
   not due today, is outside the stack. A Week step uses its existing shared
   task record and appears once in **Tasks & Week steps**.
-- The **Goals** stack includes Week goals with a named step dated today.
-  Today's checked items stay in their stacks for Undo. Empty stacks are
-  hidden. Stacks sit below the Imprint where it is available.
+- The **Goals** stack includes Week goals created today and older Week goals
+  with a named step dated today. A new goal can appear with no steps. Today's
+  checked items stay in their stacks for Undo. Empty stacks are hidden.
+  Stacks sit below the Imprint where it is available.
 - With one item, show one glass bar with the item's text. With two, show the
   second bar underneath as just its bottom border. With three or more, show a
-  faint peek of the third bar. Use the shared glass finish with a neutral
-  shadow in place of the App Box's Orange shadow.
-- Scroll each stack vertically to reach its items. The visible bar fades as
-  it moves out through the top. The second bar snaps into the front position
-  and shows its text, and the third takes the bottom-border position. Items
-  beyond the visible stack can be reached by continuing to scroll.
-- The visible bar has a checkbox on the right. Checking it completes the
-  item through its existing completion action and keeps the person on Home.
-  The item's text is passive.
+  faint peek of the third bar. The rounded lower rims are visible below the
+  front bar. The bars use the App Box blur and a neutral shadow.
+- With stacks visible, Home keeps the route stage outside the named route
+  capture so the glass can sample the artwork behind it.
+- Scroll each stack vertically to reach its items. In the 500 ms forward
+  transition, the top bar shrinks into the top and fades out first. Then the
+  second bar takes the front position and shows its text. The faint third bar grows
+  and brightens into the second rim. Advancing past the last item returns
+  to the first. Reduced motion settles the stack immediately.
+- The visible bar uses the same glass checkbox as Routine, on the right.
+  Checking it completes the item through its existing completion action
+  and keeps the person on Home. The item's text is passive.
 
 ### Quick Add from Home
 
 - Place an Orange **+** directly above Explore. Give it the same circular
-  glass style and 60px size as Explore.
+  glass style and 60px size as Explore. Center two thin 20px strokes in
+  the circle. The round Quick Add buttons have no focus outline.
 - Tapping **+** opens a glass text sheet and focuses its text field for the
   keyboard. The sheet is 60px tall, matching the bottom navigation bar.
   Long text scrolls in the field with the scrollbar hidden.

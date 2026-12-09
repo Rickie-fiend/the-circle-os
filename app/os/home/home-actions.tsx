@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { CreativeButton } from "../button-engine";
 import { useCircleState } from "../circle-os-shell";
 import { dayRecord, getDateKey, habitCompletionId, routineHabitVisible } from "../circle-os-model.js";
 import { goalById, goalStepForTask, stepsForDay, taskIsUnderDoneGoal } from "../goal-model.js";
@@ -11,7 +12,7 @@ import "./home-actions.css";
 
 type Item = { id: string; text: string; checked: boolean; check: (checked: boolean) => void };
 
-function HomeStack({ label, items }: { label: string; items: Item[] }) {
+function HomeStack({ label, items, checkStyle = "habit" }: { label: string; items: Item[]; checkStyle?: "habit" | "task" }) {
   const [selection, setSelection] = useState("");
   const [outgoing, setOutgoing] = useState<Item>();
   const [direction, setDirection] = useState(1);
@@ -23,8 +24,10 @@ function HomeStack({ label, items }: { label: string; items: Item[] }) {
 
   useEffect(() => {
     move.current = offset => {
-      const next = items[index + offset];
-      if (!next || !visible) return false;
+      if (!visible || items.length < 2) return false;
+      const nextIndex = index + offset;
+      const next = items[nextIndex === items.length ? 0 : nextIndex];
+      if (!next) return false;
       setDirection(Math.sign(offset));
       setOutgoing(visible);
       setSelection(next.id);
@@ -51,12 +54,14 @@ function HomeStack({ label, items }: { label: string; items: Item[] }) {
   }, []);
 
   if (!visible) return null;
+  const moving = Boolean(outgoing && outgoing.id !== visible.id);
   return <section className="os-home-category" aria-label={label}>
     <h2>{label}</h2>
     <div ref={frame} className="os-home-stack" tabIndex={0} role="group"
       aria-label={`${label}, ${index + 1} of ${items.length}. Use up and down arrows to browse.`}
       data-direction={direction}
-      data-depth={Math.min(3, items.length - index)}
+      data-depth={Math.min(3, items.length)}
+      data-moving={moving}
       onKeyDown={event => {
         const offset = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
         if (offset && move.current(offset)) {
@@ -77,14 +82,15 @@ function HomeStack({ label, items }: { label: string; items: Item[] }) {
         const delta = start.y - touch.clientY;
         if (Math.abs(delta) > Math.max(24, Math.abs(start.x - touch.clientX))) move.current(Math.sign(delta));
       }}>
-      {outgoing && outgoing.id !== visible.id && <div key={outgoing.id} className="os-home-bar os-home-bar-outgoing"
+      {items.length > 2 && <div key={`third-${visible.id}`} className="os-home-rim os-home-rim-third os-home-glass" aria-hidden="true" />}
+      {items.length > 1 && <div key={`second-${visible.id}`} className="os-home-rim os-home-rim-second os-home-glass" aria-hidden="true" />}
+      {moving && outgoing && <div key={`leaving-${outgoing.id}`} className="os-home-bar os-home-bar-outgoing"
         aria-hidden="true" onAnimationEnd={() => setOutgoing(undefined)}>{outgoing.text}</div>}
-      <div className="os-home-bar os-home-bar-current" data-moving={Boolean(outgoing)} key={visible.id}>
+      <div className="os-home-bar os-home-bar-current" key={visible.id}>
         <span>{visible.text}</span>
-        <label className="os-home-check">
-          <input type="checkbox" checked={visible.checked} aria-label={`${visible.checked ? "Undo" : "Complete"}: ${visible.text}`}
-            onChange={event => visible.check(event.currentTarget.checked)} />
-        </label>
+        <CreativeButton aria-label={`${visible.checked ? "Undo" : "Complete"}: ${visible.text}`}
+          aria-pressed={visible.checked} className={`os-row-tick os-row-tick-${checkStyle}`} keepMountedOnSuccess
+          onClick={() => visible.check(!visible.checked)} release="latch" role="habit" styleId="soft-clay" type="button" />
       </div>
     </div>
   </section>;
@@ -108,15 +114,20 @@ export function HomeActions() {
       (!checked && (task.status !== "open" || !due || taskIsUnderDoneGoal(state, task.id)))) return [];
     return [{ id: task.id, text: task.text, checked, check: value => changeTaskCompletion(task.id, value, step ? "week" : "routine") }];
   });
-  const goals: Item[] = [...new Set(stepsForDay(state, dateKey).filter(step => step.text.trim()).map(step => step.goalId))].flatMap(id => {
+  const todayGoalIds = new Set(stepsForDay(state, dateKey).filter(step => step.text.trim()).map(step => step.goalId));
+  for (const goal of Object.values(state.goals.items)) {
+    if (goal.scope === "week" && goal.createdAt && getDateKey(new Date(goal.createdAt)) === dateKey) todayGoalIds.add(goal.id);
+  }
+  const goals: Item[] = [...todayGoalIds].flatMap(id => {
     const goal = goalById(state, id);
-    if (!goal?.text.trim() || goal.scope !== "week" || (goal.done && (!goal.completedAt || getDateKey(new Date(goal.completedAt)) !== dateKey))) return [];
+    if (state.goals.items[id]?.removedAt || !goal?.text.trim() || goal.scope !== "week" ||
+      (goal.done && (!goal.completedAt || getDateKey(new Date(goal.completedAt)) !== dateKey))) return [];
     return [{ id, text: goal.text, checked: goal.done, check: checked => saveWeekGoalCompletion(id, checked) }];
   });
   return <>
     {Boolean(habits.length || tasks.length || goals.length) && <div className="os-home-stacks">
       {habits.length > 0 && <HomeStack label="Habits" items={habits} />}
-      {tasks.length > 0 && <HomeStack label="Tasks & Week steps" items={tasks} />}
+      {tasks.length > 0 && <HomeStack label="Tasks & Week steps" items={tasks} checkStyle="task" />}
       {goals.length > 0 && <HomeStack label="Goals" items={goals} />}
     </div>}
     {writing && <HomeQuickAdd writing={writing} />}

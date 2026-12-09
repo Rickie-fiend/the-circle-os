@@ -11,8 +11,9 @@ soft Bone rim and neutral shadow. [Design guide](../DESIGN.md#frame-and-controls
 The developer chose three glass stacks scoped to today for Habits, Tasks &
 Week steps, and Goals. Each stack scrolls to the next item with a fade and
 snap. A checkbox on the right of the visible bar completes the item on Home.
-Goals must have a step dated today. The Home **+** matches Explore's circular
-glass and opens a keyboard composer with a separate Orange upward arrow.
+Goals appear if created today or if they have a step dated today. The Home
+**+** matches Explore's circular glass and opens a keyboard composer with a
+separate Orange upward arrow.
 The arrow expands the destination list upward. Choosing a destination
 saves the text.
 [Home design](PERSONAL_IMPRINT_HOME.md#home-stacks-and-quick-add--2026-12-08) ·

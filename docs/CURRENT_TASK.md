@@ -11,8 +11,9 @@ is open. See the [design rule](../DESIGN.md#frame-and-controls) and
 ## Home glass stacks and Quick Add - 2026-12-08
 
 The developer approved the [Home stacks and Quick Add](PERSONAL_IMPRINT_HOME.md#home-stacks-and-quick-add--2026-12-08).
-Home lists today's habits and tasks, including Week steps, and goals with a
-step today. Its right-side checkbox completes the visible item in place.
+Home lists today's habits and tasks, including Week steps. It shows goals
+created today and older goals with a step today. The right-side checkbox
+completes the visible item in place.
 The **+** composer opens a text field. The Orange upward arrow opens the
 destination menu, and choosing a destination saves the text. See the
 [checks and phone review](SESSION_HANDOFF.md#home-glass-stacks-and-quick-add---2026-12-08).
