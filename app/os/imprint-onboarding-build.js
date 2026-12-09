@@ -1,5 +1,16 @@
 const productionSupabaseProject = "gcqmblrkpfvjnewzdycj";
 const protectedPreviewHost = "the-circle-os-git-paing-branch-circle-os.vercel.app";
+const productionHost = "the-circle-os-ashen.vercel.app";
+
+/** @param {Record<string, string | undefined>} env */
+export function combinedSyncProductionHost(env) {
+  if (env.CIRCLE_COMBINED_SYNC_PRODUCTION !== "1") return "";
+  if (env.CIRCLE_IMPRINT_PRODUCTION_ONBOARDING !== "1" ||
+      env.NEXT_PUBLIC_CIRCLE_WRITING_SYNC !== "enabled" || !isHostedImprintBuildEnabled(env)) {
+    throw new Error("Production sync requires production Imprint onboarding and writing sync.");
+  }
+  return productionHost;
+}
 
 /** @param {Record<string, string | undefined>} env */
 export function combinedSyncPreviewHost(env) {

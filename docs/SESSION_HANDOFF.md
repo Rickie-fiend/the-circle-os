@@ -1,5 +1,91 @@
 # Session handoff
 
+## Production sync activation candidate - 2026-12-09
+
+**Approval and Git.** The developer approved the concrete gate/test/doc scope,
+then directed the Week goal migration onto CircleOS Server. A prior attempt
+to apply it to Preview was blocked by automatic approval review; Preview was
+left unchanged. Local work is on main at `a7482a4`, alongside the earlier email
+templates and audit documents. No commit, push or deployment was made.
+
+**Implemented.** Production combined sync has a dedicated build opt-in and
+exact Ashen-host gate. It requires enabled writing sync and the existing main,
+Vercel Production, production Supabase/auth and Imprint checks. Chapter, Log
+and shared Routine/Week/Protocol use the derived host. Existing Preview/local
+pilots are preserved; older Protocol history import remains local-only.
+
+**Verified.** Gate/shared database tests passed 17/17; selected writing,
+Chapter and Log database/transport/model suites passed 66/66. The isolated
+shared-sync Chromium journey and four synthetic invitation/recovery cases
+passed. A production-configured local Webpack build, TypeScript and Imprint
+trace passed. Compiled-route tests verified host rejection, signed-out denial,
+RPC forwarding/owner-denial handling, Week goal dispatch and closed legacy
+import. Scoped lint/diff checks passed. Node v24.22.3 was invoked directly.
+
+Production installed `20261209073745 week_goal_completion_sync`. The function
+matches repository SQL. Hosted authenticated-role checks passed completion,
+Undo, exact retry, stale conflict, wrong-owner/changed-retry/sessionless denial
+and inventory recovery. Synthetic Auth/data changes were rolled back; zero
+synthetic goal rows remained. RLS/grants were verified. No existing person’s
+records were changed. Post-migration advisory checks completed; existing notices
+remain recorded in the architecture. No geometry or persistence rules changed.
+
+**Attempts and gaps.** Sandbox Chromium initially could not reach localhost;
+the permitted run passed. Turbopack was interrupted after no further output.
+Webpack initially hit sandbox output-directory EPERM, then completed with
+permission. Synthetic browser and compiled-handler checks are not evidence
+of delivered email or physical phones. Optimization was not justified by a
+measured problem. Older-history/import and operating release gates remain open.
+
+**Delivery approval.** The developer subsequently approved committing/pushing
+the reviewed candidate and enabling both Production settings. Delivery and live
+checks are in progress; this approval is not a passing live journey.
+
+**Next action.** Complete and verify production delivery plus
+`CIRCLE_COMBINED_SYNC_PRODUCTION=1` and `NEXT_PUBLIC_CIRCLE_WRITING_SYNC=enabled`.
+Then verify the exact live deployment
+using a fresh invite, password recovery, and two-phone/offline restoration
+before wider invitations. Rollback retains the additive schema and receipts.
+Architecture, writing-sync, record contract, decisions and current task are
+updated. [Detailed evidence](USER_JOURNEY_TESTING.md#production-sync-activation-candidate---2026-12-09).
+
+## Production emails and sync readiness - 2026-12-09
+
+The developer approved production copies of Preview's invitation/recovery
+emails and their repository/document records, then asked whether Preview sync
+was fully copied and main was ready. Work started on main at `a7482a4` with
+a clean tree. No commit or app deployment was made.
+
+Both production bodies were saved in CircleOS Server's dashboard and verified
+by reload/full-source equality. Production copies use the Ashen live callback,
+retain the one-use hash/type and omit Preview from account wording. The old
+recovery body could repeat `/os`; the replacement uses the exact callback.
+The installed Codex Node v24.22.3 passed all 13 Auth unit checks after the
+default node shim failed. Fresh live delivery/password and two-phone journeys
+remain unverified.
+
+The read-only hosted audit found matching code for all 36 Preview functions,
+matching inspected schema/policies/indexes/triggers, no missing Preview relation
+and no Edge Functions. Content service-role grants differ. Production's extra
+RLS event-trigger function has an anonymous-execute advisory; its event-trigger
+type was inspected and no data disclosure was established. Leaked-password
+protection is disabled in both projects. No access policy was changed.
+
+Ready production deploy `dpl_Eiz3VSyRLFrRMePfaH2YebEuUNLA` serves `a7482a4`.
+Production Imprint is enabled in project configuration, but writing sync has
+only a Preview enable setting. Chapter/Log/shared sync still reject production
+hosts by design. Neither hosted database has later Week goal completion or
+Protocol history import/rollback migrations. Database parity does not establish
+an active production sync experience. No personal data was copied or changed.
+
+Architecture, current task and journey records retain the findings. Next is
+a reviewed production sync activation proposal and exact-candidate invited
+journeys, including fresh email recovery and second-device/offline restoration.
+The audit did not authorize that activation or additional migrations. Existing
+phone, installation, owner-isolation and operating release gates remain open.
+No geometry or persistence invariant changed.
+[Evidence](USER_JOURNEY_TESTING.md#production-email-templates-and-server-readiness---2026-12-09).
+
 ## Shared page spacing trial - 2026-12-09
 
 The developer requested committing all pending work from this session and

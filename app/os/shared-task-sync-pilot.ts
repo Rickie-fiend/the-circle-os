@@ -1,4 +1,5 @@
 export function isSharedTaskSyncPilot(hostname: string) {
+  if (hostname && hostname === process.env.CIRCLE_COMBINED_SYNC_PRODUCTION_HOST) return true;
   if (hostname && hostname === process.env.CIRCLE_COMBINED_SYNC_PREVIEW_HOST) return true;
   if (!["localhost", "127.0.0.1"].includes(hostname)) return false;
   const origin = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";

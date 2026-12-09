@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { combinedSyncPreviewHost, isHostedImprintBuildEnabled } from "../app/os/imprint-onboarding-build.js";
+import { combinedSyncPreviewHost, combinedSyncProductionHost, isHostedImprintBuildEnabled } from "../app/os/imprint-onboarding-build.js";
 import { isChapterSyncPilot } from "../app/os/chapters/chapter-sync-pilot.ts";
 import { isLogSyncPilot } from "../app/os/log-sync-pilot.ts";
 import { isProtocolHistoryImportPilot, isSharedTaskSyncPilot } from "../app/os/shared-task-sync-pilot.ts";
@@ -28,6 +28,24 @@ const production = {
 };
 const protectedHost = "the-circle-os-git-paing-branch-circle-os.vercel.app";
 
+test("production sync is opt-in and requires main, production auth, Imprint and writing sync", () => {
+  const enabled = { ...production, CIRCLE_IMPRINT_PRODUCTION_ONBOARDING: "1",
+    CIRCLE_COMBINED_SYNC_PRODUCTION: "1", NEXT_PUBLIC_CIRCLE_WRITING_SYNC: "enabled" };
+  assert.equal(combinedSyncProductionHost(production), "");
+  assert.equal(combinedSyncProductionHost(preview), "");
+  assert.equal(combinedSyncProductionHost(enabled), "the-circle-os-ashen.vercel.app");
+  for (const change of [
+    { CIRCLE_IMPRINT_PRODUCTION_ONBOARDING: undefined },
+    { NEXT_PUBLIC_CIRCLE_WRITING_SYNC: undefined },
+    { VERCEL: undefined },
+    { VERCEL_ENV: "preview" },
+    { VERCEL_GIT_COMMIT_REF: "paing-branch" },
+    { NEXT_PUBLIC_CIRCLE_AUTH_MODE: "test" },
+    { NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: " " },
+    { NEXT_PUBLIC_SUPABASE_URL: preview.NEXT_PUBLIC_SUPABASE_URL },
+  ]) assert.throws(() => combinedSyncProductionHost({ ...enabled, ...change }), /Production/);
+});
+
 test("combined sync requires an explicit opt-in, writing and the isolated Imprint Preview", () => {
   const candidate = {
     ...preview,
@@ -53,7 +71,7 @@ test("combined sync requires an explicit opt-in, writing and the isolated Imprin
 
 test("the shared client and route gates accept the exact Preview host and preserve local pilots", t => {
   const keys = [
-    "CIRCLE_COMBINED_SYNC_PREVIEW_HOST", "NEXT_PUBLIC_CIRCLE_CHAPTER_SYNC",
+    "CIRCLE_COMBINED_SYNC_PREVIEW_HOST", "CIRCLE_COMBINED_SYNC_PRODUCTION_HOST", "NEXT_PUBLIC_CIRCLE_CHAPTER_SYNC",
     "NEXT_PUBLIC_CIRCLE_LOG_SYNC", "NEXT_PUBLIC_CIRCLE_SHARED_TASK_SYNC",
     "NEXT_PUBLIC_CIRCLE_PROTOCOL_HISTORY_IMPORT", "NEXT_PUBLIC_SUPABASE_URL",
   ];
@@ -67,6 +85,15 @@ test("the shared client and route gates accept the exact Preview host and preser
   for (const key of keys) delete process.env[key];
   const gates = [isChapterSyncPilot, isLogSyncPilot, isSharedTaskSyncPilot];
   for (const gate of gates) assert.equal(gate(protectedHost), false);
+  const liveHost = "the-circle-os-ashen.vercel.app";
+  for (const gate of gates) assert.equal(gate(liveHost), false);
+  process.env.CIRCLE_COMBINED_SYNC_PRODUCTION_HOST = liveHost;
+  for (const gate of gates) {
+    assert.equal(gate(liveHost), true);
+    assert.equal(gate(`${liveHost}.example.com`), false);
+    assert.equal(gate("other-production.vercel.app"), false);
+  }
+  assert.equal(isProtocolHistoryImportPilot(liveHost), false);
   process.env.CIRCLE_COMBINED_SYNC_PREVIEW_HOST = protectedHost;
   process.env.NEXT_PUBLIC_CIRCLE_PROTOCOL_HISTORY_IMPORT = "1";
   process.env.NEXT_PUBLIC_CIRCLE_SHARED_TASK_SYNC = "pilot";

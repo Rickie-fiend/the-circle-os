@@ -453,6 +453,13 @@ local queue. A step record may supply a missing goal. The accepted goal
 revision controls its checkmark and completion time. It preserves goal
 wording already on the device and does not complete any linked step.
 
+On 2026-12-09 the developer directed installation on CircleOS Server.
+Production migration `20261209073745` is installed; Preview remains unchanged.
+Hosted rolled-back synthetic checks verified completion/Undo, exact retry,
+conflict, inventory recovery and owner/session denial. App production activation
+remains pending final review. This does not migrate older Protocol history or
+establish whole-account/physical-device restoration.
+
 ## Verification and remaining work
 
 Use the workflow's focused model and runtime checks, synthetic accounts and

@@ -528,7 +528,88 @@ or users. The local-only Protocol history import, rollback and Week goal
 completion migrations were outside the Preview schema promoted here.
 
 CircleOS Server's Site URL is the live Ashen Vercel alias at `/os`. Its
-allowlist already includes `/os/auth/confirm` on the same host. Invitation
-and reset email settings still need verification using the live callback.
-The Preview templates embed the protected Preview domain and need a
-production-specific URL before use on CircleOS Server.
+allowlist includes `/os/auth/confirm` on the same host. On 2026-12-09,
+the developer approved copying Preview's invitation and recovery email bodies
+to production. The saved bodies match `supabase/templates/production-invite.html`
+and `production-password-reset.html`: both use the live callback and retain
+the one-use hash and invite/recovery type. Production wording omits Preview.
+This also replaces a recovery URL that appended `/os/auth/confirm` to a Site
+URL already ending in `/os`. Dashboard reload and full-source comparisons
+passed. Fresh live email delivery and password setup/reset remain unverified.
+
+### Production readiness audit - 2026-12-09
+
+Read-only hosted catalog comparison found all 36 Preview functions on production
+with matching whitespace-normalized definitions. Both projects have 25 application
+relations, 109 columns, 59 constraints, 29 indexes, one inspected noninternal
+trigger (including the auth schema), and 12 policies (including storage); these
+match, including application RLS flags. Production has narrower service-role
+grants on content functions/tables. Sync function grants match. Neither project
+has Edge Functions. Different migration counts reflect the earlier consolidated
+production promotion, not missing Preview sync functions.
+
+Production additionally has the `ensure_rls` event trigger function
+`public.rls_auto_enable()`. Supabase flags its anonymous execute grant;
+inspection shows an event-trigger return type, so the advisory alone does not
+prove an ordinary callable RPC or data disclosure. Both projects report leaked
+password protection disabled and authenticated SECURITY DEFINER notices.
+Security, performance and health checks completed. These findings were not changed.
+
+The live alias resolves to Ready production deployment
+`dpl_Eiz3VSyRLFrRMePfaH2YebEuUNLA`, main commit `a7482a4`.
+Production project configuration has Imprint onboarding enabled (`1`), but no
+production writing-sync enable setting; writing sync is enabled only for the
+Preview branch. The checked-in Chapter, Log and shared-task gates admit
+localhost or the generated combined Preview host. That host is empty in a
+production build. Copying database SQL therefore does not activate production
+automatic sync. A reviewed production activation and integrated hosted/device
+acceptance are still required before promising invitees automatic restoration.
+
+At the initial audit neither hosted database included the later repository Week goal-completion,
+Protocol history-import or history-rollback migrations. They are distinct from
+the Preview code already promoted; the history work remains a local pilot.
+No additional database migration, sync activation, account transfer, invitation
+send or app deployment was performed during this audit.
+
+### Production sync activation candidate - 2026-12-09
+
+The developer approved the app gates, tests, documentation and Week goal
+migration, then explicitly directed installing the migration on CircleOS Server
+without changing Preview. An earlier attempt to install on Preview was rejected
+by automatic approval review; no Preview migration was applied.
+
+`combinedSyncProductionHost` produces only `the-circle-os-ashen.vercel.app`
+when `CIRCLE_COMBINED_SYNC_PRODUCTION=1`, writing sync is `enabled`, and the
+existing production Imprint gate validates Vercel Production, main, Supabase
+auth, a publishable key and the exact production Supabase URL. An invalid
+opted-in configuration fails the build. Next embeds the derived host in
+`CIRCLE_COMBINED_SYNC_PRODUCTION_HOST` for the Chapter, Log and shared-task
+client/server gates. Preview and local pilots retain their existing rules.
+Other production aliases are deliberately outside this reviewed exact-host gate.
+Older Protocol history import remains local-only.
+
+Production migration `20261209073745 week_goal_completion_sync` installs the
+existing repository migration `20261208075745_week_goal_completion_sync.sql`.
+Its function body matches the repository after whitespace normalization.
+Hosted SQL verified empty inventory, completion, exact receipt retry, stale-base
+conflict, wrong-owner and changed-retry denial, Undo, inventory recovery and
+sessionless denial. Synthetic accounts/records were rolled back; zero test goal
+rows remained. RLS is enabled, authenticated has RPC execute only, and anonymous
+execute and direct authenticated table read/write are denied.
+
+The local production-configured Next Webpack build, TypeScript, tracing,
+compiled-route acceptance, focused database/gate tests and synthetic Chromium
+checks passed. These do not certify real email delivery or physical-phone use.
+No measured performance issue justified optimization. Production environment
+changes and deployment remain pending explicit final review. Required settings
+are `CIRCLE_COMBINED_SYNC_PRODUCTION=1` and
+`NEXT_PUBLIC_CIRCLE_WRITING_SYNC=enabled` in Production, preserving the existing
+production Imprint/auth settings. Apply them only with the reviewed app delivery.
+Rollback disables both sync opt-ins and rebuilds/rolls back the app; retain the
+additive schema and accepted data. Do not drop saved goal heads or receipts.
+
+Post-migration security, performance and health checks completed. The additional
+authenticated SECURITY DEFINER notice is expected for the owner/session-checked
+goal RPC. Existing [anonymous execute](https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable)
+and [disabled leaked-password protection](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection)
+findings remain unchanged; they were not silently remediated in this scope.

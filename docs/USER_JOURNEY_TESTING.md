@@ -1,5 +1,116 @@
 # Circle OS user-journey test record
 
+## Production sync activation candidate - 2026-12-09
+
+**Scope and state.** The developer approved production gate implementation,
+focused checks, continuity/owning records and Week goal completion migration.
+Automatic approval review rejected installing on Preview because it interpreted
+the initial approval as verification only. The developer then explicitly said
+to install on CircleOS Server. No Preview mutation was performed. Work is local
+on main at `a7482a4`, preserving the earlier email-template/document changes.
+No commit, push, Vercel setting change or app deployment was performed.
+
+**App behavior.** The production build derives only the exact Ashen live host
+after validating the explicit production opt-in, writing-sync setting and
+existing production Imprint/auth gate. Chapter, Log and shared client/route
+gates reuse that value. Preview/local rules and local-only Protocol history
+import are retained. No layout, ratios, motion or personal records changed.
+
+**Checks.** Used installed Codex Node v24.22.3 directly because the default
+node shim cannot find its runtime. `node --test tests/imprint-preview-gate.test.mjs
+tests/shared-task-sync-database.test.mjs` passed 17/17. The writing cloud database,
+transport, sync and compatibility suites plus Chapter and Log database suites
+passed 66/66. These include account denial, session revocation, retry, conflicts,
+clearing/deletion and attribution coverage.
+
+`node tests/shared-task-sync.browser.mjs` passed the isolated Chromium task,
+Habit, Week goal completion/Undo, Protocol, offline reload, lost-response,
+conflict and atomic-rollover journey. The first sandbox run failed with
+`ERR_NETWORK_ACCESS_DENIED` on its local fixture; the approved localhost-capable
+run passed. Four selected `tests/supabase-auth.browser.mjs` cases passed:
+invite hash/password/reload, default Preview invite, expired recovery/unverified
+denial, and successful recovery/revocation. These use synthetic Auth, not a
+delivered email. Existing Vite asset-resolution/chunk warnings recurred.
+
+The default Next Turbopack build stopped producing output and was interrupted.
+`node node_modules/next/dist/bin/next build --webpack` compiled and passed
+TypeScript, then hit sandbox `EPERM` creating a generated prerender directory.
+The localhost-capable/unsandboxed build completed all 31 static pages and passed
+`node scripts/trace-imprint-preview.mjs`. Its process environment simulated
+Vercel Production/main, production Supabase URL, synthetic publishable key,
+production Imprint opt-in, combined-production opt-in and writing sync enabled.
+No settings file or hosted environment was modified.
+
+With `CIRCLE_TEST_PRODUCTION_SYNC_BUILD=1`,
+`node --test tests/production-sync-routes.test.mjs` passed against those compiled
+Next handlers. A synthetic fetch adapter verified exact production-host
+acceptance, lookalike/unapproved host denial without network, signed-out denial
+without network, correct Chapter/Log/shared RPC forwarding and empty inventory,
+upstream owner-denial propagation without private error bodies, Week goal RPC
+selection, and closed legacy-history import. Signed-out handlers retain their
+existing 503 response. The test skips in ordinary runs without its build opt-in.
+Scoped ESLint and diff checks passed. No measured problem justified optimization.
+
+**Hosted migration.** CircleOS Server recorded
+`20261209073745 week_goal_completion_sync` using the exact repository SQL. The
+installed function body matches after whitespace normalization. A transaction
+created random synthetic Auth users/session and exercised the actual installed
+RPC under the authenticated role: empty account, complete at revision 1,
+identical retry receipt, stale-base conflict, wrong-owner denial, changed retry
+denial, Undo at revision 2, inventory recovery and missing-session denial.
+The transaction rolled back. Follow-up found zero synthetic goal rows. RLS is
+on; anonymous execute and direct authenticated table read/write are denied;
+authenticated RPC execute is granted. Security, performance and health issue
+checks completed; the new authenticated-definer notice is expected, and the
+earlier anonymous event-trigger/leaked-password notices remain recorded.
+
+**Remaining review.** Production writing and combined sync are still off on
+the deployed `a7482a4` app. Final candidate delivery/settings require explicit
+review. Fresh delivered invite/reset/replay, exact deployed-candidate use,
+physical two-phone cold restart/offline restoration, older-record compatibility
+and the wider release gates remain open. SQL/local fixtures do not close them.
+Keep the additive goal schema and saved records on rollback.
+
+## Production email templates and server readiness - 2026-12-09
+
+The developer approved the two production email bodies, repository copies and
+continuity records, then requested a read-only Preview/production sync audit.
+On main at `a7482a4`, with an initially clean tree, copied the saved Imprint
+Preview invitation and recovery sources into CircleOS Server through the
+Supabase dashboard. Only the callback host and Preview account wording changed.
+Subjects were retained. Both saved production sources matched the intended
+full HTML exactly after dashboard reload. Both target
+`https://the-circle-os-ashen.vercel.app/os/auth/confirm` with the one-use
+`TokenHash` fragment and the correct `invite` or `recovery` type. The existing
+Site URL and callback allowlist were inspected and retained.
+
+The default node shim failed to find a suitable runtime. Using the installed
+Codex runtime's Node v24.22.3 directly, `--test tests/supabase-auth.test.mjs`
+passed 13/13. This is existing controller/link regression evidence, not proof
+of a delivered production email. No fresh invitation, password change, real
+account write, browser journey or two-phone sync check was performed.
+
+Read-only catalog queries compared functions, relations/RLS, columns, policies,
+constraints, indexes and noninternal application/auth triggers on Preview
+`qxlcgruzrrifulnqefag` and production `gcqmblrkpfvjnewzdycj`. All 36 Preview
+function definitions match after whitespace normalization. The 25 relations,
+109 columns, 59 constraints, 29 indexes, one trigger and 12 policies match;
+content service-role grants differ, while sync function grants match.
+Both Edge Function inventories are empty. Migration history was inspected;
+production's consolidated promotion explains its shorter history.
+
+Vercel reports the live production alias Ready at `a7482a4`. Its project
+configuration enables production Imprint but contains no production writing-sync
+enable variable. Chapter, Log and shared Routine/Week/Protocol app gates still
+exclude production. Neither database has the newer Week goal-completion or
+Protocol history import/rollback migrations. The architecture audit records
+these gaps and the Supabase advisory findings. Matching SQL is not hosted
+production sync acceptance. SMTP delivery, fresh invite-to-Home, reset/replay,
+offline retry, second-device recovery and release gates remain unverified here.
+
+No data-safety or geometry invariants were changed. No schema, account, sync
+activation, commit or app deployment was included.
+
 ## Shared page spacing trial - 2026-12-09
 
 Nine focused compiled-CSS Chromium cases passed. Temporary fixtures measured

@@ -95,6 +95,16 @@ Other lifestyle domains and legacy profile-server records are outside this contr
 
 ## Current status
 
+Production activation candidate, 2026-12-09: the approved local app changes
+add an exact-host opt-in for combined sync, requiring production Imprint/auth
+configuration plus `CIRCLE_COMBINED_SYNC_PRODUCTION=1` and
+`NEXT_PUBLIC_CIRCLE_WRITING_SYNC=enabled`. The production-configured local
+Webpack build and compiled-route checks passed, alongside focused writing
+database/transport/retry/compatibility checks. The developer approved production
+settings and deployment after final review; delivery is in progress. This does not close physical
+device, fresh email, whole-account recovery, deletion or operating gates.
+[Candidate and rollback](PRODUCTION_ARCHITECTURE.md#production-sync-activation-candidate---2026-12-09).
+
 Natural-expiry follow-up — 2026-11-14: the approved real one-hour offline wait
 passes at 390px. An unchanged server-issued signed token actually expired; the
 app reopened offline through the service worker with exact Note/draft text,

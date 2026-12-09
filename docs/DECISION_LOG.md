@@ -1,5 +1,15 @@
 # Circle OS decision log
 
+## 2026-12-09 - Production sync activation candidate
+
+The developer approved production sync gates, focused tests and owning records,
+then explicitly directed installing Week goal completion on CircleOS Server.
+Preview was left unchanged. The local candidate uses an explicit production
+opt-in and exact Ashen host, main build and production Supabase/auth checks.
+Production environment settings and deployment require final candidate review.
+Older Protocol history import remains local-only. No visual change or personal
+legacy migration is included. [Architecture](PRODUCTION_ARCHITECTURE.md#production-sync-activation-candidate---2026-12-09).
+
 ## 2026-12-09 - Shared page spacing trial
 
 The developer approved trying 24px from the logo bar to the first item and
