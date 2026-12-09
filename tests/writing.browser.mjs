@@ -1685,7 +1685,7 @@ test("normal-motion writing cues and gestures keep the shared frame stable",{tim
       return samples;
     },action);
     assert.ok(samples.some(s=>Math.abs(s.x)>1),`${action} has visible intermediate travel`);
-    for(const sample of samples){assert.ok(Math.abs(sample.height-670)<1);assert.equal(sample.top,74);assert.ok(["clip","hidden"].includes(sample.overflow));}
+    for(const sample of samples){assert.ok(Math.abs(sample.height-660)<1);assert.equal(sample.top,84);assert.ok(["clip","hidden"].includes(sample.overflow));}
     assert.ok(Math.abs(samples.at(-1).x)<1,`${action} settles at the shared anchor`);
     console.log("Writing normal motion",action,JSON.stringify({maxTravel:Math.max(...samples.map(s=>Math.abs(s.x))),height:samples.at(-1).height}));
   }
@@ -1898,7 +1898,7 @@ for(const width of [360,390,416])test(`tool consistency across six apps and supp
   async function audit(selector,name){
     const box=page.locator(selector);await expect(box).toBeVisible();
     await expect.poll(()=>box.evaluate(el=>Math.abs(el.getBoundingClientRect().left-el.closest('.os-swipe-session').getBoundingClientRect().left-1))).toBeLessThan(1);
-    await expect.poll(()=>box.evaluate(el=>el.closest('.os-swipe-session').getBoundingClientRect().height)).toBeGreaterThan(669.5);
+    await expect.poll(()=>box.evaluate(el=>el.closest('.os-swipe-session').getBoundingClientRect().height)).toBeGreaterThan(659.5);
     const metrics=await box.evaluate(el=>{
       const frame=el.closest('.os-swipe-session'),r=frame.getBoundingClientRect(),left=el.querySelector('.os-page-header-left'),heading=el.querySelector('.os-page-heading'),body=el.querySelector('.os-page-body');
       const start=heading?.getBoundingClientRect().height?heading:body;
@@ -1906,10 +1906,11 @@ for(const width of [360,390,416])test(`tool consistency across six apps and supp
         const style=getComputedStyle(button),text=button.querySelector('.os-routine-nav-text'),range=document.createRange();range.selectNodeContents(text||button);const ink=range.getBoundingClientRect(),rect=button.getBoundingClientRect();
         return {text:button.textContent.trim(),size:style.fontSize,weight:style.fontWeight,line:style.lineHeight,width:rect.width,height:rect.height,left:ink.left-r.left-1,right:r.right-ink.right-1,shared:!!text};
       });
-      return {height:r.height,gap:start.getBoundingClientRect().top-left.getBoundingClientRect().bottom,growth:getComputedStyle(frame).getPropertyValue('--os-growth-ms').trim(),headers,overflow:el.scrollWidth>el.clientWidth+1};
+      return {logoGap:r.top-document.querySelector('.os-header').getBoundingClientRect().bottom,height:r.height,gap:start.getBoundingClientRect().top-left.getBoundingClientRect().bottom,growth:getComputedStyle(frame).getPropertyValue('--os-growth-ms').trim(),headers,overflow:el.scrollWidth>el.clientWidth+1};
     });
     assert.equal(metrics.gap,24,name+' content anchor');assert.equal(metrics.growth,'600');assert.equal(metrics.overflow,false);
-    assert.ok(metrics.height>=669.5,name+' shared minimum');
+    assert.equal(metrics.logoGap,24,name+' logo spacing');
+    assert.ok(metrics.height>=659.5,name+' shared minimum');
     assert.equal(await box.evaluate(el => getComputedStyle(el.closest('.os-swipe-session')).backdropFilter), 'blur(12px) saturate(1.2)', name+' glass blur');
     for(const header of metrics.headers){assert.equal(header.size,'16px');assert.equal(header.weight,'700');assert.equal(header.line,'22.4px');assert.ok(header.width>=44&&header.height>=44);assert.equal(header.shared,true,name+' shared header engine');assert.ok(Math.abs(header.left-24)<1||Math.abs(header.right-24)<1,name+' visible edge '+JSON.stringify(header));}
     if(width===390){
@@ -5003,7 +5004,7 @@ test("Routine task timing aligns with Habit and does not replay on swipe return"
 }, { reducedMotion: "no-preference" }));
 
 for(const width of [360,390])test(`shared App Box geometry at ${width}px`,{timeout:90_000},async()=>isolated(width,async page=>{
-  async function measure(selector){await expect.poll(()=>page.locator(selector).evaluate(el=>el.closest(".os-swipe-session").getBoundingClientRect().height)).toBe(670);return page.locator(selector).evaluate(el=>{
+  async function measure(selector){await expect.poll(()=>page.locator(selector).evaluate(el=>el.closest(".os-swipe-session").getBoundingClientRect().height)).toBe(660);return page.locator(selector).evaluate(el=>{
     const frame=el.closest(".os-swipe-session"),header=el.querySelector(".os-page-header-left");
     const main=el.querySelector(".os-routine-body, .os-protocol-past, textarea, input, h1, h2, [data-os-main-text]");
     return {height:frame.getBoundingClientRect().height,gap:main.getBoundingClientRect().top-header.getBoundingClientRect().bottom,scroll:el.scrollHeight>el.clientHeight+1};
@@ -5018,7 +5019,7 @@ for(const width of [360,390])test(`shared App Box geometry at ${width}px`,{timeo
   await expect(routine.locator(".os-protocol-home")).toBeVisible();await page.waitForTimeout(450);
   result.protocol=await measure(".os-habit-session .os-page-layout");
   console.log("Measured App Boxes",width,JSON.stringify(result));
-  assert.equal(result.note.height,670);assert.equal(result.thoughts.height,670);
+  assert.equal(result.note.height,660);assert.equal(result.thoughts.height,660);
   assert.ok(Math.abs(result.habit.height-result.protocol.height)<=1,"full-page tools share one minimum");
   assert.equal(result.habit.height,result.note.height,"opened writing and tools share the approved full-page floor");
   for(const item of Object.values(result)){assert.equal(item.scroll,false);assert.ok(Math.abs(item.gap-24)<=1,"approved content anchor");}

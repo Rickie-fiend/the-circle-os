@@ -591,7 +591,7 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
     <main className="circle-os onboarding-preview" hidden={!visible}>
       <div className="onboarding-preview-frame">
         <progress className="onboarding-progress" aria-label="Onboarding progress" max={12}
-          style={pilot && draft.imprintFinished ? { visibility: "hidden" } : undefined}
+          style={setupSaved ? { display: "none" } : undefined}
           value={draft.step === feelingIndex ? (setupSaved ? 12 : 11)
             : draft.step >= habitIndex ? (draft.step === habitPreviewIndex ? 10 : 9)
             : draft.step >= wakeIndex ? 6 + draft.step - wakeIndex : draft.step >= wantedStep ? 5 : Math.min(draft.step + 1, 4)} />

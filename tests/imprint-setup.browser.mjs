@@ -50,6 +50,15 @@ const publishableKey = "synthetic-publishable-key";
 const directPath = "/rest/v1/rpc/circle_imprint_setup";
 const setupPath = hosted ? directPath : "/os/imprint-setup";
 
+async function expectImprintSpacing(page) {
+  await expect.poll(() => page.evaluate(() => {
+    const logo = document.querySelector(".os-header").getBoundingClientRect();
+    const title = document.querySelector(".onboarding-imprint-heading").getBoundingClientRect();
+    const artwork = document.querySelector(".onboarding-imprint-art").getBoundingClientRect();
+    return [Math.round(title.top - logo.bottom), Math.round(artwork.top - title.bottom)];
+  })).toEqual([24, 24]);
+}
+
 test("verified setup keeps Home gated until an exact completion receipt and restores offline", { timeout: 180_000 }, async () => {
   const folder = await mkdtemp(resolve("work", "imprint-setup-"));
   const db = await database();
@@ -133,6 +142,15 @@ test("verified setup keeps Home gated until an exact completion receipt and rest
     try { await page.getByRole("button", { name: "Create habit" }).click({ timeout: 15000 }); }
     catch (error) { throw Error(JSON.stringify({ errors, screen: await page.locator("body").innerText() }), { cause: error }); }
     await expect(page.getByRole("heading", { name: "How do you feel right now?" })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => {
+      const rect = selector => document.querySelector(selector).getBoundingClientRect();
+      const logo = rect(".os-header");
+      const progress = rect(".onboarding-progress");
+      const frame = rect(".onboarding-glass");
+      const heading = rect(".onboarding-preview-page h2");
+      const body = rect(".onboarding-preview-page .os-page-body");
+      return [progress.top - logo.bottom, frame.top - progress.bottom, body.top - heading.bottom].map(Math.round);
+    })).toEqual([24, 24, 24]);
     await expect(page.getByText("Habit created", { exact: true })).toHaveCount(0);
     await page.getByRole("radio", { name: "0 out of 10", exact: true }).press("End");
     const selectedFeeling = page.getByRole("radio", { name: "10 out of 10", exact: true });
@@ -155,6 +173,7 @@ test("verified setup keeps Home gated until an exact completion receipt and rest
     await page.locator(".os-feedback-bar").getByRole("button", { name: "Try again" }).click();
     await expect(page.getByText("Maya’s imprint", { exact: true })).toBeVisible();
     await expect(page.getByTestId("destination")).toHaveText("/os/home");
+    await expectImprintSpacing(page);
     const timing = await page.evaluate(retryAt => ({
       firstFrameMs: Number(document.querySelector(".onboarding-imprint-surface")?.getAttribute("data-imprint-wait-ms")),
       retryToHomeMs: Math.round(performance.now() - retryAt),
@@ -180,8 +199,9 @@ test("verified setup keeps Home gated until an exact completion receipt and rest
       const { x, width, height } = await nav.boundingBox();
       return [x, width, height];
     };
-    for (const [size, height] of [[390, 844], [360, 800]]) {
+    for (const [size, height] of [[390, 844], [360, 800], [416, 896]]) {
       await page.setViewportSize({ width: size, height });
+      await expectImprintSpacing(page);
       await expect.poll(navSize).toEqual([24, size - 48, 60]);
       const homeArtwork = page.locator('[data-imprint-view="home"] .onboarding-imprint-art');
       const before = await homeArtwork.boundingBox();

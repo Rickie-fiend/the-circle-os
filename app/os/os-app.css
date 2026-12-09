@@ -345,87 +345,6 @@
   z-index: 1;
 }
 
-.os-ether-background {
-  --os-ether-position: 0%;
-  --os-ether-inset: 0px;
-  --os-ether-art: url('/os-ether.webp');
-  --os-ether-width: var(--os-shell-width, min(100vw, 480px));
-  --os-ether-height: calc(100dvh - 2 * var(--os-ether-inset));
-  --os-ether-image-width: max(calc(var(--os-ether-width) * 3), calc(var(--os-ether-height) * 1.38075));
-  --os-ether-image-height: min(100%, calc(var(--os-ether-image-width) / 1.841));
-  background-color: var(--c-ink);
-  height: var(--os-ether-height);
-  left: 50%;
-  overflow: hidden;
-  pointer-events: none;
-  position: fixed;
-  top: var(--os-ether-inset);
-  transform: translateX(-50%);
-  width: var(--os-ether-width);
-  z-index: -2;
-}
-
-.os-ether-background::before,
-.os-ether-background::after {
-  background-image:
-    radial-gradient(ellipse 15% 42% at 11% 68%, rgb(25 24 19 / 0.2), transparent),
-    radial-gradient(ellipse 15% 45% at 62.5% 55%, rgb(25 24 19 / 0.2), transparent),
-    var(--os-ether-art);
-  background-position: var(--os-ether-position) center;
-  background-repeat: no-repeat;
-  background-size: var(--os-ether-image-width) auto;
-  content: '';
-  inset-inline: 0;
-  opacity: 0.5;
-  position: absolute;
-  transition: background-position 360ms ease;
-}
-
-.os-ether-background::before {
-  height: var(--os-ether-image-height);
-  inset-block: 0;
-  margin-block: auto;
-  mask-image: linear-gradient(#000 88%, transparent);
-}
-
-/* Reflect the upper edge into the space left by the zoomed-out panorama. */
-.os-ether-background::after {
-  background-position: var(--os-ether-position) top;
-  height: calc((100% - var(--os-ether-image-height)) / 2);
-  top: 0;
-  transform: scaleY(-1);
-}
-
-.os-ether-background[data-ether-view="home"] { --os-ether-position: 30%; }
-.os-ether-background[data-ether-view="reflect"] { --os-ether-position: 66.6667%; }
-.os-ether-background[data-ether-view="explore"] { --os-ether-position: 100%; }
-
-@supports (background-image: image-set(url('/os-ether.avif') type('image/avif'))) {
-  .os-ether-background {
-    --os-ether-art: image-set(
-      url('/os-ether.avif') type('image/avif'),
-      url('/os-ether.webp') type('image/webp')
-    );
-  }
-}
-
-@media (min-width: 900px) {
-  .os-ether-background {
-    --os-ether-inset: var(--space-6);
-    border-radius: var(--r-box);
-    max-width: calc(100% - 2 * var(--os-ether-inset));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .os-ether-background::before,
-  .os-ether-background::after { transition: none; }
-}
-
-@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-  .os-ether-background { display: none; }
-}
-
 .circle-os .os-header {
   align-items: center;
   background: transparent;
@@ -11544,3 +11463,32 @@ body:has(.os-splash) .os-header .os-account-control { visibility: hidden; }
   .circle-os .os-protocol-word-liquid { display: none; }
   .circle-os .os-protocol-term-row.is-kept .os-protocol-word-base { color: Highlight; }
 }
+
+/* Focus may move to headings after navigation without drawing a frame. */
+.circle-os,
+.circle-os *,
+.circle-os *::before,
+.circle-os *::after {
+  outline: none !important;
+}
+
+/* One rhythm from the logo bar through the main page sections. */
+.circle-os { --os-page-section-gap: var(--space-6); }
+.circle-os .os-header { height: var(--os-bottom-nav-height); margin-block-end: var(--os-page-section-gap); }
+.circle-os .os-header.os-header-glass { margin-block-end: var(--os-page-section-gap); }
+.circle-os .os-today,
+.circle-os .os-mirror,
+.circle-os .os-today.os-today-overview,
+.circle-os .os-mirror.os-reflect-overview,
+.circle-os .os-today:has(> :is(.os-note-open, .os-routine-open, .os-log-open)) {
+  padding-top: 0;
+}
+.circle-os .os-today-overview > .os-checkin { padding-top: 0; padding-bottom: 0; }
+.circle-os .os-today-overview .os-context-row { margin-block: 0; }
+.circle-os .os-today-overview .os-context-row h1 { margin-top: var(--os-page-section-gap); }
+.circle-os .os-today-previews { margin-top: var(--space-3); }
+.circle-os .os-today-previews .os-explore-track { padding-bottom: var(--space-3); }
+.circle-os .os-reflect-panels { gap: var(--os-page-section-gap); }
+.circle-os .os-mirror.os-reflect-detail { display: flex; flex-direction: column; gap: var(--os-page-section-gap); }
+.circle-os .os-reflect-detail > section { padding: 0; }
+.circle-os .os-reflect-detail .os-reflect-back { margin: 0; }

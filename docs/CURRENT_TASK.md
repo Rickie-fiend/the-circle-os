@@ -1,5 +1,28 @@
 # Current task
 
+## Shared page spacing trial - 2026-12-09
+
+The developer approved trying 24px after the logo bar and between major page
+items, then requested committing all pending work and pushing `fork/main`.
+The change covers Home, Today, Reflect, Explore, the six tools and
+onboarding. Nine compiled-CSS Chromium cases and the source onboarding journey
+passed. The resting tool floor is now 660px at 844px screen height. Physical
+phone review is next. [Evidence](USER_JOURNEY_TESTING.md#shared-page-spacing-trial---2026-12-09).
+
+## Remove app outlines - 2026-12-09
+
+The developer requested removing all Orange and Bone outlines, including
+keyboard focus indicators. The shared CSS change is local. The onboarding/Home
+journey, compiled control checks and production build passed.
+[Evidence](USER_JOURNEY_TESTING.md#remove-app-outlines---2026-12-09).
+
+## Solid Ink app background - 2026-12-09
+
+The developer approved restoring solid Ink in Circle OS and removing the
+glass panel behind the completed Home Imprint. The change is local. Four
+focused Chromium cases passed across three phone widths. Physical phone
+review is open. [Journey evidence](USER_JOURNEY_TESTING.md#solid-ink-app-background---2026-12-09).
+
 ## Shared primary button finish - 2026-12-08
 
 The developer approved using Create habit and Create task as the visual

@@ -130,6 +130,10 @@ Non-text controls keep visible keyboard focus.
 
 ### Spacing and geometry
 
+- The logo bar ends 24px above the first page item. Major page sections use
+  24px gaps, including Home's title and Imprint, Today greeting and cards,
+  Reflect panels, Explore titles/cards and onboarding's progress/frame.
+  Reflect detail uses 24px before Back and before its App Box.
 - Use shared four-pixel spacing tokens. Standard padding is 24px, measured
   from the inside frame border to visible wording/glyph/rim edges.
 - Header-to-first-Heading/Body, Main-to-Sub and Body-to-Footer are 24px.
@@ -137,7 +141,7 @@ Non-text controls keep visible keyboard focus.
 - Main begins at that anchor and grows downward; changing line count never
   recentres it. Empty optional regions occupy no space.
 - Section/action-to-cue gap is 40px; cue wording-to-arrow gap is 4px.
-  App-to-App gap remains 16px where applicable.
+  Compact/chapter contexts retain their existing App-to-App gap where applicable.
 - Reference Routine rhythm: 4px within Habit fields, 8px between rows, 12px
   list-to-creation-action and 40px between Habits and Tasks.
 - Cross glyphs begin at the 24px left anchor; Routine copy retains its 20px
@@ -190,6 +194,10 @@ panel/action dimensions and blur. Keep the button engine and shared control
 components; Button Studio experiments are not defaults.
 
 ### Motion and verification
+
+Circle OS draws no outlines on headings, fields, buttons, links or other
+controls, including focus and keyboard focus. Focus still moves through the
+existing navigation and onboarding flows.
 
 The [shared interaction table](app/os/APP_SESSION_STANDARD.md#shared-tool-interaction-contract---2026-11-11)
 owns timing. Week no longer waits for a checkbox-first sequence or a three-second
@@ -283,31 +291,18 @@ Imprint where enabled. Explore uses the three approved discovery rows above.
 The app header mirrors the navigation grid. The Circle mark and wordmark
 are centered in a 60px glass pill. An 8px gap separates it from the 60px
 account button. The glass uses the same material and accessibility fallbacks
-as the navigation. On completed Imprint Home, one shared glass panel sits
-behind the live art, below the alias heading.
+as the navigation. On completed Imprint Home, the live art sits directly on
+Ink below the alias heading.
 
 Reuse PageLayout, SwipeSession, useAppBack, RoutineHeaderButton, RoutineSwipeCue
 and the button engine. Their legacy names do not restrict reuse to one tool.
 Manual pairs remain Note/Deep Thoughts, Routine/Protocol and Log/Week. Deep
 Thoughts' Note cue and Week's Log cue begin at the left anchor.
 
-Opened tools sit over the same shell background as Today. The Personal Imprint
-is the artwork on Home, Today and Reflect, with Ink behind it. Honor
-reduced-transparency and motion preferences.
-
-### Ether background review
-
-The local review uses one landscape image across Today, Home, Reflect and
-Explore. The panorama displays at 75% of the original review scale and 80%
-opacity over Ink in the first review. The approved follow-up uses 50% opacity
-and reflects the upper edge into the available space behind the header. The
-bottom blends into Ink. The 3402 × 1848 AVIF is a 2× export of the original
-PNG, with WebP as the browser fallback. The flow gathers behind the live
-Imprint on Home. Two soft Ink washes lower the brightest
-reflections on Today and Reflect. The image stays fixed during vertical
-scrolling and travels between sections on root navigation. Reduced motion
-shows the destination immediately. Reduced transparency uses the existing
-solid background.
+Today, Home, Reflect, Explore and opened tools share the solid Ink shell
+background (`#191813`). The Personal Imprint appears in full on Home, at the
+right edge of Today, and at the left edge of Reflect. Honor reduced-transparency
+and motion preferences.
 
 ## Future design boundaries
 

@@ -63,10 +63,13 @@ selected destination, the saved record, and draft recovery after a failed save.
 
 ## Shared pilot background and starting color — 2026-11-29
 
-On completed Home the generated Imprint sits in front of the shared glass
-panel, over the Ether panorama. The alias heading sits above the panel.
-The full artwork fits between the visible alias heading and bottom navigation.
-The reveal uses the same artwork bounds, and the panel appears on Home.
+On completed Home the generated Imprint sits directly on solid Ink below the
+alias heading. The full artwork fits between the visible alias heading and
+bottom navigation. The reveal uses the same artwork bounds as Home.
+The logo bar ends 24px above the title, and the artwork starts 24px below
+the title. Its position follows the measured title height as text wraps.
+Completed Home removes the onboarding progress bar's reserved space. Home
+stacks start 24px below the artwork.
 Completed Home fits one viewport at normal text size. The alias heading uses
 the same left gutter as Today's greeting. The artwork fits the available
 height on short screens, and a vertical swipe leaves the scene in place.

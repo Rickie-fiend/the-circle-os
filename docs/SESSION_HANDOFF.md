@@ -1,5 +1,52 @@
 # Session handoff
 
+## Shared page spacing trial - 2026-12-09
+
+The developer requested committing all pending work from this session and
+pushing `main` to `Rickie-fiend/the-circle-os` through the `fork` remote.
+The reviewed delivery includes the solid Ink background, removal of app
+outlines, shared spacing, tests and documentation. Remote `main` matched the
+local base `937cbd8` before the commit.
+
+The developer approved trying shared 24px outer and major-section gaps. The
+logo bar now ends 24px above the first page item. Home's title and artwork
+are 24px apart, with Home stacks 24px below the artwork. Today, Reflect,
+Explore and onboarding follow the same major-section rhythm. Reflect detail
+uses Back as the first item, with 24px before the App Box.
+
+Nine compiled-CSS Chromium cases passed, including the six-tool/supporting-view
+matrix at 360, 390 and 416px. The separate source onboarding journey passed
+the progress/frame, heading/body and Home assertions. The production build,
+TypeScript, scoped lint and diff check passed. The larger outer gap changes
+the shared resting floor from 670px to 660px at 844px screen height. The
+internal 24px content anchor and natural growth passed. Physical phone review
+is next.
+[Evidence](USER_JOURNEY_TESTING.md#shared-page-spacing-trial---2026-12-09).
+
+## Remove app outlines - 2026-12-09
+
+The developer explicitly requested removing Orange and Bone outlines across
+the app, including interactive controls and keyboard focus. The shared rule
+in `app/os/os-app.css` suppresses outlines on app elements and pseudo-elements.
+The synthetic onboarding journey checked the next heading and completed Home
+title. Compiled CSS checked the heading, Auth, navigation, Routine, onboarding,
+feeling control and fields. The Next Webpack build and TypeScript passed.
+Changes are local and uncommitted. Physical phone review is open.
+[Evidence](USER_JOURNEY_TESTING.md#remove-app-outlines---2026-12-09).
+
+## Solid Ink app background - 2026-12-09
+
+The developer approved removing the Ether panorama and the glass panel
+behind the completed Home Imprint. Work is local on `main`. Today, Home,
+Reflect, Explore and opened tools use solid Ink. The Imprint keeps its
+size and placement, including the handoff from onboarding and the edge
+views on Today and Reflect.
+
+The Next Webpack production build and four focused Chromium cases passed.
+The checks covered the four tabs, opened Routine, glass in Routine and Notes,
+the Imprint handoff and offline reopening. Physical phone review is open.
+[Journey evidence](USER_JOURNEY_TESTING.md#solid-ink-app-background---2026-12-09).
+
 ## Quick Add goal save and Home visibility - 2026-12-09
 
 The developer approved fixing the Quick Add goal save and showing goals

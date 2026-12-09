@@ -9,7 +9,7 @@
 
 .circle-os .os-home-stacks {
   display: grid;
-  gap: 16px;
+  gap: 24px;
   padding: 24px 24px calc(var(--os-bottom-nav-height) + 16px);
 }
 
@@ -18,7 +18,7 @@
 }
 
 .circle-os.os-imprint-home .os-home-stacks {
-  padding-top: max(0px, calc(100dvh - var(--os-shell-document-top, 0px) - 184px));
+  padding-top: var(--os-home-stack-offset, max(0px, calc(100dvh - var(--os-shell-document-top, 0px) - 184px)));
 }
 
 .circle-os.os-imprint-home:has(.os-home-stacks) .os-shared-imprint[data-imprint-view="home"] {

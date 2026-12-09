@@ -2428,7 +2428,7 @@ export function OSFrame({
     : pathname === "/os/mirror" ? "reflect"
     : pathname === "/os/today" || pathname === "/os" ? "today" : null;
   const imprintHome = imprintView === "home" && usePilotArtwork && !hideApp;
-  const etherView = hideApp ? undefined : rootDestinations.find(({ href }) => href === pathname)?.id ??
+  const rootView = hideApp ? undefined : rootDestinations.find(({ href }) => href === pathname)?.id ??
     (pathname === "/os" ? "today" : undefined);
 
   function moveToRoute(
@@ -2503,12 +2503,11 @@ export function OSFrame({
   }
 
   return (
-    <div className={`circle-os${imprintHome ? " os-imprint-home" : ""}`} data-os-root={etherView}>
+    <div className={`circle-os${imprintHome ? " os-imprint-home" : ""}`} data-os-root={rootView}>
       <div className="os-future-room-background" aria-hidden="true" />
       <div ref={shellRef} className="os-app-shell"
         onTouchStart={startRootTouch} onTouchMove={trackRootTouch}
         onTouchEnd={finishRootTouch} onTouchCancel={() => { rootTouch.current = null; }}>
-        {etherView ? <div className="os-ether-background" data-ether-view={etherView} aria-hidden="true" /> : null}
         {ready && imprintView && writing?.imprint && !usePilotArtwork ? <ImprintBackground
           key={writing.owner} view={imprintView} local={localImprint} {...writing.imprint} /> : null}
         <header className={`os-header${!hideApp ? " os-header-glass" : ""}`}>

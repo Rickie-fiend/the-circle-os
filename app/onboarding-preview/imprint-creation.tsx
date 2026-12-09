@@ -94,6 +94,30 @@ export function ImprintCreation({ recipe, owner, visible, savedAt, complete, com
     if (sharedView) setBackground(surface.current?.closest(".os-app-shell") ?? null);
   }, [sharedView]);
 
+  useLayoutEffect(() => {
+    const title = heading.current;
+    if (!visible || sharedView !== "home" || !background || !title) return;
+    const shell = background as HTMLElement;
+    const positionArtwork = () => {
+      shell.style.setProperty("--os-imprint-art-top", `${title.getBoundingClientRect().bottom + window.scrollY + 24}px`);
+      const art = background.querySelector(".onboarding-imprint-art");
+      const home = background.querySelector('main[aria-label="Home"]');
+      if (art && home) {
+        shell.style.setProperty("--os-home-stack-offset", `${Math.max(0, art.getBoundingClientRect().bottom + 24 - home.getBoundingClientRect().top)}px`);
+      }
+    };
+    positionArtwork();
+    const observer = new ResizeObserver(positionArtwork);
+    observer.observe(title);
+    const art = background.querySelector(".onboarding-imprint-art");
+    if (art) observer.observe(art);
+    window.addEventListener("resize", positionArtwork);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", positionArtwork);
+    };
+  }, [background, sharedView, visible, showCompletedTitle]);
+
   useEffect(() => {
     if (!complete || !paintHome || finishedArt || homeArtwork || (asset && "groups" in asset)) return;
     const controller = new AbortController();
@@ -235,8 +259,6 @@ export function ImprintCreation({ recipe, owner, visible, savedAt, complete, com
       {sharedView && background && createPortal(
         <div className="os-imprint-background os-shared-imprint" data-imprint-view={sharedView}
           hidden={sharedView === "hidden" || (!complete && !visible)} aria-hidden={sharedView !== "home" || undefined}>
-          {showCompletedTitle && sharedView === "home" && (painted || stillImage || showCanvas) &&
-            <div className="os-content-glass os-content-glass-window os-imprint-glass" aria-hidden="true" />}
           {art}
         </div>,
         background,

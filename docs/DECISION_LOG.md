@@ -1,5 +1,32 @@
 # Circle OS decision log
 
+## 2026-12-09 - Shared page spacing trial
+
+The developer approved trying 24px from the logo bar to the first item and
+24px between major page items. This includes Home's title/artwork, Today,
+Reflect, Explore, opened tools and onboarding. The Home artwork follows the
+title's measured bottom. Its completed progress bar occupies no space.
+Reflect detail treats Back as its first item and the App Box as the next.
+The six tools retain their internal 24px anchor. The larger outer gap reduces
+their resting height from 670px to 660px at an 844px viewport. This replaces
+the earlier mixed outer and major-section gaps.
+
+## 2026-12-09 - Remove app outlines
+
+The developer approved removing Orange and Bone outlines throughout Circle OS,
+including keyboard focus indicators. A shared rule suppresses outlines on app
+elements and their pseudo-elements. This replaces the retained focus-outline
+styling in earlier control decisions. Focus movement continues for navigation
+and announcements.
+
+## 2026-12-09 - Solid Ink app background
+
+The developer approved removing the Ether panorama from Circle OS and the
+glass panel behind the completed Home Imprint. The app uses the brand's solid
+Ink background. The artwork keeps its existing size and position on Home and
+its edge positions on Today and Reflect. This replaces the December 1 panorama
+and Imprint panel decision. [Design guide](../DESIGN.md#navigation-and-materials).
+
 ## 2026-12-08 - Shared primary button finish
 
 The developer approved the Routine creation buttons as the visual reference

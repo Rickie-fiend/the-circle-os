@@ -1,5 +1,63 @@
 # Circle OS user-journey test record
 
+## Shared page spacing trial - 2026-12-09
+
+Nine focused compiled-CSS Chromium cases passed. Temporary fixtures measured
+24px after the logo bar on Today, Reflect and Explore at 360, 390 and 416px.
+The signed-in Explore fixture measured 24px before its first title, between
+title and card, and between the card and the following title. Today measured
+24px from greeting to card and between its three card rows. Both Reflect
+details measured 24px before Back and between Back and the App Box.
+
+The synthetic Imprint setup fixture measured 24px before the completed title
+and 24px before the artwork at 360 × 740, 390 × 844 and 416 × 896. It included
+the real Home actions and measured the first stack 24px below the art. The
+reveal handoff retained its artwork bounds and offline reopening passed.
+The separate source onboarding journey passed new persistent assertions for
+24px from logo to progress, progress to frame, heading to body and the Home
+title/artwork gaps. The visible artwork shape may contain transparent space
+inside its measured bounds. The synthetic artwork fixture checks geometry.
+
+The compiled six-tool matrix passed all supporting views at 360, 390 and
+416px. Notes, Deep Thoughts, Habit and Protocol rest at the new 660px floor
+in an 844px viewport, replacing 670px. Their outer gap is 24px and the internal
+forehead remains 24px. Protocol's longer draft and Log grow naturally.
+Compact/chapter minimum tokens were retained. The Next Webpack build with
+TypeScript, scoped ESLint and diff check passed. Physical phone review and
+other browser engines remain open.
+
+## Remove app outlines - 2026-12-09
+
+The synthetic verified-setup Chromium journey passed with added assertions
+that the heading after Continue and the completed Home Imprint title have no
+outline. Visible focusable Home elements also had no outline after focus.
+The existing journey retained its completion retry, artwork handoff, offline
+reopen, account isolation and 360/390px navigation checks.
+
+A separate 390px Chromium fixture loaded compiled production CSS and focused
+headings, Auth buttons, navigation links, Routine buttons, onboarding buttons,
+feeling radios, text areas and selects. All measured `outline-style: none`,
+including the feeling radio's enclosing control. These checks used temporary
+fixtures. The Next Webpack build, TypeScript and diff check passed. Physical
+phone review remains open.
+
+## Solid Ink app background - 2026-12-09
+
+Four focused Chromium cases passed. The navigation fixture used compiled Next
+CSS at 360, 390 and 416px. It checked solid Ink (`rgb(25, 24, 19)`) on Today,
+Home without a completed Imprint, Reflect, Explore and opened Routine. It also
+checked the navigation and tool glass in Routine and Notes. The verified setup
+fixture used a synthetic account at 360 and 390px. It checked the completed
+Home background, the absence of the panorama and Imprint panel, matching
+artwork bounds through the reveal handoff, the Today and Reflect edge artwork,
+and offline reopening. The checks used temporary copies of
+`tests/writing.browser.mjs` and `tests/imprint-setup.browser.mjs` with focused
+background and artwork assertions.
+
+The Next Webpack production build and TypeScript passed. Scoped ESLint
+reported the existing unused `_` warning. The browser fixture also logged
+existing ResizeObserver notices during resize. Physical phone review is open.
+
 ## Shared primary button finish - 2026-12-08
 
 The production Next Webpack build, TypeScript, scoped ESLint and all 14

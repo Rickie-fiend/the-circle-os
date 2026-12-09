@@ -85,6 +85,9 @@ affected journeys and intermediate-motion checks for later visual/interaction wo
 - **Edition:** a dated immutable authored Athena reading.
 
 Every Page reuses Header, Heading, Main Body, Sub Body and Footer.
+The outer logo bar sits 24px before the first page item. Major page sections
+use 24px spacing. Opened tool frames keep their internal 24px content anchor
+and grow downward from it.
 Cover Header is empty; Chapter Header has right-side progress only. Main/Sub
 carry roughly two-to-one visual weight, not compulsory empty tracks. An absent
 Sub Body costs no space. Content begins at the shared forehead anchor and grows

@@ -2,15 +2,17 @@
 .circle-os[data-os-root="explore"] > .os-app-shell { background: transparent; border-color: transparent; box-shadow: none; }
 
 .circle-os .os-explore {
-  padding: var(--space-3) 0 var(--space-6);
+  padding: 0 0 var(--space-6);
   color: var(--c-bone);
 }
+
+.circle-os .os-explore > .os-feedback-inline:not(:empty) { margin-bottom: var(--space-6); }
 
 .circle-os .os-explore-row {
   --os-explore-neighbour-scale: 0.94;
   --os-explore-panel-min-height: var(--os-app-box-min-height);
   container-type: inline-size;
-  margin-block: 0 var(--os-app-box-gap);
+  margin-block: 0;
 }
 
 .circle-os .os-explore-row-title {

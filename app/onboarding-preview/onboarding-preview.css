@@ -8,7 +8,7 @@
 .circle-os.onboarding-preview {
   flex: 1;
   min-width: 0;
-  padding: 24px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left));
+  padding: 0 max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left));
   background: var(--c-ink);
   color: var(--c-bone);
 }
@@ -23,7 +23,7 @@
   display: block;
   width: 100%;
   height: 3px;
-  margin: 0 0 12px;
+  margin: 0 0 24px;
   overflow: hidden;
   border: 0;
   border-radius: 3px;
@@ -58,7 +58,7 @@
   transition-duration: 220ms;
 }
 
-.circle-os .onboarding-preview-page .os-page-body { margin-top: 16px; }
+.circle-os .onboarding-preview-page .os-page-body { margin-top: 24px; }
 .circle-os .onboarding-imprint-heading { display: grid; }
 .circle-os .os-content-glass.onboarding-imprint-surface {
   background: transparent;
@@ -101,7 +101,7 @@
 .circle-os.os-imprint-home .onboarding-preview-frame { width: 100%; }
 .circle-os.os-imprint-home .onboarding-imprint-heading { text-align: start; }
 .circle-os .os-shared-imprint.os-imprint-background {
-  --imprint-top: clamp(184px, 25dvh, 214px);
+  --imprint-top: var(--os-imprint-art-top, clamp(184px, 25dvh, 214px));
   --imprint-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   --imprint-art-width: min(calc(100% - 32px), 390px, max(120px, calc((100dvh - var(--imprint-top) - var(--imprint-bottom)) * 2 / 3)));
   position: fixed;
@@ -111,23 +111,13 @@
   transform: translateX(-50%);
 }
 .circle-os .os-shared-imprint[data-imprint-view="home"] {
-  --imprint-panel-padding: var(--space-2);
-  --imprint-art-width: min(calc(100cqw - 2 * (var(--space-6) + var(--imprint-panel-padding))), 390px, max(120px, calc((100dvh - var(--imprint-top) - var(--imprint-bottom) - var(--imprint-panel-padding)) * 2 / 3)));
+  --imprint-art-width: min(calc(100cqw - 2 * (var(--space-6) + var(--space-2))), 390px, max(120px, calc((100dvh - var(--imprint-top) - var(--imprint-bottom) - var(--space-2)) * 2 / 3)));
   container-type: inline-size;
-}
-.circle-os .os-shared-imprint .os-imprint-glass {
-  position: absolute;
-  top: calc(var(--imprint-top) - var(--imprint-panel-padding));
-  inset-inline: 0;
-  margin-inline: auto;
-  width: min(calc(100% - 2 * var(--space-6)), 438px);
-  height: calc(var(--imprint-art-width) * 1.5 + 2 * var(--imprint-panel-padding));
 }
 @media (min-width: 900px) {
   .circle-os .os-shared-imprint.os-imprint-background {
     width: min(calc(100% - 48px), 1440px);
   }
-  .circle-os .os-shared-imprint[data-imprint-view="home"] { --imprint-top: 230px; }
 }
 .circle-os .os-shared-imprint .onboarding-imprint-art {
   position: absolute;
