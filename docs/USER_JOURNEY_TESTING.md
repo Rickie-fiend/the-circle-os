@@ -1,5 +1,36 @@
 # Circle OS user-journey test record
 
+## Production sync deployment - 2026-12-09
+
+The developer approved committing the reviewed candidate, enabling both
+Production settings and pushing fork/main. Remote main matched the local
+`a7482a4` base before delivery. Explicitly staged the 16 reviewed source,
+test, email and document paths; committed `10dd4cc` and pushed fork/main.
+No unrelated files were staged. The first sandbox network/index operations
+failed; the permitted Git operations succeeded without changing scope.
+
+Vercel saved and read back `CIRCLE_COMBINED_SYNC_PRODUCTION=1` and
+`NEXT_PUBLIC_CIRCLE_WRITING_SYNC=enabled` for Production only. Preview writing
+sync remains enabled with its existing branch scope. Production Imprint/auth
+settings were retained. Git integration built deployment
+`dpl_AMhXLLNC5fHC5Z7VrD7SCGPZV7od` from exact SHA
+`10dd4cc9149eb0e5f4a1e13081bb0905d1528a54`; Vercel reports Ready, no alias
+error, and the live Ashen alias assigned to that deployment.
+
+On the live alias, `/os` and `/os/auth/confirm` GETs returned 200. Empty
+signed-out POSTs to `/os/catalog/chapter-sync`, `/os/log-sync` and
+`/os/shared-task-sync` returned 503 with zero body bytes, as the existing
+unauthenticated handlers expect. A disabled host gate would return 404.
+No token, personal payload or account write was used for these probes.
+
+These checks establish delivery, route availability and signed-out denial,
+not authenticated hosted browser sync. A developer-selected inbox is needed
+for the first fresh live invitation; no invitation was sent in this delivery.
+Fresh password setup/reset/replay, onboarding to Home, second-phone cold
+restart/offline restoration, older-record compatibility and remaining release
+gates are still open. The goal migration and earlier synthetic/compiled checks
+are recorded below. Rollback retains the additive schema and accepted data.
+
 ## Production sync activation candidate - 2026-12-09
 
 **Scope and state.** The developer approved production gate implementation,

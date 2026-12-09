@@ -6,7 +6,8 @@
 then directed the Week goal migration onto CircleOS Server. A prior attempt
 to apply it to Preview was blocked by automatic approval review; Preview was
 left unchanged. Local work is on main at `a7482a4`, alongside the earlier email
-templates and audit documents. No commit, push or deployment was made.
+templates and audit documents. The developer later approved final delivery;
+app commit `10dd4cc` was pushed to fork/main and deployed successfully.
 
 **Implemented.** Production combined sync has a dedicated build opt-in and
 exact Ashen-host gate. It requires enabled writing sync and the existing main,
@@ -37,13 +38,16 @@ permission. Synthetic browser and compiled-handler checks are not evidence
 of delivered email or physical phones. Optimization was not justified by a
 measured problem. Older-history/import and operating release gates remain open.
 
-**Delivery approval.** The developer subsequently approved committing/pushing
-the reviewed candidate and enabling both Production settings. Delivery and live
-checks are in progress; this approval is not a passing live journey.
+**Delivery result.** The developer approved committing/pushing the candidate
+and enabling both Production settings. `10dd4cc` is Ready on the live Ashen
+alias in deployment `dpl_AMhXLLNC5fHC5Z7VrD7SCGPZV7od`. Both Production flags
+were read back with their intended values; Preview was unchanged. Live app
+and callback GETs returned 200. Signed-out Chapter, Log and shared POSTs passed
+the production host gates and returned the existing empty 503 denial.
 
-**Next action.** Complete and verify production delivery plus
+**Next action.** The production settings are now
 `CIRCLE_COMBINED_SYNC_PRODUCTION=1` and `NEXT_PUBLIC_CIRCLE_WRITING_SYNC=enabled`.
-Then verify the exact live deployment
+Verify the exact live deployment
 using a fresh invite, password recovery, and two-phone/offline restoration
 before wider invitations. Rollback retains the additive schema and receipts.
 Architecture, writing-sync, record contract, decisions and current task are

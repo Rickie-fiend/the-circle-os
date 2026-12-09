@@ -100,8 +100,10 @@ add an exact-host opt-in for combined sync, requiring production Imprint/auth
 configuration plus `CIRCLE_COMBINED_SYNC_PRODUCTION=1` and
 `NEXT_PUBLIC_CIRCLE_WRITING_SYNC=enabled`. The production-configured local
 Webpack build and compiled-route checks passed, alongside focused writing
-database/transport/retry/compatibility checks. The developer approved production
-settings and deployment after final review; delivery is in progress. This does not close physical
+database/transport/retry/compatibility checks. After final approval, both
+Production settings were enabled and app commit `10dd4cc` deployed Ready on
+the live Ashen alias. Signed-out route denials and app/callback availability
+were verified. This does not close physical
 device, fresh email, whole-account recovery, deletion or operating gates.
 [Candidate and rollback](PRODUCTION_ARCHITECTURE.md#production-sync-activation-candidate---2026-12-09).
 

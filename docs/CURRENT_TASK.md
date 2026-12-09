@@ -12,11 +12,13 @@ rolled-back synthetic accounts. Preview was left unchanged at the developer's
 direction. Gate/database checks passed 17/17; the selected writing/Chapter/Log
 checks passed 66/66; shared-sync Chromium, four Auth browser cases, compiled
 production routes, scoped lint, Webpack production build and TypeScript passed.
-The developer approved committing the candidate, enabling both Production sync
-settings and pushing fork/main to deploy. Delivery and live checks are in
-progress. Next: verify the deployed commit, then test fresh delivered
-invite/recovery and two-phone/offline restoration. Existing release and
-older-record compatibility gaps remain open.
+The developer approved delivery. Commit `10dd4cc` is pushed to fork/main and
+Ready on the live Ashen alias. Both Production sync settings are enabled.
+Live app/callback GETs returned 200; signed-out Chapter, Log and shared sync
+POSTs passed their host gates and returned the expected empty 503 denial.
+Next: use a developer-selected test inbox for fresh delivered invite/recovery,
+then verify two-phone/offline restoration. Existing release and older-record
+compatibility gaps remain open; deployment is not whole-journey acceptance.
 [Evidence](USER_JOURNEY_TESTING.md#production-email-templates-and-server-readiness---2026-12-09).
 
 ## Shared page spacing trial - 2026-12-09

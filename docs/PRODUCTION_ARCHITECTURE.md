@@ -601,12 +601,22 @@ The local production-configured Next Webpack build, TypeScript, tracing,
 compiled-route acceptance, focused database/gate tests and synthetic Chromium
 checks passed. These do not certify real email delivery or physical-phone use.
 No measured performance issue justified optimization. Production environment
-changes and deployment remain pending explicit final review. Required settings
+changes and deployment received the separate final approval recorded below. Required settings
 are `CIRCLE_COMBINED_SYNC_PRODUCTION=1` and
 `NEXT_PUBLIC_CIRCLE_WRITING_SYNC=enabled` in Production, preserving the existing
 production Imprint/auth settings. Apply them only with the reviewed app delivery.
 Rollback disables both sync opt-ins and rebuilds/rolls back the app; retain the
 additive schema and accepted data. Do not drop saved goal heads or receipts.
+
+After final developer approval, both required Production settings were saved
+and read back, and app commit `10dd4cc` was pushed to fork/main. Deployment
+`dpl_AMhXLLNC5fHC5Z7VrD7SCGPZV7od` is Ready and owns the live Ashen alias.
+Live `/os` and `/os/auth/confirm` GETs returned 200. Signed-out empty POSTs to
+Chapter, Log and shared sync passed the host gates and returned existing 503
+denials with empty bodies. These availability/denial checks made no personal
+writes and do not establish authenticated end-to-end device restoration.
+Fresh test invitation awaits a developer-selected inbox; physical-device and
+release acceptance remain open.
 
 Post-migration security, performance and health checks completed. The additional
 authenticated SECURITY DEFINER notice is expected for the owner/session-checked
