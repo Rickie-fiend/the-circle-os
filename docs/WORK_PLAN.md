@@ -6,6 +6,13 @@ activate sync or deploy.
 
 ## Start here
 
+The reviewed changes are delivered as `6e2851f` on fork/main and Ready on the
+live Ashen alias. Production Imprint onboarding, writing sync and combined sync
+remain enabled, and the account/host/origin checks are preserved. Both local
+review servers are stopped. Continue deferred phone review on the deployed app
+when the developer is ready; a deployment is not device acceptance.
+[Release evidence](USER_JOURNEY_TESTING.md#reviewed-main-delivery---2026-12-12).
+
 The latest local review correction retains an explicit Add another experience
 or Continue decision after onboarding status. What I’m learning now uses the
 shared compact Reflect frame; the settled route release also fixes a reproduced

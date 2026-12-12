@@ -11,6 +11,18 @@ the required target, and hosted Imprint onboarding=1, writing sync=enabled and
 combined sync=1. Those values and the source host/auth gates are preserved.
 No .env file, ignored output or temporary review copy enters the commit.
 All pending application, test and owning-record changes are in the release.
+Commit `6e2851f` is pushed to fork/main and Ready in Vercel Production on the
+Ashen alias. Home and callback return 200. Chapter/Log/shared-sync signed-out
+POSTs return empty 503 denials after their host gates; development-only
+onboarding returns 404. Imprint denies a missing origin with empty 403 and a
+same-origin signed-out request with empty 401. Hosted feature flags were
+rechecked after deployment and remain 1/enabled/1. No live account writes,
+remote configuration changes or gate removal were performed. Final build,
+TypeScript/trace and focused compiled tests passed; one provider page-load
+timeout passed on isolated retry. Phone and broader journey gaps remain open.
+The follow-up documentation commit records this completed app delivery; it
+does not change runtime behavior. Next: later developer review of deployed
+changes, with localhost stopped.
 [Release verification and delivery evidence](USER_JOURNEY_TESTING.md#reviewed-main-delivery---2026-12-12).
 
 ## Birthday wheel spacing and unclipped years - 2026-12-12

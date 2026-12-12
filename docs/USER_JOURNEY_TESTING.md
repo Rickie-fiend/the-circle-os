@@ -46,6 +46,30 @@ work. In particular, the 30-second writing poll is unchanged; this delivery
 does not claim a sync-speed improvement, physical-phone flicker certification
 or completion of the broader older onboarding/Note fixtures.
 
+**Delivery outcome.** All 37 reviewed files were committed as `6e2851f`
+(`Polish onboarding and Reflect, stabilize saved Note display`) and pushed
+without rewriting fork/main. Vercel deployment
+`dpl_2E4DFSuo2hsVSV3mTVzoTZ6kDmNj` is Ready with exact matching commit metadata
+and the live Ashen alias. Hosted Turbopack compilation and its Vercel TypeScript
+build completed successfully. No database migration or hosted setting changed.
+
+On the live alias, Home and Auth callback GETs returned 200. The development
+onboarding-preview route returned 404. Signed-out POSTs to Chapter, Log and
+shared sync returned the existing empty 503 denial after passing their host
+gates. Imprint returned empty 403 without a matching origin and empty 401
+with the same origin but no signed-in account, preserving both checks. The
+initial smoke expectation of 401 without Origin was corrected to the source's
+earlier 403 origin check; no application behavior changed. These probes perform
+no authenticated account writes. Production environment inspection after Ready
+again confirmed onboarding=1, writing sync=enabled and combined sync=1.
+
+The final content check resolved 47 added local links and found no local
+private configuration values in the 37 reviewed files. Git was clean after
+the app push and the preview/test listener ports were closed. A following
+documentation-only commit saves these observed results. Device acceptance and
+broader journey gaps stay explicit; this record certifies delivery and bounded
+route/configuration checks only.
+
 ## Balanced birthday wheels and selected-year clipping - 2026-12-12
 
 Developer requested balanced Day/Month/Year spacing and fully visible selected

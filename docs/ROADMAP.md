@@ -36,6 +36,14 @@ Implementation, remote setup and publication need reviewed scopes.
 
 ## Current delivery state
 
+Latest app delivery is `6e2851f` on 2026-12-12, pushed to fork/main and Ready
+on the live Ashen alias. It includes the reviewed account/onboarding/Home/UI,
+Note refresh, explicit experience decision, Reflect glass and birthday fixes.
+Production onboarding, writing and combined sync remain enabled, with host,
+origin and account checks preserved. Local review servers are stopped.
+[Release evidence](USER_JOURNEY_TESTING.md#reviewed-main-delivery---2026-12-12).
+The release gates below remain separate from this delivered candidate.
+
 Production writing and combined sync were enabled with live app `10dd4cc` on
 2026-12-09. Delivery, route availability and signed-out denial were verified;
 fresh live email journeys and physical two-phone recovery remain pending.

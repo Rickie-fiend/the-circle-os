@@ -16,7 +16,14 @@ Production-enabled build/TypeScript/worker trace, 29 model/gate cases, five
 production-setting Auth browser cases, 16 compiled UI cases, 15 compiled app
 cases, two sync timing cases and all provider cases (one page-load timeout
 passed on isolated rerun) are verified. Scoped lint has only the existing
-unused-underscore warning. Next: commit/push and inspect production readiness.
+unused-underscore warning.
+**Delivered:** Commit `6e2851f` is pushed to fork/main and Ready on the live
+Ashen alias. Home/callback GETs return 200; sync routes reject signed-out
+requests, and Imprint's origin/account checks return the expected empty
+403/401 denials. Production onboarding, writing sync and combined sync remain
+enabled; no host/auth gate was removed. Both localhost previews are stopped.
+**Next action:** Developer reviews the deployed app and deferred phone journeys
+when ready. This is delivery evidence, not whole-journey/device acceptance.
 Verification and subsequent push/deployment evidence are recorded in the
 [release entry](USER_JOURNEY_TESTING.md#reviewed-main-delivery---2026-12-12).
 
