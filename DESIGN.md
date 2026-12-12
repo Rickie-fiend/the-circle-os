@@ -17,7 +17,10 @@ minimum target, and the bar can grow for enlarged text. A network action is
 available while online. The bar follows the active dialog when its message
 comes from that dialog. Respect reduced motion, reduced transparency and
 forced colors. Field corrections belong beside the relevant inputs. Empty
-collections and histories keep their existing presentation.
+collections and histories keep their existing presentation. Notices without an
+action expire after four seconds. An actionable notice stays until resolved;
+active progress stays while its operation is active. Input corrections stay
+beside their fields until corrected.
 
 ## Template answer controls — 2026-11-14
 
@@ -89,12 +92,15 @@ progress or new evidence. Do not apply generic editorial motion to app controls.
 ## Account entry
 
 Circle OS sign-in, password reset, password setup and the alias form outside
-Imprint Preview share one Ink and glass frame with the Circle mark and
-functional Geist. Imprint Preview asks for a missing name on its first
+hosted Imprint onboarding share one Ink and glass frame with the Circle mark and
+functional Geist. Preview and production ask for a missing name on the first
 onboarding Page.
+Account forms use the same 24px phone gutters as the floating feedback bar,
+including safe-area insets. Keep the centered 448px account-form maximum on
+desktop; other app contexts retain their established shell widths.
 Use dark fields with a neutral resting border and Bone text and carets.
 Typing and keyboard focus tint the field without adding an outline.
-Use the App Box glass finish for the full-width main action. Forgot password
+Use brand Ink for the full-width main action. Forgot password
 and Back to sign in use plain text without underlines, with visible focus
 and 44px tap targets. Error notices sit directly below the form, with an Orange
 exclamation mark in a white square beside the text. Email format errors
@@ -107,6 +113,8 @@ glass bar fills Orange in quarters as the new password meets each requirement.
 Keep the requirements visible in plain text. The eye is white when the text
 is visible and Orange with an animated slash when the password is hidden.
 Reduce motion by displaying the fill and slash directly.
+Sign-in reuses this animated eye. In password setup either eye shows or hides
+both New password and Repeat password together; both start hidden.
 
 ## Shared tool contract - 2026-11-11
 
@@ -161,19 +169,26 @@ The App Box owns border, background, shadow, clipping, radius and height change.
 Pages move inside it without another outer card. Reference frame radius is 36px,
 with 12px backdrop blur at saturation 1.2, a 3% Charcoal base and a light
 diagonal wash. The 1px Bone rim uses 16% opacity, with faint 1px reflections along
-the top and left. Outer shadows use 16% Ink and 4% Orange. Use this finish for
+the top and left. Outer shadows use 16% Ink with no Orange shadow. Use this finish for
 existing tool and content glass, Explore panels and the bottom navigation.
 Individual Notes collection panels use the shared Ink shadow and Bone inner
 reflections. The enclosing Notes App Box uses the full glass shadow.
-Create habit and Create task set the finish for Circle OS primary actions.
-Use the App Box wash, 1px Bone rim at 16% opacity, neutral shadow and Bone
-label. Use 55% opacity when the action is disabled. Choice controls can use
-brighter silver reflections. The Orange shadow belongs to the outer frame.
+Circle OS primary actions and choices use a solid brand Ink face, Bone label
+and neutral depth. Keep the shared 52px minimum, 12px radius and 18px/700 Geist
+label, with 55% disabled opacity. Reuse the button engine's press/release and
+supported-device haptics for primary actions and onboarding choices. Selected
+choices retain Orange text. Remove Orange box/drop shadows throughout Circle OS.
 Verify vendor prefixes in compiled production CSS.
+
+Onboarding birthday wheels use equal-width Day, Month and Year columns with
+equal center spacing. Center the 216px group with 12px gaps where it fits;
+leave room around all four year digits at the selected 18px/700 role. Use
+tabular numerals. This layout is specific to birthday; time wheels retain
+their existing layout and shared 44px interaction rows.
 
 | Control | Current visual rule |
 | --- | --- |
-| Primary glass action | Shared 52px minimum height, 12px radius and 18px/700 label. Full-width Page actions sit between 24px anchors. |
+| Primary Ink action | Shared 52px minimum height, 12px radius and 18px/700 label. Full-width Page actions sit between 24px anchors. |
 | Completion face | Routine, its onboarding preview, Week, and Protocol use a 28px round face with the shared App Box glass wash, Bone border, blur, and neutral shadow. The 22px Orange liquid rises inside the face. |
 | Checkmark | Immediate white Geist ✓, 16px/400, matching Log's save mark |
 | Clear | 8px cross, 1.5px strokes, at least 44px target |
@@ -273,6 +288,8 @@ Preview copy stays brief, and empty sections take up no room.
   Orange, and the plus has a 44px tap target.
 
 The shared app header has an 8px gap between the mark and **CIRCLE OS**.
+The logo bar, account/menu button and connected bottom navigation retain glass
+blur and a neutral outer shadow, without the white inset edge reflections.
 The visible mark and three-dot account icon align to the 24px mobile shell
 gutters. Both controls have at least 44px tap targets.
 
@@ -282,8 +299,10 @@ Week, date cards fade at the edges where the rail clips them. Times in
 Day's Record use Bone.
 
 The bottom navigation spans the tool frame's width and is 60px tall. Today,
-Home and Reflect share one glass pill. A matching 60px Explore circle sits
-8px to its right. All links have 22px icons, 12px labels and a 4px gap between
+Home, Reflect and Explore share one continuous outer glass bar. Preserve the
+rounded right edge after Reflect as an internal divider; Explore extends into
+the same outer bar. Preserve the existing destination positions. All links
+have 22px icons, 12px labels and a 4px gap between
 them, with at least 44px tap targets. The group stays available in opened
 tools and hides together for the keyboard. Home shows the signed-in Personal
 Imprint where enabled. Explore uses the three approved discovery rows above.
@@ -319,6 +338,9 @@ remaining discovery choices.
 
 Opened Athena and Vision use the shared App Box material with the compact
 reading minimum and 24px inset. Athena's Reading is the cover heading. An
+opened What I’m learning page uses that same compact App Box and a single
+backdrop blur owner. Settled Reflect overview and detail routes release the
+arrival compositor so their glass can sample the actual backdrop. An
 empty reading says Still learning. Vision, Mission Statement and Typical
 Tuesday each use their own title as the heading. Set up and Save declaration
 use the App Box surface and rim with the neutral button shadow and shared

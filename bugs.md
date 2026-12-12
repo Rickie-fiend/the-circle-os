@@ -1,5 +1,68 @@
 # Circle OS bugs and verification gaps
 
+## Birthday wheel spacing and selected-year clipping - 2026-12-12
+
+Reproduced selected 2026 at 47.281px inside a 45.328px birthday column. The local
+fix uses a birthday-specific centered group with equal columns/gaps and tabular
+numerals. Compiled checks passed at 320/360/390/416/1024px: all columns are 64px,
+center gaps are 76px and selected four-digit years retain side clearance.
+Leap-day validation, saved return, build/TypeScript and lint passed. The updated
+localhost snapshot was checked; physical-phone appearance remains open.
+[Evidence](docs/USER_JOURNEY_TESTING.md#balanced-birthday-wheels-and-selected-year-clipping---2026-12-12).
+
+## Phone/laptop manual review reports - 2026-12-12
+
+The developer reports all manual checklist tests passed at
+`https://the-circle-os-ashen.vercel.app/os/home` using one phone and a laptop.
+The exact build, device models, browsers and installed-app modes are unrecorded.
+Two-physical-phone acceptance and separate release gates remain open.
+
+- **Offline Note flicker:** The Note Page flickers repeatedly on offline reload.
+  A related provider display fault was reproduced and fixed locally: a delayed
+  same-account refresh exposed empty history and view despite a saved snapshot.
+  The provider now retains that display under exact-input/scope guards while
+  keeping refreshing status and action guards. Full phone offline-reload flicker
+  remains open; cached navigation and cold-start transitions are not certified.
+  Follow-up local production-route tests cover real service-worker offline cold
+  startup and reload at 360px/390px, monitoring the saved Note for five seconds
+  after first visibility and checking exact reopened text. This is bounded
+  desktop Chromium evidence; the physical-phone report remains open.
+- **Sync delay:** The developer sees delay in every sync. No per-domain timings
+  or connectivity conditions are recorded. Measure local save, acknowledgement,
+  polling and remote render before proposing a transport change.
+  Read-only source inspection found 4-second Chapter/Log/shared-record polls,
+  and writing's 750ms debounce plus 30-second background polling. These are
+  possible contributors, not measured explanations for the reported delay.
+  One local synthetic PostgreSQL/transport run measured 167ms local acceptance,
+  2,271ms acknowledgement and 917ms fresh-session recovery. These include test
+  polling overhead and are not live-phone latency measurements. No sync timer
+  or transport behavior was changed.
+  An already-open receiver follow-up measured 32ms local save, 858ms account
+  acknowledgement, 29,848ms to the next inventory response and 30,279ms to
+  visible recovery. The unchanged 30-second writing poll therefore explains
+  the dominant wait in this local synthetic case; it does not explain every
+  live-domain report. [Evidence](docs/USER_JOURNEY_TESTING.md#offline-note-startup-and-already-open-sync-timing---2026-12-12).
+- **Imprint wait:** About 100 seconds from creation to Home. First visible
+  artwork and exact start boundary are unrecorded. Presentation/generation
+  redesign is a planning item, not a completed performance fix.
+- **Vision/Athena blur:** Developer reports less/no blur than other App Boxes.
+  Shared blur declarations already exist in committed code. Confirm the live
+  device/build, backdrop and preferences; do not claim a missing gate or fix
+  solely from the stylesheet.
+  Local compiled-CSS checks open both details with the shared material; the
+  Reflect pixel-stripe check measured contrast 28 blurred versus 236 sharp.
+  This does not reproduce or close the live-phone report.
+  Later local comparison reproduced a rendered mismatch: opened Vision retained
+  the route arrival compositor, yielding stripe contrast 239 versus Learning's
+  29 despite matching blur declarations. The local fix releases that compositor
+  for opened Reflect sessions as well as overview panels. Learning now uses the
+  same compact App Box; it had only one blur filter originally. Final compiled
+  checks matched Learning/Vision contrast within two levels at three widths,
+  with a sharp control of at least 238. Physical-phone appearance remains open.
+  [Correction evidence](docs/USER_JOURNEY_TESTING.md#experience-decision-and-reflect-learning-glass---2026-12-12).
+
+[Manual results](docs/MANUAL_REVIEW_QUEUE.md#live-production-manual-checklist---2026-12-12).
+
 ## Published Chapter restarts or stops on its result page — 2026-11-23
 
 Fixed and verified locally. Fresh catalog readers were using temporary preview

@@ -1,5 +1,383 @@
 # Circle OS user-journey test record
 
+## Reviewed main delivery - 2026-12-12
+
+The developer authorized stopping localhost servers and committing/pushing all
+uncommitted work to main, preserving production gates. The existing tracked
+remote is fork/main at Rickie-fiend/the-circle-os; the current production alias
+metadata confirms that same repository/main. Both review process trees on
+ports 3000 and 3001 were stopped, including their child servers. Other Codex
+runtime processes were left running. The reviewed set contains 37 application,
+test and document files; ignored environment files, scratch builds, screenshots
+and the test-mode review snapshot are excluded.
+
+Authenticated Vercel inspection confirmed Production
+CIRCLE_IMPRINT_PRODUCTION_ONBOARDING=1,
+NEXT_PUBLIC_CIRCLE_WRITING_SYNC=enabled and CIRCLE_COMBINED_SYNC_PRODUCTION=1.
+Separate public-configuration checks matched Supabase auth, the production
+project origin and a configured publishable key; values of private secrets were
+not requested or recorded. Production host/auth/build gate source is preserved.
+No hosted setting was changed. Local review's disabled-sync override is ignored
+and does not change Production.
+
+The release verification uses a disposable credential-free production copy with
+VERCEL=1, VERCEL_ENV=production, main, production project origin, a synthetic
+publishable key, and all three production feature opt-ins enabled. This checks
+the hosted-onboarding build path, Vercel TypeScript and the Imprint source-map
+runtime trace. Compiled UI checks read that exact build's CSS.
+
+The production-enabled Webpack build, Vercel TypeScript and runtime trace passed.
+All compiled review-UI cases passed 16/16; selected compiled app regressions
+passed 15/15, including primary actions, six-tool/supporting-view matrices,
+offline saved-Note visibility, rapid navigation, Reflect entry and pixel blur.
+
+Production gate/Auth/button model checks passed 29/29; selected synthetic
+production-invitation Auth browser cases passed 5/5. The provider selection
+passed 16/17 initially: its first 390px case timed out during page.goto while
+other heavy checks ran, before the test's writing steps. That exact case passed
+on its isolated rerun (1/1); no timeout or product code was changed. The two
+synthetic sync-timing cases passed. Lint on all pending JS/TS/test files passed
+with the existing shell unused-underscore warning. Whitespace checks passed.
+Initial content review found no local private configuration values in the 37
+files and resolved all 45 added local Markdown links/anchors.
+
+The release retains qualified device/live-journey gaps and deferred performance
+work. In particular, the 30-second writing poll is unchanged; this delivery
+does not claim a sync-speed improvement, physical-phone flicker certification
+or completion of the broader older onboarding/Note fixtures.
+
+## Balanced birthday wheels and selected-year clipping - 2026-12-12
+
+Developer requested balanced Day/Month/Year spacing and fully visible selected
+years such as Orange/Bold 2026. Work is local on main at `abf275d`, preserving
+all earlier onboarding, Reflect, account and Note changes. No commit/deployment.
+
+Reproduced on the current component/CSS: the picker was 144px wide, giving a
+year column 45.328px. Selected 2026 occupied 47.281px and extended 1.953px past
+the right clip. Selected 1900 also had less than 0.3px clearance on each side.
+The existing tracks were equal, but the cramped four-digit column produced
+the visible imbalance and cutoff. The new birthday-only wrapper scopes a
+centered responsive 216px group with three equal columns, 12px gaps and tabular
+numerals. It preserves selected 18px/700 Orange type and shared wheel behavior;
+wake/bedtime and Admin time wheels are not restyled.
+
+New focused cases passed 5/5 with compiled production CSS at viewport widths
+320, 360, 390, 416 and 1024px. Each measured 64/64/64px columns and 76/76px
+center spacing. Selected 2026, 1900, 1999 and 2000 all retain at least 4px
+clearance on both sides of their wheel, with the expected Orange/Bold role.
+The 390px case also rejects 29 February 2001, accepts and saves 2000-02-29,
+and restores the selected year after Back. The older onboarding journey's gap
+expectation was updated to 12px; its whole flow was not rerun or certified.
+
+An isolated credential-free Next Webpack production build, Vercel TypeScript
+and focused ESLint passed. Installed Node v24.22.3 and Playwright ran
+`node --test --test-name-pattern='birthday columns' tests/review-ui.browser.mjs`
+with CIRCLE_PRODUCTION_CSS=1 and CIRCLE_PRODUCTION_BUILD_PATH pointing at the
+disposable build. The final 390px picker screenshot was visually inspected.
+
+The port-3001 test snapshot was refreshed with birthday-picker.tsx and the
+onboarding stylesheet. A fresh isolated browser then opened that actual Next
+preview, reached birthday through the name form, selected 2026 and measured
+all three columns at 64px. The main port-3000 preview follows source changes.
+No owner records or hosted settings were changed; browser checks use fresh
+synthetic contexts. Phone appearance remains for the developer's later review.
+
+## Experience decision and Reflect learning glass - 2026-12-12
+
+Developer requested that Are you still doing it? retain the status choice and
+offer Add another experience or Continue, and reported a different/double-blur
+appearance on What I’m learning. Work is local on main at `abf275d`, preserving
+all earlier UI, single-name and Note changes. No commit or deployment.
+
+Status selection now updates the selected choice without advancing. Both
+explicit actions remain disabled until a status is chosen. Continue saves and
+opens Wanted Change; Add another saves and opens the next experience picker.
+The current save/retry and Back paths are retained. The focused compiled UI
+cases passed at 360px, 390px and 416px (3/3), covering failure/retry, selection,
+Continue, saved status and adding another entry. Existing broader onboarding
+expectations for this step were updated; that whole older journey was not
+rerun or certified. An isolated browser also passed both paths on the refreshed
+port-3001 Next review snapshot after correcting the scratch fixture's step
+number from Wanted Change (6) to status (5).
+
+The initial learning page had one 12px blur owner, not two. At 390px/844px it
+used a 670px standalone full-height glass container versus Vision's 346px
+compact session. After moving Learning onto the shared session, pixel checks
+exposed a separate existing cause of inconsistent appearance: Vision showed
+stripe contrast 239 while Learning showed 29 even though both declared the
+same blur. The settled-route compositor release selected panels but omitted
+opened Reflect sessions. The selector now covers both, preserving route entry
+and using the established glass tokens. The learning page retains its heading
+and empty-state text in the compact shared session; no discoveries are created.
+
+Final compiled-CSS checks passed 7/7: three six-tool/supporting-view matrices,
+three new learning/Vision comparisons, and the existing Reflect overview blur
+check. All three detail comparisons had 346px boxes, matching material,
+24px padding and exactly one blur owner. Pixel contrasts were Learning
+29/28/29 and Vision 30/30/29 at 360/390/416px. Disabling the learning frame's
+blur produced 238/239/240, confirming a visible blur effect. The 360/390px
+cases use normal motion and 416px uses reduced motion. The overview check
+measured 28 blurred versus 236 sharp. An early sharp-control assertion lacked
+enough CSS specificity; the final test explicitly confirms the override is
+none before measuring. No product defect was inferred from that fixture error.
+
+Installed Node v24.22.3 and the installed Playwright cache ran a disposable,
+credential-free Next Webpack build and Vercel TypeScript successfully. The
+focused ESLint selection passed. The two browser suites now accept an optional
+CIRCLE_PRODUCTION_BUILD_PATH so compiled checks can use an isolated build
+without interrupting the developer's active localhost servers. Commands:
+`node --test --test-name-pattern='single choices' tests/review-ui.browser.mjs`
+and `node --test --test-name-pattern='Reflect discovery uses|Reflect glass matches|tool consistency' tests/writing.browser.mjs`,
+with CIRCLE_PRODUCTION_CSS=1 and that build path. The temporary verification
+script/build is separate from the running review snapshot.
+
+Both localhost review servers remain available. The port-3001 snapshot was
+refreshed with the changed onboarding component, Reflect component and CSS.
+Physical-phone appearance and haptics, the earlier live blur report and other
+whole-journey gaps remain qualified; these checks certify local Chromium only.
+Sync timing, account records, publication behavior and the 06:00 boundary are
+unchanged. Next: developer reviews these corrections on localhost when ready.
+
+## Offline Note startup and already-open sync timing - 2026-12-12
+
+Developer approved continuing Note startup investigation and sync measurement,
+with personal review deferred. Work remains local on main at `abf275d`, keeping
+all pending UI and single-name onboarding work. This follow-up changes tests,
+the isolated check runner and owning records only; no new product fix, timer,
+transport, hosted account, setting, commit or deployment change was made.
+
+The new production-route check signs in using synthetic signed Auth responses,
+creates a Note through the current Notes collection, caches the app, closes its
+disposable browser process and relaunches fully offline. Both the cold navigation
+and subsequent offline reload must come from the real service worker. At 360px
+and 390px, the test samples every animation frame for five seconds after the
+saved Note first becomes visible, checks that it never disappears and opens the
+editor to verify exact text. This uses compiled Next Webpack production CSS and
+the actual Auth/store/components; writing cloud sync is disabled to isolate
+startup. It does not certify phone rendering, eviction or a forced crash.
+
+Both production cases passed (2/2). Final arrival measurements were:
+
+| Viewport | Cold restart first visible | Reload first visible | Disappeared frames |
+| --- | --- | --- | --- |
+| 360px | 473ms | 563ms | 0 / 604 sampled |
+| 390px | 1,788ms | 2,199ms | 0 / 601 sampled |
+
+The two modes each cover at least five seconds after first visibility. These
+are one final desktop run under local test load, not phone timing targets.
+The isolated Webpack production build and Vercel TypeScript also passed.
+
+The new two-context timing case uses the real writing runner, IndexedDB store,
+transport and local PostgreSQL fixture. The receiver is already open with an
+initial empty inventory. No manual sync, focus/reconnect event, accelerated
+clock or direct receiver store mutation triggers recovery. One run measured:
+
+| Boundary from save request | Observed elapsed time |
+| --- | --- |
+| Local save completed | 32ms |
+| Account acknowledgement observed | 858ms |
+| Receiver inventory response observed | 29,848ms |
+| Note visible in receiver collection | 30,279ms |
+
+These include browser/fixture observation overhead and are one synthetic local
+sample, not live network or phone measurements. They establish that the existing
+30-second writing poll can dominate already-open recovery even when the upload
+is acknowledged in under a second. Source inspection separately confirms
+four-second Chapter/Log/shared-record retry polls; those are code intervals,
+not measured end-to-end latency for those domains. No latency improvement is
+claimed and their live timings remain open.
+
+Focused commands use the installed Node v24.22.3 and Playwright cache:
+`node --test --test-name-pattern='already-open receiver' tests/writing-cloud.browser.mjs`
+passed 1/1; `node --test tests/writing-provider.browser.mjs` passed 17/17.
+`CIRCLE_OFFLINE_TEST_PATTERN='production offline Note collection' node scripts/check-writing-offline.mjs`
+selects the new production cases without running the older stale journeys.
+The runner still builds a disposable credential-free production copy and
+removes its own build/profile directories. Targeted ESLint passed.
+
+Investigation attempts: the default sandbox denied Vite cache writes; the
+approved local test ran with the required filesystem permission and its own
+cache. The first timing assertion expected an editor although Notes now opens
+as a collection. Initial startup attempts reloaded before sign-in finished or
+expected the retired entry heading. The final fixture waits for the account
+control and leaves the mounted provider before seeding unrelated setup gates.
+These were fixture failures, not reproduced product defects. Older full
+onboarding/Note journey gaps stay open; no unrelated assertions were removed.
+
+Next: retain the existing Note candidate for later developer review and actual
+phone verification. Live measurements should separate save, acknowledgement,
+receiver polling and rendering before selecting a production latency change.
+
+## Offline Note readable snapshot - 2026-12-12
+
+Developer approved reproducing/fixing offline Note instability, preserving local
+evidence, measuring Note sync and updating the owning records. Work is local on
+main at `abf275d`, preserving all pending UI/single-name/checklist changes. No
+commit, hosted account, deployment or remote setting change was performed.
+
+A deterministic provider test saves a synthetic Note and holds the next
+IndexedDB read. Before the fix, status became refreshing but history was empty
+and view null. It failed on the missing saved text. The fix retains only a
+snapshot with matching exact inputs and current account scope during refreshing.
+Status and version-dependent action guards remain unchanged. Initial empty
+loading, read failures, changed inputs and account switches keep their guards.
+The provider suite passed 17/17, including failed reads, competing writes,
+cross-tab changes and late callbacks across account switches. The regression
+also checks that version access remains rejected during the held read; an
+additional offline run covers this explicitly. Physical-phone cold reload and
+the full Note Page flicker are not yet certified.
+
+An isolated Note sync baseline uses the real runner/store/transport with local
+PostgreSQL and synthetic bearer identities. One measured run produced 167ms
+local acceptance, 2,271ms account acknowledgement and 917ms fresh-session
+recovery after starting the second runner. These wall-clock values include
+fixture and expect.poll overhead. They do not measure an already-open second
+device's polling delay or live network/Auth latency. No timing target, faster
+sync claim or production optimization is inferred. No transport/polling change.
+
+Commands used installed Node v24.22.1 and the installed Playwright cache:
+`node --test tests/writing-provider.browser.mjs` (17/17), and
+`node --test --test-name-pattern='Note sync baseline' tests/writing-cloud.browser.mjs`
+(1/1). The explicit offline pending-read regression passed after adding the
+version-access guard assertion. Next Webpack/Vercel TypeScript and scoped ESLint
+passed. The compiled-CSS saved-offline-Notes visibility case also passed (1/1).
+Broader pre-existing UI verification gaps remain.
+
+Next: verify full offline reload/reopen on the developer's phone and measure
+live local-save, acknowledgement and second-session display boundaries. Keep
+the phone report open until that actual journey has evidence.
+
+## Manual review UI follow-up - 2026-12-12
+
+**Approval and starting state.** Developer approved the reviewed local
+account/control/navigation/Home implementation, focused tests and owning docs.
+Work is on `main` at `abf275d`, preserving the earlier five-file checklist work
+and the uncommitted single-name production onboarding fix. No commit, deployment,
+hosted setting, invitation or personal-record change was made.
+
+**Developer report, separate from this candidate.** The developer reports all
+manual checklist tests passed on one phone and a laptop at the live Ashen Home
+URL. Exact app build, OS/browser versions and installed-app mode are unrecorded.
+This is not two-physical-phone acceptance. The reported creation-to-Home time
+was about 100 seconds; first-artwork timing and the exact starting boundary are
+unknown. Offline Note flicker, sync delays and different Vision/Athena blur
+remain reported defects, not qualified away by the overall pass.
+
+**Implemented locally.** Account forms use 24px phone gutters and retain the
+centered desktop maximum. Sign-in uses the animated eye; either setup eye
+toggles both password fields. Non-action notices expire after four seconds;
+action notices, active progress and inline field corrections remain. Primary
+actions/choices use brand Ink with the shared type, size, motion and supported
+haptics. Auth, onboarding, Routine creation and declaration actions use the
+existing button engine. Single-choice setup saves then advances; custom text
+and multiple choices keep Continue. Back preserves editing and access to Add
+another experience. Orange shadows are removed throughout Circle OS; the
+four named navigation/header surfaces lose their white edge reflections.
+Explore shares the outer navigation bar with the rounded Reflect divider.
+Home replaces the Imprint title with date/greeting at a 4px internal gap;
+Today no longer renders that group. No Chapter payload/version was changed.
+
+**Checks.** Used installed Node v24.22.1 directly and the installed Playwright
+cache. The final Next Webpack build and its Vercel TypeScript configuration
+passed. Scoped ESLint passed with the pre-existing unused `_` warning in the
+shell. Default `tsc --noEmit` still reports the existing `cloudflare:workers`
+import; `tsc --noEmit -p tsconfig.vercel.json` passed. Button-model tests passed
+11/11 (`node --test tests/button-engine.test.mjs`).
+
+`CIRCLE_PRODUCTION_CSS=1 node --test tests/review-ui.browser.mjs` passed 11/11
+at 360, 390 and 416px: save failure/retry, single-choice navigation, preserved
+additional experiences, custom text, Ink type/fill, supported haptic dispatch,
+connected nav/divider, four-second expiry versus retained actions/progress,
+and the 06:00 Home date boundary. Screenshots were inspected after settlement.
+Source-CSS checks also passed before the final compiled selection.
+
+Seven selected synthetic Auth cases passed with production invitation settings
+(`CIRCLE_TEST_PREVIEW_INVITES=disabled`): one-name retry/resume, account widths,
+sign-in eye, inline email errors, timed wrong-password feedback, paired setup
+eyes/requirements, and recovery/revocation. No delivered email is certified.
+
+The compiled writing selection passed primary-action comparisons, Reflect
+entry and declaration editing at all three widths, rapid navigation and the
+Reflect blur pixel check. The initial combined run passed 13/14; the 390px
+matrix sampled after its 240ms header animation had expired. Moving trigger
+and measurement into one browser task made that isolated case pass.
+The final rebuilt selection then passed all three matrices plus rapid
+navigation together, 4/4. Added local documentation links/anchors passed 32/32,
+and the final diff passed whitespace review. Resting
+Note/Deep Thoughts/Habit/Protocol contexts retain the 660px floor and 24px
+anchor at 844px viewport height; the six-tool/supporting-view matrix retains
+natural growth and no nested overflow. Three compiled Routine creation cases
+and saved-offline-Notes visibility passed. Reflect pixel contrast measured
+28 blurred versus 236 sharp; this is local evidence, not the live phone.
+
+**Attempts and gaps.** Separate-process loopback blocked the older onboarding
+fixture, including a permitted retry. A same-process isolated fixture reached
+the journey but both widths stopped at the unchanged birthday-year digit-fit
+assertion, before the changed choice branches. The older Note autosave journey
+expects a directly open editor and stopped before entering the current Notes
+collection. Its full journey remains unverified; it does not establish the
+reported offline flicker's cause. The focused new journeys cover changed paths.
+Existing ResizeObserver notices recurred in declaration tests. No live sync
+latency, physical haptic sensation, physical-phone visuals, complete Home artwork
+handoff, or new delivery is verified here.
+
+**Investigation and next action.** Committed styles already include shared
+Vision/Athena blur. Source inspection found 4-second Chapter/Log/shared polling
+and writing's 750ms debounce/30-second background interval; no transport timing
+was changed or claimed to explain the observed delay. Review this local UI on
+a phone after separately authorized delivery. Then measure offline Note startup
+and local-save/account-acknowledgement/remote-render timings. Broader Imprint,
+Week, Today and dial redesigns, Reflect feeling/gratitude shortcuts and palette
+exploration are [planning items](UX_IDEAS.md#developer-review-ideas---2026-12-12).
+
+## One name question in production - 2026-12-12
+
+The developer approved extending the Preview single-name behavior to production,
+with focused tests and documentation. On `main` at `abf275d`, the local candidate
+replaces the Preview-only name gate with `isHostedOnboardingName()` in both the
+auth boundary input and the onboarding name-save callback. It follows the
+already-approved hosted-onboarding gate. Default Preview invite credentials,
+password verification, account isolation and remote authorization are unchanged.
+No migration, hosted account edit, commit, push or deployment was performed.
+
+Using bundled Node v24.22.3 directly:
+
+- `--test tests/supabase-auth.test.mjs tests/imprint-preview-gate.test.mjs`:
+  18/18 passed.
+- With `CIRCLE_TEST_PREVIEW_INVITES=disabled`, `--test
+  --test-name-pattern='Production invitation asks|Production accounts with|invite link is scrubbed|successful password recovery'
+  tests/supabase-auth.browser.mjs`: 4/4 passed.
+- With the default Preview invite setting, `--test
+  --test-name-pattern='Preview invitation asks|Preview accounts with|default Preview invite'
+  tests/supabase-auth.browser.mjs`: 3/3 passed.
+- Scoped ESLint on the three changed product files and Auth browser test, and
+  `node_modules/typescript/bin/tsc --noEmit -p tsconfig.vercel.json`: passed.
+- `node_modules/next/dist/bin/next build --webpack`: passed with synthetic
+  publishable key, production Supabase origin, Supabase auth, Vercel production,
+  main branch and `CIRCLE_IMPRINT_PRODUCTION_ONBOARDING=1` supplied to the local
+  process. This was a local build, not deployment or live Auth verification.
+- `scripts/trace-imprint-preview.mjs` and final `git diff --check`: passed.
+
+At 360px the synthetic invitation saved a password, bypassed the separate alias
+form, and reached the first onboarding name question. Empty and whitespace-only
+names disabled Continue. An injected Auth save failure preserved the name for
+Try again. Retry saved one alias and setup answer, advanced to birthday and
+retained that step after reload. At 390px an existing alias started at birthday;
+Back and reload preserved the saved name step without another alias write.
+The separate legacy alias flow, password recovery/revocation and Preview default
+invitation password/reload checks also passed in their selected cases.
+
+The first browser run failed before any journey because Playwright used a
+sandbox cache without Chromium. Rerunning with `PLAYWRIGHT_BROWSERS_PATH` set
+to the installed user cache passed. Default Node's launcher also failed, so
+the bundled runtime was invoked directly. Fixture builds emitted existing
+font/asset resolution and bundle-size warnings. No broad optimization was
+justified. React review found no added hooks, fetches, state or accessibility
+changes. Geometry, immutable content and local-first storage are untouched.
+Fresh delivered email, completed-account live return and physical phones remain
+unverified. All six live manual tests remain pending; review this local candidate
+before separately authorized delivery and a fresh production invitation check.
+
 ## Production sync deployment - 2026-12-09
 
 The developer approved committing the reviewed candidate, enabling both

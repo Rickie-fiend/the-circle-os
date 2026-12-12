@@ -3,6 +3,27 @@
 Collected on 2026-12-08. These are options for future developer review.
 The two chosen Home designs are in the [Home spec](PERSONAL_IMPRINT_HOME.md#home-stacks-and-quick-add--2026-12-08).
 
+## Developer review ideas - 2026-12-12
+
+These are recorded requests for planning; no replacement designs or added
+features are chosen in this slice.
+
+- **Personal Imprint:** The developer measured about 1 minute 40 seconds from
+  Imprint creation to Home on the live app. First-artwork timing, exact start
+  boundary, phone and browser are unrecorded. Reconsider how a personalized
+  Imprint is prepared and presented; a new presentation is not decided.
+- **Week:** Its relationship with Routine feels repetitive. Plan a distinct
+  purpose before changing shared Week/ Routine records or completion behavior.
+- **Feeling dial:** Redesign the onboarding dial before extending feeling
+  check-ins elsewhere.
+- **Reflect shortcuts:** Consider a Home-style + with feeling and gratitude
+  check-ins. Feeling follows the dial redesign; gratitude wording, fields,
+  history and save behavior need planning.
+- **Today:** Plan a UI/UX redesign. Moving its date/greeting to Home is the
+  separately approved change, not the complete redesign.
+- **Brand palette:** Explore blue, off-white or another color that pairs with
+  Orange. No additional brand token or color change is approved yet.
+
 ## Today
 
 - Try a small first change to the existing layout. Move Routine to the top

@@ -190,10 +190,13 @@ authentication metadata; current header controls are Edit alias and Sign out.
 The greeting reads that alias, including offline return. Editing it requires
 a connection and failed changes retain the accepted value.
 
-The protected Imprint Preview admits verified accounts to onboarding after
-password setup even when the alias is empty. The first onboarding name
+Hosted Imprint onboarding in Preview and production admits verified accounts
+after password setup even when the alias is empty. The first onboarding name
 answer saves the alias through Supabase Auth before advancing the setup
 draft. Existing aliases and saved draft positions take precedence at entry.
+The local 2026-12-12 candidate shares this name gate with hosted onboarding;
+it no longer depends on the Preview-only default-invitation gate. Live delivery
+of that change remains pending.
 
 Verified-email entry and browser recovery exist. Hosted settings and developer
 reports of sign-in/reset/logout/offline return have dated evidence, but not

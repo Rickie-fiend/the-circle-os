@@ -1,8 +1,142 @@
 # Deferred manual review
 
-The developer has deferred these checks until they ask to resume. Record new
-checks that need their device or review here. Automated work can continue.
-Release gates still require the applicable evidence.
+The developer resumed the live-release checks below on 2026-12-12. Older
+deferred checks remain open unless a result explicitly covers them. Record new
+checks that need their device or review here. Release gates still require the
+applicable evidence.
+
+## Live production manual checklist - 2026-12-12
+
+**Status:** On 2026-12-12 the developer reported all checklist tests passed on
+one phone and a laptop at the live Ashen Home URL. Exact build, phone model,
+OS/browser versions, installed-app coverage and per-step timing are unrecorded.
+This is developer-reported coverage, not agent-observed execution or acceptance
+on two physical phones. No invitation or account change was made by the agent.
+Use [the live app](https://the-circle-os-ashen.vercel.app/os), not the protected
+Preview. The last recorded production app is `10dd4cc`, delivered on 2026-12-09;
+record the actual deployment used if it has changed. Production writing and
+combined sync were enabled in that delivery.
+[Delivery evidence](USER_JOURNEY_TESTING.md#production-sync-deployment---2026-12-09).
+
+Use a disposable test account and two physical phones, called A and B, plus a
+separate disposable control account for test 6. A computer can substitute for B
+for an initial pass; that does not complete physical two-phone acceptance.
+Record date/time/timezone, deployment, phone models, OS/browser versions and
+browser-tab versus installed-app use. Keep personal records out of these tests.
+Do not put passwords or email-link tokens into result notes.
+
+### 1. Fresh invitation and onboarding
+
+**Pending local fix, 2026-12-12:** The approved single-name production candidate
+has local synthetic browser evidence but has not been deployed. After delivery,
+confirm password setup opens the first onboarding name question directly,
+without the separate alias form. A blank name cannot continue; a failed name
+save keeps the typed text for Try again. Existing aliases and saved setup should
+resume without a new mandatory name answer. Record the actual deployed build;
+the currently live app does not include this fix.
+[Local evidence](USER_JOURNEY_TESTING.md#one-name-question-in-production---2026-12-12).
+
+1. In the production CircleOS Server Supabase dashboard, invite a fresh test
+   email you control. Record when it was requested and received.
+2. Open the newest invitation email on A. Confirm the callback opens the live
+   Circle site and shows password setup.
+3. Set a password and complete Imprint onboarding.
+4. Measure the time from the final Continue tap to the first visible artwork
+   and separately to Home. Record any wait, retry or error.
+5. Check that Home shows the chosen name, personal Imprint and one onboarding
+   habit. Close and reopen the app.
+
+**Expected:** Completed setup returns without repeating onboarding or creating
+another habit. If email or password setup fails, record the screen and stop the
+dependent steps rather than treating them as passed.
+
+### 2. Password recovery
+
+1. Sign out on A. Select Forgot password? and enter the test email.
+2. Open the newest reset email and set a different password.
+3. Sign out again. Try the old password, then the new password.
+4. Sign out and reopen the used reset link.
+
+**Expected:** The old password fails, the new password works, and the used
+link cannot authorize another reset. Records and Imprint remain available.
+
+### 3. Saved records across two phones
+
+1. On A, create distinctly named synthetic records: a Note, submitted Deep
+   Thought, Log entry, Routine task and habit, Week goal with a step due today,
+   Protocol, and saved Chapter answer. Record their text and dates for comparison.
+2. Keep A online so saves can finish. Record any pending or failed sync state.
+3. Sign into the same account on B using a fresh browser session. Compare saved
+   records, dates, histories, Chapter progress, onboarding habit and Imprint.
+4. On B, complete the Week step through Routine and complete the Week goal.
+   Check A, then undo the completions on B and check A again.
+
+**Expected:** Saved records restore automatically without duplicates. Completion
+and Undo agree across phones. Record delays, missing history or Imprint differences;
+do not use a manual copy to count automatic recovery as passed.
+
+### 4. Offline save and restart
+
+1. Open the app online on A, then enable airplane mode.
+2. Change the synthetic Note and check the synthetic habit.
+3. Close the app completely and reopen while still offline. Check both changes.
+4. Check B before reconnecting A, then reconnect A, keep the app open and check B.
+
+**Expected:** Offline changes survive on A. B retains its earlier account copy
+until A reconnects and sync finishes, then receives the changes. Do not clear
+browser storage or sign out while a save is still pending.
+
+### 5. Drafts and conflicting edits
+
+1. Start a Deep Thought answer on A without submitting it. Check B.
+2. Open the same saved Note on both phones. Take A offline and change its text.
+3. Change that Note differently on B while online, then reconnect A.
+4. Review both competing texts, choose the intended copy and reload both phones.
+
+**Expected:** The unfinished answer stays on A. Both competing Note texts remain
+available before selection; after resolution, both phones show the chosen text.
+Record missing copies or an unexpected overwrite as failures.
+
+### 6. Account separation and phone checks
+
+1. Sign out on B and sign into the separate control account. Check that none
+   of the first account's records appear.
+2. Return to the first account and check its records recover.
+3. On A, check the saved feeling dial after reopening and open Notes directly.
+4. Repeat a basic reopen and synthetic save in the installed app, if used.
+
+**Expected:** Accounts stay separate, the saved dial value returns, and direct
+Notes entry has its background. Record browser-tab and installed-app results
+separately. If no installed-app check is performed, leave it Not tested.
+
+### Developer-reported result record
+
+| Test | Status | Observed result / timing / setup |
+| --- | --- | --- |
+| 1. Invitation and onboarding | Reported pass | Phone/laptop; creation-to-Home took about 100 seconds; first-artwork timing unrecorded |
+| 2. Password recovery | Reported pass | Phone/laptop; exact link and build details unrecorded |
+| 3. Two-phone saved records | Reported pass on phone/laptop | Second physical phone remains untested; sync delays reported without timings |
+| 4. Offline save and restart | Reported pass with defect | Repeated Note flicker on offline reload remains open |
+| 5. Drafts and conflicts | Reported pass | Phone/laptop; detailed steps unrecorded |
+| 6. Account separation and phone checks | Reported pass | Phone/laptop; installed-app coverage unrecorded |
+
+Report each as `test number - Pass / Fail / Not tested - what happened`, with
+the environment details above. Partial coverage stays explicit. This checklist
+does not close separate clearing/deletion, stale-device/account revocation,
+older-record compatibility/import, admin access, install/update, regional or
+operating/rollback gates. Preserve the older reports below as historical evidence.
+[Release gates](ROADMAP.md#release-gates).
+
+### Follow-up from this report
+
+Review the approved local account/control/navigation/Home changes on a phone
+after a separately requested deployment. Measure Note flicker and per-domain
+sync latency before a fix proposal. Vision/Athena blur remains a live-device
+report even though committed code includes shared blur. The Imprint wait,
+feeling-dial and Today redesigns, distinct Week purpose, Reflect check-ins and
+palette exploration are saved in [UX ideas](UX_IDEAS.md#developer-review-ideas---2026-12-12).
+The prior checklist's all-pending status describes its preparation date, before
+the developer supplied this overall phone/laptop report.
 
 ## Reported on the protected Preview - 2026-12-06
 

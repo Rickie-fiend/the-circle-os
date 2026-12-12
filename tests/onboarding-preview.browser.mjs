@@ -136,7 +136,7 @@ for (const [width, reducedMotion] of [[360, "no-preference"], [390, "reduce"]]) 
         assert.ok((await wheel.boundingBox()).width >= 44);
       }
       const [dayBox, monthBox] = await Promise.all([day.boundingBox(), month.boundingBox()]);
-      assert.equal(monthBox.x - dayBox.x - dayBox.width, 4);
+      assert.equal(monthBox.x - dayBox.x - dayBox.width, 12);
       for (const option of [year.getByRole("option").first(), year.getByRole("option").last()]) {
         await option.click();
         await expect(option).toHaveAttribute("aria-selected", "true");
@@ -186,17 +186,17 @@ for (const [width, reducedMotion] of [[360, "no-preference"], [390, "reduce"]]) 
 
       const studying = page.getByRole("button", { name: "Studying", exact: true });
       const glass = () => studying.evaluate((button) => {
-        const face = getComputedStyle(button, "::before");
+        const face = getComputedStyle(button);
         return [face.backgroundImage, face.borderColor, face.backdropFilter];
       });
       const idleGlass = await glass();
       await studying.tap();
-      await expect(studying.locator("span")).toHaveCSS("color", "rgb(227, 107, 55)");
-      await expect.poll(() => studying.evaluate((button) => getComputedStyle(button, "::before").transform))
-        .toBe("matrix(0.985, 0, 0, 0.985, 0, 2)");
+      await expect(studying.locator(".os-creative-button-label")).toHaveCSS("color", "rgb(227, 107, 55)");
+      await expect(studying.locator("..")).toHaveAttribute("data-button-lifecycle", "ready");
       assert.deepEqual(await glass(), idleGlass);
       await studying.tap();
-      await expect(studying.locator("span")).toHaveCSS("color", "rgb(241, 239, 232)");
+      await expect(studying.locator(".os-creative-button-label")).toHaveCSS("color", "rgb(241, 239, 232)");
+      await expect(studying.locator("..")).toHaveAttribute("data-button-lifecycle", "ready");
       await studying.tap();
       await page.getByRole("button", { name: "Working for myself", exact: true }).tap();
       await expect(page.getByRole("button", { name: "Studying", pressed: true })).toBeVisible();
@@ -206,7 +206,7 @@ for (const [width, reducedMotion] of [[360, "no-preference"], [390, "reduce"]]) 
       await expect(pastHeading).toBeFocused();
       await expect(progress).toHaveAttribute("value", "4");
       await expect(page.getByRole("heading", { name: "Which fits you right now?" })).toHaveCount(0);
-      await expect(next).toBeDisabled();
+      await expect(next).toHaveCount(0);
       const end = await panel.boundingBox();
       assert.deepEqual([end.x, await documentTop(), end.width], [start.x, initialTop, start.width]);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
@@ -259,7 +259,6 @@ for (const [width, reducedMotion] of [[360, "no-preference"], [390, "reduce"]]) 
       const add = page.getByRole("button", { name: "Add another experience" });
       const readDraft = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key)), firstKey);
       await page.getByRole("button", { name: "Nothing comes to mind yet" }).tap();
-      await next.tap();
       await expect(wanted).toBeFocused();
       await expect(progress).toHaveAttribute("value", "5");
       assert.deepEqual((await readDraft()).experienceAnswers, [
@@ -272,7 +271,6 @@ for (const [width, reducedMotion] of [[360, "no-preference"], [390, "reduce"]]) 
       await expect(progress).toHaveAttribute("value", "4");
 
       await page.getByRole("button", { name: "Learning a skill" }).tap();
-      await next.tap();
       await expect(description).toBeVisible();
       assert.deepEqual(await description.evaluate((field) => {
         const { fontFamily, fontSize, fontWeight } = getComputedStyle(field);
@@ -295,15 +293,18 @@ for (const [width, reducedMotion] of [[360, "no-preference"], [390, "reduce"]]) 
       await expect(progress).toHaveAttribute("value", "4");
       const finished = page.getByRole("button", { name: "Finished" });
       await finished.tap();
-      await expect(finished.locator("span")).toHaveCSS("color", "rgb(227, 107, 55)");
-      await expect(finished.locator("span")).toHaveCSS("font-weight", "700");
+      await expect(page.getByRole("heading", { name: "Are you still doing it?" })).toBeVisible();
+      await expect(next).toBeEnabled();
+      await expect(add).toBeEnabled();
+      await expect(finished).toHaveAttribute("aria-pressed", "true");
+      await expect(finished.locator(".os-creative-button-label")).toHaveCSS("font-weight", "700");
       await page.evaluate(() => { window.failNextDraftSave = true; });
       await add.tap();
       await expect(panel.getByRole("alert")).toBeVisible();
       assert.equal((await readDraft()).experienceAnswers.length, 1);
       await page.getByRole("button", { name: "Try again" }).tap();
       await expect(pastHeading).toBeFocused();
-      await expect(next).toBeDisabled();
+      await expect(next).toHaveCount(0);
       await expect(progress).toHaveAttribute("value", "4");
       await page.reload();
       await expect(pastHeading).toBeVisible();
@@ -311,7 +312,6 @@ for (const [width, reducedMotion] of [[360, "no-preference"], [390, "reduce"]]) 
       await expect(finished).toHaveAttribute("aria-pressed", "true");
       await add.tap();
       await page.getByRole("button", { name: "Making something" }).tap();
-      await next.tap();
       await expect(description).toHaveValue("");
       await description.fill("Built a bookshelf");
       await description.press("Enter");
@@ -373,9 +373,8 @@ for (const [width, reducedMotion] of [[360, "no-preference"], [390, "reduce"]]) 
       await next.tap();
       await expect(page.getByRole("heading", { name: "Which matters most right now?" })).toBeFocused();
       await expect(progress).toHaveAttribute("value", "5");
-      await expect(next).toBeDisabled();
+      await expect(next).toHaveCount(0);
       await change("Play a small concert").tap();
-      await next.tap();
       await expect(wake).toBeFocused();
       const preparedRecipe = validateReliefImprintRecipe((await readDraft()).imprintRecipe);
       assert.notDeepEqual(preparedRecipe, earlyUnsureRecipe);
@@ -422,11 +421,9 @@ for (const [width, reducedMotion] of [[360, "no-preference"], [390, "reduce"]]) 
       await next.tap();
       await expect(page.getByRole("heading", { name: "Start a habit or keep one?" })).toBeFocused();
       await expect(progress).toHaveAttribute("value", "9");
-      await expect(next).toBeDisabled();
+      await expect(next).toHaveCount(0);
       await page.getByRole("button", { name: "Start a new habit" }).tap();
-      await next.tap();
       await page.getByRole("button", { name: "Read one page" }).tap();
-      await next.tap();
       await page.getByRole("button", { name: "Another time" }).tap();
       const customCue = page.getByRole("textbox", { name: "When?" });
       await customCue.fill("   ");
@@ -545,6 +542,8 @@ for (const [width, reducedMotion] of [[360, "no-preference"], [390, "reduce"]]) 
       await back.tap();
       await expect(customCue).toHaveValue("After I get home");
       await page.getByRole("button", { name: "Before bed" }).tap();
+      await expect(habitHeading).toBeVisible();
+      await back.tap();
       await back.tap();
       await page.getByRole("button", { name: "Write My Own" }).tap();
       const ownAction = page.getByRole("textbox", { name: "Your habit" });
@@ -552,7 +551,7 @@ for (const [width, reducedMotion] of [[360, "no-preference"], [390, "reduce"]]) 
       await expect(next).toBeDisabled();
       await ownAction.fill("Stretch for a minute");
       await next.tap();
-      await next.tap();
+      await page.getByRole("button", { name: "Before bed", exact: true }).tap();
       await expect(habits).toContainText("Stretch for a minute");
       await expect(habits).toContainText("Before bed");
       await create.tap();
@@ -563,13 +562,12 @@ for (const [width, reducedMotion] of [[360, "no-preference"], [390, "reduce"]]) 
 
       for (let i = 0; i < 3; i++) await back.tap();
       await page.getByRole("button", { name: "Keep a habit I already do" }).tap();
-      await next.tap();
       const existingAction = page.getByRole("textbox", { name: "What do you want to keep doing?" });
       await expect(existingAction).toHaveValue("");
       await expect(next).toBeDisabled();
       await existingAction.fill("Make tea");
       await next.tap();
-      await next.tap();
+      await page.getByRole("button", { name: "Before bed", exact: true }).tap();
       await create.tap();
       await expect(feelingHeading).toBeFocused();
       await back.tap();

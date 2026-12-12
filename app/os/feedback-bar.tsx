@@ -90,7 +90,7 @@ export function Feedback({ message, tone = "error", action }: FeedbackProps) {
     let expire: ReturnType<typeof setTimeout> | undefined;
     const show = () => {
       publish(id, notice);
-      if (tone === "success") expire = setTimeout(() => publish(id), 2400);
+      if (tone !== "progress" && !label) expire = setTimeout(() => publish(id), 4000);
     };
     const delay = tone === "progress" ? setTimeout(show, 500) : undefined;
     if (!delay) show();

@@ -1,5 +1,58 @@
 # Circle OS decision log
 
+## 2026-12-12 - Balanced birthday wheels and full selected years
+
+The developer reported uneven birthday spacing and clipped Orange/Bold years,
+including 2026. The current 144px picker gave each column about 45px; 2026
+measured 47.28px and overflowed. Birthday now uses equal 64px columns with 12px
+gaps in a centered 216px responsive group, plus tabular numerals. This replaces
+the older wider-Year-only direction. The selected 18px/700 type, date order,
+validation, private date storage and time-picker layout are unchanged.
+
+## 2026-12-12 - Experience decision and consistent Reflect detail glass
+
+The developer corrected the onboarding status step: selecting an answer to
+Are you still doing it? must keep the page open for Add another experience or
+Continue. Both actions require a status and save it before moving. Other
+single-choice pages retain their approved automatic advance.
+
+The developer reported What I’m learning looking doubly blurred and different
+from other App Boxes. Local inspection found one blur owner, a separate
+full-height container, and an actual compositing mismatch: Vision's retained
+arrival layer prevented visible backdrop blur. Learning now uses the shared
+compact Reflect session, and both overview and opened sessions release the
+settled route compositor. No new glass tokens or discovery features are added.
+Local compiled-CSS evidence is in the journey record; phone appearance still
+needs developer review.
+
+## 2026-12-12 - Manual review UI follow-up
+
+The developer approved the concrete account/control/navigation/Home scope after
+clarifying that brand Ink replaces glass on buttons, with the shared size,
+type, animation and supported haptics. This supersedes the December 8 primary
+glass finish and the Orange-shadow part of the existing frame material.
+Account pages use 24px phone gutters while keeping the centered desktop maximum.
+Sign-in gains the animated eye; password setup shares one visibility state.
+Non-action notices expire after four seconds; actions and active progress remain.
+Single-choice onboarding saves then advances, keeping Continue for multiple
+choices and custom/written answers. The later correction above keeps the status
+question open for an explicit Add another experience or Continue decision.
+Published Chapter content and endings remain unchanged.
+
+Remove Orange shadows throughout Circle OS. Remove white edge reflections from
+the logo/menu surfaces and bottom navigation. Join Explore to one outer bar,
+retaining the rounded Reflect end as its internal divider and existing tab
+positions. Move Today's date/greeting to Home in place of the Imprint title,
+with a 4px internal gap. Preserve the current 06:00 day and save contracts.
+
+The developer reports the manual checklist passed on a phone and laptop at
+the live Ashen Home URL. Build/device/browser/installed-app details are not
+recorded; this does not establish two-physical-phone acceptance. Offline Note
+flicker, sync delays, the 100-second creation-to-Home wait and visible blur
+differences remain reports to investigate. Week, Today, dial and Imprint
+redesigns, Reflect feeling/gratitude shortcuts and an additional brand color
+are planning items, not approved replacement designs.
+
 ## 2026-12-09 - Production sync activation candidate
 
 The developer approved production sync gates, focused tests and owning records,
@@ -63,6 +116,17 @@ views. Athena's Reading is the cover heading and Still learning is the empty
 copy. Vision, Mission Statement and Typical Tuesday each have their own
 heading. The declaration actions use the App Box surface and rim.
 [Design](../DESIGN.md) · [Page standard](../app/os/APP_SESSION_STANDARD.md#reflect-declarations-and-editions).
+
+## 2026-12-12 - One name question in production Imprint onboarding
+
+The developer approved extending the single-name Preview behavior to production.
+After password setup, a verified account enters Imprint onboarding without a
+separate alias form. The first name answer saves a missing account alias before
+advancing. Blank names cannot continue; failed saves retain the typed name for
+retry. Existing aliases and saved setup positions retain their current behavior.
+This approval covers local implementation, focused checks and documentation;
+commit, push and deployment remain separate. Preview-only default invite
+credential handling is unchanged.
 
 ## 2026-12-06 - One name question in Imprint Preview
 

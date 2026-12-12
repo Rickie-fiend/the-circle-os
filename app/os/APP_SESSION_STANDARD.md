@@ -53,6 +53,7 @@ phase, detail, correction, confirmation and writing-sync view.
 | Task/Week goal completion | Save directly; text and checkbox respond together, release row after 300ms |
 | Habit result | Existing 300ms entrance/exit, 600ms settling; no overlapping wording |
 | Glass press/release | Shared 150ms/400ms |
+| Primary actions and onboarding choices | Solid brand Ink; shared button engine and supported-device haptics; 52px minimum, 12px radius and 18px/700 Geist. Single-choice onboarding saves then advances without Continue; custom text and multiple selections retain deliberate Continue. |
 | Creation/clear | Existing 500ms reveal after 100ms lead / 300ms clear |
 | Preferences | Reduced motion: direct endpoints; reduced transparency: no glass/artwork; forced colors: readable and announced state |
 

@@ -8,6 +8,7 @@ import { DevelopmentTestBoundary } from "./development-test-boundary";
 import { SupabaseConnection } from "./supabase-context";
 import { AccountContext } from "./account-context";
 import { Feedback } from "../feedback-bar";
+import { CreativeButton } from "../button-engine";
 
 export function CircleAuthBoundary({ children, nameInOnboarding = false }: { children: ReactNode; nameInOnboarding?: boolean }) {
   const config = readAuthConfig();
@@ -27,24 +28,26 @@ const passwordRequirements = [
   { meets: (value: string) => /[!@#$%^&*]/.test(value), error: "Add a symbol from !@#$%^&*." },
 ];
 
-function NewPasswordField({ name, label, invalid, onChange }: {
+function PasswordField({ name, label, invalid = false, onChange, visible, toggle, setup = false }: {
   name: PasswordFieldName;
   label: string;
-  invalid: boolean;
-  onChange: (value: string) => void;
+  invalid?: boolean;
+  onChange?: (value: string) => void;
+  visible: boolean;
+  toggle: () => void;
+  setup?: boolean;
 }) {
-  const [visible, setVisible] = useState(false);
   const id = `os-auth-${name}`;
   return <div className="os-auth-password-field">
     <label htmlFor={id}>{label}</label>
     <div className="os-auth-password-input">
-      <input id={id} name={name} type={visible ? "text" : "password"} autoComplete="new-password"
+      <input id={id} name={name} type={visible ? "text" : "password"} autoComplete={setup ? "new-password" : "current-password"}
         autoCapitalize="none" spellCheck={false} required aria-invalid={invalid || undefined}
-        aria-describedby={[name === "password" && "os-auth-password-rules", invalid && "auth-notice"].filter(Boolean).join(" ") || undefined}
-        onChange={event => onChange(event.currentTarget.value)} />
+        aria-describedby={[setup && name === "password" && "os-auth-password-rules", invalid && "auth-notice"].filter(Boolean).join(" ") || undefined}
+        onChange={event => onChange?.(event.currentTarget.value)} />
       <button className="os-auth-password-toggle" type="button" aria-controls={id}
         aria-label={`${visible ? "Hide" : "Show"} ${label.toLowerCase()}`} data-visible={visible}
-        onClick={() => setVisible(!visible)}>
+        aria-pressed={visible} onClick={toggle}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z" />
           <circle cx="12" cy="12" r="2.75" />
@@ -59,6 +62,7 @@ function PasswordSetupFields({ field, clearError }: {
   field?: AuthNotice["field"];
   clearError: () => void;
 }) {
+  const [visible, setVisible] = useState(false);
   const [progress, setProgress] = useState({ count: 0, duration: 420 });
   function updatePassword(value: string) {
     const count = passwordRequirements.filter(rule => rule.meets(value)).length;
@@ -67,12 +71,12 @@ function PasswordSetupFields({ field, clearError }: {
     if (field === "password") clearError();
   }
   return <div className="os-auth-password-setup">
-    <NewPasswordField name="password" label="New password" invalid={field === "password"} onChange={updatePassword} />
+    <PasswordField name="password" label="New password" setup visible={visible} toggle={() => setVisible(value => !value)} invalid={field === "password"} onChange={updatePassword} />
     <div className="os-auth-password-meter" role="meter" aria-label="Password requirements met"
       aria-valuemin={0} aria-valuemax={4} aria-valuenow={progress.count} aria-valuetext={`${progress.count} of 4 met`}>
       <span style={{ width: `${progress.count * 25}%`, transitionDuration: `${progress.duration}ms` }} />
     </div>
-    <NewPasswordField name="confirmation" label="Repeat password" invalid={field === "confirmation"}
+    <PasswordField name="confirmation" label="Repeat password" setup visible={visible} toggle={() => setVisible(value => !value)} invalid={field === "confirmation"}
       onChange={() => { if (field === "confirmation") clearError(); }} />
     <p id="os-auth-password-rules">Use at least 8 characters, an uppercase letter (A–Z), a number (0–9), and a symbol from !@#$%^&amp;*.</p>
   </div>;
@@ -116,6 +120,7 @@ export function SupabaseAuthBoundary({ config, children, nameInOnboarding = fals
   const [reset, setReset] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<AuthNotice | null>(null);
+  const [passwordVisible, setPasswordVisible] = useState(false);
 
   useEffect(() => {
     // Hash links work across devices and keep the one-use secret out of HTTP,
@@ -245,9 +250,9 @@ export function SupabaseAuthBoundary({ config, children, nameInOnboarding = fals
         <label>Email<input name="email" type="email" autoComplete="username" autoCapitalize="none" required
           aria-invalid={emailInvalid || undefined} aria-describedby={emailInvalid ? "auth-notice" : undefined}
           onChange={event => { if (emailInvalid && event.currentTarget.validity.valid) setNotice(null); }} /></label>
-        {!reset && <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>}
+        {!reset && <PasswordField name="password" label="Password" visible={passwordVisible} toggle={() => setPasswordVisible(value => !value)} />}
       </>}
-      <button className="os-page-primary-action" type="submit" disabled={busy}>{reset ? "Send reset link" : passwordFlow ? "Save password" : aliasFlow ? "Continue" : "Sign in"}</button>
+      <CreativeButton styleId="default" sizing="content" keepMountedOnSuccess className="os-page-primary-action" type="submit" disabled={busy}>{reset ? "Send reset link" : passwordFlow ? "Save password" : aliasFlow ? "Continue" : "Sign in"}</CreativeButton>
     </form>
   </AuthSurface>;
 }

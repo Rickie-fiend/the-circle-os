@@ -1,6 +1,6 @@
 # Circle OS roadmap
 
-Updated 2026-12-04, Asia/Bangkok. This owns delivery dependencies and release
+Updated 2026-12-12, Asia/Bangkok. This owns delivery dependencies and release
 gates. [Product](PRODUCT.md) owns behavior; [Work plan](WORK_PLAN.md) owns the
 ordered queue. No plan grants implementation or deployment approval.
 
@@ -36,17 +36,29 @@ Implementation, remote setup and publication need reviewed scopes.
 
 ## Current delivery state
 
+Production writing and combined sync were enabled with live app `10dd4cc` on
+2026-12-09. Delivery, route availability and signed-out denial were verified;
+fresh live email journeys and physical two-phone recovery remain pending.
+The developer approved preparing the
+[manual checklist](MANUAL_REVIEW_QUEUE.md#live-production-manual-checklist---2026-12-12)
+on 2026-12-12. The developer subsequently reported all tests passed on a phone
+and laptop at the live Ashen Home URL, with Note flicker, sync delays and an
+approximately 100-second Imprint wait. Build/device/browser details are
+unrecorded and two-physical-phone acceptance remains open. This changes neither
+the release gates nor authorization for wider invitations.
+[Delivery evidence](USER_JOURNEY_TESTING.md#production-sync-deployment---2026-12-09).
+
 | Workstream | State and practical limit |
 | --- | --- |
 | Accounts/local isolation | Implemented. Hosted entry/reset/logout and offline return have recorded or developer-reported evidence. Isolated Chromium checks covered session renewal, rejected refresh and natural expiry. Mail delivery, lost-device recovery and wider-device coverage remain open. |
 | Content Admin foundation | Chapters/Articles/media/Catalog, Routine/Protocol editors, Explore and local adoption have bounded evidence. Migration 004 is applied and synthetic hosted template acceptance passed with exact cleanup. Chapter resume and finish passed in a local production build with hosted data. The developer reported checking published Chapters. Exact deployed build/device evidence, the second invitation and operational checks remain open. |
 | Existing tools and histories | Writing, Habit Record, prospective Protocol terms, Log correction/history, read-only Week/chapter/reading history delivered for bounded scopes. Six-tool local visual/interaction evidence is recorded; lived/device acceptance is separate. |
-| Writing cloud foundation | Both writing migrations are applied. Bounded two-account, conflict, reload and production-store recovery checks passed against hosted services. The isolated Preview has writing sync enabled for the deferred device checks. Automatic production sync remains off. [Preview evidence](USER_JOURNEY_TESTING.md#isolated-writing-sync-preview---2026-12-03) |
-| Chapter and Log sync pilots | Hosted Chapter browser checks passed for original edition, conflict choices, retry and offline reconnect after account deletion. Log sync, conflict choices and original Circle-day attribution passed in a disposable hosted rehearsal. Two-phone checks are deferred. [Chapter evidence](USER_JOURNEY_TESTING.md#hosted-chapter-sync-browser-follow-up---2026-12-04) · [Log evidence](USER_JOURNEY_TESTING.md#hosted-log-sync-rehearsal--2026-11-25) |
-| Routine and Week sync pilot | Browser journeys against the isolated Imprint Preview passed for new one-time Week steps, standalone Routine tasks, new Routine habits, Imprint habit checks, new Routine template adoptions and completed Week reviews. Their migrations remain installed in Preview. Older records, integrated recovery and physical-phone verification remain open. [Hosted evidence](USER_JOURNEY_TESTING.md#hosted-completed-week-review-rehearsal---2026-12-04) |
-| Protocol sync pilot | Signed-in Chromium with hosted Preview Auth and catalog verified direct and Explore starts, exact retry, dated checks, Undo, seals and fresh-session history. Week-created phases, older-phase compatibility, the integrated Imprint candidate and phone checks remain open. [Hosted evidence](USER_JOURNEY_TESTING.md#hosted-protocol-direct-and-explore-starts---2026-12-04) |
-| Recovery and operations | Local synthetic backup and reconciliation passed. Production activation, personal import, whole-account device recovery and operating checks remain open. Hosted backup and restore work is deferred until the Supabase upgrade. |
-| Onboarding/Home | The signed-in Imprint flow passed a core hosted Chromium check on an earlier protected Preview. Production activation is implemented locally. The release candidate still needs hosted invite, existing-account, installed-app and physical-phone evidence before production review. [Rollout](ONBOARDING_SPEC.md#invited-account-rollout) |
+| Writing cloud foundation | Both writing migrations are applied. Bounded two-account, conflict, reload and production-store recovery checks passed against hosted services. Production writing sync is enabled in the delivered app; fresh live two-phone/offline recovery remains unverified. [Delivery evidence](USER_JOURNEY_TESTING.md#production-sync-deployment---2026-12-09) |
+| Chapter and Log sync | Production sync is enabled. Hosted Chapter browser checks passed for original edition, conflict choices, retry and offline reconnect after account deletion. Log sync, conflict choices and original Circle-day attribution passed in a disposable hosted rehearsal. Live two-phone checks await developer results. [Chapter evidence](USER_JOURNEY_TESTING.md#hosted-chapter-sync-browser-follow-up---2026-12-04) · [Log evidence](USER_JOURNEY_TESTING.md#hosted-log-sync-rehearsal--2026-11-25) |
+| Routine and Week sync | Production sync and the Week goal completion migration are installed. Browser journeys against the isolated Imprint Preview passed for new one-time Week steps, standalone Routine tasks, new Routine habits, Imprint habit checks, new Routine template adoptions and completed Week reviews. Older records, integrated live recovery and physical-phone verification remain open. [Hosted evidence](USER_JOURNEY_TESTING.md#hosted-completed-week-review-rehearsal---2026-12-04) |
+| Protocol sync | Production sync is enabled. Signed-in Chromium with hosted Preview Auth and catalog verified direct and Explore starts, exact retry, dated checks, Undo, seals and fresh-session history. Week rollover also passed a bounded hosted rehearsal. Older-phase compatibility, integrated live recovery and phone checks remain open. [Hosted starts](USER_JOURNEY_TESTING.md#hosted-protocol-direct-and-explore-starts---2026-12-04) · [Hosted rollover](USER_JOURNEY_TESTING.md#hosted-week-review-protocol-rollover---2026-12-04) |
+| Recovery and operations | Local synthetic backup and reconciliation passed. Production sync is activated; personal import, whole-account device recovery and operating checks remain open. Hosted backup and restore work is deferred until the Supabase upgrade. |
+| Onboarding/Home | The signed-in Imprint flow has bounded protected Preview evidence and is deployed with production settings retained. Fresh live invite-to-Home, existing-account, installed-app and physical-phone acceptance remain open. [Rollout](ONBOARDING_SPEC.md#invited-account-rollout) |
 | Membership/live Athena | Planned; no provider, live generation or server-enforced paid service is certified. |
 | Beta readiness/release | Bounded hosted rehearsals are recorded. The 10–20 person test still needs Protocol coverage, one integrated invited release candidate, whole-account recovery and operating checks. Release requires explicit authorization. |
 

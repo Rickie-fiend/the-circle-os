@@ -15,6 +15,8 @@ const authURL = "https://circle-auth.test";
 const issuer = `${authURL}/auth/v1`;
 const origin = "http://127.0.0.1:3221";
 const productionOrigin = process.env.CIRCLE_AUTH_PRODUCTION_ORIGIN;
+const previewInvites = process.env.CIRCLE_TEST_PREVIEW_INVITES !== "disabled";
+const onboardingDeployment = previewInvites ? "Preview" : "Production";
 const prefix = "circle-os-auth:circle-auth.test";
 const accountA = "10000000-0000-4000-8000-000000000001";
 const accountB = "10000000-0000-4000-8000-000000000002";
@@ -25,6 +27,7 @@ import { CircleAuthBoundary, SupabaseAuthBoundary } from "/app/os/auth/auth-boun
 import { FeedbackProvider } from "/app/os/feedback-bar.tsx";
 import { CircleStateProvider, OSFrame, TodayExperience, useCircleState } from "/app/os/circle-os-shell.tsx";
 import { ImprintOnboardingFrame } from "/app/os/imprint-onboarding-frame.tsx";
+import { isHostedOnboardingName } from "/app/os/imprint-onboarding-pilot.ts";
 import {AppRouterContext} from "next/dist/shared/lib/app-router-context.shared-runtime.js";
 import {PathnameContext} from "next/dist/shared/lib/hooks-client-context.shared-runtime.js";
 import {publishedChapters} from "/app/os/chapters/registry.ts";
@@ -50,7 +53,7 @@ function Probe() {
 }
 const router={push(){},replace(){},prefetch:()=>Promise.resolve()};
 const Boundary=location.search.includes("invalid-config")?CircleAuthBoundary:SupabaseAuthBoundary;
-const nameInOnboarding = location.pathname.startsWith("/os/onboarding-name");
+const nameInOnboarding = location.pathname.startsWith("/os/onboarding-name") && isHostedOnboardingName();
 const Frame = nameInOnboarding ? ImprintOnboardingFrame : OSFrame;
 createRoot(document.getElementById("root")).render(
   <AppRouterContext.Provider value={router}><PathnameContext.Provider value="/os">
@@ -68,7 +71,7 @@ before(async () => {
   await writeFile("work/auth-browser/index.html", '<meta name="viewport" content="width=device-width,initial-scale=1"><div id="root"></div><script type="module" src="./entry.tsx"></script>');
   await build({ configFile: false, publicDir: false, logLevel: "warn", plugins: [react()],
     define: { "process.env": JSON.stringify({ NODE_ENV: "production", NEXT_PUBLIC_CIRCLE_AUTH_MODE: "supabase", NEXT_PUBLIC_SUPABASE_URL: authURL,
-      CIRCLE_IMPRINT_HOSTED_ONBOARDING: "enabled", CIRCLE_IMPRINT_PREVIEW_INVITES: "enabled" }) },
+      CIRCLE_IMPRINT_HOSTED_ONBOARDING: "enabled", CIRCLE_IMPRINT_PREVIEW_INVITES: previewInvites ? "enabled" : "disabled" }) },
     build: { outDir: "work/auth-browser-dist", emptyOutDir: true, rollupOptions: { input: resolve("work/auth-browser/index.html") } },
   });
   const html = await readFile("work/auth-browser-dist/work/auth-browser/index.html");
@@ -477,7 +480,7 @@ test("default Preview invite is scrubbed and requires a password across reload",
   assert.equal(fixture.verifyRequests, 0);
 }));
 
-test("Preview invitation asks for one name and retries a failed alias save", { timeout: 120_000 }, async () => isolated(360, async ({ page, fixture }) => {
+test(`${onboardingDeployment} invitation asks for one name and retries a failed alias save`, { timeout: 120_000 }, async () => isolated(360, async ({ page, fixture }) => {
   fixture.alias = "";
   await open(page, "/onboarding-name/auth/confirm#token_hash=synthetic-invite&type=invite");
   await page.getByLabel("New password", { exact: true }).fill("Synthetic-password1!");
@@ -486,6 +489,9 @@ test("Preview invitation asks for one name and retries a failed alias save", { t
   await expect(page.getByRole("heading", { name: "What shall we call you?" })).toHaveCount(0);
   const name = page.getByRole("textbox", { name: "What should we call you?" });
   await expect(name).toHaveValue("");
+  await expect(page.getByRole("button", { name: "Continue", exact: true })).toBeDisabled();
+  await name.fill("   ");
+  await expect(page.getByRole("button", { name: "Continue", exact: true })).toBeDisabled();
   await name.fill("River Test");
   fixture.aliasFailure = true;
   await page.getByRole("button", { name: "Continue", exact: true }).click();
@@ -504,7 +510,7 @@ test("Preview invitation asks for one name and retries a failed alias save", { t
   assert.equal(fixture.aliasWrites, 1);
 }));
 
-test("Preview accounts with a saved alias skip the name and resume at the saved step", { timeout: 120_000 }, async () => isolated(390, async ({ page, fixture }) => {
+test(`${onboardingDeployment} accounts with a saved alias skip the name and resume at the saved step`, { timeout: 120_000 }, async () => isolated(390, async ({ page, fixture }) => {
   await open(page, "/onboarding-name");
   await login(page);
   const birthday = page.getByRole("heading", { name: "When were you born?" });
@@ -543,14 +549,21 @@ test("auth fields have neutral focus and stay within the viewport", { timeout: 1
       };
       await checkField(email, "a@example.test");
       await checkField(password, "synthetic-password");
-      const glass = await panel.evaluate(element => {
-        const style = getComputedStyle(element);
-        return { background: style.backgroundImage, border: style.borderTopColor, shadow: style.boxShadow };
-      });
       const primary = page.getByRole("button", { name: "Sign in", exact: true });
-      await expect(primary).toHaveCSS("background-image", glass.background);
-      await expect(primary).toHaveCSS("border-top-color", glass.border);
-      await expect(primary).toHaveCSS("box-shadow", glass.shadow);
+      await expect(primary).toHaveCSS("background-image", "none");
+      await expect(primary).toHaveCSS("background-color", "rgb(25, 24, 19)");
+      await expect(primary).toHaveCSS("font-size", "18px");
+      const bounds = await panel.boundingBox();
+      if (width < 448) { assert.equal(bounds.x, 24); assert.equal(bounds.width, width - 48); }
+      else {
+        assert.equal(await panel.evaluate(el => getComputedStyle(el).maxWidth), "448px");
+        assert.ok(bounds.width <= 448);
+        assert.ok(Math.abs(bounds.x + bounds.width / 2 - width / 2) < 1);
+      }
+      await page.getByRole("button", { name: "Show password", exact: true }).click();
+      await expect(password).toHaveAttribute("type", "text");
+      await page.getByRole("button", { name: "Hide password", exact: true }).click();
+      await expect(password).toHaveAttribute("type", "password");
       assert.ok((await primary.boundingBox()).height >= 44);
       const checkTextAction = async button => {
         await expect(button).toHaveCSS("text-decoration-line", "none");
@@ -562,7 +575,7 @@ test("auth fields have neutral focus and stay within the viewport", { timeout: 1
       await checkTextAction(help);
       await primary.press("Tab");
       await expect(help).toBeFocused();
-      await expect(help).toHaveCSS("outline-style", "solid");
+      await expect(help).toHaveCSS("outline-style", "none");
       await expect(page.locator(".os-auth-help")).toHaveCSS("padding-top", "0px");
       await help.click();
       await expect(page.getByRole("heading", { name: "Reset your password." })).toBeVisible();
@@ -629,6 +642,10 @@ test("wrong-password error appears once in the shared glass bar", { timeout: 120
       await expect(bar).toHaveCSS("backdrop-filter", "blur(12px) saturate(1.2)");
       await expect(page.locator("#auth-notice")).toHaveCount(0);
       await expect(page.getByTestId("evidence")).toHaveCount(0);
+      const panel = await page.getByRole("region", { name: "Welcome back." }).boundingBox();
+      const feedback = await bar.boundingBox();
+      if (width < 448) { assert.equal(feedback.x, panel.x); assert.equal(feedback.width, panel.width); }
+      await expect(bar).toHaveCount(0, { timeout: 6000 });
     });
   }
 });
@@ -648,6 +665,7 @@ test("password setup shows four continuous progress increments and uses shared e
   assert.ok(passwordBox.y + passwordBox.height < meterBox.y && meterBox.y + meterBox.height < confirmationBox.y);
   await save.click();
   await expect(page.getByRole("status")).toHaveText("!Use at least 8 characters.");
+  await expect(save.locator("..")).toHaveAttribute("data-button-lifecycle", "ready");
   await expect(page.getByRole("status")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(password).toBeFocused();
   assert.equal(fixture.passwordRequests, 0);
@@ -664,11 +682,13 @@ test("password setup shows four continuous progress increments and uses shared e
   const orange = await visible.evaluate(element => getComputedStyle(element).color);
   await visible.click();
   await expect(password).toHaveAttribute("type", "text");
-  await expect(confirmation).toHaveAttribute("type", "password");
+  await expect(confirmation).toHaveAttribute("type", "text");
   const hide = page.getByRole("button", { name: "Hide new password" });
   await expect(hide).toHaveCSS("color", "rgb(255, 255, 255)");
   await expect(hide.locator(".os-auth-password-slash")).toHaveCSS("stroke-dashoffset", "1px");
-  await hide.click();
+  await page.getByRole("button", { name: "Hide repeat password" }).click();
+  await expect(password).toHaveAttribute("type", "password");
+  await expect(confirmation).toHaveAttribute("type", "password");
   await expect(visible).toHaveCSS("color", orange);
   await expect(visible.locator(".os-auth-password-slash")).toHaveCSS("stroke-dashoffset", "0px");
 
@@ -680,6 +700,7 @@ test("password setup shows four continuous progress increments and uses shared e
   await expect(fill).toHaveCSS("transition-duration", "0s");
   await save.click();
   await expect(page.getByRole("status")).toContainText("Repeat your password.");
+  await expect(save.locator("..")).toHaveAttribute("data-button-lifecycle", "ready");
   await expect(confirmation).toBeFocused();
   await confirmation.fill("different");
   await save.click();
@@ -796,6 +817,46 @@ test("production app opens Home and preserves legacy tool links offline", { time
   assert.equal((await page.goto(productionOrigin + "/os#note")).fromServiceWorker(), true);
   await expect(page.getByRole("textbox", { name: "Write a note", exact: true })).toBeVisible();
 }));
+
+for(const width of [360,390])test(`production offline Note collection stays readable after cold restart at ${width}px`,{timeout:120000,skip:!productionOrigin},async()=>isolated(width,async device=>{
+  let {page}=device;
+  await page.goto(productionOrigin+"/os");await login(page);
+  await expect(page.getByRole("button",{name:"Open account",exact:true})).toBeVisible();
+  // Leave the mounted state provider before seeding unrelated setup gates.
+  await page.goto(productionOrigin+"/brand");await seedCompletedChapters(page);
+  await page.goto(productionOrigin+"/os/today");
+  await page.getByRole("button",{name:"Notes",exact:true}).click();
+  const note=()=>page.locator(".os-writing-page.os-note-page");
+  await note().getByRole("button",{name:"Add note",exact:true}).click();
+  await note().getByRole("textbox",{name:"Write a note",exact:true}).fill("Synthetic cold-start Note");
+  await note().getByRole("button",{name:"Back",exact:true}).click();
+  await expect(note().locator(".os-notes-panel")).toContainText("Synthetic cold-start Note");
+  await assetsCached(page);
+  ({page}=await device.restart(true));
+  // Sample every rendered frame from first appearance through startup settling.
+  await page.addInitScript(()=>{
+    window.noteFrames=[];let seen=false;
+    const sample=()=>{
+      const panel=[...document.querySelectorAll(".os-notes-panel")].find(el=>el.textContent.includes("Synthetic cold-start Note"));
+      const visible=Boolean(panel&&panel.getBoundingClientRect().height&&panel.checkVisibility({opacityProperty:true,visibilityProperty:true}));
+      if(visible)seen=true;
+      if(seen)window.noteFrames.push({at:performance.now(),visible});
+      requestAnimationFrame(sample);
+    };requestAnimationFrame(sample);
+  });
+  async function verifyArrival(response,mode){
+    assert.equal(response.fromServiceWorker(),true);
+    await expect(note().locator(".os-notes-panel")).toContainText("Synthetic cold-start Note");
+    await page.waitForFunction(()=>window.noteFrames.length>1&&window.noteFrames.at(-1).at-window.noteFrames[0].at>=5000);
+    const frames=await page.evaluate(()=>window.noteFrames);
+    assert.ok(frames.every(frame=>frame.visible),"saved Note never disappears after its first visible frame");
+    console.log("Offline Note arrival",JSON.stringify({width,mode,firstVisibleMs:Math.round(frames[0].at),observedFrames:frames.length,disappearedFrames:frames.filter(frame=>!frame.visible).length}));
+  }
+  await verifyArrival(await page.goto(productionOrigin+"/os/today#note"),"cold restart");
+  await verifyArrival(await page.reload(),"reload");
+  await note().locator(".os-notes-panel").click();
+  await expect(note().getByRole("textbox",{name:"Write a note",exact:true})).toHaveValue("Synthetic cold-start Note");
+},true));
 
 for (const mode of ["restart","crash","storage-loss"]) for (const width of [360,390]) test(`production offline writing ${mode} at ${width}px`, {timeout:180000,skip:!productionOrigin}, async()=>isolated(width,async device=>{
   const crash = mode === "crash";

@@ -42,10 +42,11 @@ a connection or treat the habit as evidence of progress toward that ambition.
 | Area | Agreed target |
 | --- | --- |
 | Entry | Anyone can create an account. Verify email before account use. The replacement onboarding is required once for every account, including existing accounts. Resume an interrupted run at its saved question. |
-| Name | Ask once. In Imprint Preview, the first onboarding answer also saves the account alias when one is missing. An existing alias seeds fresh setup, and existing setup resumes at its saved question. |
+| Name | Ask once. In hosted Imprint onboarding, including Preview and production, the first onboarding answer also saves the account alias when one is missing. An existing alias seeds fresh setup, and existing setup resumes at its saved question. |
 | Birthday | Collect day, month and year with vertical scrolling wheels. Store it as private user data for future Athena use. No new birthday feature or live AI capability is implied. |
 | Required answers | No Skip actions during onboarding. Keep questions easy and use choices where helpful. Wake-up and bedtime require actual selected times, with no variable-time alternative. |
 | Current situation | Multiple selections are allowed, including overlapping work and study situations. |
+| Choice navigation | Single-choice pages save the selected answer and immediately advance after the shared press response, without Continue. Exception: Are you still doing it? keeps the selected status on screen and offers Add another experience or Continue; both require a status and save before advancing. Multiple selections and required/custom text retain Continue. Failure keeps the selected answer on the current Page and offers retry. Back remains available for editing. |
 | Follow-ups | Add them when needed for Home or tool setup. |
 | Past effort | Allow several distinct experiences, each with its own description and ongoing, finished or stopped status. |
 | Wanted Change | Allow several answers, remove Follow through on things I choose, and use the shorter Work toward something label. Ask which matters most when several were chosen. |
@@ -73,13 +74,13 @@ there are several wanted changes. Each question remains its own screen.
 | Screen | Heading or question | Content and result |
 | --- | --- | --- |
 | 1 | Start your Circle. | Email, password and repeat password; Create account. Existing users can choose Sign in. Public signup is a target, not current functionality. |
-| 2 | Check your email. | Show the supplied email and support resending and changing it. In Imprint Preview, verified account entry leads to the saved onboarding step or the first question. |
+| 2 | Check your email. | Show the supplied email and support resending and changing it. In hosted Imprint onboarding, verified account entry after password setup leads to the saved onboarding step or the first question, without a separate alias form. |
 | 3, if no alias is saved | What should we call you? | Ask on the first onboarding Page. Save the name as the account alias before moving to birthday. Keep the typed name on screen and offer Try again if the save fails. |
 | 4 | When were you born? | Vertical Day, Month and Year wheels. Show “Your birthday stays private.” below the wheels, then Continue. |
 | 5 | What do you do these days? | Multiple selections. Show “Choose all that fit.” directly above the choices, then Continue. |
 | 6 | What have you tried or done? | Select a past-effort category. |
 | 7 | What did you do? | Supply a short description for this experience. |
-| 8 | Are you still doing it? | Still doing it, Finished or Stopped. After saving the entry, offer Add another experience or Continue; another entry returns to experience selection. |
+| 8 | Are you still doing it? | Still doing it, Finished or Stopped. Selecting saves and advances to Wanted Change. Back returns to the saved status Page, where Add another experience starts another entry. No separate Continue. |
 | 9 | What would you like to change? | Multiple selections; Continue. |
 | 10, conditional | Relevant detail question | Ask only where needed to make the Home direction useful; proposed branches below. |
 | 11, conditional | Which matters most right now? | Choose among the supplied wanted changes when several were selected. |
@@ -93,7 +94,7 @@ there are several wanted changes. Each question remains its own screen.
 | 18 | Your Habit page | Show the chosen habit and cue in the actual Habit layout, under a bold Habits label with an unchecked, read-only box. Back allows edits. Create habit saves one record and directly opens the feeling question. |
 | 19 | How do you feel right now? | Required circular 0-10 dial. Explain the scale once. An unanswered state is not a saved midpoint. |
 | 20 | Creating your Imprint… | Finish saving and play the reveal on the app background. The heading and artwork are visible, with status text available to screen readers. Open Home automatically after the animation finishes. When using the finished still, open Home once the still is drawn and the save has succeeded. Retain answers and offer Try again if saving or generation fails. |
-| Destination | `{alias}’s imprint` | Open signed-in Home at `/os/home`. Keep the personal artwork in place through the handoff. Show the title with the current account alias on later visits. Keep reported experiences, wanted change and the habit distinct. |
+| Destination | Date and greeting | Open signed-in Home at `/os/home`. Keep the personal artwork in place through the handoff. Replace `{alias}’s imprint` with the Circle-day date and time-of-day greeting, using the current account alias and a 4px internal gap. Keep reported experiences, wanted change and the habit distinct. |
 
 The earlier proposed habit-detail screen, What will you do each day?, is
 removed. Generic suggestions are accepted as the selected habit wording;
@@ -439,8 +440,11 @@ draft. The preview accepts drafts from the original four-screen version.
 Continue and the Back arrow save the current step and answers to the synthetic
 account's local draft. Reload resumes at that step. Open a private browser
 session to start fresh. The birthday wheels open on 1 Jan 2026 until a date
-is saved. The Year wheel is wider than the Day and Month wheels to fit four
-digits. Interact with a wheel to confirm the displayed date before
+is saved. Day, Month and Year use three equal columns and equal gaps, with
+enough room for four-digit Orange/Bold years. The centered birthday group is
+216px wide where space allows, with 64px columns and 12px gaps; it shrinks
+within the Page on narrower layouts. Use tabular numerals so changing digits
+does not shift their spacing. Interact with a wheel to confirm the displayed date before
 continuing. Actual calendar dates are saved as dates. Age eligibility remains
 a product decision.
 

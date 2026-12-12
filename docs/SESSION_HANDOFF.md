@@ -1,5 +1,250 @@
 # Session handoff
 
+## Reviewed main delivery - 2026-12-12
+
+The developer explicitly requested stopping localhost and pushing all pending
+work to main while keeping production features/gates enabled. Both review
+server trees on 3000/3001 are stopped. The target is the existing tracked
+fork/main (Rickie-fiend/the-circle-os), verified against the live Vercel commit
+metadata. Supabase production auth/project/public-key configuration matches
+the required target, and hosted Imprint onboarding=1, writing sync=enabled and
+combined sync=1. Those values and the source host/auth gates are preserved.
+No .env file, ignored output or temporary review copy enters the commit.
+All pending application, test and owning-record changes are in the release.
+[Release verification and delivery evidence](USER_JOURNEY_TESTING.md#reviewed-main-delivery---2026-12-12).
+
+## Birthday wheel spacing and unclipped years - 2026-12-12
+
+Developer reported uneven birthday spacing and clipped Orange/Bold 2026.
+The current 144px group produced a 45.328px year column with 47.281px text.
+The local fix adds a birthday-only wrapper and scoped layout: three equal
+64px columns, 12px gaps, centered responsive 216px group and tabular numerals.
+The selected 18px/700 role, wheel mechanics, date validation/private storage
+and time-picker layout remain unchanged. Prior pending work is preserved on
+main at `abf275d`; no commit, deployment or hosted-record/settings change.
+
+Five production-CSS cases passed at 320/360/390/416/1024px, measuring equal
+columns and 76px center spacing, and checking 2026/1900/1999/2000 with at least
+4px clearance on each side. Invalid leap day, valid date save and Back passed.
+The isolated Webpack build/Vercel TypeScript and focused lint passed. The
+390px screenshot was visually inspected. The old broad journey has its gap
+expectation updated, but was not rerun as a whole.
+
+BirthdayPicker, the onboarding CSS, focused tests and design/onboarding,
+decision, bug, journey and continuity records are updated. Port 3000 follows
+source. Port 3001's test-mode snapshot is refreshed; a fresh browser selected
+2026 there and measured all three columns at 64px. Next: developer reviews
+the localhost birthday appearance when ready; physical phones remain open.
+[Evidence](USER_JOURNEY_TESTING.md#balanced-birthday-wheels-and-selected-year-clipping---2026-12-12).
+
+## Onboarding status choice and Reflect learning glass - 2026-12-12
+
+Developer requested an explicit decision after Are you still doing it? and
+reported inconsistent/double-blur appearance on What I’m learning. Work remains
+uncommitted on main at `abf275d`, preserving all earlier UI/Note/account work.
+
+Status selection now stays on its Page. Add another experience and Continue
+require a status and use the existing save/retry paths. Other single-choice
+questions still advance automatically. Learning now uses the shared compact
+Reflect session instead of its 670px standalone container. Inspection found
+only one learning blur filter, but pixel checks reproduced Vision retaining an
+arrival compositor that prevented its declared blur from sampling the backdrop.
+The settled-route release now covers both overview panels and opened sessions.
+No new glass tokens or discovery records were added.
+
+An isolated credential-free Webpack build and Vercel TypeScript passed. Focused
+lint passed. Compiled-CSS onboarding cases passed 3/3; Reflect detail/overview
+and the three-width six-tool matrices passed 7/7. Detail boxes measured 346px;
+Learning stripe contrast 29/28/29 matched Vision 30/30/29, against sharp controls
+238/239/240 at 360/390/416px. Normal and reduced motion are represented. The
+final 390px learning screenshot was visually inspected. A fresh browser also
+verified staying after selection and both explicit actions on port 3001.
+Earlier whole-journey fixture gaps and physical-phone appearance remain open.
+
+Current Task, onboarding/design rules, decision, bug and journey records are
+updated. Port 3000 serves current source; port 3001's test-mode snapshot has
+the changed onboarding/Reflect/CSS files. Both remain local. Review can happen
+when the developer is ready; no deployment, commit, remote setting/account or
+sync-timer change occurred.
+[Evidence](USER_JOURNEY_TESTING.md#experience-decision-and-reflect-learning-glass---2026-12-12).
+
+## Offline Note readable snapshot - 2026-12-12
+
+Local review requested afterward: port 3000 serves current source with the
+existing Supabase sign-in and writing sync disabled. Port 3001 serves an isolated
+test-mode snapshot under ignored outputs/local-review-test, including
+`/os/home` and `/onboarding-preview`. All three review URLs returned 200;
+isolated Chromium verified sign-in/name entry without page errors. The servers
+bind 127.0.0.1. No polling change, commit or deployment in this startup task.
+
+Developer approved the Note stability/sync-measurement slice. Work is on main
+at `abf275d`, preserving all earlier pending work. A deterministic delayed-read
+test reproduced saved history/view becoming empty during refresh. The provider
+now retains only the matching-input/current-scope snapshot for display while
+status remains refreshing and version access remains guarded. No persistence,
+Auth, transport, timer, geometry or publication rules changed.
+
+Provider tests passed 17/17. A real runner/store/transport with local PostgreSQL
+and synthetic identities measured one baseline: 167ms local acceptance, 2,271ms
+acknowledgement and 917ms fresh-session recovery. These include test overhead
+and do not represent live latency or already-open second-device polling.
+Full physical-phone offline reload/flicker remains open. The explicit offline
+pending-read regression passed, as did Next Webpack/Vercel TypeScript and scoped
+ESLint. The compiled saved-offline-Notes visibility check passed (1/1).
+The developer then approved further Note startup investigation and sync timing,
+deferring their review. The follow-up adds two production-route synthetic Auth
+cases using the current Notes collection. A disposable browser process restarts
+fully offline; both navigation and the next reload come from the actual service
+worker. Both widths passed (2/2). Saved Notes never disappeared across four
+five-second frame selections (1,205 frames), and reopening recovered exact text.
+Final first-visible times were 473/563ms for cold/reload at 360px and
+1,788/2,199ms at 390px. This does not certify physical phones or forced crashes.
+Provider regressions passed again (17/17); the isolated credential-free Next
+Webpack build/Vercel TypeScript and scoped ESLint passed.
+
+The already-open receiver case passed (1/1), measuring 32ms local acceptance,
+858ms acknowledgement, 29,848ms receiver inventory response and 30,279ms visible
+recovery. The existing 30-second writing poll dominates this local synthetic
+sample, rather than upload acknowledgement. Chapter/Log/shared records use
+four-second retry polls in source; their end-to-end latency is not measured here.
+No optimization or further product fix was made. Initial fixture failures were
+corrected to wait for current account entry and assert the Notes collection;
+earlier whole-journey fixture gaps remain open. The isolated check script now
+accepts CIRCLE_OFFLINE_TEST_PATTERN while preserving its default selection.
+
+No commit, deployment or hosted record/settings change. Existing pending work
+is preserved. Bug, writing-contract, journey and continuity records are updated.
+Review and phone checks stay deferred at the developer's request. The candidate
+is ready for later review and separately authorized delivery. Live sync timing
+still precedes selecting a production latency change.
+[Follow-up evidence](USER_JOURNEY_TESTING.md#offline-note-startup-and-already-open-sync-timing---2026-12-12).
+[Evidence](USER_JOURNEY_TESTING.md#offline-note-readable-snapshot---2026-12-12).
+
+## Manual review UI follow-up - 2026-12-12
+
+**Approval and Git.** Developer approved the concrete UI/test/document scope
+after clarifying Ink buttons, account-only phone gutters, the joined Explore
+shape and phone/laptop test coverage. Work is on `main` at `abf275d`, preserving
+the existing single-name production onboarding fix and earlier checklist docs.
+All work is uncommitted. No remote settings, accounts or personal records were
+changed, and no deployment was made.
+
+**Implemented.** Account forms align to 24px phone gutters and keep desktop
+centering. Sign-in gains the animated eye; password setup shares visibility.
+Ordinary non-action notices expire after four seconds; actions/progress and
+inline corrections remain. Shared actions/choices use Ink with existing type,
+size, press response and supported haptics. Single-choice onboarding saves and
+advances without Continue; custom/multiple answers keep it. Back preserves the
+Add another experience path. Orange shadows are removed, the named header/nav
+surfaces lose white edge reflections, and Explore joins the outer bar while
+Reflect keeps its curved divider. Home receives the grouped date/greeting in
+place of the Imprint title, preserving the 06:00 date boundary.
+
+**Verification.** Final Webpack build/Vercel TypeScript passed; scoped lint has
+only the pre-existing shell `_` warning. Button-model tests passed 11/11, new
+compiled UI cases 11/11 and selected synthetic production-setting Auth cases
+7/7. Compiled primary-action comparisons, Reflect entry/editing and all three
+tool matrices passed across the recorded selections. The 390px header test was
+made atomic after separate round trips outlasted its animation. The final rebuilt
+matrix/rapid-navigation selection passed 4/4; added doc links/anchors passed
+32/32 and the whitespace check passed. Resting tool
+floors remain 660px at 844px viewport height, with 24px anchors and natural
+growth. Routine creation passed at three widths and saved-offline-Notes
+visibility passed. Local Reflect stripes measured contrast 28 blurred/236 sharp.
+
+**Limits.** The broader onboarding fixture stopped at its birthday-digit-fit
+assertion; an older Note journey stopped at its outdated editor-entry step.
+Default TypeScript retains the existing Cloudflare import error; the Vercel
+configuration passes. ResizeObserver notices remain. Device haptic sensation,
+new phone visuals and full artwork handoff remain unverified. Developer-reported
+live passes cover one phone and a laptop, not two physical phones. Build/device
+details remain unknown. Offline Note flicker, sync delay and live blur differences
+remain open; source polling intervals are possible contributors, not measured
+causes. No optimization or transport change was made.
+
+**Records and next action.** Design, Page standard, onboarding/Home, decisions,
+manual queue, work plan, roadmap, bugs and UX ideas record this slice. Review
+the local candidate; delivery requires a separate request. After phone review,
+measure offline Note startup and per-domain sync timings before proposing fixes.
+The 100-second Imprint wait, Week/Today/dial redesigns, Reflect check-ins and
+palette ideas remain planning work.
+[Detailed evidence](USER_JOURNEY_TESTING.md#manual-review-ui-follow-up---2026-12-12).
+
+## One name question in production - 2026-12-12
+
+**Approval and Git.** The developer approved the reviewed local implementation,
+tests and document scope. Work is on `main` at `abf275d`, preserving existing
+uncommitted changes in Current Task, Manual Review Queue, Roadmap, Session
+Handoff and Work Plan. No staging, commit, push, deployment or hosted account
+change was performed.
+
+**Implemented and verified.** Hosted onboarding now owns the single-name gate
+in Preview and production. After password setup, a verified account without an
+alias enters onboarding; the first name answer uses the existing Auth save
+before advancing. Preview-only default invite handling is unchanged. Existing
+aliases and saved draft positions retain their behavior. Four production-setting
+and three Preview Chromium cases, 18 Auth/build-gate unit checks, focused ESLint,
+TypeScript and a production-configured Webpack build passed.
+
+**Attempts and limits.** The default Node shim could not find Node; bundled
+v24.22.3 ran the checks. The first browser launch could not find the sandbox
+cache; pointing Playwright at the installed cache resolved it without installing
+a browser. Tests used isolated synthetic accounts. No layout, gestures, 06:00
+attribution, publication or record-storage rules changed. React review found no
+added hooks, fetching, state or accessibility changes. No measured problem
+justified optimization. The tests do not verify delivered email or physical
+phones. All six live manual tests remain pending; the live app is unchanged.
+
+**Records and next action.** Design, onboarding spec, architecture, decision log,
+Current Task, manual queue and journey evidence record this slice. Review the
+local candidate. Delivery requires a separate developer request; after delivery,
+test a fresh production invitation through the single-name path.
+[Evidence](USER_JOURNEY_TESTING.md#one-name-question-in-production---2026-12-12).
+
+## Live production manual verification - 2026-12-12
+
+**Approval and Git.** The developer asked what work remained, requested manual
+test steps and documentation updates, then explicitly approved the reviewed
+five-file documentation scope. Work starts on `main` at `abf275d` with a clean
+working tree. The scope covers Manual Review Queue, Work Plan, Roadmap, Current
+Task and this handoff. No product code, tests, remote settings, account records,
+invitations, commits or deployments are part of this task.
+
+**Prepared.** The manual queue now holds six ordered tests for the live Ashen
+app: fresh invitation and Imprint onboarding, password recovery and used-link
+rejection, saved-record recovery on two phones, offline save and cold restart,
+device-only drafts and competing Note edits, and account separation with phone
+follow-ups. Each test includes expected outcomes. The setup calls for disposable
+accounts, deployment/device/browser details, timing and separate installed-app
+results. A computer may support an initial pass but does not satisfy two-phone
+acceptance. All six result rows remain Not tested; no manual result was supplied.
+
+**Status correction.** Work Plan and Roadmap now distinguish the delivered,
+enabled production writing and combined sync from unverified live journeys.
+The last recorded app delivery is `10dd4cc` on 2026-12-09. Existing bounded SQL,
+browser, build and signed-out route evidence remains historical evidence, not
+proof of fresh delivered email or two physical phones. Current Task identifies
+manual verification as the active job. Prior entries below are retained as
+history; older statements that sync was off describe those earlier states.
+
+**Verification and limits.** Documentation preparation is complete. Final diff
+review, 22 added local Markdown links/heading anchors, all six Not tested result
+rows, and `git diff --check` passed. No runtime check is claimed. Product geometry, evidence, persistence,
+06:00 attribution and immutable publications are unchanged. Separate deletion,
+revocation, older-record/import compatibility, admin, install/update, regional
+and operating/rollback gates remain open. No optimization is justified by this
+documentation task. Google sign-in remains a separate future scope.
+
+**Next action.** The developer starts test 1 with a fresh disposable inbox on
+the live app, records the actual deployment and phone setup, and reports Pass,
+Fail or Not tested with the observed behavior. Continue tests 2-6 in order;
+keep failures, partial coverage and unperformed tests explicit. Detailed steps
+and pending result rows are in the
+[manual checklist](MANUAL_REVIEW_QUEUE.md#live-production-manual-checklist---2026-12-12).
+[Recorded delivery](USER_JOURNEY_TESTING.md#production-sync-deployment---2026-12-09).
+
+The following entries preserve prior session evidence and approval history.
+
 ## Production sync activation candidate - 2026-12-09
 
 **Approval and Git.** The developer approved the concrete gate/test/doc scope,

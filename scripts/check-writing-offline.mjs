@@ -23,7 +23,7 @@ try {
   assert.ok(ready,'isolated production server starts');
   // Select authentication/recovery behavior. The separate menu typography
   // cases still expect the retired 650 weight and remain unchanged.
-  const selection='real client:|edited alias|forged marker|invite link|wrong password|successful password|cross-tab logout|missing or invalid|production';
+  const selection=process.env.CIRCLE_OFFLINE_TEST_PATTERN || 'real client:|edited alias|forged marker|invite link|wrong password|successful password|cross-tab logout|missing or invalid|production';
   console.log('Running authentication/recovery and production storage-loss checks; account-menu typography cases remain separate.');
   await run(['--test','--test-reporter=tap','--test-name-pattern='+selection,resolve('tests/supabase-auth.browser.mjs')],process.cwd(),{CIRCLE_AUTH_PRODUCTION_ORIGIN:origin});
 } finally {

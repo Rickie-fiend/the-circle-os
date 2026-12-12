@@ -10,14 +10,15 @@ import imprintVariants from "../app/os/home/imprint-art-variants.json" with { ty
 
 // Exercise the exact minified styles served by Next as well as editable CSS.
 const useProductionCSS=process.env.CIRCLE_PRODUCTION_CSS==="1";
+const productionBuildPath=process.env.CIRCLE_PRODUCTION_BUILD_PATH||".next";
 const hostedImprintReview = process.env.CIRCLE_TEST_HOSTED_IMPRINT === "1";
 const routineSyncFixture = process.env.CIRCLE_TEST_ROUTINE_SYNC === "1";
 const imprintAccount = hostedImprintReview ? true : "imprint";
 const imprintAssets = new Map(imprintVariants.flatMap(({bone,coordinates}) => [bone,coordinates]).map(asset => [`/${asset.path}`,asset]));
 const productionStylePaths = useProductionCSS ? [...new Set(["os", "os/home"].flatMap(route =>
-  [...readFileSync(`.next/server/app/${route}.html`, "utf8").matchAll(/href="(\/_next\/static\/[^"?]+\.css)(?:\?[^" ]*)?"/g)].map(match => match[1])))]:[];
+  [...readFileSync(`${productionBuildPath}/server/app/${route}.html`, "utf8").matchAll(/href="(\/_next\/static\/[^"?]+\.css)(?:\?[^" ]*)?"/g)].map(match => match[1])))]:[];
 if(useProductionCSS)assert.ok(productionStylePaths.length,"build Next before production-CSS checks");
-const productionStyles=productionStylePaths.map(path=>readFileSync(`.next${path.slice("/_next".length)}`,"utf8")).join("\n");
+const productionStyles=productionStylePaths.map(path=>readFileSync(`${productionBuildPath}${path.slice("/_next".length)}`,"utf8")).join("\n");
 
 async function expectPanelGlassCheckbox(button) {
   const face = button.locator('.os-checkbox-face');
@@ -1917,8 +1918,9 @@ for(const width of [360,390,416])test(`tool consistency across six apps and supp
       const buttons=box.locator('.os-page-header button:has(.os-routine-nav-text)');
       await page.emulateMedia({reducedMotion:'no-preference'});
       for(const button of await buttons.all()){
-        await button.dispatchEvent('pointerdown');
-        const light=await button.locator('.os-routine-nav-text').evaluate(el=>({clip:getComputedStyle(el).backgroundClip,durations:el.getAnimations().map(a=>a.effect.getTiming().duration)}));
+        // Trigger and sample in one browser task; separate protocol round trips
+        // can outlast the real 240ms animation on a busy runner.
+        const light=await button.evaluate(button=>{button.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));const el=button.querySelector('.os-routine-nav-text');return {clip:getComputedStyle(el).backgroundClip,durations:el.getAnimations().map(a=>a.effect.getTiming().duration)};});
         assert.equal(light.clip,'text',name+' clipped reflection');assert.deepEqual(light.durations,[240],name+' header response');
         await button.dispatchEvent('pointercancel');
       }
@@ -4409,7 +4411,7 @@ for (const width of [360,390,416]) test(`Reflect overview opens its two panels a
   await expect(panels.first()).toContainText("Synthetic reading.");
   await expect(panels.first().locator("time")).toHaveCount(1);
   await expect(panels.last()).toContainText("No direction chosen yet.");
-  await expect(overview).toHaveCSS("row-gap", "16px");
+  await expect(overview).toHaveCSS("row-gap", "24px");
   await expect(panels.last()).toHaveCSS("padding-left", "24px");
   await expect(panels.last().locator("button").last()).toHaveCSS("border-top-color", "rgb(227, 107, 55)");
   const back = page.locator(".os-reflect-back").getByRole("button", {name:"Back", exact:true});
@@ -4488,6 +4490,7 @@ for (const width of [360,390,416]) test(`Vision declarations use the shared App 
   const declaration = "Make time for the people I love.";
   await editor.fill(declaration);
   await save.click();
+  await expect(editor).toHaveCount(0);
   await expect(sheet).toContainText(declaration);
   await sheet.locator(".vision-declaration-copy").press("Enter");
   await expect(save).toBeDisabled();
@@ -4506,6 +4509,47 @@ for (const width of [360,390,416]) test(`Vision declarations use the shared App 
     await expect(box).toHaveCSS("backdrop-filter", "none");
   }
 }));
+
+for(const width of [360,390,416])test(`Reflect discovery uses one glass layer matching the other opened details at ${width}px`,{timeout:90000},()=>isolated(width,async page=>{
+  await page.evaluate(()=>window.goto("/os/mirror"));await ready(page);
+  await page.getByRole("button",{name:"What I’m learning",exact:true}).click();
+  const discovery=page.locator(".os-reflect-empty");
+  await expect(discovery).toBeVisible();
+  const layers=await discovery.evaluate(root=>[root,...root.querySelectorAll("*")].map(node=>{
+    const style=getComputedStyle(node);
+    return {className:node.className,blur:style.backdropFilter,background:style.backgroundImage,color:style.backgroundColor,shadow:style.boxShadow};
+  }).filter(style=>style.blur!=="none"||style.background!=="none"||style.color!=="rgba(0, 0, 0, 0)"||style.shadow!=="none"));
+  assert.equal(layers.filter(layer=>layer.blur!=="none").length,1,"one backdrop blur owner");
+  const material=element=>element.evaluate(node=>{
+    const style=getComputedStyle(node),body=node.querySelector(".os-page-layout"),page=getComputedStyle(body);
+    return {height:node.getBoundingClientRect().height,blur:style.backdropFilter,background:style.backgroundImage,color:style.backgroundColor,shadow:style.boxShadow,
+      pageHeight:body.getBoundingClientRect().height,padding:page.padding,border:style.border,radius:style.borderRadius};
+  });
+  const discoveryMaterial=await material(discovery);
+  await discovery.screenshot({path:`outputs/reflect-discovery-${width}.png`});
+  await page.locator(".os-reflect-back").getByRole("button",{name:"Back",exact:true}).click();
+  await page.getByRole("button",{name:"What matters to me",exact:true}).click();
+  const vision=page.locator(".os-reflect-session");await expect(vision).toBeVisible();
+  const visionMaterial=await material(vision);
+  for(const key of ["height","blur","background","color","shadow","padding","border","radius"])
+    assert.equal(discoveryMaterial[key],visionMaterial[key],`shared detail ${key}`);
+  await page.addStyleTag({content:'.os-app-shell::before {content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(to right,#000 0 4px,#fff 4px 8px);} .os-reflect-session .os-page-layout {visibility:hidden;}'});
+  async function contrast(box){
+    const bounds=await box.boundingBox();
+    const {data,info}=await sharp(await page.screenshot({clip:{x:Math.floor(bounds.x)+48,y:Math.floor(bounds.y)+80,width:80,height:2},scale:"css"})).raw().toBuffer({resolveWithObject:true});
+    const values=[];for(let i=0;i<80;i++)values.push(data[i*info.channels]);return Math.max(...values)-Math.min(...values);
+  }
+  const visionContrast=await contrast(vision);
+  await page.locator(".os-reflect-back").getByRole("button",{name:"Back",exact:true}).click();
+  await page.getByRole("button",{name:"What I’m learning",exact:true}).click();
+  const discoveryContrast=await contrast(discovery);
+  assert.ok(Math.abs(discoveryContrast-visionContrast)<=5,`same rendered blur: learning ${discoveryContrast}, Vision ${visionContrast}`);
+  await page.addStyleTag({content:'.circle-os .os-reflect-empty.os-swipe-session {backdrop-filter:none;}'});
+  await expect(discovery).toHaveCSS("backdrop-filter","none");
+  const sharpContrast=await contrast(discovery);
+  console.log("Reflect learning glass",JSON.stringify({width,height:discoveryMaterial.height,discoveryContrast,visionContrast,sharpContrast}));
+  assert.ok(sharpContrast>150&&discoveryContrast<sharpContrast/3,"the single shared layer visibly blurs its backdrop");
+},{reducedMotion:width===416?"reduce":"no-preference"}));
 
 test("Reflect glass matches Today and blurs the live backdrop", {timeout:90_000}, () => isolated(390, async page => {
   const glassStyles = panel => panel.evaluate(node => {

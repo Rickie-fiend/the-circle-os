@@ -1,4 +1,5 @@
 "use client";
+import { CreativeButton } from "../button-engine";
 
 import { Feedback } from "../feedback-bar";
 
@@ -390,9 +391,9 @@ function DeclarationPage({
         heading={<h1>{label}</h1>}
         placement="content-flow"
         footer={
-          <button className="os-reflect-action os-page-primary-action" onClick={beginEditing} type="button">
+          <CreativeButton key="setup" styleId="default" sizing="content" keepMountedOnSuccess className="os-reflect-action os-page-primary-action" onClick={beginEditing} type="button">
             Set up
-          </button>
+          </CreativeButton>
         }
         theme="dark"
       >
@@ -442,14 +443,14 @@ function DeclarationPage({
       placement="content-flow"
       footer={
         current && editing ? (
-          <button
+          <CreativeButton key="save" styleId="default" sizing="content" keepMountedOnSuccess
             className="os-reflect-action os-page-primary-action"
             disabled={!complete || !changed}
             onClick={saveDeclaration}
             type="button"
           >
             Save declaration
-          </button>
+          </CreativeButton>
         ) : (
           <span className="vision-declaration-date">
             {current ? "Declared" : "Earlier"} {declarationDate(record?.declaredAt || "")}
@@ -978,11 +979,12 @@ export default function CircleOSMirror() {
             {overviewRow("discovery", "No discoveries saved yet.")}
           </article>
         </div>}
-        {detail === "discovery" && <div className="os-content-glass os-content-glass-window os-reflect-panel os-reflect-empty">
-          <PageLayout theme="dark" placement="content-flow" heading={<h2>{reflectLabels.discovery}</h2>}>
+        {detail === "discovery" && <SwipeSession className="os-reflect-session os-reflect-panel os-reflect-empty"
+          index={0} maxIndex={0} availableIndices={[0]} label={reflectLabels.discovery} onIndexChange={() => {}}>
+          <PageLayout key="discovery" theme="dark" placement="content-flow" heading={<h2>{reflectLabels.discovery}</h2>}>
             <p className="os-page-main">No discoveries saved yet.</p>
           </PageLayout>
-        </div>}
+        </SwipeSession>}
 
         {detail === "direction" && <>
         <section

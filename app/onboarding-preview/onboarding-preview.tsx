@@ -1,6 +1,8 @@
 "use client";
 
 import { Feedback } from "../os/feedback-bar";
+import { CreativeButton } from "../os/button-engine";
+import { HomeGreeting } from "../os/home/home-greeting";
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { accountStorageKey, getAccountScope, getServerAccountScope, subscribeAccountScope, type AccountScope } from "../os/account-scope";
@@ -97,6 +99,7 @@ type PreviewPage = {
   form?: string;
   body?: ReactNode;
   canAdd?: boolean;
+  autoAdvance?: boolean;
   actionLabel?: string;
 };
 
@@ -205,8 +208,8 @@ function Choices({ label, options, selected, onChoose, display = (choice) => cho
     <div className="os-survey-choices" role="group" aria-label={label}>
       {options.map((choice) => {
         const pressed = selected.includes(choice);
-        return <button key={choice} type="button" aria-pressed={pressed}
-          className="onboarding-choice" onClick={() => onChoose(choice)}><span>{display(choice)}</span></button>;
+        return <CreativeButton key={choice} styleId="default" sizing="content" keepMountedOnSuccess type="button" aria-pressed={pressed}
+          className="onboarding-choice" onClick={() => onChoose(choice)}><span>{display(choice)}</span></CreativeButton>;
       })}
     </div>
   );
@@ -353,6 +356,8 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
       if (next.feelingSaved && !draft.feelingSaved) {
         try { localStorage.removeItem(accountStorageKey(scope, feelingKey)); }
         catch { /* A confirmed draft takes precedence over the device selection. */ }
+        // This async save runs from action/completion callbacks, never during render.
+        // eslint-disable-next-line react-hooks/purity
         setFeelingSavedAt(performance.now());
       }
       setDraft(next);
@@ -412,10 +417,22 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
     updateDirection({ selected, details, focus });
   }
 
-  function advance(action: "continue" | "add" = "continue") {
+  function canContinue(step: number) {
+    if (step === wantedStep) return direction.selected.length > 0;
+    if (step < wakeIndex) {
+      const detail = detailQuestions(direction.selected)[step - wantedStep - 1];
+      return detail ? Boolean(direction.details[detail.choice]?.trim()) : Boolean(direction.focus);
+    }
+    return [Boolean(direction.wake), Boolean(direction.bed), Boolean(direction.wake && direction.bed),
+      Boolean(habit.path), Boolean(habitAction), Boolean(selectedCue), Boolean(habitAction && selectedCue),
+      draft.feeling !== null && !finishing][step - wakeIndex] ?? false;
+  }
+
+  function advance(action: "continue" | "add" = "continue", selected?: typeof draft) {
     if (finishPending.current) return;
-    const step = draft.step;
-    const next = { ...draft, step: step + 1 };
+    const current = selected ?? draft;
+    const step = current.step;
+    const next = { ...current, step: step + 1 };
 
     if (step === 0) {
       next.name = draft.name.trim();
@@ -428,18 +445,18 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
     } else if (step < wantedStep) {
       const index = Math.floor((step - firstExperienceStep) / experienceQuestions.length);
       const part = (step - firstExperienceStep) % experienceQuestions.length;
-      const answer = draft.experienceAnswers[index];
+      const answer = current.experienceAnswers[index];
       if (!answer.category || (part > 0 && !answer.description.trim()) || (part === 2 && !answer.status)) return;
 
       if (action === "add" && part === 2) {
-        if (index + 1 === draft.experienceAnswers.length) {
-          next.experienceAnswers = [...draft.experienceAnswers, blankExperience];
+        if (index + 1 === current.experienceAnswers.length) {
+          next.experienceAnswers = [...current.experienceAnswers, blankExperience];
         }
       } else if (part === 2 || answer.category === uncertainExperience) {
         next.step = wantedStep;
         next.beforeWantedChange = step;
       }
-    } else if (!pages[step]?.enabled) {
+    } else if (!selected && !canContinue(step)) {
       return;
     }
 
@@ -461,6 +478,12 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
       return;
     }
     save(next, action);
+  }
+
+  function choose(next: typeof draft, ready = true) {
+    if (localSavePending.current || finishPending.current) return;
+    setDraft(next);
+    if (ready) advance("continue", next);
   }
 
   function toggleSituation(choice: string) {
@@ -495,9 +518,9 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
       const form = `${experienceForm}-${index}`;
       const descriptionStep = firstExperienceStep + index * experienceQuestions.length + 1;
       return [
-        { key: `category-${index}`, question: experienceQuestions[0], enabled: Boolean(answer.category),
+        { key: `category-${index}`, question: experienceQuestions[0], enabled: Boolean(answer.category), autoAdvance: true,
           body: <Choices label="Past experience" options={experiences} selected={[answer.category]}
-            onChoose={(category) => updateExperience(index, { category })} /> },
+            onChoose={(category) => choose({ ...draft, experienceAnswers: draft.experienceAnswers.map((entry, i) => i === index ? { ...entry, category } : entry) })} /> },
         { key: `description-${index}`, question: experienceQuestions[1], enabled: Boolean(answer.description.trim()), form,
           body: textField(descriptionStep, form, experienceQuestions[1], answer.description,
             (description) => updateExperience(index, { description })) },
@@ -519,9 +542,9 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
           (text) => updateDirection({ details: { ...direction.details, [choice]: text } })) };
     }),
     ...(direction.selected.length > 1 ? [{
-      key: "focus", question: "Which matters most right now?", enabled: Boolean(direction.focus),
+      key: "focus", question: "Which matters most right now?", enabled: Boolean(direction.focus), autoAdvance: true,
       body: <Choices label="Current focus" options={wantedChanges.filter((choice) => direction.selected.includes(choice))}
-        selected={[direction.focus]} onChoose={(focus) => updateDirection({ focus })}
+        selected={[direction.focus]} onChoose={(focus) => choose({ ...draft, direction: { ...direction, focus } })}
         display={(choice) => direction.details[choice]?.trim() || choice} />,
     }] : []),
     { key: "wake", question: "When do you usually wake up?", enabled: Boolean(direction.wake),
@@ -533,23 +556,25 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
       body: <TimePicker value={direction.bed} label="Bedtime" onChange={(bed) => updateDirection({ bed })} /> },
     { key: "usual-day", question: "Your usual day.", enabled: Boolean(direction.wake && direction.bed),
       body: <UsualDay wake={direction.wake} bed={direction.bed} /> },
-    { key: "habit-path", question: "Start a habit or keep one?", enabled: Boolean(habit.path),
+    { key: "habit-path", question: "Start a habit or keep one?", enabled: Boolean(habit.path), autoAdvance: true,
       body: <Choices label="Habit setup" options={habitPaths} selected={[habit.path]}
-        onChoose={(path) => updateHabit({ path })} /> },
+        onChoose={(path) => choose({ ...draft, habit: { ...habit, path } })} /> },
     { key: "habit-action", question: habitQuestion, enabled: Boolean(habitAction),
+      autoAdvance: !keepingHabit && habit.suggestion !== ownHabit,
       form: keepingHabit || habit.suggestion === ownHabit ? habitForm : undefined,
       body: keepingHabit ? textField(habitIndex + 1, habitForm, habitQuestion, habit.existingAction,
         (existingAction) => updateHabit({ existingAction })) :
         <div className="onboarding-question">
           <Choices label="New habit" options={habitSuggestions} selected={[habit.suggestion]}
-            onChoose={(suggestion) => updateHabit({ suggestion })} />
+            onChoose={(suggestion) => choose({ ...draft, habit: { ...habit, suggestion } }, suggestion !== ownHabit)} />
           {habit.suggestion === ownHabit && textField(habitIndex + 1, habitForm, "Your habit", habit.customAction,
             (customAction) => updateHabit({ customAction }))}
         </div> },
     { key: "habit-cue", question: "When will you do it?", enabled: Boolean(selectedCue),
+      autoAdvance: habit.cue !== ownCue,
       form: habit.cue === ownCue ? cueForm : undefined,
       body: <div className="onboarding-question">
-        <Choices label="Habit cue" options={habitCues} selected={[habit.cue]} onChoose={(cue) => updateHabit({ cue })} />
+        <Choices label="Habit cue" options={habitCues} selected={[habit.cue]} onChoose={(cue) => choose({ ...draft, habit: { ...habit, cue } }, cue !== ownCue)} />
         {habit.cue === ownCue && textField(habitIndex + 2, cueForm, "When?", habit.customCue,
           (customCue) => updateHabit({ customCue }), undefined, "After I get home")}
       </div> },
@@ -599,7 +624,7 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
           owner={accountStorageKey(scope, key)} visible={setupSaved}
           savedAt={setupSaved ? feelingSavedAt : null}
           complete={draft.imprintFinished || !!artwork} saveFailed={failedAction === "complete" || !!account?.error && !account.durable}
-          completedTitle={pilot ? `${account?.alias || draft.name.trim()}’s imprint` : undefined}
+          completedTitle={pilot ? <HomeGreeting name={account?.alias || draft.name.trim()} /> : undefined}
           showCompletedTitle={draft.imprintFinished && (!pilot || homeReady)}
           load={account?.load} mayReveal={!account || account.durable}
           sharedView={sharedView} paintHome={paintHome ? paint : undefined} finishedArt={artwork && paint(artwork)}
@@ -609,7 +634,7 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
         {!setupSaved && <SwipeSession index={draft.step} maxIndex={draft.step} availableIndices={finishing ? [draft.step] : [backStep, draft.step]}
           onIndexChange={(step) => { if (step === backStep) goBack(); }}
           className="os-content-glass onboarding-glass" label="Circle onboarding">
-          {pages.map(({ key, question, enabled, form, body, canAdd, actionLabel = "Continue" }, step) => (
+          {pages.map(({ key, question, enabled, form, body, canAdd, autoAdvance, actionLabel = "Continue" }, step) => (
             <PageLayout key={key} className="onboarding-preview-page" theme="dark" placement="content-flow"
               headerLeft={<div className="onboarding-back-slot">
                 {step > 0 && <RoutineHeaderButton onClick={goBack}>Back</RoutineHeaderButton>}
@@ -617,14 +642,14 @@ export function PreviewSession({ scope, pilot = false, homeReady = false, onFini
               heading={<h2 tabIndex={-1} ref={step === draft.step ? (node) => { headings.current[step] = node; } : undefined}>{question}</h2>}
               footer={(
                 <>
-                  {canAdd && <button className="os-chapter-continue os-page-primary-action onboarding-action onboarding-add-experience"
+                  {canAdd && <CreativeButton styleId="default" sizing="content" keepMountedOnSuccess className="os-chapter-continue os-page-primary-action onboarding-action onboarding-add-experience"
                     disabled={!enabled} type="button" onClick={() => advance("add")}>
                     <span>Add another experience</span>
-                  </button>}
-                  <button className="os-chapter-continue os-page-primary-action onboarding-action" disabled={!enabled || finishing || savingName}
+                  </CreativeButton>}
+                  {!autoAdvance && <CreativeButton styleId="default" sizing="content" keepMountedOnSuccess className="os-chapter-continue os-page-primary-action onboarding-action" disabled={!enabled || finishing || savingName}
                     type={form ? "submit" : "button"} form={form} onClick={form ? undefined : () => advance()}>
                     <span>{actionLabel}</span>
-                  </button>
+                  </CreativeButton>}
                 </>
               )}>
               {body}

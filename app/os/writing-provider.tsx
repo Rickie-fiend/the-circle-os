@@ -212,16 +212,19 @@ function AccountWritingProvider({ scope, enabled, answers, memory, children }: P
 
   const scopeCurrent = isAccountScopeCurrent(scope);
   const current = enabled && read.status === "ready" && snapshot?.inputs === inputs && scopeCurrent ? snapshot : null;
+  // A refresh is not an empty account. Retain only this scope's exact inputs
+  // for display; current still gates readiness and version-dependent actions.
+  const readable = current || (enabled && read.status === "refreshing" && snapshot?.inputs === inputs && scopeCurrent ? snapshot : null);
   const safeMemory = useMemo(() => freeze(writingConsumerMemory({ owner, memory }, null)), [owner, memory]);
   const value: WritingContextValue = {
     owner,
     status: current ? "ready" : read.status === "error" ? "error" : read.status === "loading" ? "loading" : "refreshing",
     error: read.error,
-    view: current?.view || null,
-    memory: scopeCurrent ? current?.memory || safeMemory : closedMemory,
-    history: current ? freeze(writingHistory(current.ledger)) : [],
-    trash: current ? freeze(writingHistory(current.ledger, { status: "trashed" })) : [],
-    drafts: current ? freeze(writingDrafts(current.ledger)) : [],
+    view: readable?.view || null,
+    memory: scopeCurrent ? readable?.memory || safeMemory : closedMemory,
+    history: readable ? freeze(writingHistory(readable.ledger)) : [],
+    trash: readable ? freeze(writingHistory(readable.ledger, { status: "trashed" })) : [],
+    drafts: readable ? freeze(writingDrafts(readable.ledger)) : [],
     versions(entryId) {
       assertAccountScope(scope);
       if (!current || !mounted.current || activeInputs.current !== inputs || current.request !== sequence.current) {

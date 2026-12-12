@@ -1,5 +1,14 @@
 # Personal Imprint: Circle OS Home
 
+## Home greeting - 2026-12-12
+
+The developer approved moving the date and time-of-day greeting from Today to
+Home, replacing `{alias}’s imprint`. Keep date and greeting together with a 4px
+gap, using the current account alias. The displayed date follows the 06:00
+Circle-day boundary; a pre-06:00 greeting remains Good evening. An absent name
+leaves a plain greeting. The artwork keeps its existing Home handoff and spacing.
+This does not define a new Today redesign or change personal evidence.
+
 ## Home stacks and Quick Add — 2026-12-08
 
 The developer chose these two designs for Home. The [work plan](WORK_PLAN.md#home-today-and-daily-tool-review-order) links this design, and [UX ideas](UX_IDEAS.md) holds the other proposals.

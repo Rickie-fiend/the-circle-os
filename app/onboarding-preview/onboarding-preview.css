@@ -277,6 +277,15 @@
 
 .circle-os .onboarding-preview-page .os-time-wheels [role="listbox"] { touch-action: pan-y; }
 
+.circle-os .onboarding-preview-page .onboarding-birthday-picker .os-time-wheels {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: min(100%, 216px);
+}
+.circle-os .onboarding-preview-page .onboarding-birthday-picker .os-time-wheels button {
+  font-variant-numeric: tabular-nums;
+}
+
 .circle-os .onboarding-glass .onboarding-preview-page :is(.onboarding-choice, .onboarding-action) {
   position: relative;
   isolation: isolate;
@@ -284,7 +293,6 @@
   border-color: transparent;
   box-shadow: none;
   color: var(--c-bone);
-  transform: none;
 }
 
 .circle-os .onboarding-glass .onboarding-preview-page :is(.onboarding-choice, .onboarding-action)::before {
@@ -293,11 +301,11 @@
   z-index: -1;
   border: 1px solid var(--os-glass-panel-border);
   border-radius: inherit;
-  background: var(--os-glass-window-background), var(--os-glass-panel-background);
+  background: var(--c-ink);
   box-shadow: var(--os-glass-panel-neutral-shadow);
-  -webkit-backdrop-filter: blur(var(--os-glass-panel-blur)) saturate(1.2);
-  backdrop-filter: blur(var(--os-glass-panel-blur)) saturate(1.2);
-  content: "";
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  content: none;
   transition: transform 400ms var(--ease-out), box-shadow 400ms var(--ease-out);
 }
 

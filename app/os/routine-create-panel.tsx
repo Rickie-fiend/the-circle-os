@@ -1,6 +1,7 @@
 "use client";
 
 import { Feedback } from "./feedback-bar";
+import { CreativeButton } from "./button-engine";
 
 import { useEffect, useId, useRef, useState, type ComponentProps } from "react";
 import { accountStorageKey, getAccountScope } from "./account-scope";
@@ -260,9 +261,9 @@ export function RoutineCreatePanel({ day, earlier, onClose, onCreate, discardEar
         : draftError ? <Feedback message="Couldn’t save the draft on this device." action={{ label: "Try again", run: () => change({}) }} />
         : busy ? <Feedback message="Saving…" tone="progress" /> : null}
       {scheduleError && <p role="alert">{scheduleError}</p>}
-      <button className="os-routine-create-commit" disabled={busy || !draft.action.trim() || !schedule || (draft.when === "time" && !draft.time)}>
+      <CreativeButton styleId="default" sizing="content" keepMountedOnSuccess type="submit" className="os-routine-create-commit" disabled={busy || !draft.action.trim() || !schedule || (draft.when === "time" && !draft.time)}>
         {draft.kind === "habit" ? "Create habit" : "Create task"}
-      </button>
+      </CreativeButton>
       <button className="os-routine-discard" type="button" disabled={busy} onClick={discard}>Discard draft</button>
     </form>
     </div>

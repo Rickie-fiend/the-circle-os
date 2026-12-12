@@ -60,7 +60,7 @@ export function ImprintCreation({ recipe, owner, visible, savedAt, complete, com
   visible: boolean;
   savedAt: number | null;
   complete: boolean;
-  completedTitle?: string;
+  completedTitle?: ReactNode;
   showCompletedTitle?: boolean;
   saveFailed: boolean;
   onDone(): void;

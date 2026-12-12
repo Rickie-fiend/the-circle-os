@@ -69,7 +69,7 @@ window.api={
 let db, server, browser, baseURL;
 before(async () => {
   db=await database();
-  server=await createServer({configFile:false,define:{"process.env.NEXT_PUBLIC_CIRCLE_WRITING_SYNC":JSON.stringify("enabled")},plugins:[react(),{name:"writing-cloud-test",
+  server=await createServer({configFile:false,cacheDir:"outputs/.vite-writing-cloud-tests",define:{"process.env.NEXT_PUBLIC_CIRCLE_WRITING_SYNC":JSON.stringify("enabled")},plugins:[react(),{name:"writing-cloud-test",
     resolveId:id=>id==="virtual:writing-cloud-test"?"\0writing-cloud-test":null,
     load:id=>id==="\0writing-cloud-test"?harness:null,
     configureServer(vite){vite.middlewares.use(async(req,res,next)=>{
@@ -355,4 +355,52 @@ test("the enabled React runner syncs a local save without a manual transport cal
     await expect.poll(async()=>Object.keys((await read(one.page)).queue.acknowledgements).length).toBe(1);
     assert.equal((await remote(db).inventory("")).length,1);
   }finally{await one.context.close();}
+});
+
+test("Note sync baseline records local acceptance, acknowledgement and fresh-session recovery",{timeout:60000},async()=>{
+  await reset();const one=await device(),two=await device();
+  try{
+    const start=performance.now();
+    await one.page.evaluate(()=>{window.api.runner();return window.api.save("Synthetic timing Note");});
+    const local=performance.now();
+    await expect.poll(async()=>Object.keys((await read(one.page)).queue.acknowledgements).length).toBe(1);
+    const acknowledged=performance.now();
+    await two.page.evaluate(()=>window.api.runner());
+    await expect.poll(async()=>Object.keys((await read(two.page)).state.entries).length).toBe(1);
+    const recovered=performance.now();
+    assert.equal((await read(two.page)).state.entries.entry.versions.at(-1).content.body,"Synthetic timing Note");
+    console.log("Synthetic Note sync baseline ms",JSON.stringify({localAcceptance:Math.round(local-start),accountAcknowledgement:Math.round(acknowledged-start),freshSessionRecovery:Math.round(recovered-acknowledged)}));
+  }finally{await one.context.close();await two.context.close();}
+});
+
+test("Note sync timing measures an already-open receiver without manual sync",{timeout:90000},async()=>{
+  await reset();const one=await device(),two=await device();
+  try{
+    for(const {page} of [one,two])await page.evaluate(()=>{
+      window.syncTiming={checks:[]};
+      const fetch=window.fetch.bind(window);
+      window.fetch=async(...args)=>{
+        const response=await fetch(...args);
+        if(String(args[0]).includes("circle_writing_inventory"))window.syncTiming.checks.push(Date.now());
+        return response;
+      };
+      window.api.runner();
+    });
+    await two.page.evaluate(()=>window.api.ui(false));
+    await expect.poll(()=>two.page.evaluate(()=>window.syncTiming.checks.length)).toBeGreaterThan(0);
+    // Begin just after the receiver's initial empty inventory, without focus,
+    // reconnect, fixture clock acceleration or a manual sync call.
+    const baseline=await two.page.evaluate(()=>window.syncTiming.checks.length);
+    const start=Date.now();
+    await one.page.evaluate(()=>window.api.save("Already-open timing Note"));
+    const local=Date.now();
+    await expect.poll(async()=>Object.keys((await read(one.page)).queue.acknowledgements).length,{intervals:[25],timeout:15000}).toBe(1);
+    const acknowledged=Date.now();
+    await expect(two.page.locator(".os-notes-panel")).toContainText("Already-open timing Note",{timeout:45000});
+    const rendered=Date.now();
+    const checks=await two.page.evaluate(()=>window.syncTiming.checks);
+    assert.ok(checks.length>baseline,"an automatic receiver inventory recovered the Note");
+    assert.equal(Object.keys((await read(two.page)).queue.pending).length,0,"remote recovery does not create another upload");
+    console.log("Synthetic already-open Note sync ms",JSON.stringify({localAcceptance:local-start,accountAcknowledgement:acknowledged-start,receiverInventory:checks[baseline]-start,receiverRender:rendered-start}));
+  }finally{await one.context.close();await two.context.close();}
 });

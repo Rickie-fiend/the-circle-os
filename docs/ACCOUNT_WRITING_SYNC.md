@@ -1,5 +1,29 @@
 # Account writing storage and transport
 
+## Readable snapshot during refresh - 2026-12-12
+
+A same-account background read retains the last accepted display snapshot only
+while the provider is refreshing and the exact input identity and current
+account scope still match. Status remains refreshing; version-dependent actions
+still require the completed current read. Loading without a snapshot stays
+loading, and a read failure retains the existing error/retry behavior. Scope
+changes and changed inputs never borrow the previous snapshot. No ledger,
+receipt, acknowledgement, draft or transport rule changes.
+
+The synthetic regression reproduced empty history/view during a held read before
+the fix. Provider tests passed 17/17 after the fix. Full physical-phone offline
+reload flicker remains unverified; this corrects a confirmed display fault,
+not every possible cold-start transition.
+
+The follow-up production-route check covers a fully offline browser-process
+restart and reload at 360px/390px, sampling saved Note visibility for five
+seconds and checking exact editor text. Physical phones remain separate.
+An already-open receiver timing fixture observed 32ms local acceptance, 858ms
+acknowledgement and 30,279ms visible recovery, with its next inventory response
+at 29,848ms. This is one local synthetic sample: it demonstrates the current
+30-second poll's possible delay, not live service latency. Polling/transport
+remain unchanged. [Detailed evidence](USER_JOURNEY_TESTING.md#offline-note-startup-and-already-open-sync-timing---2026-12-12).
+
 ## Local synthetic backup and restore — 2026-11-15
 
 Approved rehearsal complete: two exact database/media restores and two complete

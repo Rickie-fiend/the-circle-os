@@ -203,6 +203,26 @@ test("an older compatibility hash cannot overwrite new inputs",{timeout:60_000},
   assert.equal((await state(page)).view.sources[0].content.body,"New snapshot");
 }));
 
+test("a pending same-account read keeps saved text visible without enabling stale actions",{timeout:60_000},async()=>isolated(390,async (page,context)=>{
+  await page.evaluate(()=>window.api.seed("Retained offline Note"));await ready(page);
+  await context.setOffline(true);
+  await page.evaluate(()=>{
+    window.originalOpen=indexedDB.open.bind(indexedDB);let held=false;
+    indexedDB.open=(...args)=>{const request=window.originalOpen(...args);if(!held){held=true;
+      Object.defineProperty(request,"onsuccess",{set(callback){request.addEventListener("success",event=>{window.releaseOpen=()=>callback.call(request,event);});}});
+    }return request;};
+    window.pendingRead=window.currentWriting.refresh();
+  });
+  await page.waitForFunction(()=>Boolean(window.releaseOpen));
+  const pending=await state(page);
+  assert.equal(pending.status,"refreshing");
+  assert.equal(pending.history[0]?.content.body,"Retained offline Note");
+  assert.ok(pending.view);
+  assert.equal(await page.evaluate(()=>{try{window.currentWriting.versions(window.currentWriting.history[0].id);return false;}catch{return true;}}),true);
+  await page.evaluate(()=>{indexedDB.open=window.originalOpen;window.releaseOpen();return window.pendingRead;});await ready(page);
+  assert.equal((await state(page)).history[0].content.body,"Retained offline Note");
+}));
+
 test("a delayed account read is rejected after switching and cannot populate the next account",{timeout:60_000},async()=>isolated(390,async page=>{
   await page.evaluate(()=>{
     window.originalOpen=indexedDB.open.bind(indexedDB);let held=false;

@@ -2605,7 +2605,6 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
     );
     setNoteClearSignal((signal) => signal + 1);
   }
-  const [dateLabel, setDateLabel] = useState("");
   const [greeting, setGreeting] = useState("Hello.");
   const [liveNow, setLiveNow] = useState(() => new Date());
   const { publications } = useChapterPublications(ready);
@@ -2874,18 +2873,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
     queueMicrotask(() => {
       if (!active) return;
       const now = new Date();
-      const circleDate = new Date(now);
-      if (now.getHours() < CIRCLE_DAY_START_HOUR) {
-        circleDate.setDate(circleDate.getDate() - 1);
-      }
       const name = greetingName;
-      setDateLabel(
-        circleDate.toLocaleDateString("en-US", {
-          weekday: "long",
-          month: "long",
-          day: "numeric",
-        }),
-      );
       if (now.getHours() < CIRCLE_DAY_START_HOUR) {
         setGreeting(`Good evening${name ? `, ${name}` : ""}.`);
       } else if (now.getHours() < 12) {
@@ -5222,13 +5210,6 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
       <main className={`os-today${showTodayPreviews && !toolOpen ? " os-today-overview" : ""}`}>
         <section className={`os-checkin${noteOpen ? " os-note-open" : ""}`} aria-label="Check-in questions">
           {noteOpen ? <div className="os-note-tool-back"><RoutineHeaderButton onClick={closeNoteTool}>Back</RoutineHeaderButton></div> : null}
-          <div className="os-context-row">
-            <div>
-              <p className="os-eyebrow">{dateLabel}</p>
-              <h1>{greeting}</h1>
-            </div>
-          </div>
-
           {!holdThoughtsAfterSend &&
           profileSparkChapter &&
           profileSparkRun &&
