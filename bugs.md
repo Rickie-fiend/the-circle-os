@@ -1,5 +1,31 @@
 # Circle OS bugs and verification gaps
 
+## Week menu glass did not blur Week content — 2026-12-14
+
+Confirmed visually: the nested menu's computed 12px backdrop filter affected background pixels but left Week text/dividers sharp within its ancestor swipe compositor. A temporary native-popover diagnostic visibly blurred that content. Developer-approved correction uses the browser top layer with the same shared material and anchored positioning. Final compiled five-width popup/dismissal/navigation checks and three tool matrices pass (8/8). A 390px blur-on/off comparison and screenshot verify rendered blur; no filter-strength or data change. Smaller 16px labels, white This week and 180px width are implemented. Physical-phone/owner review remains. See the dated USER_JOURNEY_TESTING entry.
+
+## Today inline save/recovery bugs — 2026-12-14
+
+Developer-approved four-bug correction implemented locally. Read-only synthetic normal-motion Strict Mode audit reproduced task and habit edits applied in state while the editor stayed disabled on Saving; repeated task attempts showed the intermittent nature. A replay-generated updatedAt was part of the acknowledgement match. Today now prepares one revision timestamp and registers its local acknowledgement outside the updater. Local failure still rejects and rolls back only that matched item revision; no timeout or early-success bypass.
+
+The same audit confirmed unchanged Save changes updatedAt, cleanup failure falsely reports failure after the item was accepted, and Escape returns focus to BODY. Corrections skip unchanged revisions/queueing, separate successful item writes from recovery cleanup (including reopening already-applied drafts), and return focus to the tapped action/cue. Focused compiled regression and shared-tool verification results are recorded in docs/USER_JOURNEY_TESTING.md. Physical phone/native keyboard and live account/sync checks remain separate.
+
+## Filled Log Close-X growth glitch — 2026-12-13
+
+Reproduced normal-motion close while a filled field was growing: sampled panel height increased from 345.19px to 456.95px during departure. Shared panel now freezes current height/cancels growth, blocks new resize work while departing and avoids restarting on callback changes. Focused source regression passes stable departure and reopened draft retention. Final compiled geometry/Routine checks are in the dated journey evidence; phone keyboard acceptance remains open.
+
+## Log stays on Saving after accepted write — 2026-12-13
+
+Reproduced under synthetic normal-motion React Strict Mode: Log activity appears but disabled capture dialog remains, blocking subsequent input. Day-object identity in saveHomeChange’s acknowledgement can refer to a replayed updater result rather than committed state. Log now matches the written slot using logBlockSignature. Rejections roll back only that slot. Source verification passes first/occupied-hour save, error/retry and one-record reload; final compiled results are in [journey evidence](docs/USER_JOURNEY_TESTING.md#ink-popup-alignment-and-log-saving-freeze--2026-12-13). Developer’s original account still needs confirmation. No timeout or early success bypasses persistence.
+
+## Quick field fill/growth and disappearing Log action — 2026-12-13
+
+Approved correction places Add activity below time rows so an occupied current hour cannot remove it; subsequent text appends a moment and preserves activity. Quick fields use scoped Charcoal fills despite the global transparent textarea rule. Overview capture was missing the growth timing tokens needed by its existing shared measured animation; scoped 600ms/easing tokens restore it. The focused source browser check observes the animation, fills, persistent Add action and moment preservation. Final compiled results and phone limits are in [journey evidence](docs/USER_JOURNEY_TESTING.md#charcoal-capture-growth-and-log-picker--2026-12-13).
+
+## Today Note preview fades to blank — 2026-12-13
+
+Developer reported Notes appearing briefly then fading away after tapping Today’s preview. Direct entry previously invoked a mount-effect collection flip; development effect replay can cancel its timers while the initial-open guard prevents retry. The approved local correction selects the initial editor with the shared reset operation. Synthetic normal-motion Strict Mode journeys verify opening, full opacity, editing, save via Back and reopening at 320/390/1024px. The original account’s pre-fix failure was not captured; developer confirmation remains open. Existing collection transitions and writing evidence are preserved. See [journey evidence](docs/USER_JOURNEY_TESTING.md#today-header-type-and-direct-note-entry--2026-12-13).
+
 ## Birthday wheel spacing and selected-year clipping - 2026-12-12
 
 Reproduced selected 2026 at 47.281px inside a 45.328px birthday column. The local

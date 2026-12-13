@@ -3,9 +3,9 @@
 import { Feedback } from "./feedback-bar";
 import { CreativeButton } from "./button-engine";
 
-import { useEffect, useId, useRef, useState, type ComponentProps } from "react";
+import { useId, useRef, useState, type ComponentProps } from "react";
 import { accountStorageKey, getAccountScope } from "./account-scope";
-import { animateFrameHeight } from "./app-session";
+import { CreationPanel } from "./creation-panel";
 import { makeSchedule } from "./routine-schedule";
 import { TimePicker } from "./time-picker";
 
@@ -17,6 +17,7 @@ export type RoutineCreation = {
   cue: string;
   mode: "once" | "daily" | "ongoing";
   days: number;
+  startDay?: string;
 };
 
 type Draft = Omit<RoutineCreation, "days"> & {
@@ -90,7 +91,7 @@ export function RoutineCreatePanel({ day, earlier, onClose, onCreate, discardEar
 }) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
-  const scroll = useRef<HTMLDivElement>(null);
+  const [exiting, setExiting] = useState(false);
   const [openPicker, setOpenPicker] = useState<Picker | null>(null);
   const pending = useRef(false);
   const closing = useRef(false);
@@ -104,54 +105,6 @@ export function RoutineCreatePanel({ day, earlier, onClose, onCreate, discardEar
     catch (cause) { return [null, cause instanceof Error ? cause.message : "Choose a valid schedule."] as const; }
   })();
 
-  useEffect(() => {
-    const element = dialog.current;
-    const body = scroll.current;
-    if (!element || !body) return;
-    const viewport = window.visualViewport;
-    let animation: Animation | null = null;
-    let height = 0;
-    const measure = () => body.getBoundingClientRect().height + element.offsetHeight - element.clientHeight;
-    const fit = () => {
-      if (!viewport) return;
-      element.style.setProperty("--routine-visible-height", `${viewport.height}px`);
-      element.style.setProperty("--routine-keyboard-inset", `${Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)}px`);
-      animation?.cancel();
-      height = measure();
-    };
-    element.showModal();
-    fit();
-    height = measure();
-    const observer = new ResizeObserver(() => {
-      if (!element.open || !element.isConnected) return;
-      const next = measure();
-      const previous = height;
-      height = next;
-      if (Math.abs(next - previous) < 0.5) return;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        animation?.cancel();
-        return;
-      }
-      const style = getComputedStyle(element);
-      const duration = Number(style.getPropertyValue("--os-growth-ms"));
-      const easing = style.getPropertyValue("--os-growth-ease").trim();
-      if (!duration || !easing) return;
-      animation = animateFrameHeight(element, previous, next, animation, {
-        duration, easing,
-      });
-    });
-    observer.observe(body);
-    viewport?.addEventListener("resize", fit);
-    viewport?.addEventListener("scroll", fit);
-    return () => {
-      observer.disconnect();
-      animation?.cancel();
-      viewport?.removeEventListener("resize", fit);
-      viewport?.removeEventListener("scroll", fit);
-      element.close();
-    };
-  }, []);
-
   function closePicker(picker: Picker) {
     setOpenPicker(null);
     dialog.current?.querySelector<HTMLButtonElement>(
@@ -162,18 +115,9 @@ export function RoutineCreatePanel({ day, earlier, onClose, onCreate, discardEar
   function closePanel() {
     if (closing.current) return;
     closing.current = true;
-    const element = dialog.current;
-    if (!element || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      onClose();
-      return;
-    }
-    const transform = getComputedStyle(element).transform;
-    element.animate([{ transform }, { transform: "translateY(100%)" }], {
-      duration: 220,
-      easing: "ease-in",
-      fill: "forwards",
-    }).finished.then(() => { if (element.isConnected) onClose(); }).catch(() => {});
+    setExiting(true);
   }
+
   function change(parts: Partial<Draft>) {
     const next = { ...draft, ...parts };
     setDraft(next);
@@ -214,14 +158,7 @@ export function RoutineCreatePanel({ day, earlier, onClose, onCreate, discardEar
     closePanel();
   }
 
-  return <dialog ref={dialog} className="os-routine-create-panel os-content-glass" aria-labelledby={titleId}
-    onCancel={event => {
-      event.preventDefault();
-      if (pending.current) return;
-      if (openPicker) closePicker(openPicker);
-      else closePanel();
-    }}>
-    <div ref={scroll} className="os-routine-sheet-scroll">
+  return <CreationPanel labelledBy={titleId} dialogRef={dialog} closing={exiting} onClose={onClose} onDismiss={() => { if (!pending.current) { if (openPicker) closePicker(openPicker); else closePanel(); } }}>
     <form onSubmit={event => { event.preventDefault(); void saveItem(); }} aria-busy={busy}>
       <header>
         <h2 id={titleId}>Add to routine</h2>
@@ -266,6 +203,5 @@ export function RoutineCreatePanel({ day, earlier, onClose, onCreate, discardEar
       </CreativeButton>
       <button className="os-routine-discard" type="button" disabled={busy} onClick={discard}>Discard draft</button>
     </form>
-    </div>
-  </dialog>;
+  </CreationPanel>;
 }

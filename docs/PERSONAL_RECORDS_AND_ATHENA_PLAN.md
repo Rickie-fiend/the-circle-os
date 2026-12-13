@@ -1,5 +1,25 @@
 # Personal records and Athena evidence contract
 
+## Today save/recovery correction — 2026-12-14
+
+Approved inline editing correction: local save acknowledgement is registered once before React's updater and matches a stable prepared revision timestamp. Save still waits for local persistence; rejection only rolls back the matching item revision. Unchanged edits produce no item revision or shared queue operation. Accepted writes are independent of recovery-buffer cleanup, and already-applied recovered words do not reopen with an obsolete base. Save/Close/Escape restore focus to the tapped action/cue. Existing schedules, IDs, links and completion snapshots remain intact; no backend/schema change.
+
+## Today inline revisions — 2026-12-14
+
+Inline action/cue saves preserve the existing item ID, schedule, goal links, identity wording and dated completion snapshots. Blank actions are rejected; historical/completed preview wording is read only. Proposed words/base values live in account-scoped device recovery, separate from evidence. Stale current wording rejects the proposal and offers Use saved words. Save waits for local acceptance/shared queue retention. Imprint-created habits retain their existing setup store with an optional save acknowledgement. No migration, schema or sync activation change.
+
+Week task panel revision (2026-12-13): standalone task wording and one-time assigned day change in one validated transform/shared-task queue operation, preserving ID and history. Expected base wording/day rejects stale proposals without changing either field. Proposed edits remain account/device drafts under circle-os-week-edit-<taskId>; Use saved task explicitly replaces a stale proposal with current saved values. Creation retains existing per-day drafts and local acceptance. Close never submits an edit.
+
+Week display filters and expansion are device UI state, not personal evidence. The approved compact refinement retains existing task IDs, per-day drafts and local acceptance; hiding a category never completes, archives or deletes records.
+
+Week planning approved 2026-12-13 reuses standalone Routine tasks and schedule.start. Each confirmed entry waits for existing local acceptance; edits/moves preserve identity and completion evidence. Per-day unfinished text stays account-separated on the device. Existing goal links and saved reviews are retained; no migration, detachment or automatic goal completion is authorized.
+
+Approved quick-capture refinement (2026-12-13): Note recovery retains optional authored title alongside required body; old body-only drafts remain valid. Draft retention is automatic and Close/Escape preserve it. Log quick capture keeps its explicitly selected whole-hour slot and Circle day across clock rollover, never moves words to the save-time hour, and appends a moment when its chosen slot already contains an activity, preserving that activity. Home current-hour capture remains guarded. No evidence schema or sync change.
+
+## Today dated capture and device pins — 2026-12-12
+
+The approved [Today/Week design](TODAY_WEEK_REDESIGN.md) reuses task schedules and writing attribution. A quick Note may deliberately target a past/future Circle day; its creation timestamp remains actual and occurrenceAt is null. Device-local pins reference existing note IDs and never enter evidence/sync payloads. Quick task dates use existing schedule.start. Moving an eligible standalone one-time task keeps its identity and does not rewrite completion history or linked goals. No backend schema/migration is added.
+
 ## Template adoption and preview boundary — 2026-11-14
 
 Explicit Routine adoption stores one immutable templateAdoptions group record:

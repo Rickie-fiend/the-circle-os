@@ -173,7 +173,7 @@ function VerifiedFrame({ scope, children }: { scope: AccountScope; children: Rea
     void runningSetup();
   }
 
-  const saveHabit = useCallback((habit: SetupHabit) => {
+  const saveHabit = useCallback((habit: SetupHabit, acknowledge?: (saved: boolean) => void) => {
     const { action, cue, identity, status, schedule, createdAt } = habit;
     void setupTransaction(scope, current => {
       const previous = current.habit ?? current.head?.habit;
@@ -184,8 +184,10 @@ function VerifiedFrame({ scope, children }: { scope: AccountScope; children: Rea
       return { ...current, habit: next };
     }).then(next => {
       setLedger(next);
+      const retained = next.habit ?? next.head?.habit;
+      acknowledge?.(retained?.action === action.trim() && retained?.cue === cue);
       void runningSetup();
-    }).catch(() => setError(true));
+    }).catch(() => { setError(true); acknowledge?.(false); });
   }, [scope, runningSetup]);
 
   async function choose(useDevice: boolean) {

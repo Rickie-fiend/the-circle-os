@@ -11,7 +11,7 @@ export const setupHabitId = "imprint-setup-habit-v1";
 export type SetupArtwork = { bone: string; coordinates: string; groups: StrandGroups; width: number; height: number };
 export type SetupHabit = { action: string; cue: string; status: "active" | "archived"; identity?: string;
   schedule?: CircleState["habits"]["definitions"][string]["schedule"]; createdAt?: string };
-export const SetupHabitSave = createContext<((habit: SetupHabit) => void) | null>(null);
+export const SetupHabitSave = createContext<((habit: SetupHabit, acknowledge?: (saved: boolean) => void) => void) | null>(null);
 export type SetupDraft = {
   habit: { confirmed: Omit<SetupHabit, "status"> | null };
   imprintFinished: boolean;

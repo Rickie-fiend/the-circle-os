@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { cloneElement, useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode, type ReactElement } from "react";
+import type { WeekPlannerProps } from './today/week-planner';
 import { PageLayout } from "./app-session";
 import { CreativeButton } from "./button-engine";
 import { RoutineHeaderButton, RoutineSwipeCue } from "./routine-controls";
@@ -15,9 +16,10 @@ function dateLabel(key: string, options: Intl.DateTimeFormatOptions) {
 
 export function WeekPage({
   weekKey, goals, days, selectedDay, todayKey, newEditorId, leavingGoalIds, fadingGoalIds,
-  onSelectDay, onHistory, onBack, onLog, onAddGoal, onAddStep, onGoalText,
+  onSelectDay, onHistory, onBack, onLog, onAddStep, onGoalText,
   onFinishGoalEdit, onStepText, onFinishStepEdit, onToggleGoal, onToggleStep,
   review, leavingTaskIds, fadingTaskIds, onClearGoal, onClearStep,
+  planner, previousGoals = false, previousGoalNavigation,
 }: {
   weekKey: string;
   goals: GoalView[];
@@ -44,8 +46,13 @@ export function WeekPage({
   fadingTaskIds: string[];
   onClearGoal: (id: string) => void;
   onClearStep: (taskId: string) => void;
+  planner?: ReactNode;
+  previousGoals?: boolean;
+  previousGoalNavigation?: ReactNode;
 }) {
   const [expanded, setExpanded] = useState<string[]>([]);
+  const [goalsOpen, setGoalsOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [editingGoal, setEditingGoal] = useState<string | null>(null);
   const [editingStep, setEditingStep] = useState<string | null>(null);
   const rail = useRef<HTMLDivElement>(null);
@@ -60,6 +67,7 @@ export function WeekPage({
   const openGoals = goals.filter(goal => !goal.done || leavingGoalIds.includes(goal.id));
 
   useEffect(() => {
+    if (!previousGoals) return;
     for (const goal of goals.filter(goal => !goal.done)) {
       if (!goal.text.trim() && newEditorId !== goal.id && editingGoal !== goal.id) {
         onFinishGoalEdit(goal.id);
@@ -69,7 +77,7 @@ export function WeekPage({
         if (!step.text.trim() && !step.done && newEditorId !== `week-step-${step.taskId}` && editingStep !== step.id) onFinishStepEdit(step.id);
       }
     }
-  }, [goals, newEditorId, editingGoal, editingStep, onFinishGoalEdit, onFinishStepEdit]);
+  }, [previousGoals, goals, newEditorId, editingGoal, editingStep, onFinishGoalEdit, onFinishStepEdit]);
 
 
   useLayoutEffect(() => {
@@ -139,10 +147,13 @@ export function WeekPage({
 
   return <PageLayout className="os-log-page os-log-week os-week-overview" theme="dark" placement="content-flow"
     headerLeft={<RoutineHeaderButton className="os-card-label" onClick={onBack}>Back</RoutineHeaderButton>}
-    headerRight={<RoutineHeaderButton onClick={onHistory}>History</RoutineHeaderButton>}
-    heading={<><h2>This week</h2><p className="os-week-date">{weekRange}</p></>}
+    headerRight={previousGoals ? <RoutineHeaderButton onClick={onHistory}>History</RoutineHeaderButton> : <RoutineHeaderButton aria-label="Week display options" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>…</RoutineHeaderButton>}
+    heading={previousGoals ? <h2>Previous goals</h2> : undefined}
     footer={review} footerNavigation={<RoutineSwipeCue back label="Log" onClick={onLog} />}>
     <div className="os-week-overview-body" ref={body}>
+      {!previousGoals && planner && cloneElement(planner as ReactElement<WeekPlannerProps>, { menuOpen, onMenuClose: () => setMenuOpen(false), onHistory })}
+      {previousGoals && previousGoalNavigation}
+      {previousGoals && <details className="os-week-goals-disclosure" open={goalsOpen || newEditorId !== null} onToggle={event => setGoalsOpen(event.currentTarget.open)}><summary>{weekRange}</summary>
       <div className="os-week-date-rail" role="group" aria-label="Days of this week" ref={rail}
         onPointerDown={event => event.stopPropagation()} onWheel={event => event.stopPropagation()}>
         {days.map(day => <button className={`os-week-date-button${day.isToday ? " is-today" : ""}`}
@@ -156,15 +167,15 @@ export function WeekPage({
       <div className="os-week-open-goals" aria-label="This week’s goals">
         {openGoals.map(goal => renderGoal(goal))}
         {!openGoals.length ? <p className="os-week-empty">What matters to you this week?</p> : null}
-        <button className="os-week-text-action os-week-add-action" aria-label="+ Add goal" type="button" onClick={onAddGoal}><span>+</span><span>Add goal</span></button>
       </div>
-      <details key={selectedDay.dateKey} className="os-week-record" aria-label={`Record for ${selectedDay.dateKey}`}>
-        <summary><span>Day’s record<span className="os-week-inline-arrow" aria-hidden="true">›</span></span></summary>
+      </details>}
+      {previousGoals && <details key={selectedDay.dateKey} className="os-week-record" aria-label={`Record for ${selectedDay.dateKey}`}>
+        <summary><span>Day’s record · {dateLabel(selectedDay.dateKey, { weekday: 'short', month: 'short', day: 'numeric' })}<span className="os-week-inline-arrow" aria-hidden="true">›</span></span></summary>
         {selectedDay.activities.length ? <div className="os-week-activities">{selectedDay.activities.map(activity => <article key={activity.id}>
           <div className="os-week-activity-main"><strong>{activity.title}</strong><time>{activity.at}</time></div>
           {activity.moments.length ? <ul>{activity.moments.map((text, index) => <li key={index}>{text}</li>)}</ul> : null}
         </article>)}</div> : <p className="os-week-empty">{selectedDay.isFuture ? "This day is ahead of you." : "Nothing recorded in Log yet."}</p>}
-      </details>
+      </details>}
     </div>
   </PageLayout>;
 }

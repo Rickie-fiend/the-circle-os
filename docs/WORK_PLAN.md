@@ -1,10 +1,32 @@
 # Circle OS work plan
 
+## Week date/menu follow-up — 2026-12-13
+
+Approved full date target, menu grouping/colours and day-to-Today navigation are locally implemented and verified. Next: developer localhost/phone native-picker and keyboard review. See the dated journey/continuity records. No publication.
+
+## Week panels and alignment — 2026-12-13
+
+Approved bottom Add task/shared add-edit panel slice is implemented locally. Focused verification covers 24px visible/menu edges, reduced top controls, 44px task rows, preview expansion, combined edit rejection/staleness and draft recovery. Developer localhost/phone review follows checks; earlier work preserved, no deployment.
+
+## Compact Week follow-up — 2026-12-13
+
+Approved: one Add task session, day expansion, three-item previews and eye-consistent visibility options; remove repeated dates, Today suffix and per-day actions. Verify local candidate, then developer phone review. No deployment.
+
+## Week planning — 2026-12-13
+
+Approved current slice: implement the seven-day inline planner, retain Previous goals, verify and update owners. Developer visual/phone review follows local checks. Earlier Today/Log work remains preserved. No publication is included.
+
 Updated 2026-12-12, Asia/Bangkok. This is the working queue under
 [Roadmap](ROADMAP.md). A queued item is not approval to edit, provision, migrate,
 activate sync or deploy.
 
 ## Start here
+
+The seven Today localhost follow-ups below now have explicit code/test/document approval and a locally verified implementation. Developer review of the resulting candidate is next. [Verification and limits](USER_JOURNEY_TESTING.md#seven-today-localhost-follow-ups--2026-12-12). Replacement navigation and the broader UX ideas remain separate decisions; publication is not authorized.
+
+**Next — Today localhost review follow-up, recorded 2026-12-12:** Match Notes' liquid-glass material, retain checked rows through existing checkbox/text animations, use white header actions and note words, reuse Routine's rising creation panels for task/Note/activity, replace preview/full-note ellipsis menus with direct white/Orange pin toggles, and remove Today's bottom tool links without inventing replacement navigation. The developer asked to record these for the next tasks; implementation remains pending a concrete reviewed scope. [Exact requests](UX_IDEAS.md#next-tasks-from-localhost-review--2026-12-12).
+
+**Current priority — Today/Week redesign, approved 2026-12-12:** Implement the [selected-day layout, quick actions, device-local note pins and Week overview with expandable Goals](TODAY_WEEK_REDESIGN.md). The developer explicitly deferred the earlier phone/release-readiness queue. Delivery entries below retain their recorded live/historical status; no new deployment is authorized.
 
 The reviewed changes are delivered as `6e2851f` on fork/main and Ready on the
 live Ashen alias. Production Imprint onboarding, writing sync and combined sync

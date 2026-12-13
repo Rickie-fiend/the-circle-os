@@ -6,7 +6,8 @@ import { RoutineHeaderButton } from "./routine-controls";
 import { groupWeekActivity } from "./week-history.js";
 import type { weekHistory } from "./week-history.js";
 
-export function WeekHistoryPage({ weeks, selectedWeek, onBack, onSelect, activity = [] }: {
+export function WeekHistoryPage({ weeks, selectedWeek, onBack, onSelect, activity = [], onPreviousGoals }: {
+  onPreviousGoals?: () => void;
   activity?: { id: string; text: string; at: string; kind: string; goalId?: string; goalText?: string }[];
   weeks: ReturnType<typeof weekHistory>;
   selectedWeek: string | null;
@@ -23,6 +24,7 @@ export function WeekHistoryPage({ weeks, selectedWeek, onBack, onSelect, activit
     heading={<h2>{selectedWeek ? `Week of ${selectedWeek}` : "History"}</h2>}
     placement="content-flow" theme="dark"
   >
+    {!selectedWeek && onPreviousGoals && <button type="button" onClick={onPreviousGoals}>Previous goals</button>}
     {!selectedWeek && activity.length ? <div className="os-week-activity-history" aria-label="Finished goals and tasks">
       {days.map(day => <details className="os-week-history-day" key={day.dateKey} aria-label={`Records for ${day.dateKey || 'unknown day'}`}>
         <summary><span>{day.dateKey ? new Date(`${day.dateKey}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : 'Date not recorded'}<span className="os-week-inline-arrow" aria-hidden="true">›</span></span></summary>

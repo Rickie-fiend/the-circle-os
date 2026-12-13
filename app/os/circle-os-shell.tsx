@@ -4,13 +4,16 @@ import Link from "next/link";
 import { BottomNavigation, rootDestinations } from "./bottom-navigation";
 import { Feedback, FeedbackSlot } from "./feedback-bar";
 import { ImprintBackground } from "./home/imprint-background";
-import { TodayPreviews, type TodayTool } from "./today/today-previews";
+import type { TodayTool } from "./today/today-previews";
+import { TodayDashboard } from "./today/today-dashboard";
+import { WeekPlanner } from "./today/week-planner";
+import { shiftDay } from "./today/day-model.js";
 import { RoutineHeaderButton, RoutineSwipeCue } from "./routine-controls";
 import { RoutineBody, RoutineItemCopy, routineFrame } from './routine-presentation';
 import { TemplateSource, type TemplateSourceSnapshot } from './template-source';
 import { RoutineScheduleControl, type RoutineSchedule } from './routine-schedule-control';
 import { RoutineCreatePanel, type RoutineCreation } from "./routine-create-panel";
-import { scheduleActive } from './routine-schedule.js';
+import { scheduleActive, makeSchedule } from './routine-schedule.js';
 import { usePathname, useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import {
@@ -199,8 +202,8 @@ import { selectThoughtPrompt } from "./thought-prompt-model.js";
 import { firstUsePlaceholder } from "./first-use.js";
 import {
   planningWeekStartKey,
+  weekDaySummary,
   recordWeekReview,
-  weekBarDays,
   weekStartKey,
   type WeekRecord,
 } from "./week-app-model.js";
@@ -1164,6 +1167,9 @@ type CircleStateContextValue = {
   ) => void;
   updateState: (transform: (state: CircleState) => CircleState) => void;
   saveRoutineItem: (item: RoutineCreation) => Promise<void>;
+  rescheduleTask: (id: string, day: string) => Promise<void>;
+  editPlannedTask: (id: string, text: string, day?: string, expected?: { text: string; day: string }) => Promise<void>;
+  editTodayItem: (kind: 'habit' | 'task', id: string, text: string, cue: string, baseText: string, baseCue: string) => Promise<void>;
   toggleRoutineHabit: (id: string, completed?: boolean) => void;
   changeTaskCompletion: (id: string, completed: boolean, origin?: TaskOrigin) => void;
   sharedTaskPilot: boolean;
@@ -1180,7 +1186,7 @@ type CircleStateContextValue = {
   saveChapterState: (run: ChapterRun, transform: (state: CircleState) => CircleState) => Promise<void>;
   saveLogChange: (date: string, transform: (day: CircleDay) => CircleDay) => Promise<void>;
   saveHomeGoal: (id: string, text: string) => Promise<void>;
-  saveHomeLog: (id: string, text: string, date: string, hour: number, blockId?: string) => Promise<void>;
+  saveHomeLog: (id: string, text: string, date: string, hour: number, blockId?: string, selectedHour?: boolean) => Promise<void>;
   logConflicts: LogConflict[];
   savedLogCopies: LogCopyPair[];
   resolveLogCopy: (conflict: LogConflict, useDevice: boolean) => Promise<void>;
@@ -1806,7 +1812,8 @@ function ScopedCircleStateProvider({ children, scope }: { children: ReactNode; s
   }
 
   function saveHomeChange<T>(id: string, select: (state: CircleState) => T,
-    change: (state: CircleState) => CircleState, undo: (state: CircleState, before: T) => CircleState) {
+    change: (state: CircleState) => CircleState, undo: (state: CircleState, before: T) => CircleState,
+    same: (left: T, right: T) => boolean = Object.is) {
     assertAccountScope(scope);
     return new Promise<void>((resolve, reject) => {
       const settle = (saved: boolean) => saved ? resolve() : reject(new Error("Couldn’t save on this phone."));
@@ -1815,8 +1822,8 @@ function ScopedCircleStateProvider({ children, scope }: { children: ReactNode; s
           const next = change(current);
           const written = select(next);
           homeSaves.current.set(id, {
-            included: state => select(state) === written,
-            undo: state => select(state) === written ? undo(state, select(current)) : state,
+            included: state => same(select(state), written),
+            undo: state => same(select(state), written) ? undo(state, select(current)) : state,
             settle,
           });
           return next;
@@ -1860,10 +1867,10 @@ function ScopedCircleStateProvider({ children, scope }: { children: ReactNode; s
     });
   }
 
-  async function saveHomeLog(id: string, text: string, date: string, hour: number, blockId?: string) {
+  async function saveHomeLog(id: string, text: string, date: string, hour: number, blockId?: string, selectedHour = false) {
     assertAccountScope(scope);
     const now = new Date();
-    if (getDateKey(now) !== date || now.getHours() !== hour) throw new Error("The hour changed. Check the time and try again.");
+    if (!Number.isInteger(hour) || hour < 0 || hour > 23 || date > getDateKey(now) || (!selectedHour && (getDateKey(now) !== date || now.getHours() !== hour))) throw new Error("The hour changed. Check the time and try again.");
     const start = hourLabel(hour);
     const end = hourLabel(hour + 1);
     const dayHour = hour < CIRCLE_DAY_START_HOUR ? hour + 24 : hour;
@@ -1891,11 +1898,14 @@ function ScopedCircleStateProvider({ children, scope }: { children: ReactNode; s
       const extended = setDayLogRange(day, CIRCLE_DAY_START_HOUR, Math.max(dayHour, day.logRange?.endHour ?? CIRCLE_DAY_START_HOUR));
       return { ...current, days: { ...current.days, [date]: extended } };
     }, (state, before) => {
-      const days = { ...state.days };
-      if (before) days[date] = before;
-      else delete days[date];
-      return { ...state, days };
-    });
+      // A rejected slot write must not roll back other edits on the same day.
+      const day = state.days[date];
+      if (!day) return state;
+      const original = before?.timeBlocks.find(block => block.start === start);
+      const timeBlocks = day.timeBlocks.filter(block => block.start !== start);
+      if (original) timeBlocks.push(original);
+      return { ...state, days: { ...state.days, [date]: { ...day, timeBlocks } } };
+    }, (left, right) => logBlockSignature(left?.timeBlocks.find(block => block.start === start)) === logBlockSignature(right?.timeBlocks.find(block => block.start === start)));
   }
 
   function updateProfile(
@@ -2005,10 +2015,113 @@ function ScopedCircleStateProvider({ children, scope }: { children: ReactNode; s
     });
   }
 
+  async function editTodayItem(kind: 'habit' | 'task', id: string, text: string, cue: string, baseText: string, baseCue: string) {
+    assertAccountScope(scope);
+    const select = (current: CircleState) => kind === 'habit' ? current.habits.definitions[id] : current.tasks.items[id];
+    const edit = (current: CircleState) => {
+      const item = select(current);
+      const action = kind === 'habit' ? current.habits.definitions[id]?.action || item?.text : item?.text;
+      if (!text.trim() || !item || !['active', 'open'].includes(item.status)) throw new Error('This item cannot be edited here.');
+      if (action !== baseText || (item.cue || '') !== baseCue) throw new Error('This item changed. Close and reopen it to review the saved words.');
+      if (action === text.trim() && (kind === 'task' || (item.cue || '') === cue.trim())) return current;
+      return kind === 'habit' ? updateHabitDefinitionParts(current, id, { action: text.trim(), cue: cue.trim() }) as CircleState : updateTask(current, id, text.trim()) as CircleState;
+    };
+    const existing = select(stateRef.current);
+    if (sharedTaskPilot && (kind === 'habit' ? stateRef.current.habits.definitions[id]?.sharedHabitRevision !== undefined : stateRef.current.tasks.items[id]?.sharedTaskRevision !== undefined)) {
+      const saved = sharedTaskSaves.current.then(async () => {
+        assertAccountScope(scope);
+        const next = edit(stateRef.current);
+        if (next === stateRef.current) return;
+        const ledger = kind === 'habit' ? await queueSharedHabit(scope, next, id) : await queueSharedTask(scope, next, id);
+        assertAccountScope(scope);
+        if (!ledger) throw new Error('Could not save. Try again.');
+        const apply = (latest: CircleState) => projectSharedTasks(latest, ledger);
+        stateRef.current = apply(stateRef.current); updateState(apply);
+        if (navigator.onLine) void syncSharedTasks(scope, chapterSyncRequest).catch(() => {});
+      });
+      sharedTaskSaves.current = saved.catch(() => {});
+      return saved;
+    }
+    if (!existing) throw new Error('This item is no longer available.');
+    const prepared = edit(stateRef.current);
+    if (prepared === stateRef.current) return;
+    const written = select(prepared);
+    const included = (current: CircleState) => {
+      const item = select(current);
+      return !!item && item.text === written.text && item.cue === written.cue && item.updatedAt === written.updatedAt;
+    };
+    const replace = (current: CircleState, item: typeof written): CircleState => kind === 'habit'
+      ? { ...current, habits: { ...current.habits, definitions: { ...current.habits.definitions, [id]: item as CircleState['habits']['definitions'][string] } } }
+      : { ...current, tasks: { ...current.tasks, items: { ...current.tasks.items, [id]: item as CircleState['tasks']['items'][string] } } };
+    return new Promise<void>((resolve, reject) => {
+      const key = `today-edit-${id}`;
+      // Register once, outside React's replayable updater. Keep the prepared
+      // revision timestamp stable in both updater invocations.
+      homeSaves.current.set(key, { included, undo: current => included(current) ? replace(current, existing) : current,
+        settle: saved => saved ? resolve() : reject(new Error('Could not save on this phone. Try again.')) });
+      updateState(current => {
+        try {
+          const next = edit(current);
+          return replace(next, { ...select(next), updatedAt: written.updatedAt });
+        } catch (error) { homeSaves.current.delete(key); reject(error); return current; }
+      });
+    });
+  }
+
+  async function editPlannedTask(id: string, text: string, day?: string, expected?: { text: string; day: string }) {
+    assertAccountScope(scope);
+    const edit = (current: CircleState) => {
+      if (!text.trim() || current.tasks.items[id]?.status !== 'open' || goalStepForTask(current, id)) throw new Error('This task cannot be edited here.');
+      const task = current.tasks.items[id];
+      if (expected && (task.text !== expected.text || (task.schedule?.start || getDateKey()) !== expected.day)) throw new Error('This task changed while you were editing. Close and reopen it to review the saved version.');
+      if (day && (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < getDateKey() || (task.schedule && task.schedule.mode !== 'once'))) throw new Error('Choose today or a future day for a one-time task.');
+      const next = updateTask(current, id, text) as CircleState;
+      return day ? { ...next, tasks: { ...next.tasks, items: { ...next.tasks.items, [id]: { ...next.tasks.items[id], schedule: makeSchedule('once', day, 1) } } } } : next;
+    };
+    if (sharedTaskPilot && stateRef.current.tasks.items[id]?.sharedTaskRevision !== undefined) {
+      const saved = sharedTaskSaves.current.then(async () => {
+        assertAccountScope(scope);
+        const ledger = await queueSharedTask(scope, edit(stateRef.current), id);
+        assertAccountScope(scope);
+        if (!ledger) throw new Error('Could not save the task. Try again.');
+        const apply = (latest: CircleState) => projectSharedTasks(latest, ledger);
+        stateRef.current = apply(stateRef.current); updateState(apply);
+        if (navigator.onLine) void syncSharedTasks(scope, chapterSyncRequest).catch(() => {});
+      });
+      sharedTaskSaves.current = saved.catch(() => {});
+      return saved;
+    }
+    return saveHomeChange(`edit-${id}`, current => current.tasks.items[id], edit, (current, before) => ({ ...current, tasks: { ...current.tasks, items: { ...current.tasks.items, [id]: before } } }));
+  }
+
+  async function rescheduleTask(id: string, day: string) {
+    assertAccountScope(scope);
+    const move = (current: CircleState) => {
+      const task = current.tasks.items[id];
+      if (!task || task.status !== 'open' || (task.schedule && task.schedule.mode !== 'once') || goalStepForTask(current, id) || day < getDateKey()) throw new Error('Only an open one-time task can be moved to today or a future day.');
+      const schedule = makeSchedule('once', day, 1);
+      return { ...current, tasks: { ...current.tasks, items: { ...current.tasks.items, [id]: { ...task, schedule, updatedAt: new Date().toISOString() } } } };
+    };
+    if (sharedTaskPilot && stateRef.current.tasks.items[id]?.sharedTaskRevision !== undefined) {
+      const saved = sharedTaskSaves.current.then(async () => {
+        assertAccountScope(scope);
+        const ledger = await queueSharedTask(scope, move(stateRef.current), id);
+        assertAccountScope(scope);
+        if (!ledger) throw new Error('Could not save the new day. Try again.');
+        const apply = (latest: CircleState) => projectSharedTasks(latest, ledger);
+        stateRef.current = apply(stateRef.current); updateState(apply);
+        if (navigator.onLine) void syncSharedTasks(scope, chapterSyncRequest).catch(() => {});
+      });
+      sharedTaskSaves.current = saved.catch(() => {});
+      return saved;
+    }
+    return saveHomeChange(`move-${id}`, current => current.tasks.items[id], move, (current, before) => ({ ...current, tasks: { ...current.tasks, items: { ...current.tasks.items, [id]: before } } }));
+  }
+
   function saveRoutineItem(item: RoutineCreation) {
     assertAccountScope(scope);
     const { id, kind, action, cue, identity, mode, days } = item;
-    const day = getDateKey();
+    const day = item.startDay || getDateKey();
     const habit = stateRef.current.habits.definitions[id];
     const earlierHabit = kind === "habit" && habit &&
       (habit.status === "draft" || (habit.status === "active" && !habit.text.trim())) ? habit : undefined;
@@ -2300,6 +2413,9 @@ function ScopedCircleStateProvider({ children, scope }: { children: ReactNode; s
     updateProfile,
     updateState,
     saveRoutineItem,
+    rescheduleTask,
+    editPlannedTask,
+    editTodayItem,
     toggleRoutineHabit,
     changeTaskCompletion,
     sharedTaskPilot,
@@ -2740,6 +2856,10 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
   const [routineOpen, setRoutineOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
   const [logToolOpen, setLogToolOpen] = useState(false);
+  const [selectedTodayDay, setSelectedTodayDay] = useState("");
+  const [planningWeek, setPlanningWeek] = useState("");
+  const [previousGoals, setPreviousGoals] = useState(false);
+  const [todayNoteRequest, setTodayNoteRequest] = useState<{ id: string; serial: number } | null>(null);
   const noteReturnScroll = useRef(0);
   const routineEntryRef = useRef<HTMLButtonElement>(null);
   const routineReturnScroll = useRef(0);
@@ -3448,7 +3568,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
   const logAppMaxIndex = 1;
   // Eight for the strip — last Sunday at its head, so the week that ended is
   // still reachable on the Monday after it.
-  const logWeekDays = weekBarDays(state, dateKey, liveClockHour);
+  const logWeekDays = Array.from({ length: 8 }, (_, index) => weekDaySummary(state, shiftDay(planningWeek || weekStartKey(dateKey), index - 1), dateKey));
   // The week the Log is showing, and the goal every day of it is under. The
   // week key is worked out here rather than inside the goal model: the Circle
   // week is defined in `week-app-model.js`, which reads the state the goal
@@ -3460,7 +3580,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
   const logTodayName =
     logWeekDays.find((day) => day.isToday)?.name || "Today";
   // The week being planned, which is the week he is in until Sunday evening.
-  const logWeekKey = planningWeekStartKey(dateKey, liveClockHour);
+  const logWeekKey = planningWeek || weekStartKey(dateKey);
   const logWeekGoals = weekGoals(state, logWeekKey);
   const logWeekGoal = logWeekGoals[0] || null;
   // A future day can be chosen here, unlike on the reading surface: this Page
@@ -3970,6 +4090,8 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
   }
 
   function openLogTool(index: number) {
+    setPreviousGoals(false);
+    if (index === 0) setPlanningWeek('');
     setLogPreviewHour(null);
     if (isLogOpen) {
       resetLogForm();
@@ -3987,7 +4109,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
   function openTodayPreview(tool: TodayTool, button: HTMLButtonElement) {
     previewReturn.current = { button, scroll: window.scrollY };
     switch (tool) {
-      case "note": openNoteTool(); break;
+      case "note": setTodayNoteRequest(null); openNoteTool(); break;
       case "thoughts":
         if (thoughtChoices[0]) selectTodayThought(thoughtChoices[0]);
         openWritingTool(checkInThoughtsApp);
@@ -3995,23 +4117,11 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
       case "routine": openRoutineTool(0); break;
       case "protocol": openRoutineTool(1); break;
       case "log": openLogTool(0); break;
-      case "week": openLogTool(1); break;
+      case "week": {
+        const day = selectedTodayDay || dateKey;
+        setPlanningWeek(weekStartKey(day)); openLogTool(1); setLogChosenDayKey(day); break;
+      }
     }
-  }
-
-  function openTodayQuestion(id: string, button: HTMLButtonElement) {
-    const prompt = thoughtChoices.find(choice => choice.id === id);
-    if (!prompt) return;
-    previewReturn.current = { button, scroll: window.scrollY };
-    selectTodayThought(prompt);
-    openWritingTool(checkInThoughtsApp);
-  }
-
-  function openTodayLogHour(hour: number, button: HTMLButtonElement) {
-    previewReturn.current = { button, scroll: window.scrollY, fallback: button.closest("article")?.querySelector<HTMLButtonElement>(".os-explore-open") ?? undefined };
-    openLogTool(0);
-    setLogPreviewHour(hour);
-    openHour(hour);
   }
 
   function changeWritingAppPage(nextIndex: number) {
@@ -4870,7 +4980,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
   }
 
   function checkInIdleCard() {
-    if (writing) return noteOpen ? <AccountWritingPage kind="note" placeholder={notePlaceholder} onLabel={openNoteLineFrom} onBusyChange={setAccountNoteBusy} onExit={closeNoteTool} navigation={<RoutineSwipeCue label="Deep Thoughts" onClick={() => changeWritingAppPage(checkInThoughtsApp)} />} /> : null;
+    if (writing) return noteOpen ? <AccountWritingPage key={todayNoteRequest?.serial || 'notes'} initialEntryId={todayNoteRequest?.id} kind="note" placeholder={notePlaceholder} onLabel={openNoteLineFrom} onBusyChange={setAccountNoteBusy} onExit={closeNoteTool} navigation={<RoutineSwipeCue label="Deep Thoughts" onClick={() => changeWritingAppPage(checkInThoughtsApp)} />} /> : null;
     return (
       <InfoPage
         className="os-note-page os-survey-card os-survey-complete"
@@ -5138,73 +5248,6 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
   const showTodayPreviews = !launch && !habitPublication && !logPublication;
   const toolOpen = noteOpen || routineOpen || logToolOpen;
   const noteLabel = writing ? "Notes" : "Note";
-  const noteTime = new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit" });
-  const shortDate = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" });
-  const previewNotes = (writing?.history ?? []).filter(entry => entry.kind === "note" &&
-    (entry.content.title.trim() || entry.content.body.trim())).slice(0, 2).map(entry => ({
-      ...entry.content,
-      dateTime: entry.createdAt,
-      dateLabel: entry.attribution.day === dateKey
-        ? noteTime.format(new Date(entry.createdAt))
-        : shortDate.format(new Date(`${entry.attribution.day}T12:00:00Z`)),
-    }));
-  const previewHabits = ready ? habits.filter(habit => habit.status === "active" &&
-    habit.text.trim() && !habitCompletion(habit.id)?.completed && !clearingRoutineRows.includes(`habit:${habit.id}`)) : [];
-  const previewTasks = ready ? oneTimeTasks.filter(task => task.status === "open" &&
-    task.text.trim() && !clearingRoutineRows.includes(`task:${task.id}`)) : [];
-  const previewRoutineRemaining = previewHabits.length + previewTasks.length;
-  const previewRoutineItems = previewRoutineRemaining ? [
-    ...previewHabits.slice(0, previewTasks.length ? 2 : 3).map(habit => ({
-      id: `habit:${habit.id}`, kind: "habit" as const, text: habit.action || habit.text, cue: habit.cue?.trim(),
-    })),
-    ...previewTasks.map(task => ({ id: `task:${task.id}`, kind: "task" as const, text: task.text })),
-  ].slice(0, 3) : ready ? [
-    ...todaySoFar.habits.map(habit => ({
-      id: `habit:${habit.id}`, kind: "habit" as const, text: todayHabitWording.get(habit.id)?.parts?.action ?? "",
-    })),
-    ...todaySoFar.tasks.map(task => ({ id: `task:${task.id}`, kind: "task" as const, text: task.text })),
-  ].filter(item => item.text.trim()).slice(0, 2) : [];
-  const previewProtocol = ready && protocol && !protocol.isDraft && !protocol.isOver && protocol.day >= 1 ? (() => {
-    const required = protocol.nonNegotiable.filter(term => term.text.trim());
-    const optional = protocol.negotiable.filter(term => term.text.trim());
-    const terms = [...required, ...optional];
-    return {
-      name: protocol.run.name,
-      day: protocol.day,
-      days: protocol.run.days,
-      terms: [...required.slice(0, 1), ...optional.slice(0, 1)],
-      status: protocol.sealed ? "Day kept" : protocol.keptAll ? "Ready to seal" :
-        `${terms.filter(term => term.completed).length} of ${terms.length} kept`,
-    };
-  })() : undefined;
-  const previewHours = ready ? [-2, -1, 0, 1, 2].map(offset => {
-    const hour = liveClockHour + offset;
-    const slotDay = new Date(liveNow);
-    // Each stored Circle day contains wall-clock slots from 06:00 to 05:00.
-    slotDay.setDate(slotDay.getDate() + Math.floor((hour - CIRCLE_DAY_START_HOUR) / 24));
-    const time = hourLabel(hour);
-    const block = state.days[getDateKey(slotDay)]?.timeBlocks.find(item => item.start === time);
-    return { time, hour, activity: (block?.title || block?.activity)?.trim(), current: offset === 0 };
-  }) : [];
-  const previewWeek = ready ? (() => {
-    const openGoals = logWeekGoals.filter(goal => !goal.done && goal.text.trim());
-    const lastDay = logWeekDays.at(-1)!.dateKey;
-    const eligibleDay = dateKey > logWeekKey ? dateKey : logWeekKey;
-    const next = openGoals.flatMap(goal => goal.steps
-      .filter(step => !step.done && step.text.trim() && step.dateKey >= eligibleDay && step.dateKey <= lastDay)
-      .map(step => ({ goal, step })))
-      .sort((left, right) => left.step.dateKey.localeCompare(right.step.dateKey))[0];
-    const start = new Date(`${logWeekKey}T12:00:00Z`);
-    const end = new Date(`${lastDay}T12:00:00Z`);
-    return {
-      range: `${shortDate.format(start)} - ${start.getUTCMonth() === end.getUTCMonth() ? end.getUTCDate() : shortDate.format(end)}`,
-      goal: (next?.goal ?? openGoals[0])?.text,
-      step: next?.step.text,
-      weekday: next && next.step.dateKey !== dateKey
-        ? new Intl.DateTimeFormat("en", { weekday: "short", timeZone: "UTC" }).format(new Date(`${next.step.dateKey}T12:00:00Z`))
-        : undefined,
-    };
-  })() : undefined;
 
   return (
       <main className={`os-today${showTodayPreviews && !toolOpen ? " os-today-overview" : ""}`}>
@@ -5267,22 +5310,19 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
           )}
         </section>
 
-        {showTodayPreviews ? <TodayPreviews
-          noteLabel={noteLabel}
-          notes={previewNotes}
-          questions={ready ? thoughtChoices : []}
-          routine={{
-            items: previewRoutineItems,
-            remaining: previewRoutineRemaining,
-            completed: ready ? todaySoFar.total : 0,
-          }}
-          protocol={previewProtocol}
-          hours={previewHours}
-          week={previewWeek}
+        {showTodayPreviews ? <TodayDashboard
+          selected={selectedTodayDay || dateKey}
+          onSelect={setSelectedTodayDay}
           hidden={toolOpen}
           onOpen={openTodayPreview}
-          onQuestion={openTodayQuestion}
-          onLogHour={openTodayLogHour}
+          onNote={(id, button) => {
+            previewReturn.current = { button, scroll: window.scrollY };
+            setTodayNoteRequest({ id, serial: Date.now() }); openNoteTool();
+          }}
+          onLog={(day, button) => {
+            previewReturn.current = { button, scroll: window.scrollY }; openLogTool(0);
+            if (day !== dateKey) { setLogHistoryDay(day); logBack.reset('day'); }
+          }}
         /> : null}
 
         {habitPublication ? (
@@ -6061,10 +6101,14 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
               activity={weekActivityHistory(state)}
               weeks={recordedWeeks}
               selectedWeek={weekBack.side === "week" ? historyWeek : null}
-              onBack={event => weekBack.flip(weekBack.side === "week" ? "history" : "current", undefined, event.currentTarget)}
+              onPreviousGoals={Object.keys(state.goals.items).length ? () => { setPreviousGoals(true); weekBack.flip("current"); } : undefined}
+              onBack={event => weekBack.flip(weekBack.side === "week" ? "history" : "current", () => setPreviousGoals(false), event.currentTarget)}
               onSelect={(key, source) => weekBack.flip("week", () => setHistoryWeek(key), source)}
             /> :
             <WeekPage
+              previousGoals={previousGoals}
+              previousGoalNavigation={<label>Week<select aria-label="Previous goals week" value={logWeekKey} onChange={event => { setPlanningWeek(event.target.value); setLogChosenDayKey(event.target.value); }}>{[...new Set([logWeekKey, ...Object.values(state.goals.items).filter(goal => goal.scope === 'week').map(goal => goal.dateKey)])].sort().reverse().map(key => <option key={key} value={key}>{key}</option>)}</select></label>}
+              planner={<WeekPlanner weekKey={logWeekKey} onWeek={key => { setPlanningWeek(key); setLogChosenDayKey(key); }} onDay={day => { setSelectedTodayDay(day); closeLogTool(); }} onPreviousGoals={() => setPreviousGoals(true)} />}
               weekKey={logWeekKey}
               goals={logWeekGoals}
               days={logWeekDays}
@@ -6079,7 +6123,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
               onClearStep={clearTask}
               onSelectDay={setLogChosenDayKey}
               onHistory={event => weekBack.flip("history", undefined, event.currentTarget)}
-              onBack={closeLogTool}
+              onBack={previousGoals ? () => setPreviousGoals(false) : closeLogTool}
               onLog={() => saveLogAppIndex(0)}
               onAddGoal={() => addGoalToWeek(logWeekKey)}
               onAddStep={addStepToGoal}

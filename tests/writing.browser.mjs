@@ -114,6 +114,341 @@ if(sessionStorage.getItem("writing-fixture-ready"))window.api.mount();
 `;
 
 let server,browser,baseURL;
+test('Week panel planning, atomic edit, alignment and filters', { timeout: 150000 }, async () => isolated(390, async page => {
+  await page.getByRole('button', { name: 'Open Week', exact: true }).click();
+  const week = page.locator('.os-week-overview'), planner = page.locator('.os-week-planner');
+  await planner.getByRole('button', { name: 'Next planning week' }).click();
+  const days = planner.locator('.os-week-plan-day');
+  const monday = await page.evaluate(() => { const d = new Date(); const offset = (d.getDay()+6)%7; d.setDate(d.getDate()-offset+7); return window.api.getDateKey(d); });
+  await planner.getByRole('button', { name: '+ Add task', exact: true }).click();
+  const add = page.getByRole('form', { name: 'Add weekly tasks' });
+  const field = add.getByRole('textbox', { name: 'Task', exact: true });
+  const chooseDay = add.getByRole('button', {name:'Choose task day',exact:true});
+  await add.getByLabel('Task day',{exact:true}).evaluate(node => { node.showPicker=()=>{window.weekPickerCalls=(window.weekPickerCalls||0)+1;}; });
+  await chooseDay.locator('span').nth(0).click();
+  await chooseDay.locator('span').nth(1).click();
+  await chooseDay.press('Space');
+  assert.equal(await page.evaluate(()=>window.weekPickerCalls),3,'weekday, date and keyboard invoke native picker');
+  assert.ok(await chooseDay.evaluate(node=>node.getBoundingClientRect().height>=44&&node.getBoundingClientRect().width>=44));
+  await add.getByLabel('Task day',{exact:true}).evaluate(node => { node.showPicker=undefined; });
+  await chooseDay.click();
+  await expect(add.locator('.os-week-native-date.is-visible')).toBeVisible();
+  await add.getByLabel('Task day',{exact:true}).fill(monday);
+  for(const title of ['First task','Second task','Third task','Fourth task','Fifth task']) {
+    await field.fill(title); await add.getByRole('button', {name:'Add',exact:true}).click();
+    await expect(field).toHaveValue(''); await expect(field).toBeFocused();
+  }
+  await field.fill('Retained draft');
+  await add.getByRole('button',{name:'Close creation panel'}).click();
+  await expect(add).toHaveCount(0);
+  await planner.getByRole('button',{name:'Previous planning week'}).click();
+  await planner.getByRole('button',{name:'Next planning week'}).click();
+  await expect(days.nth(0).getByText('+2 more',{exact:true})).toBeVisible();
+  assert.equal(await days.nth(0).locator('.os-week-day-heading small').count(),0);
+  await days.nth(0).getByRole('button',{name:'Show all items for '+monday}).click();
+  await expect(days.nth(0).getByRole('button',{name:'Fifth task',exact:true})).toBeVisible();
+  const id=await page.evaluate(()=>Object.values(window.circle.state.tasks.items).find(t=>t.text==='First task').id);
+  await days.nth(0).getByRole('button',{name:'First task',exact:true}).click();
+  const edit=page.getByRole('form',{name:'Edit planned task'});
+  await edit.getByRole('textbox',{name:'Task',exact:true}).fill('Renamed task');
+  const tuesday=new Date(monday+'T12:00:00Z');tuesday.setUTCDate(tuesday.getUTCDate()+1);
+  await edit.getByLabel('Task day',{exact:true}).fill(tuesday.toISOString().slice(0,10));
+  assert.equal(await page.evaluate(id=>window.circle.state.tasks.items[id].text,id),'First task','editor changes remain unsaved');
+  const rejected=await page.evaluate(async ({id,monday})=>{try{await window.circle.editPlannedTask(id,'Rejected edit','2000-01-01',{text:'First task',day:monday});return false;}catch{return window.circle.state.tasks.items[id].text==='First task'&&window.circle.state.tasks.items[id].schedule.start===monday;}},{id,monday});
+  assert.equal(rejected,true,'rejected combined edit changes neither field');
+  await page.screenshot({path:'outputs/week-edit-panel-390.png',fullPage:true});
+  await edit.getByRole('button',{name:'Save changes',exact:true}).click();
+  await expect(edit).toHaveCount(0);
+  await expect(days.nth(1).getByRole('button',{name:'Renamed task',exact:true})).toBeVisible();
+  assert.equal(await page.evaluate(()=>Object.values(window.circle.state.tasks.items).find(t=>t.text==='Renamed task').id),id);
+  await days.nth(1).getByRole('button',{name:'Renamed task',exact:true}).click();
+  await edit.getByRole('textbox',{name:'Task',exact:true}).fill('My proposed edit');
+  await page.evaluate(id=>window.circle.updateState(s=>window.api.updateTask(s,id,'Newer saved words')),id);
+  await edit.getByRole('button',{name:'Save changes',exact:true}).click();
+  await expect(edit.getByRole('alert')).toContainText('changed while');
+  await expect(edit.getByRole('textbox',{name:'Task',exact:true})).toHaveValue('My proposed edit');
+  await edit.getByRole('button',{name:'Use saved task',exact:true}).click();
+  await expect(edit.getByRole('textbox',{name:'Task',exact:true})).toHaveValue('Newer saved words');
+  await edit.getByRole('textbox',{name:'Task',exact:true}).fill('Renamed task');
+  await edit.getByRole('button',{name:'Save changes',exact:true}).click();
+  await expect(edit).toHaveCount(0);
+  await week.getByRole('button',{name:'Week display options',exact:true}).click();
+  const options=week.getByRole('group',{name:'Week display options'});
+  await expect(options.getByRole('button',{name:'History',exact:true})).toHaveCSS('color','rgb(255, 255, 255)');
+  await expect(options.getByRole('button',{name:'Show all',exact:true})).toHaveCSS('color','rgb(255, 255, 255)');
+  await expect(options.locator('hr')).toHaveCount(1);
+  const groupGeometry=await options.evaluate(node=>{const all=node.querySelector('.os-week-filter-group > button'),task=node.querySelector('[aria-pressed]'),icon=task.querySelector('span');return {indent:icon.getBoundingClientRect().left-all.getBoundingClientRect().left,height:task.getBoundingClientRect().height};});
+  assert.equal(groupGeometry.indent,12); assert.equal(groupGeometry.height,44);
+  await page.screenshot({path:'outputs/week-menu-refinement-390.png',fullPage:true});
+  await expect(options.getByRole('button',{name:'Tasks',exact:true})).toHaveCSS('color','rgb(255, 255, 255)');
+  const edges=await week.evaluate(el=>{
+    const f=el.closest('.os-swipe-session').getBoundingClientRect();
+    const ink=node=>{const r=document.createRange();r.selectNodeContents(node);return r.getBoundingClientRect();};
+    const back=ink(el.querySelector('.os-page-header-left button span')),more=ink(el.querySelector('.os-page-header-right button span'));
+    const arrows=[...el.querySelectorAll('.os-day-week-controls button')].map(ink);
+    const menu=el.querySelector('.os-week-options'),m=menu.getBoundingClientRect(),label=ink(menu.querySelector('button'));
+    const taskButtons=[...el.querySelectorAll('.os-week-plan-day:first-child .os-week-plan-items > div > button')];
+    const copy=taskButtons.map(ink);
+    return {back:back.left-f.left-1,more:f.right-more.right-1,previous:arrows[0].left-f.left-1,next:f.right-arrows[1].right-1,menuRight:f.right-m.right-1,menuText:label.left-m.left-1,taskPitch:copy[1].top-copy[0].top,headerToFirstDay:el.querySelector('.os-week-plan-day').getBoundingClientRect().top-f.top};
+  });
+  console.log('Week measured edges',JSON.stringify(edges));
+  for(const key of ['back','more','previous','next','menuRight','menuText'])assert.ok(Math.abs(edges[key]-(key==='menuText'?16:24))<1.5,key+': '+edges[key]);
+  assert.ok(edges.taskPitch<=44.5,'compact task pitch');
+  await options.getByRole('button',{name:'Tasks',exact:true}).click();
+  await expect(days.nth(1).getByRole('button',{name:'Renamed task',exact:true})).toHaveCount(0);
+  await options.getByRole('button',{name:'Show all',exact:true}).click();
+  await week.getByRole('button',{name:'Week display options',exact:true}).click();
+  await planner.getByRole('button',{name:'+ Add task',exact:true}).click();
+  await expect(field).toHaveValue('Retained draft');
+  await add.getByRole('button',{name:'Close creation panel'}).click();
+  await page.reload(); await ready(page);
+  await expect.poll(async()=>await planner.isVisible()||await page.getByRole('button',{name:'Open Week',exact:true}).isVisible()).toBe(true);
+  if(!await planner.isVisible())await page.getByRole('button',{name:'Open Week',exact:true}).click();
+  await planner.getByRole('button',{name:'Next planning week'}).click();
+  await planner.getByRole('button',{name:'+ Add task',exact:true}).click();
+  await expect(field).toHaveValue('Retained draft');
+  await add.getByRole('button',{name:'Close creation panel'}).click();
+  await page.screenshot({path:'outputs/week-panel-planning-390.png',fullPage:true});
+  await days.nth(1).locator('.os-week-day-heading').click();
+  const dashboard=page.locator('.os-today-dashboard');
+  await expect(dashboard).toBeVisible();
+  await expect(dashboard.locator('.os-day-rail button[aria-pressed=true]')).toHaveAttribute('aria-label',new Date(tuesday.toISOString()).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'}));
+}));
+test('Today corrections preserve text on quota failure and show failed reads honestly', { timeout: 90000 }, async () => isolated(390, async page => {
+  const dashboard = page.locator('.os-today-dashboard');
+  await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
+  const form = dashboard.getByRole('form', { name: 'Quick note' });
+  await form.locator('textarea').last().fill('Original draft');
+  await page.evaluate(() => {
+    window.originalSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(key, value) {
+      if (key.includes('today-draft-note')) throw new DOMException('Synthetic quota', 'QuotaExceededError');
+      return window.originalSetItem.call(this, key, value);
+    };
+  });
+  await form.locator('textarea').last().fill('Latest words survive');
+  await expect(form.locator('textarea').last()).toHaveValue('Latest words survive');
+  await form.getByRole('button', { name: 'Close creation panel', exact: true }).click();
+  await expect(form).toBeVisible();
+  await page.evaluate(() => { Storage.prototype.setItem = window.originalSetItem; });
+  await form.getByRole('button', { name: 'Close creation panel', exact: true }).click();
+  await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
+  await expect(form.locator('textarea').last()).toHaveValue('Latest words survive');
+  await form.getByRole('button', { name: 'Close creation panel', exact: true }).click();
+  await page.evaluate(async () => {
+    window.originalTransaction = IDBDatabase.prototype.transaction;
+    IDBDatabase.prototype.transaction = function(...args) {
+      if (this.name.includes('writing')) throw new Error('Synthetic read failure');
+      return window.originalTransaction.apply(this, args);
+    };
+    await window.writing.refresh();
+  });
+  await expect(dashboard.getByRole('region', { name: 'Note', exact: true })).toContainText('Couldn’t open your notes');
+  await expect(dashboard.getByRole('button', { name: '+ New note', exact: true })).toBeDisabled();
+  await page.evaluate(() => { IDBDatabase.prototype.transaction = window.originalTransaction; });
+  await dashboard.getByRole('button', { name: 'Try again', exact: true }).click();
+  await expect(dashboard.getByRole('button', { name: '+ New note', exact: true })).toBeEnabled();
+}));
+for(const width of [320,360,390,416,1024])test(`Compact Week menu and inline Today return at ${width}px`,{timeout:120000},async()=>isolated(width,async page=>{
+ const d=page.locator('.os-today-dashboard'),range=d.getByRole('button',{name:'Open Week',exact:true});await expect(range).toHaveCSS('font-weight','700');
+ await expect(d.getByRole('button',{name:'Return to today',exact:true})).toHaveCount(0);
+ await d.getByRole('button',{name:'Next week',exact:true}).click();const back=d.getByRole('button',{name:'Return to today',exact:true});
+ await expect(back).toBeVisible();assert.equal(await back.locator('..').getAttribute('class'),'os-day-range-group');await expect(d.locator('.os-day-return')).toHaveCount(0);
+ const edges=await d.locator('.os-day-week-controls').evaluate(el=>{const s=el.closest('.os-app-shell'),r=s.getBoundingClientRect(),p=el.querySelectorAll(':scope > button path'),b=el.querySelector('.os-day-return-inline').getBoundingClientRect();return{left:p[0].getBoundingClientRect().left-.75-r.left-s.clientLeft,right:r.left+s.clientLeft+s.clientWidth-p[1].getBoundingClientRect().right-.75,w:b.width,h:b.height,overflow:document.documentElement.scrollWidth>innerWidth};});assert.equal(edges.left,24);assert.equal(edges.right,24);assert.ok(edges.w>=44&&edges.h>=44);assert.equal(edges.overflow,false);console.log('Inline return geometry',width,JSON.stringify(edges));
+ await page.screenshot({path:`outputs/today-inline-return-${width}.png`,fullPage:true});await back.click();await expect(back).toHaveCount(0);await expect(d.locator('.os-day-rail [aria-pressed=true]')).toHaveAttribute('aria-current','date');
+ await range.click();const week=page.locator('.os-week-overview');await expect(week.locator('.os-day-week-controls > span')).toHaveCSS('font-weight','700');await week.getByRole('button',{name:'Next planning week',exact:true}).click();await week.getByRole('button',{name:'Week display options',exact:true}).click();
+ const menu=week.getByRole('group',{name:'Week display options',exact:true});await expect(menu).toHaveCSS('width','180px');await expect(menu).toHaveCSS('padding','8px 16px');await expect(menu).toHaveCSS('backdrop-filter','blur(12px) saturate(1.2)');assert.equal(await menu.evaluate(el=>el.matches(':popover-open')),true);assert.equal(await menu.evaluate(el=>el.scrollWidth>el.clientWidth),false);
+ for(const button of await menu.getByRole('button').all()){await expect(button).toHaveCSS('font-size','16px');await expect(button).toHaveCSS('height','44px');}
+ const returnWeek=menu.getByRole('button',{name:'Return to this week',exact:true});await expect(returnWeek).toHaveText('This week');await expect(returnWeek).toHaveCSS('color','rgb(241, 239, 232)');await expect(returnWeek).toHaveCSS('white-space','nowrap');
+ const anchor=await menu.evaluate(el=>{const r=el.getBoundingClientRect(),f=el.closest('.os-week-overview').getBoundingClientRect();return {position:getComputedStyle(el).position,right:f.right-r.right,top:r.top-f.top};});assert.equal(anchor.position,'fixed');assert.equal(anchor.right,24);assert.equal(anchor.top,68);
+ if(width===390){const a=await menu.screenshot();await menu.evaluate(el=>el.style.setProperty('backdrop-filter','none','important'));const b=await menu.screenshot();await menu.evaluate(el=>el.style.removeProperty('backdrop-filter'));const ar=await sharp(a).raw().toBuffer(),br=await sharp(b).raw().toBuffer();const diff=ar.reduce((n,v,i)=>n+(Math.abs(v-br[i])>2?1:0),0);assert.ok(diff>1000,'rendered blur changes pixels behind top-layer menu');console.log('Week rendered blur differing channels',diff);}
+ await page.screenshot({path:`outputs/week-compact-glass-${width}.png`,fullPage:true});await menu.getByRole('button',{name:'Return to this week',exact:true}).click();await expect(menu).toHaveCount(0);
+ const trigger=week.getByRole('button',{name:'Week display options',exact:true});await trigger.click();await menu.getByRole('button',{name:'History',exact:true}).press('Escape');await expect(menu).toHaveCount(0);await expect(trigger).toBeFocused();await trigger.click();await expect(menu).toBeVisible();await page.mouse.click(8,80);await expect(menu).toHaveCount(0);await trigger.click();await expect(menu).toBeVisible();await trigger.click();await expect(menu).toHaveCount(0);
+}));
+
+for(const width of [360,390,416])test(`Today visible edges and preview type at ${width}px`,{timeout:120000},async()=>isolated(width,async page=>{
+ const d=page.locator('.os-today-dashboard');
+ await page.evaluate(()=>window.circle.updateState(s=>window.api.updateTask(window.api.addTask(s,'edge-preview').state,'edge-preview','Sample task')));
+ await d.getByRole('button',{name:'+ New note',exact:true}).click();const note=d.getByRole('form',{name:'Quick note'});
+ await note.getByRole('textbox',{name:'Title',exact:true}).fill('A clear title');await note.getByRole('textbox',{name:'Body',exact:true}).fill('The body stays quieter.');await note.getByRole('button',{name:'Save',exact:true}).click();await expect(note).toHaveCount(0);
+ await d.getByRole('button',{name:'+ Add activity',exact:true}).click();const log=d.getByRole('form',{name:'Quick log'});await log.getByRole('textbox',{name:'Activity',exact:true}).fill('Reading a book');await log.getByRole('button',{name:'Save',exact:true}).click();await expect(log).toHaveCount(0);
+ await expect(d.locator('.os-day-note-preview strong')).toHaveCSS('font-size','28px');await expect(d.locator('.os-day-note-preview span')).toHaveCSS('font-size','18px');await expect(d.locator('.os-day-hour button').first()).toHaveCSS('color','rgb(241, 239, 232)');
+ const edges=await d.evaluate(d=>{const face=d.querySelector('.os-checkbox-face'),pin=d.querySelector('.os-note-actions-trigger svg'),path=pin.querySelector('path'),inside=el=>el.closest('.os-day-section').getBoundingClientRect().right-1;const stroke=parseFloat(getComputedStyle(path).strokeWidth)*pin.getScreenCTM().a/2;return {checkbox:inside(face)-face.getBoundingClientRect().right,pin:inside(pin)-path.getBoundingClientRect().right-stroke,targets:[d.querySelector('.os-row-tick'),d.querySelector('.os-note-actions-trigger')].map(el=>({w:el.getBoundingClientRect().width,h:el.getBoundingClientRect().height}))};});
+ for(const key of ['checkbox','pin'])assert.ok(Math.abs(edges[key]-24)<.5,key+': '+JSON.stringify(edges));assert.ok(edges.targets.every(t=>t.w>=44&&t.h>=44));console.log('Today artwork edges',width,JSON.stringify(edges));
+ await d.getByRole('button',{name:'Open tools',exact:true}).click();const menu=d.getByRole('navigation',{name:'Tools',exact:true});for(const button of await menu.getByRole('button').all()){await expect(button).toHaveCSS('color','rgb(241, 239, 232)');await expect(button).toHaveCSS('font-size','16px');await expect(button).toHaveCSS('height','44px');}
+ await page.screenshot({path:`outputs/today-visible-edges-${width}.png`,fullPage:true});
+}));
+
+for (const width of [360, 390, 416]) test(`Today efficient preview edits and shortcuts at ${width}px`, { timeout: 120000 }, async () => isolated(width, async page => {
+  const dashboard = page.locator('.os-today-dashboard');
+  await expect(dashboard).toBeVisible();
+  await page.evaluate(() => window.circle.updateState(s => {
+    const a = window.api;
+    s = a.updateHabitDefinitionParts(a.addHabitDefinition(s, 'preview-habit').state, 'preview-habit', {action:'Read ten pages', cue:'After breakfast', identity:'A reader'});
+    return a.updateTask(a.addTask(s, 'preview-task').state, 'preview-task', 'Book the dentist');
+  }));
+  await expect(dashboard.getByText('After breakfast', {exact:true})).toBeVisible();
+  await expect(dashboard.getByText('Habit', {exact:true})).toHaveCount(0);
+  assert.equal(await dashboard.locator('.os-day-hour').count(), 1, 'empty Log shows only the current hour');
+  await dashboard.getByRole('button', {name:'Open tools',exact:true}).click();
+  const tools = dashboard.getByRole('navigation', {name:'Tools',exact:true});
+  for (const name of ['Notes','Deep Thoughts','Routine','Protocol','Log','Week']) await expect(tools.getByRole('button',{name,exact:true})).toBeVisible();
+  await tools.getByRole('button',{name:'Notes',exact:true}).press('Escape');
+  await expect(tools).toHaveCount(0);
+  await expect(dashboard.getByRole('button',{name:'Open tools',exact:true})).toBeFocused();
+  await dashboard.getByRole('button',{name:'Book the dentist',exact:true}).click();
+  const edit = dashboard.getByRole('form',{name:'Edit item',exact:true});
+  await expect(edit.getByRole('textbox',{name:'Action',exact:true})).toBeFocused();
+  await edit.getByRole('textbox',{name:'Action',exact:true}).fill('Book a checkup');
+  await edit.getByRole('button',{name:'Close edit'}).click();
+  await page.reload(); await ready(page);
+  await dashboard.getByRole('button',{name:'Book the dentist',exact:true}).click();
+  await expect(edit.getByRole('textbox',{name:'Action',exact:true})).toHaveValue('Book a checkup');
+  await edit.getByRole('button',{name:'Save',exact:true}).click();
+  await expect(edit).toHaveCount(0);
+  assert.equal(await page.evaluate(()=>window.circle.state.tasks.items['preview-task'].text),'Book a checkup');
+  await dashboard.getByRole('button',{name:'After breakfast',exact:true}).click();
+  await expect(edit.getByRole('textbox',{name:'Cue',exact:true})).toBeFocused();
+  await edit.getByRole('textbox',{name:'Cue',exact:true}).fill('After lunch');
+  await edit.getByRole('button',{name:'Save',exact:true}).click();
+  await expect(edit).toHaveCount(0);
+  assert.equal(await page.evaluate(()=>window.circle.state.habits.definitions['preview-habit'].identity),'A reader');
+  await dashboard.getByRole('button',{name:'Complete: Read ten pages',exact:true}).click();
+  const done = dashboard.locator('.os-day-done');
+  await done.locator('summary').click();
+  await expect(done.getByText('After lunch',{exact:true})).toHaveCount(0);
+  await done.getByRole('button',{name:'Undo: Read ten pages',exact:true}).click();
+  await expect(dashboard.getByRole('button',{name:'Complete: Read ten pages',exact:true})).toBeVisible();
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.screenshot({path:`outputs/today-efficient-${width}.png`,fullPage:true});
+}));
+
+for (const kind of ['task','habit']) test(`Today save acknowledgement regression ${kind}`, {timeout:120000}, async()=>isolated(390,async page=>{
+  await page.evaluate(kind=>window.circle.updateState(s=>kind==='task'?window.api.updateTask(window.api.addTask(s,'save-audit').state,'save-audit','Original action'):window.api.updateHabitDefinitionParts(window.api.addHabitDefinition(s,'save-audit').state,'save-audit',{action:'Original action',cue:'After breakfast',identity:'A reader'})),kind);
+  const d=page.locator('.os-today-dashboard'),edit=d.getByRole('form',{name:'Edit item',exact:true});
+  for(let i=0;i<5;i++){
+    await d.getByRole('button',{name:i?'Edited '+(i-1):'Original action',exact:true}).click();
+    await edit.getByRole('textbox',{name:'Action',exact:true}).fill('Edited '+i);
+    await edit.getByRole('button',{name:'Save',exact:true}).click();await expect(edit).toHaveCount(0);
+    await expect(d.getByRole('button',{name:'Edited '+i,exact:true})).toBeFocused();
+  }
+  const before=await page.evaluate(kind=>kind==='task'?window.circle.state.tasks.items['save-audit'].updatedAt:window.circle.state.habits.definitions['save-audit'].updatedAt,kind);
+  await d.getByRole('button',{name:'Edited 4',exact:true}).click();await edit.getByRole('button',{name:'Save',exact:true}).click();await expect(edit).toHaveCount(0);
+  assert.equal(await page.evaluate(kind=>kind==='task'?window.circle.state.tasks.items['save-audit'].updatedAt:window.circle.state.habits.definitions['save-audit'].updatedAt,kind),before);
+  await d.getByRole('button',{name:'Edited 4',exact:true}).click();await edit.getByRole('textbox',{name:'Action',exact:true}).press('Escape');await expect(d.getByRole('button',{name:'Edited 4',exact:true})).toBeFocused();
+  await d.getByRole('button',{name:'Edited 4',exact:true}).click();await edit.getByRole('textbox',{name:'Action',exact:true}).fill('Durable edit');
+  await page.evaluate(()=>{const original=Storage.prototype.removeItem;Storage.prototype.removeItem=function(key){if(key.includes('today-draft-edit-'))throw Error('Synthetic cleanup failure');return original.call(this,key);};});
+  await edit.getByRole('button',{name:'Save',exact:true}).click();await expect(edit).toHaveCount(0);await expect(d.getByRole('button',{name:'Durable edit',exact:true})).toBeFocused();
+  await page.reload();await ready(page);await d.getByRole('button',{name:'Durable edit',exact:true}).click();await expect(edit.getByRole('textbox',{name:'Action',exact:true})).toHaveValue('Durable edit');await edit.getByRole('button',{name:'Save',exact:true}).click();await expect(edit).toHaveCount(0);
+},{strictMode:true,reducedMotion:'no-preference'}));
+
+test('Today failed local edit retains words and retries', {timeout:120000}, async()=>isolated(390,async page=>{
+  await page.evaluate(()=>window.circle.updateState(s=>window.api.updateTask(window.api.addTask(s,'failed-inline').state,'failed-inline','Original words')));
+  const d=page.locator('.os-today-dashboard'),edit=d.getByRole('form',{name:'Edit item',exact:true});
+  await d.getByRole('button',{name:'Original words',exact:true}).click();await edit.getByRole('textbox',{name:'Action',exact:true}).fill('Retry these words');
+  await page.evaluate(()=>{window.savedPut=IDBObjectStore.prototype.put;window.savedStorage=Storage.prototype.setItem;IDBObjectStore.prototype.put=function(...args){if(this.name==='state')throw Error('Synthetic state failure');return window.savedPut.apply(this,args);};Storage.prototype.setItem=function(key,value){if(key.includes('circle-os-state-v2'))throw Error('Synthetic quota');return window.savedStorage.call(this,key,value);};});
+  await edit.getByRole('button',{name:'Save',exact:true}).click();await expect(edit.getByRole('alert')).toContainText('Could not save');await expect(edit.getByRole('textbox',{name:'Action',exact:true})).toHaveValue('Retry these words');
+  await expect.poll(()=>page.evaluate(()=>window.circle.state.tasks.items['failed-inline'].text)).toBe('Original words');
+  await page.evaluate(()=>{IDBObjectStore.prototype.put=window.savedPut;Storage.prototype.setItem=window.savedStorage;});
+  await edit.getByRole('button',{name:'Save',exact:true}).click();await expect(edit).toHaveCount(0);await page.reload();await ready(page);await expect(d.getByRole('button',{name:'Retry these words',exact:true})).toBeVisible();
+},{strictMode:true,reducedMotion:'no-preference'}));
+
+test('Today shortcut destinations and stale edit recovery', {timeout:120000}, async () => isolated(390, async page => {
+  const dashboard = page.locator('.os-today-dashboard');
+  for (const [name, selector] of [['Notes','.os-note-open'],['Deep Thoughts','.os-deep-thoughts-page'],['Routine','.os-routine-open'],['Protocol','.os-protocol-home'],['Log','.os-log-page:not(.os-log-week)'],['Week','.os-week-overview']]) {
+    await dashboard.getByRole('button',{name:'Open tools',exact:true}).click();
+    await dashboard.getByRole('navigation',{name:'Tools',exact:true}).getByRole('button',{name,exact:true}).click();
+    await expect(page.locator(selector)).toBeVisible();
+    await page.getByRole('navigation',{name:'Circle OS',exact:true}).getByRole('link',{name:'Today',exact:true}).click();
+    await expect(dashboard).toBeVisible();
+  }
+  await page.evaluate(()=>window.circle.updateState(s=>window.api.updateTask(window.api.addTask(s,'stale-preview').state,'stale-preview','Original words')));
+  await dashboard.getByRole('button',{name:'Original words',exact:true}).click();
+  const edit=dashboard.getByRole('form',{name:'Edit item'});
+  await edit.getByRole('textbox',{name:'Action',exact:true}).fill('');
+  await expect(edit.getByRole('button',{name:'Save',exact:true})).toBeDisabled();
+  await edit.getByRole('textbox',{name:'Action',exact:true}).fill('My proposal');
+  await page.evaluate(()=>window.circle.updateState(s=>window.api.updateTask(s,'stale-preview','Newer words')));
+  await edit.getByRole('button',{name:'Save',exact:true}).click();
+  await expect(edit.getByRole('alert')).toContainText('changed');
+  await expect(edit.getByRole('textbox',{name:'Action',exact:true})).toHaveValue('My proposal');
+  await edit.getByRole('button',{name:'Use saved words',exact:true}).click();
+  await expect(edit.getByRole('textbox',{name:'Action',exact:true})).toHaveValue('Newer words');
+}));
+
+for (const width of [320, 360, 390, 416, 1024]) test(`Today redesign quick actions, pins and Week at ${width}px`, { timeout: 120000 }, async () => isolated(width, async page => {
+  const dashboard = page.locator('.os-today-dashboard');
+  await expect(dashboard).toBeVisible();
+  await expect(dashboard.getByRole('navigation', { name: 'All tools' })).toHaveCount(0);
+  for (const name of ['Manage', 'All notes', 'Open Log']) await expect(dashboard.getByRole('button', { name, exact: true })).toHaveCount(0);
+  const baselines = await dashboard.locator('.os-day-section-title').evaluateAll(rows => rows.map(row => {
+    const markers = [...row.querySelectorAll('h2, h2 button')].map(node => { const marker = document.createElement('i'); marker.style.cssText = 'display:inline-block;width:0;height:0;padding:0;margin:0;vertical-align:baseline'; node.prepend(marker); return marker; });
+    const delta = Math.abs(markers[0].getBoundingClientRect().top - markers[1].getBoundingClientRect().top);
+    markers.forEach(marker => marker.remove()); return delta;
+  }));
+  assert.ok(baselines.every(delta => delta < 1), JSON.stringify(baselines));
+  await dashboard.getByRole('button', { name: '+ Add task', exact: true }).click();
+  await expect(dashboard.getByRole('dialog')).toBeVisible();
+  const task = dashboard.getByRole('form', { name: 'Quick task' });
+  await task.locator('textarea').fill('Call the family');
+  await task.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(dashboard.getByRole('button', { name: 'Complete: Call the family', exact: true })).toBeVisible();
+  const rowGeometry = await dashboard.locator('.os-day-item').first().evaluate(el => ({
+    shell: el.querySelector('.os-creative-button-shell').getBoundingClientRect().width,
+    copy: el.querySelector('.os-day-item-text').getBoundingClientRect().width,
+  }));
+  assert.equal(rowGeometry.shell, 44);
+  assert.ok(rowGeometry.copy >= 100, 'task words receive the available row width');
+  assert.ok(await dashboard.locator('.os-day-rail button').evaluateAll(nodes => nodes.every(node => node.getBoundingClientRect().width >= 44)));
+  await dashboard.getByRole('button', { name: 'Complete: Call the family', exact: true }).click();
+  await dashboard.getByText('Done ·', { exact: false }).click();
+  await expect(dashboard.getByRole('button', { name: 'Undo: Call the family', exact: true })).toBeVisible();
+  await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
+  const note = dashboard.getByRole('form', { name: 'Quick note' });
+  await note.locator('textarea').last().fill('Remember the appointment');
+  await note.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(dashboard.locator('.os-day-note-preview')).toContainText('Remember the appointment');
+  await expect(dashboard.locator('.os-day-note-preview span')).toHaveCSS('color', 'rgb(241, 239, 232)');
+  await dashboard.getByRole('button', { name: 'Pin note', exact: true }).click();
+  await expect(dashboard.getByRole('button', { name:'Unpin note', exact:true })).toHaveCSS('color', 'rgb(227, 107, 55)');
+  await expect(dashboard.locator('.os-day-note-preview')).toContainText('Pinned');
+  const pinned = await page.evaluate(() => localStorage.getItem(window.api.accountStorageKey(window.api.getAccountScope(), 'circle-os-note-pin-v1')));
+  assert.ok(pinned);
+  await page.reload(); await ready(page);
+  await expect(dashboard.locator('.os-day-note-preview')).toContainText('Pinned');
+  await dashboard.getByRole('button', { name: 'Next week', exact: true }).click();
+  await expect(dashboard.getByRole('region', { name: 'Log', exact: true })).toHaveCount(0);
+  await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
+  await note.locator('textarea').last().fill('A note for next week');
+  const destination = await page.evaluate(() => JSON.parse(localStorage.getItem(window.api.accountStorageKey(window.api.getAccountScope(), 'circle-os-today-draft-note-v1'))).day);
+  await note.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect.poll(() => page.evaluate(() => window.writing.history.find(entry => entry.content.body === 'A note for next week')?.attribution.day)).toBe(destination);
+  await expect(dashboard.locator('.os-day-note-preview')).toContainText('Remember the appointment');
+  await dashboard.getByRole('button', { name: 'Unpin note', exact: true }).click();
+  await expect(dashboard.getByRole('button', { name:'Pin note', exact:true })).toHaveCSS('color', 'rgb(241, 239, 232)');
+  await expect(dashboard.locator('.os-day-note-preview')).toContainText('A note for next week');
+  await dashboard.locator('.os-day-note-preview').click();
+  await expect(page.locator('.os-note-open').getByRole('textbox', { name: 'Write a note', exact: true })).toHaveValue('A note for next week');
+  await expect(page.locator('.os-note-open').getByRole('textbox', { name:'Write a note', exact:true })).toHaveCSS('color', 'rgb(241, 239, 232)');
+  await page.locator('.os-note-open').getByRole('button', { name: 'Back', exact: true }).click();
+  await page.locator('.os-note-open').getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(dashboard).toBeVisible();
+  await dashboard.getByRole('button', { name: 'Return to today', exact: true }).click();
+  const addLog = dashboard.getByRole('button', { name: '+ Add activity', exact: true });
+  if (await addLog.count()) {
+    await addLog.click(); const log = dashboard.getByRole('form', { name: 'Quick log' });
+    await log.locator('textarea').fill('Reading'); await log.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(dashboard.getByRole('region', { name: 'Log', exact: true })).toContainText('Reading');
+  }
+  await page.screenshot({ path: `outputs/today-redesign-${width}.png`, fullPage: true });
+  assert.ok(await dashboard.evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'no horizontal overflow');
+  await dashboard.getByRole('button', { name: 'Open Week', exact: true }).click();
+  await expect(page.locator('.os-week-planner-day')).toHaveCount(7);
+  await expect(page.locator('.os-week-goals-disclosure summary')).toBeVisible();
+  assert.ok(await page.locator('.os-week-goals-disclosure > summary').evaluate(el => el.getBoundingClientRect().height >= 44));
+  await expect(page.locator('.os-week-record > summary')).toHaveCSS('font-size', '18px');
+  await page.screenshot({ path: `outputs/week-redesign-${width}.png`, fullPage: true });
+}));
 test('adopted Routine template renders real rows, source details and dated completion after reload',{timeout:90000},async()=>isolated(390,async page=>{
  await page.evaluate(async()=>{const{addRoutineTemplate}=await import('/app/os/routine-template-adoption.js');const{createTemplateDraft,createTemplateItem,createTemplatePage,fixedValue}=await import('/app/os/admin/template-model.js');const template=createTemplateDraft().template;template.title='A real Routine group';template.items[0].action='Read a page';template.items[0].identity='A reader';template.items.push({...createTemplateItem('task'),action:'Water a plant',cue:fixedValue('At seven')});const q={...createTemplatePage('short-text'),question:'Why this group?',purpose:'reflection'};template.pages.push(q);window.circle.updateState(s=>addRoutineTemplate(s,{template,sourceId:'synthetic-routine',version:2,operationId:'real-routine-fixture',ongoing:true,answers:{[q.answerKey]:'A quiet practice'}}).state);});
  await openRoutineTool(page);const row=page.locator('.os-repeated-habit').filter({has:page.getByRole('textbox',{name:'Edit habit: Read a page',exact:true})});const task=page.locator('.os-task-row').filter({has:page.getByRole('textbox',{name:'Edit task: Water a plant',exact:true})});await expect(task.getByText('At seven',{exact:true})).toBeVisible();
@@ -130,7 +465,7 @@ before(async()=>{
     NODE_ENV:"development", NEXT_PUBLIC_CIRCLE_WRITING_SYNC:"enabled", CIRCLE_IMPRINT_HOSTED_REVIEW: hostedImprintReview ? "enabled" : "disabled",
     CIRCLE_COMBINED_SYNC_PREVIEW_HOST: routineSyncFixture ? "127.0.0.1" : "",
   })},
-    plugins:[react(),{name:"writing-ui-fixture",resolveId(id){if(id==="virtual:writing-ui")return "\0writing-ui.tsx";},load(id){if(id==="\0writing-ui.tsx")return useProductionCSS?harness.replace('import "/app/globals.css";','').replace('import "/app/os/os-app.css";','').replace('import "/app/os/content-glass.css";',''):harness;if(useProductionCSS&&["/app/os/explore/explore.css", "/app/os/home/home-actions.css"].some(path=>id.replaceAll("\\", "/").endsWith(path)))return "";},
+    plugins:[react(),{name:"writing-ui-fixture",resolveId(id){if(id==="virtual:writing-ui")return "\0writing-ui.tsx";},load(id){if(id==="\0writing-ui.tsx")return useProductionCSS?harness.replace('import "/app/globals.css";','').replace('import "/app/os/os-app.css";','').replace('import "/app/os/content-glass.css";',''):harness;if(useProductionCSS&&["/app/os/today/today.css", "/app/os/explore/explore.css", "/app/os/home/home-actions.css"].some(path=>id.replaceAll("\\", "/").endsWith(path)))return "";},
       configureServer(vite){vite.middlewares.use(async(request,response,next)=>{
         if(useProductionCSS&&request.url==="/fixture-production.css"){response.setHeader("Content-Type","text/css; charset=utf-8");response.end(productionStyles);return;}
         const pathname=request.url?.split("?")[0];
@@ -163,7 +498,7 @@ test('Routine and Week open without legacy setup completion and preserve unfinis
   const saved = await page.evaluate(() => {
     const runs = Object.fromEntries(['habit-building', 'week-setup'].map(id => {
       const chapter = window.api.publishedChapters.find(c => c.id === id);
-      const run = { ...window.api.createChapterRun(chapter), status: 'in-progress' };
+      const run = { ...window.api.createChapterRun(chapter), status: 'in-progress', startedAt: new Date().toISOString() };
       return [run.runId, run];
     }));
     window.circle.updateState(s => ({ ...s, chapters: { ...s.chapters, runs: {
@@ -182,13 +517,15 @@ test('Routine and Week open without legacy setup completion and preserve unfinis
   await page.locator('.os-habit-session').getByRole('button', { name: 'Back', exact: true }).click();
   await page.getByRole('button', { name: 'Log', exact: true }).click();
   await page.getByRole('button', { name: 'Open Week', exact: true }).click();
+  await page.locator('.os-week-goals-disclosure > summary').click();
+  await expandWeekGoals(page);
   await expect(page.getByRole('button', { name: '+ Add goal', exact: true })).toBeVisible();
   await verifyRuns();
   await page.evaluate(() => history.replaceState(null, '', '/os'));
   await page.reload(); await ready(page); await openRoutineTool(page);
   await expect(page.getByRole('button', { name: 'Add to Routine', exact: true })).toBeVisible();
   await verifyRuns();
-}));
+}, { account: false }));
 
 test('completed Habit restores its result without replay on reopen and edit return', { timeout: 90000 }, async () => isolated(390, async page => {
   await page.evaluate(() => window.circle.updateState(s => {
@@ -832,281 +1169,339 @@ for(const [width,height] of [[360,740],[390,844],[416,844]]) test(`full-page Log
   console.log("Log adoption",width,height,JSON.stringify(metrics));
 },{height}));
 
-for (const width of [360, 390, 416]) test(`Today previews share Explore glass and open all six tools at ${width}px`, { timeout: 90_000 }, async () => isolated(width, async (page, context) => {
-  const overview = page.locator(".os-today-previews");
-  const rows = overview.getByRole("region");
-  const preview = name => overview.getByRole("group", { name, exact: true });
-  const nav = page.getByRole("navigation", { name: "Circle OS", exact: true });
-  await expect(rows).toHaveCount(3);
-  await expect(overview.getByRole("heading", { level: 3 })).toHaveText(["Notes", "Deep Thoughts", "Routine", "Protocol", "Log", "Week"]);
-  for (const name of ["Notes", "Routine", "Protocol"]) {
-    await expect(preview(name).locator(".os-today-preview-copy")).toHaveCount(0);
-  }
-  await expect(preview("Week").locator(".os-today-preview-copy")).toHaveText(/^[A-Z][a-z]{2} \d+ - (?:[A-Z][a-z]{2} )?\d+$/);
-  await expect(preview("Deep Thoughts").locator(".os-today-preview-copy")).not.toBeEmpty();
-  await expect(preview("Log").locator("time")).toHaveCount(5);
-  await expect(preview("Log").locator("time[aria-current='time']")).toHaveCount(1);
-  const questionStart = await preview("Deep Thoughts").evaluate(card => {
-    const panel = card.getBoundingClientRect();
-    const second = card.querySelector(".os-today-questions button span").getBoundingClientRect();
-    return (second.top - panel.top) / panel.height;
-  });
-  assert.ok(questionStart >= 0.50 && questionStart <= 0.62, `Second question starts at ${questionStart} of the card`);
-
-  const geometry = await rows.evaluateAll(elements => elements.map(row => {
-    const viewport = row.getBoundingClientRect();
-    const [first, next] = row.querySelectorAll(".os-explore-panel");
-    const lead = first.getBoundingClientRect(), peek = next.getBoundingClientRect();
-    const style = getComputedStyle(first);
-    return { width: lead.width, floor: lead.height, inset: lead.left - viewport.left, peek: viewport.right - peek.left, radius: style.borderRadius, motion: style.transitionDuration, snap: getComputedStyle(row).scrollSnapType };
-  }));
-  for (const entry of geometry) {
-    assert.equal(entry.width, width - 72);
-    assert.equal(entry.floor, 344);
-    assert.equal(entry.inset, 24);
-    assert.ok(entry.peek > 16 && entry.peek < 32, JSON.stringify(entry));
-    assert.equal(entry.radius, "36px");
-    if (width === 390) assert.equal(entry.motion, "0.26s");
-    else assert.ok(Number.parseFloat(entry.motion) <= 0.001);
-    assert.equal(entry.snap, "x mandatory");
-  }
-  const firstRow = rows.first();
-  async function expectEndGutter(row, start) {
-    await expect.poll(() => row.evaluate(element => {
-      const viewport = element.getBoundingClientRect();
-      const [previous, last] = [...element.querySelectorAll(".os-explore-panel")].map(panel => panel.getBoundingClientRect());
-      return { inset: Math.round(viewport.right - last.right), peek: Math.round(previous.right - viewport.left) };
-    })).toEqual({ inset: start.inset, peek: Math.round(start.peek) });
-  }
-  for (const [index, row] of (await rows.all()).entries()) {
-    const panels = row.locator(".os-explore-panel");
-    await row.focus();
-    await row.press("End");
-    await expect(panels.last()).toHaveClass(/is-selected/);
-    await expectEndGutter(row, geometry[index]);
-    await row.press("Home");
-    await expect(panels.first()).toHaveClass(/is-selected/);
-    await expect.poll(() => row.evaluate(el => el.scrollLeft)).toBe(0);
-  }
-  await firstRow.focus();
-  if (width === 390) {
-    await firstRow.scrollIntoViewIfNeeded();
-    const touch = await context.newCDPSession(page);
-    const bounds = await firstRow.boundingBox();
-    const x = bounds.x + bounds.width - 36, y = bounds.y + bounds.height / 2;
-    await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
-    for (let i = 1; i <= 7; i++) await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x - i * 35, y }], timestamp: Date.now() / 1000 + i * .03 });
-    await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-    await touch.detach();
-    await expect(preview("Deep Thoughts")).toHaveClass(/is-selected/);
-    await expect.poll(() => preview("Deep Thoughts").evaluate(el => getComputedStyle(el).transform)).toBe("matrix(1, 0, 0, 1, 0, 0)");
-    await expectEndGutter(firstRow, geometry[0]);
-    await firstRow.press("Home");
-    await expect.poll(() => firstRow.evaluate(el => el.scrollLeft)).toBe(0);
-    await expect.poll(() => preview("Notes").evaluate(el => getComputedStyle(el).transform)).toBe("matrix(1, 0, 0, 1, 0, 0)");
-    await firstRow.evaluate(el => el.blur());
-    await page.screenshot({ path: "outputs/today-previews-empty-390.png", fullPage: true });
-  }
-  const destinations = [
-    ["Deep Thoughts", ".os-note-open .os-deep-thought-question"],
-    ["Notes", ".os-note-open .os-notes-add"],
-    ["Routine", ".os-routine-open #task-session-title"],
-    ["Protocol", ".os-routine-open .os-protocol-home"],
-    ["Log", ".os-log-open .os-timeline"],
-    ["Week", ".os-log-open .os-week-overview"],
-  ];
-  const question = await preview("Deep Thoughts").locator("p").textContent();
+for (const width of [360, 390, 416]) test(`Today dashboard opens all six tools at ${width}px`, { timeout: 90000 }, async () => isolated(width, async page => {
+  const dashboard = page.locator('.os-today-dashboard');
+  const destinations = [['Notes', '.os-notes-list-page'], ['Deep Thoughts', '.os-deep-thoughts-page'], ['Routine', '.os-routine-open'], ['Protocol', '.os-protocol-home'], ['Log', '.os-log-open .os-timeline'], ['Week', '.os-week-overview']];
   for (const [name, selector] of destinations) {
-    const entry = overview.getByRole("button", { name, exact: true });
-    let returnScroll;
-    if (width === 390 && name === "Deep Thoughts") {
-      const bounds = await firstRow.boundingBox();
-      await page.touchscreen.tap(bounds.x + bounds.width - 6, bounds.y + 100);
-    } else {
-      await entry.focus();
-      returnScroll = await page.evaluate(() => window.scrollY);
-      await entry.press("Enter");
-    }
+    await dashboard.getByRole('navigation', { name: 'All tools' }).getByRole('button', { name, exact: true }).click();
     await expect(page.locator(selector)).toBeVisible();
-    if (name === "Deep Thoughts") await expect(page.locator(selector)).toHaveText(question);
-    await expect(overview).toBeHidden();
-    if (name === "Log" || name === "Week") {
-      const back = page.locator(".os-log-open .os-page-header-left").getByRole("button", { name: "Back", exact: true }).filter({ visible: true });
-      await expect(back).toHaveText("←");
-      const target = await back.boundingBox();
-      assert.ok(target.width >= 44 && target.height >= 44);
-      if (name === "Log") await back.press("Enter");
-      else await back.click();
-      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(returnScroll);
-      assert.equal(await page.evaluate(() => location.hash), "");
-    } else {
-      await nav.getByRole("link", { name: "Today", exact: true }).click();
-    }
-    await expect(overview).toBeVisible();
-    await expect(entry).toBeFocused();
-  }
-}, { reducedMotion: width === 390 ? "no-preference" : "reduce" }));
-
-for (const width of [360, 390, 416]) test(`Today previews use saved text, due items and the current stage at ${width}px`, { timeout: 90_000 }, async () => isolated(width, async page => {
-  await page.clock.setSystemTime(new Date("2026-11-26T14:00:00+07:00"));
-  await page.reload();
-  await ready(page);
-  const overview = page.locator(".os-today-previews");
-  const preview = name => overview.getByRole("group", { name, exact: true });
-  await overview.getByRole("button", { name: "Notes", exact: true }).click();
-  const notes = notePage(page);
-  await notes.getByRole("button", { name: "Add note", exact: true }).click();
-  await notes.getByRole("textbox", { name: "Note title", exact: true }).fill("Before the rain");
-  await notes.getByRole("button", { name: "Back", exact: true }).click();
-  await notes.getByRole("button", { name: "Add note", exact: true }).click();
-  await notes.getByRole("textbox", { name: "Note title", exact: true }).fill("After the rain on the long way home from the market and a walk through the neighbourhood");
-  const body = "A quiet morning on the way to the market. ".repeat(14).trim();
-  await notes.getByRole("textbox", { name: "Write a note", exact: true }).fill(body);
-  await notes.getByRole("button", { name: "Back", exact: true }).click();
-  await expect(notes.locator(".os-notes-panel").first()).toContainText("After the rain");
-  await notes.getByRole("button", { name: "Back", exact: true }).click();
-  await expect(preview("Notes")).toContainText("After the rain");
-  await expect(preview("Notes").locator(".os-today-older-note")).toHaveText("Before the rain");
-  await expect(preview("Notes").locator("time")).not.toBeEmpty();
-  const excerpt = preview("Notes").locator(".os-today-note-excerpt");
-  await expect(excerpt).toHaveCSS("-webkit-line-clamp", "3");
-  assert.ok(await excerpt.evaluate(el => el.scrollHeight > el.clientHeight));
-  await page.evaluate(async () => {
-    const api = window.api;
-    const goals = await import("/app/os/goal-model.js");
-    const { planningWeekStartKey } = await import("/app/os/week-app-model.js");
-    const now = new Date(), day = api.getDateKey(now), at = now.toISOString();
-    const hour = now.getHours() < 6 ? now.getHours() + 24 : now.getHours();
-    const label = h => String(h % 24).padStart(2, "0") + ":00";
-    window.circle.updateState(state => {
-      for (const [id, text] of [["stretch", "Stretch five minutes"], ["read", "Read a page"], ["water", "Water the plants"]]) {
-        state = api.updateHabitDefinition(api.addHabitDefinition(state, id).state, id, text);
-      }
-      state = api.toggleHabitForDay(state, "water", day);
-      state = api.updateTask(api.addTask(state, "call").state, "call", "Call Mum");
-      state = api.startProtocolDraft(state, "sleep").state;
-      state = api.renameProtocolRun(state, "sleep", "Steady sleep");
-      state = api.addProtocolItem(state, "sleep", "non-negotiable", "ten").state;
-      state = api.updateProtocolItem(state, "sleep", "ten", "In bed by 10", day);
-      state = api.addProtocolItem(state, "sleep", "negotiable", "a-page").state;
-      state = api.updateProtocolItem(state, "sleep", "a-page", "Read one page", day);
-      state = api.beginProtocolRun(state, "sleep", day);
-      const week = planningWeekStartKey(day, hour);
-      const first = goals.addWeekGoal(state, week, "first");
-      state = goals.updateGoal(first.state, first.id, "An earlier goal without a step");
-      const goal = goals.addWeekGoal(state, week, "outside");
-      state = goals.updateGoal(goal.state, goal.id, "Spend more time outside");
-      const step = goals.addGoalStep(state, goal.id, api.addTask, "walking-route", at, day);
-      state = api.updateTask(step.state, step.taskId, "Pick a walking route");
-      state = api.ensureDay(state, day);
-      const saved = [-2, -1, 0, 1, 2].reduce((record, offset) => api.upsertTimeBlock(record, {
-        id: `today-preview-log-${offset}`, start: label(hour + offset), end: label(hour + offset + 1),
-        activity: offset === 0 ? "Writing" : "A saved activity", note: "A private smaller moment", createdAt: at, updatedAt: at,
-      }), state.days[day]);
-      return { ...state, days: { ...state.days, [day]: saved } };
-    });
-  });
-  await expect(preview("Routine")).toContainText("Stretch five minutes");
-  await expect(preview("Routine")).toContainText("Call Mum");
-  await expect(preview("Routine")).toContainText("Read a page");
-  await expect(preview("Routine")).toContainText("4 left");
-  await expect(preview("Routine")).toContainText("1 checked off");
-  await expect(preview("Protocol")).toContainText("Steady sleep");
-  await expect(preview("Protocol")).toContainText("In bed by 10");
-  await expect(preview("Protocol")).toContainText("Read one page");
-  await expect(preview("Protocol")).toContainText("Day 1 of 7");
-  await expect(preview("Protocol")).toContainText("0 of 2 kept");
-  await expect(preview("Log")).toContainText("Writing");
-  await expect(preview("Log")).not.toContainText("A private smaller moment");
-  await expect(preview("Week")).toContainText("Spend more time outside");
-  await expect(preview("Week")).toContainText("Pick a walking route");
-  for (const [name, labels] of [["Routine", ["Habits", "Tasks"]], ["Protocol", ["Non-negotiable", "Negotiable"]], ["Week", ["Goal", "Step"]]]) {
-    const card = preview(name);
-    await expect(card.getByRole("heading", { level: 4 })).toHaveText(labels);
-    for (const group of await card.locator(".os-today-preview-group").all()) {
-      const heading = group.locator("h4");
-      const value = group.locator("p").first();
-      await expect(heading).toHaveCSS("font-size", "18px");
-      await expect(value).toHaveCSS("font-size", "18px");
-      await expect(heading).toHaveCSS("font-weight", "700");
-      await expect(value).toHaveCSS("font-weight", "400");
-    }
-    if (name !== "Week") await expect(card.locator(".os-today-preview-dot")).toHaveCSS("color", "rgb(227, 107, 55)");
-  }
-  const activityLefts = await preview("Log").locator("li > .os-today-preview-line").evaluateAll(items =>
-    items.map(item => item.getBoundingClientRect().left));
-  assert.equal(activityLefts.length, 5);
-  assert.equal(new Set(activityLefts).size, 1, "All five activity rows share the same left edge");
-  for (const row of await overview.getByRole("region").all()) {
-    const card = row.locator(".is-selected");
-    assert.equal(await card.evaluate(element => element.getBoundingClientRect().height), 344, await card.getAttribute("aria-label"));
-  }
-  if (width === 390) await page.screenshot({ path: "outputs/today-previews-saved-390.png", fullPage: true });
-}, { clock: true }));
-
-test("Today Deep Thoughts opens either question and recovers both drafts after reload", { timeout: 90_000 }, async () => isolated(390, async page => {
-  const card = page.getByRole("group", { name: "Deep Thoughts", exact: true }).filter({ has: page.locator(".os-today-questions") });
-  const first = card.locator(".os-today-questions p");
-  const second = card.locator(".os-today-questions button");
-  const questions = [await first.textContent(), await second.textContent()];
-  assert.notEqual(questions[0], questions[1]);
-  const answer = page.getByRole("textbox", { name: "Answer the deep thought" });
-  const today = page.getByRole("navigation", { name: "Circle OS" }).getByRole("link", { name: "Today" });
-  for (const [index, button] of [card.getByRole("button", { name: "Deep Thoughts", exact: true }), second].entries()) {
-    await button.focus();
-    if (index === 0) await button.press("Enter");
-    else await button.click();
-    await expect(page.locator(".os-note-open .os-deep-thought-question")).toHaveText(questions[index]);
-    await answer.fill(`Separate draft ${index}`);
-    await today.click();
-    await expect(button).toBeFocused();
-  }
-  await page.reload();
-  await ready(page);
-  for (const prompt of [first, second]) {
-    const question = await prompt.textContent();
-    const index = questions.indexOf(question);
-    assert.ok(index >= 0);
-    const button = prompt === first ? card.getByRole("button", { name: "Deep Thoughts", exact: true }) : second;
-    await button.focus();
-    await button.press("Enter");
-    await expect(answer).toHaveValue(`Separate draft ${index}`);
-    await today.click();
+    await expect(dashboard).toBeHidden();
+    await page.getByRole('navigation', { name: 'Circle OS', exact: true }).getByRole('link', { name: 'Today', exact: true }).click();
+    await expect(dashboard).toBeVisible();
   }
 }));
 
-test("Today shows a plain completed habit and an all-done status until Undo", { timeout: 90_000 }, async () => isolated(390, async page => {
-  const card = page.getByRole("group", { name: "Routine", exact: true });
-  const summary = card.locator(".os-today-preview-meta").last();
-  await expect(card).not.toContainText("All done for today");
-  await page.evaluate(() => window.circle.updateState(state => {
-    const { api } = window;
-    const habit = api.addHabitDefinition(state, "reading-preview");
-    const routine = api.updateHabitDefinitionParts(habit.state, habit.id, {
-      action: "Read one page", cue: "After lunch", identity: "A reader",
-    });
-    return api.updateTask(api.addTask(routine, "call-preview").state, "call-preview", "Call Mum");
-  }));
-  await expect(summary).toHaveText("2 left · 0 checked off");
-  await openRoutineTool(page);
-  const box = page.locator(".os-routine-open .os-habit-session");
-  await box.getByRole("button", { name: "Mark done: Read one page", exact: true }).click();
-  await expect(box.getByRole("button", { name: "Edit habit behind: A reader" })).toBeVisible();
-  await box.getByRole("button", { name: "Back", exact: true }).click();
-  await expect(summary).toHaveText("1 left · 1 checked off");
-  await openRoutineTool(page);
-  await box.getByRole("button", { name: "Complete task: Call Mum", exact: true }).click();
-  await box.getByRole("button", { name: "Back", exact: true }).click();
-  await expect(summary).toHaveText("All done for today");
-  await expect(card).toContainText("Read one page");
-  await expect(card).not.toContainText("To become");
-  await page.reload();
+for (const width of [320, 390, 1024]) test(`Today quiet header and direct Note entry at ${width}px`, { timeout: 90000 }, async () => isolated(width, async page => {
+  const dashboard = page.locator('.os-today-dashboard');
+  await expect(dashboard.locator('.os-day-top, .os-day-heading')).toHaveCount(0);
+  for (const title of await dashboard.locator('.os-day-section-title h2').all()) await expect(title).toHaveCSS('font-size', '28px');
+  for (const name of ['Tasks & habits', 'Note', 'Log']) await expect(dashboard.getByRole('button', { name, exact: true })).toHaveCSS('font-size', '28px');
+  await expect(dashboard.getByRole('button', { name: 'Open Week', exact: true })).toHaveCSS('font-size', '16px');
+  const edges = await dashboard.locator('.os-day-week-controls').evaluate(node => {
+    const buttons = node.querySelectorAll('button'), left = buttons[0].getBoundingClientRect(), right = buttons[2].getBoundingClientRect();
+    const shell = document.querySelector('.os-app-shell'), frame = shell.getBoundingClientRect();
+    return { left: left.left - frame.left - shell.clientLeft, right: frame.left + shell.clientLeft + shell.clientWidth - right.right, overflow: document.documentElement.scrollWidth > innerWidth };
+  });
+  assert.equal(edges.left, 24); assert.equal(edges.right, 24); assert.equal(edges.overflow, false);
+  await dashboard.getByRole('button', { name: 'Next week', exact: true }).click();
+  await dashboard.getByRole('button', { name: 'Return to today', exact: true }).click();
+  await expect(dashboard.getByRole('button', { name: 'Return to today', exact: true })).toHaveCount(0);
+  await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
+  const form = dashboard.getByRole('form', { name: 'Quick note' });
+  await form.locator('textarea').last().fill('Strict Mode preview note');
+  await form.getByRole('button', { name: 'Save', exact: true }).click();
+  await dashboard.locator('.os-day-note-preview').click();
+  const editor = page.locator('.os-note-open').getByRole('textbox', { name: 'Write a note', exact: true });
+  await expect(editor).toHaveValue('Strict Mode preview note');
+  await expect(page.locator('.os-note-open .os-app-flip-leaving')).toHaveCount(0);
+  await expect.poll(() => editor.evaluate(node => { let opacity = 1; for (let el = node; el; el = el.parentElement) opacity *= Number(getComputedStyle(el).opacity); return opacity; })).toBe(1);
+  await editor.fill('Strict Mode edited note');
+  await page.locator('.os-note-open').getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page.locator('.os-notes-panel')).toContainText('Strict Mode edited note');
+  await page.locator('.os-note-open').getByRole('button', { name: 'Back', exact: true }).click();
+  await dashboard.locator('.os-day-note-preview').click();
+  await expect(editor).toHaveValue('Strict Mode edited note');
+  await page.screenshot({ path: `outputs/today-direct-note-${width}.png`, fullPage: true });
+}, { strictMode: true, reducedMotion: 'no-preference' }));
+
+test('Quick capture fields retain drafts and Notes cards grow with content', { timeout: 90000 }, async () => isolated(390, async page => {
+  const dashboard = page.locator('.os-today-dashboard');
+  await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
+  const form = page.getByRole('form', { name: 'Quick note' });
+  await form.getByRole('textbox', { name: 'Title', exact: true }).fill('Short note');
+  await form.getByRole('textbox', { name: 'Body', exact: true }).fill('Short body.');
+  await expect(form.getByRole('button', { name: /Cancel|Keep draft|Use current hour/ })).toHaveCount(0);
+  await expect(form.getByRole('textbox', { name: 'Body', exact: true })).toHaveCSS('resize', 'none');
+  await page.keyboard.press('Escape');
+  await page.reload(); await ready(page);
+  await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
+  await expect(form.getByRole('textbox', { name: 'Title', exact: true })).toHaveValue('Short note');
+  await expect(form.getByRole('textbox', { name: 'Body', exact: true })).toHaveValue('Short body.');
+  await form.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(dashboard.locator('.os-day-note-preview small')).toHaveCSS('color', 'rgb(241, 239, 232)');
+  await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
+  await form.getByRole('textbox', { name: 'Title', exact: true }).fill('Long note');
+  await form.getByRole('textbox', { name: 'Body', exact: true }).fill('A longer memory with enough words to fill the preview. '.repeat(18));
+  await form.getByRole('button', { name: 'Save', exact: true }).click();
+  await dashboard.getByRole('button', { name: 'Note', exact: true }).click();
+  const short = page.locator('.os-notes-panel').filter({ hasText: 'Short note' }), long = page.locator('.os-notes-panel').filter({ hasText: 'Long note' });
+  assert.ok((await long.boundingBox()).height > (await short.boundingBox()).height + 24);
+  await expect(short.locator('time')).toHaveCSS('color', 'rgb(241, 239, 232)');
+  await page.locator('.os-note-open').getByRole('button', { name: 'Back', exact: true }).click();
+  const activity = dashboard.getByRole('button', { name: '+ Add activity', exact: true });
+  if (await activity.count()) {
+    await activity.click();
+    const log = page.getByRole('form', { name: 'Quick log' });
+    await log.getByRole('button', { name: 'Choose Log hour' }).click();
+    await log.getByRole('listbox', { name: 'Hour', exact: true }).press('ArrowDown');
+    await log.getByRole('textbox', { name: 'Activity', exact: true }).fill('Chosen hour activity');
+    await log.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(log).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => Object.values(window.circle.state.days).some(day => day.timeBlocks.some(block => block.title === 'Chosen hour activity')))).toBe(true);
+  }
+}));
+
+test('Charcoal capture uses shared growth and Log keeps its add action', { timeout: 90000 }, async () => isolated(390, async page => {
+  const dashboard = page.locator('.os-today-dashboard');
+  await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
+  const form = page.getByRole('form', { name: 'Quick note' });
+  for (const field of await form.locator('textarea').all()) await expect(field).toHaveCSS('background-color', 'rgb(25, 24, 19)');
+  await page.evaluate(() => {
+    window.growthFrames = [];
+    const original = Element.prototype.animate;
+    Element.prototype.animate = function(frames, options) {
+      if (this.tagName === 'DIALOG' && JSON.stringify(frames).includes('height')) window.growthFrames.push({ frames, options });
+      return original.call(this, frames, options);
+    };
+  });
+  await form.getByRole('textbox', { name: 'Body', exact: true }).fill('Growing text\n'.repeat(10));
+  await expect.poll(() => page.evaluate(() => window.growthFrames.some(item => item.options.duration === 600))).toBe(true);
+  await form.getByRole('button', { name: 'Close creation panel' }).click();
+  await dashboard.getByRole('button', { name: '+ Add task', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'Task', exact: true })).toHaveCSS('background-color', 'rgb(25, 24, 19)');
+  await page.getByRole('button', { name: 'Close creation panel' }).click();
+  const add = dashboard.getByRole('button', { name: '+ Add activity', exact: true });
+  await add.click();
+  const log = page.getByRole('form', { name: 'Quick log' });
+  await expect(log.getByRole('textbox', { name: 'Activity', exact: true })).toHaveCSS('background-color', 'rgb(25, 24, 19)');
+  await log.getByRole('button', { name: 'Choose Log hour' }).click();
+  await expect(log.getByRole('button', { name: 'Choose Log hour' })).toHaveCount(1);
+  await expect(log.locator('.os-log-hour-panel')).toHaveCSS('background-color', 'rgb(25, 24, 19)');
+  await expect(log.locator('.os-time-wheels')).toHaveCSS('column-gap', '8px');
+  await expect(log.getByRole('listbox', { name: 'Hour', exact: true }).locator('[aria-selected=true]')).toHaveCSS('color', 'rgb(227, 107, 55)');
+  for (const option of await log.locator('.os-time-wheels [aria-selected=false]').all()) await expect(option).toHaveCSS('color', 'rgb(241, 239, 232)');
+  await expect(log.getByRole('listbox', { name: 'AM/PM' }).locator('[aria-selected=true]')).toHaveCSS('color', 'rgb(227, 107, 55)');
+  const alignment = await log.locator('.os-log-hour-panel').evaluate(panel => {
+    const chosen = [...panel.querySelectorAll('[aria-selected=true]')].map(node => node.getBoundingClientRect());
+    return { width: panel.getBoundingClientRect().width, delta: Math.abs(chosen[0].top - chosen[1].top) };
+  });
+  assert.equal(alignment.width, 184); assert.ok(alignment.delta < 1, JSON.stringify(alignment));
+  const doneInset = await log.getByRole('button', { name: 'Done', exact: true }).evaluate(button => {
+    const panel = button.closest('.os-log-hour-panel').getBoundingClientRect(), target = button.getBoundingClientRect();
+    return { right: panel.right - target.right, width: target.width };
+  });
+  assert.ok(Math.abs(doneInset.right - 17) < 1 && doneInset.width < 100, JSON.stringify(doneInset));
+  await log.getByRole('button', { name: 'Done', exact: true }).click();
+  await log.getByRole('button', { name: 'Choose Log hour' }).click();
+  await page.screenshot({ path: 'outputs/charcoal-log-picker.png', fullPage: true });
+  await log.getByRole('textbox', { name: 'Activity', exact: true }).fill('First activity');
+  await log.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(log).toHaveCount(0);
+  await expect(add).toBeVisible(); await add.click();
+  await log.getByRole('textbox', { name: 'Activity', exact: true }).fill('Second moment');
+  await log.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(log).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => Object.values(window.circle.state.days).some(day => day.timeBlocks.some(block => block.title === 'First activity' && block.moments.includes('Second moment'))))).toBe(true);
+}, { reducedMotion: 'no-preference', strictMode: true }));
+
+test('Log local save failure leaves retryable words instead of pending Saving', { timeout: 90000 }, async () => isolated(390, async page => {
+  await page.locator('.os-today-dashboard').getByRole('button', { name: '+ Add activity', exact: true }).click();
+  const form = page.getByRole('form', { name: 'Quick log' });
+  await form.getByRole('textbox', { name: 'Activity', exact: true }).fill('Retry this activity');
+  await page.evaluate(() => {
+    window.savedPut = IDBObjectStore.prototype.put; window.savedStorage = Storage.prototype.setItem;
+    IDBObjectStore.prototype.put = function(...args) { if (this.name === 'state') throw new Error('Synthetic state failure'); return window.savedPut.apply(this, args); };
+    Storage.prototype.setItem = function(key, value) { if (key.includes('circle-os-state-v2')) throw new Error('Synthetic quota'); return window.savedStorage.call(this, key, value); };
+  });
+  await form.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(form.getByRole('button', { name: 'Try again', exact: true })).toBeEnabled();
+  await expect(form.getByRole('textbox', { name: 'Activity', exact: true })).toHaveValue('Retry this activity');
+  await page.evaluate(() => { IDBObjectStore.prototype.put = window.savedPut; Storage.prototype.setItem = window.savedStorage; });
+  await form.getByRole('button', { name: 'Try again', exact: true }).click();
+  await expect(form).toHaveCount(0);
+  await page.reload(); await ready(page);
+  assert.equal(await page.evaluate(() => Object.values(window.circle.state.days).flatMap(day => day.timeBlocks).filter(block => block.title === 'Retry this activity').length), 1);
+}, { strictMode: true, reducedMotion: 'no-preference' }));
+
+for (const width of [320, 390, 416]) test(`Log Close X holds its filled frame through departure at ${width}px`, { timeout: 90000 }, async () => isolated(width, async page => {
+  await page.locator('.os-today-dashboard').getByRole('button', { name: '+ Add activity', exact: true }).click();
+  const form = page.getByRole('form', { name: 'Quick log' });
+  const layout = await form.evaluate(form => {
+    const header = form.querySelector('header').getBoundingClientRect(), field = form.querySelector('textarea').getBoundingClientRect();
+    const close = form.querySelector('[aria-label="Close creation panel"]').getBoundingClientRect(), hour = form.querySelector('[aria-label="Choose Log hour"]').getBoundingClientRect();
+    return { gap: field.top - header.bottom, row: Math.abs(close.top - hour.top) };
+  });
+  assert.equal(layout.gap, 16); assert.ok(layout.row < 1, JSON.stringify(layout));
+  await expect(page.locator('.os-day-hour time').first()).toHaveCSS('font-size', '16px');
+  await expect(page.locator('.os-day-hour time').first()).toHaveCSS('font-weight', '700');
+  await expect(page.locator('.os-day-hour small')).toHaveCount(0);
+  await form.getByRole('textbox', { name: 'Activity', exact: true }).fill('Line\n'.repeat(10));
+  const heights = await form.evaluate(async form => {
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const dialog = form.closest('dialog');
+    form.querySelector('[aria-label="Close creation panel"]').click();
+    const frames = [];
+    const end = performance.now() + 700;
+    while (dialog.isConnected && dialog.open && performance.now() < end) {
+      frames.push(dialog.getBoundingClientRect().height);
+      await new Promise(resolve => requestAnimationFrame(resolve));
+    }
+    return frames;
+  });
+  assert.ok(heights.length >= 2);
+  assert.ok(Math.max(...heights) - Math.min(...heights) < 1, JSON.stringify(heights));
+  await expect(form).toHaveCount(0);
+  await page.locator('.os-today-dashboard').getByRole('button', { name: '+ Add activity', exact: true }).click();
+  await expect(form.getByRole('textbox', { name: 'Activity', exact: true })).toHaveValue('Line\n'.repeat(10));
+}, { reducedMotion: 'no-preference' }));
+
+test('Today glass matches Notes rendered blur', { timeout: 90000 }, async () => isolated(390, async page => {
+  const dashboard = page.locator('.os-today-dashboard');
+  for (const panel of await dashboard.locator('.os-day-section').all()) {
+    await expect(panel).toHaveCSS('background-image', /linear-gradient/);
+    await expect(panel).toHaveCSS('border-radius', '36px');
+    await expect(panel).toHaveCSS('backdrop-filter', 'blur(12px) saturate(1.2)');
+  }
+  await page.addStyleTag({ content: '.os-app-shell::before { content:""; position:fixed; inset:0; pointer-events:none; background:repeating-linear-gradient(to right,#000 0 4px,#fff 4px 8px); }' });
+  async function sample(panel) {
+    const bounds = await panel.boundingBox();
+    const clip = { x: Math.floor(bounds.x) + 48, y: Math.floor(bounds.y + bounds.height / 2), width: 80, height: 2 };
+    const contrast = async () => { const { data } = await sharp(await page.screenshot({ clip, scale:'css' })).removeAlpha().raw().toBuffer({ resolveWithObject:true }); const red = [...data].filter((_, index) => index % 3 === 0); return Math.max(...red) - Math.min(...red); };
+    await panel.locator(':scope > *').evaluateAll(nodes => nodes.forEach(node => node.style.visibility = 'hidden'));
+    const blurred = await contrast();
+    await panel.evaluate(node => node.style.setProperty('backdrop-filter', 'none', 'important'));
+    const sharpValue = await contrast();
+    await panel.evaluate(node => node.style.removeProperty('backdrop-filter'));
+    await panel.locator(':scope > *').evaluateAll(nodes => nodes.forEach(node => node.style.removeProperty('visibility')));
+    assert.ok(sharpValue > 150 && blurred < sharpValue / 3, `rendered blur ${blurred}, sharp ${sharpValue}`);
+    return blurred;
+  }
+  const todayBlur = await sample(dashboard.getByRole('region', { name:'Tasks and habits' }));
+  await dashboard.getByRole('button', { name:'Note', exact:true }).click();
+  const notesBlur = await sample(page.locator('.os-note-open .os-note-glass-session'));
+  assert.ok(Math.abs(todayBlur - notesBlur) < 15, `Today ${todayBlur}, Notes ${notesBlur}`);
+}));
+
+test('Quick note Untitled titles are white and pin faces are centered', { timeout: 90000 }, async () => isolated(390, async page => {
+  const dashboard = page.locator('.os-today-dashboard');
+  await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
+  const form = dashboard.getByRole('form', { name: 'Quick note' });
+  await form.locator('textarea').last().fill('A quick note without a title');
+  await form.getByRole('button', { name: 'Save', exact: true }).click();
+  const pin = dashboard.getByRole('button', { name: 'Pin note', exact: true });
+  await expect(pin).toHaveCSS('color', 'rgb(241, 239, 232)');
+  const geometry = await pin.evaluate(button => {
+    const target = button.getBoundingClientRect(), icon = button.querySelector('svg').getBoundingClientRect();
+    return { width: target.width, height: target.height, dx: Math.abs(target.x + target.width / 2 - icon.x - icon.width / 2), dy: Math.abs(target.y + target.height / 2 - icon.y - icon.height / 2) };
+  });
+  assert.ok(geometry.width >= 44 && geometry.height >= 44 && geometry.dx < 1 && geometry.dy < 1, JSON.stringify(geometry));
+  await pin.click();
+  await expect(dashboard.getByRole('button', { name: 'Unpin note', exact: true })).toHaveCSS('color', 'rgb(227, 107, 55)');
+  await dashboard.getByRole('button', { name: 'Note', exact: true }).click();
+  const title = page.locator('.os-notes-panel strong').filter({ hasText: /^Untitled$/ });
+  await expect(title).toHaveCSS('color', 'rgb(241, 239, 232)');
+  await expect(title).toHaveCSS('-webkit-text-fill-color', 'rgb(241, 239, 232)');
+  await page.screenshot({ path: 'outputs/today-note-collection-review.png', fullPage: true });
+  await title.click();
+  await expect(page.locator('.os-note-page textarea').first()).toHaveCSS('color', 'rgb(241, 239, 232)');
+  await page.screenshot({ path: 'outputs/today-note-title-pin-review.png', fullPage: true });
+}));
+
+test('Today completion keeps the row through shared animation and creation closes with a draft', { timeout: 90000 }, async () => isolated(390, async page => {
+  const dashboard = page.locator('.os-today-dashboard');
+  await dashboard.getByRole('button', { name:'+ Add task', exact:true }).click();
+  const form = dashboard.getByRole('form', { name:'Quick task' });
+  await form.locator('textarea').last().fill('Animated task');
+  await page.keyboard.press('Escape');
+  await expect(form).toHaveCount(0);
+  await dashboard.getByRole('button', { name:'+ Add task', exact:true }).click();
+  await expect(form.locator('textarea').last()).toHaveValue('Animated task');
+  await form.getByRole('button', { name:'Save', exact:true }).click();
+  const tick = dashboard.getByRole('button', { name:'Complete: Animated task', exact:true });
+  await expect(tick).toBeVisible();
+  const frames = await tick.evaluate(async button => {
+    button.click();
+    const deadline = performance.now() + 1000;
+    while (!document.querySelector('.os-day-item.is-settling') && performance.now() < deadline) await new Promise(resolve => requestAnimationFrame(resolve));
+    const capture = () => { const row = document.querySelector('.os-day-item.is-settling'); return row ? { text:row.textContent, opacity:Number(getComputedStyle(row.querySelector('.os-day-item-text')).opacity), checked:row.querySelector('[aria-pressed]').getAttribute('aria-pressed') } : null; };
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const first = capture(); await new Promise(resolve => setTimeout(resolve, 100));
+    return [first, capture()];
+  });
+  assert.ok(frames.every(frame => frame?.text.includes('Animated task') && frame.checked === 'true'), JSON.stringify(frames));
+  assert.ok(frames[1].opacity < frames[0].opacity);
+  await expect(dashboard.locator('.os-day-item.is-settling')).toHaveCount(0);
+  await dashboard.locator('summary').filter({hasText:'Done'}).click();
+  await expect(dashboard.getByRole('button', {name:'Undo: Animated task', exact:true})).toBeVisible();
+}, { reducedMotion:'no-preference' }));
+
+test('Today drafts survive reload, failed saves retry once, and direct pins stay local', { timeout: 90000 }, async () => isolated(360, async (page, context) => {
+  const dashboard = page.locator('.os-today-dashboard');
+  await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
+  const form = dashboard.getByRole('form', { name: 'Quick note' });
+  await form.locator('textarea').last().fill('Keep this offline reminder');
+  await page.reload(); await ready(page);
+  await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
+  await expect(form.locator('textarea').last()).toHaveValue('Keep this offline reminder');
+  await page.evaluate(() => {
+    const original = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function(value, ...args) {
+      if (this.name === 'writing') { IDBObjectStore.prototype.put = original; throw new DOMException('Synthetic full storage', 'QuotaExceededError'); }
+      return original.call(this, value, ...args);
+    };
+  });
+  await context.setOffline(true);
+  await form.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(form.getByRole('alert')).toBeVisible();
+  await expect(form.locator('textarea').last()).toHaveValue('Keep this offline reminder');
+  await form.getByRole('button', { name: 'Try again', exact: true }).click();
+  await expect(dashboard.locator('.os-day-note-preview')).toContainText('Keep this offline reminder');
+  assert.equal(await page.evaluate(() => window.writing.history.filter(entry => entry.content.body === 'Keep this offline reminder').length), 1);
+  await context.setOffline(false);
+  await dashboard.locator('.os-day-note-preview').scrollIntoViewIfNeeded();
+  await expect(dashboard.getByRole('button', { name: 'Pin note', exact: true })).toBeVisible();
+  await dashboard.getByRole('button', { name: 'Pin note', exact: true }).click();
+  await expect(dashboard.locator('.os-day-note-preview')).toContainText('Pinned');
+  const stored = await page.evaluate(() => {
+    const pinKey = window.api.accountStorageKey(window.api.getAccountScope(), 'circle-os-note-pin-v1');
+    return { pin: localStorage.getItem(pinKey), ledger: JSON.stringify(window.writing.history) };
+  });
+  assert.ok(stored.pin); assert.ok(!stored.ledger.includes('circle-os-note-pin'));
+  await page.evaluate(() => {
+    window.originalPinRemove = Storage.prototype.removeItem;
+    Storage.prototype.removeItem = function(key) { if (key.includes('note-pin-v1')) throw new DOMException('Synthetic pin failure', 'QuotaExceededError'); return window.originalPinRemove.call(this, key); };
+  });
+  await dashboard.getByRole('button', {name:'Unpin note', exact:true}).click();
+  await expect(dashboard.getByRole('button', {name:'Unpin note', exact:true})).toHaveAttribute('aria-pressed', 'true');
+  await expect(dashboard.getByRole('alert')).toContainText('Could not save the pin');
+  await page.evaluate(() => { Storage.prototype.removeItem = window.originalPinRemove; });
+  await page.evaluate(() => window.api.activateAccountScope('other-today-account'));
   await ready(page);
-  await expect(summary).toHaveText("All done for today");
-  await openRoutineTool(page);
-  await box.getByRole("button", { name: "Undo: Read one page", exact: true }).click();
-  await box.getByRole("button", { name: "Back", exact: true }).click();
-  await expect(summary).toHaveText("1 left · 1 checked off");
+  await expect(dashboard.locator('.os-day-note-preview')).toHaveCount(0);
+  assert.equal(await page.evaluate(() => localStorage.getItem(window.api.accountStorageKey(window.api.getAccountScope(), 'circle-os-note-pin-v1'))), null);
+}));
+
+test('Today future task planning and Week rescheduling preserve one task', { timeout: 90000 }, async () => isolated(390, async page => {
+  const dashboard = page.locator('.os-today-dashboard');
+  await dashboard.getByRole('button', { name: 'Next week', exact: true }).click();
+  await dashboard.getByRole('button', { name: '+ Add task', exact: true }).click();
+  const form = dashboard.getByRole('form', { name: 'Quick task' });
+  await form.locator('textarea').last().fill('A planned task');
+  const plannedDay = await page.evaluate(() => JSON.parse(localStorage.getItem(window.api.accountStorageKey(window.api.getAccountScope(), 'circle-os-today-draft-task-v1'))).day);
+  await form.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(dashboard.getByRole('button', { name: 'Complete: A planned task', exact: true })).toBeDisabled();
+  await dashboard.getByRole('button', { name: 'Open Week', exact: true }).click();
+  const planner = page.locator('.os-week-planner');
+  await planner.getByText('Move a task', { exact: true }).click();
+  const id = await page.evaluate(() => Object.values(window.circle.state.tasks.items).find(task => task.text === 'A planned task').id);
+  await planner.getByLabel('Task to move', { exact: true }).selectOption(id);
+  const target = await page.evaluate(async day => (await import('/app/os/today/day-model.js')).shiftDay(day, 1), plannedDay);
+  await planner.getByLabel('Move task to day', { exact: true }).fill(target);
+  await planner.getByRole('button', { name: 'Move task', exact: true }).click();
+  await expect.poll(() => page.evaluate(id => window.circle.state.tasks.items[id].schedule.start, id)).toBe(target);
+  assert.equal(await page.evaluate(() => Object.values(window.circle.state.tasks.items).filter(task => task.text === 'A planned task').length), 1);
+  await page.reload(); await ready(page);
+  assert.equal(await page.evaluate(id => window.circle.state.tasks.items[id].schedule.start, id), target);
 }));
 
 async function openRoutineCreate(page, kind = "Habit") {
@@ -1389,75 +1784,17 @@ test("Routine creation drafts are scoped to the active account", { timeout: 90_0
   await expect(panel.getByLabel("What will you do?")).toHaveValue("");
 }));
 
-test("Today Log plus follows 06:00 and Week shows the planned date range", { timeout: 90_000 }, async () => isolated(390, async page => {
-  const overview = page.locator(".os-today-previews");
-  const log = overview.getByRole("group", { name: "Log", exact: true });
-  const week = overview.getByRole("group", { name: "Week", exact: true });
-  const back = page.locator(".os-log-open .os-log-page:not(.os-log-week)").getByRole("button", { name: "Back", exact: true });
-  await page.clock.setSystemTime(new Date("2026-11-29T19:59:30+07:00"));
-  await page.reload();
-  await ready(page);
-  await expect(week).toContainText("Nov 23 - 29");
-  await page.clock.fastForward(60_000);
-  await expect(week).toContainText("Nov 30 - Dec 6");
-  await week.getByRole("button", { name: "Week", exact: true }).click();
-  const planning = page.locator(".os-week-overview");
-  await planning.getByRole("button", { name: "+ Add goal", exact: true }).click();
-  await planning.getByRole("textbox", { name: "Goal for this week", exact: true }).fill("Plan next week");
-  await expect(planning.locator('[data-date-key="2026-11-30"]')).toHaveAttribute("aria-pressed", "true");
-  await expect(planning.getByRole("button", { name: "+ Add step", exact: true })).toBeVisible();
-  await planning.getByRole("button", { name: "Back", exact: true }).click();
-
-  await page.clock.setSystemTime(new Date("2026-11-30T05:59:00+07:00"));
-  await page.reload();
-  await ready(page);
-  const plus = log.getByRole("button", { name: "Add activity at 05:00" });
-  await expect(plus).toHaveCSS("font-size", "16px");
-  await expect(plus).toHaveCSS("font-weight", "700");
-  const box = await plus.boundingBox();
-  assert.ok(box && box.width >= 44 && box.height >= 44);
-  await plus.click();
-  const closing = page.getByRole("textbox", { name: "Main activity at 05:00" });
-  await closing.fill("Before sunrise");
-  await closing.press("Enter");
-  await expect(closing).toBeHidden();
-  await back.click();
-  await expect(log.getByRole("button", { name: "Log", exact: true })).toBeFocused();
-  await page.clock.fastForward(60_000);
-  await expect(log.locator('li:has(time[datetime="05:00"])')).toContainText("Before sunrise");
-  const newHour = log.getByRole("button", { name: "Add activity at 06:00" });
-  await newHour.click();
-  await expect(page.getByRole("textbox", { name: "Main activity at 06:00" })).toBeVisible();
-  await back.click();
-  await expect(newHour).toBeFocused();
-}, { clock: true }));
-
-test("Today Log preview crosses 06:00 live and reads the closing day's entry", { timeout: 90_000 }, async () => isolated(390, async page => {
-  await page.clock.setSystemTime(new Date("2026-11-26T05:59:00+07:00"));
-  await page.reload();
-  await ready(page);
-  await page.evaluate(() => window.circle.updateState(state => {
-    const { ensureDay, upsertTimeBlock } = window.api;
-    const closingDay = "2026-11-25", newDay = "2026-11-26";
-    const withDays = ensureDay(ensureDay(state, closingDay), newDay);
-    const entry = (day, id, start, end, activity) => upsertTimeBlock(withDays.days[day], { id, start, end, activity, note: "", createdAt: new Date().toISOString() });
-    return { ...withDays, days: { ...withDays.days,
-      [closingDay]: entry(closingDay, "closing-entry", "05:00", "06:00", "Before sunrise"),
-      [newDay]: entry(newDay, "opening-entry", "06:00", "07:00", "Tea at sunrise"),
-    } };
-  }));
-  const log = page.locator(".os-today-previews").getByRole("group", { name: "Log", exact: true });
-  const times = log.locator("time");
-  const values = () => times.evaluateAll(items => items.map(item => item.dateTime));
-  await expect.poll(values).toEqual(["03:00", "04:00", "05:00", "06:00", "07:00"]);
-  await expect(log.locator("time[aria-current='time']")).toHaveAttribute("datetime", "05:00");
-  await expect(log.locator("li").nth(2)).toContainText("Before sunrise");
-  await expect(log.locator("li").nth(3)).toContainText("Tea at sunrise");
-  await page.clock.fastForward(60_000);
-  await expect.poll(values).toEqual(["04:00", "05:00", "06:00", "07:00", "08:00"]);
-  await expect(log.locator("li").nth(1)).toContainText("Before sunrise");
-  await expect(log.locator("time[aria-current='time']")).toHaveAttribute("datetime", "06:00");
-  await expect(log.locator("li").nth(2)).toContainText("Tea at sunrise");
+test('Today current-hour entry retains its destination across the 06:00 boundary', { timeout: 90000 }, async () => isolated(390, async page => {
+  await page.clock.setSystemTime(new Date('2026-12-12T05:59:00+07:00'));
+  await page.reload(); await ready(page);
+  const dashboard = page.locator('.os-today-dashboard');
+  await dashboard.getByRole('button', { name: '+ Add activity', exact: true }).click();
+  const form = dashboard.getByRole('form', { name: 'Quick log' });
+  await form.locator('textarea').last().fill('Before sunrise');
+  await page.clock.setSystemTime(new Date('2026-12-12T06:01:00+07:00'));
+  await form.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(form).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => window.circle.state.days['2026-12-11']?.timeBlocks.find(block => block.start === '05:00')?.activity)).toBe('Before sunrise');
 }, { clock: true }));
 
 test("Log keeps its last hour on the closing Circle day at 06:00",{timeout:90_000},async()=>isolated(390,async page=>{
@@ -1549,6 +1886,7 @@ for(const width of [360,390,416]) test(`Week day-filtered tasks and shared histo
   await ready(page);
   await page.getByRole('button',{name:'Log',exact:true}).click();await page.getByRole('button',{name:'Open Week',exact:true}).click();
   const week=page.locator('.os-week-overview');
+  await expandWeekGoals(page);
   await week.getByRole('button',{name:'+ Add goal',exact:true}).click();
   const goal=week.getByRole('textbox',{name:'Goal for this week',exact:true});await goal.fill('Family time');await goal.blur();
   await page.evaluate(()=>window.circle.updateState(s=>({...s,goals:{...s.goals,items:{...s.goals.items,abandoned:{...Object.values(s.goals.items)[0],id:'abandoned',text:'',previousText:''}}}})));
@@ -1570,19 +1908,21 @@ for(const width of [360,390,416]) test(`Week day-filtered tasks and shared histo
   await expect(week.locator('.os-week-record-date,.os-week-record-title,.os-week-completed')).toHaveCount(0);
   await task.fill('');await task.blur();await expect(task).toHaveCount(0);
   await week.getByRole('button',{name:'History',exact:true}).click();await expect(page.getByLabel('Finished goals and tasks')).toContainText('Call Mum');
-  await page.locator('.os-week-history-page').getByRole('button',{name:'Week',exact:true}).click();
+  await page.locator('.os-week-history-page').getByRole('button',{name:'Week',exact:true}).click();await expandWeekGoals(page);
   await goal.fill('');await goal.blur();await expect(goal).toHaveCount(0);
   assert.ok(await page.evaluate(()=>Object.values(window.circle.state.tasks.items).every(t=>t.status==='archived')));
   await week.getByRole('button',{name:'History',exact:true}).click();await expect(page.getByLabel('Finished goals and tasks')).toContainText('Family time');await expect(page.getByLabel('Finished goals and tasks')).toContainText('Dinner together');
-  await page.locator('.os-week-history-page').getByRole('button',{name:'Week',exact:true}).click();
+  await page.locator('.os-week-history-page').getByRole('button',{name:'Week',exact:true}).click();await expandWeekGoals(page);
+  await expandWeekGoals(page);
   await week.getByRole('button',{name:'+ Add goal',exact:true}).click();await goal.blur();await expect(goal).toHaveCount(0);
+  await expandWeekGoals(page);
   await week.getByRole('button',{name:'+ Add goal',exact:true}).click();await goal.fill('Write a note');await goal.blur();
   await week.getByRole('button',{name:'+ Add step',exact:true}).click();await task.fill('A small note');await task.blur();
   await week.getByRole('button',{name:'Complete step: A small note',exact:true}).click();await expect(task).toHaveCount(0);
   await week.getByRole('button',{name:'Complete goal: Write a note',exact:true}).click();await expect(goal).toHaveCount(0);
   await week.getByRole('button',{name:'History',exact:true}).click();await expect(page.getByLabel('Finished goals and tasks')).toContainText('Write a note');await expect(page.getByLabel('Finished goals and tasks').locator('.os-week-history-day > summary').first()).toContainText(/[A-Za-z]+, [A-Za-z]+ [0-9]+/);
   await page.reload();await ready(page);await week.getByRole('button',{name:'History',exact:true}).click();await expect(page.getByLabel('Finished goals and tasks')).toContainText('Write a note');
-  await page.locator('.os-week-history-page').getByRole('button',{name:'Week',exact:true}).click();await week.screenshot({path:`outputs/week-refined-${width}.png`,animations:'disabled'});
+  await page.locator('.os-week-history-page').getByRole('button',{name:'Week',exact:true}).click();await expandWeekGoals(page);await week.screenshot({path:`outputs/week-refined-${width}.png`,animations:'disabled'});
 }));
 
 for(const width of [360,390,416]) test(`Week compact rows and folded records at ${width}px`,{timeout:90_000},async()=>isolated(width,async page=>{
@@ -1612,6 +1952,7 @@ for(const width of [360,390,416]) test(`Week compact rows and folded records at 
   await expect(record.getByText('Nothing recorded in Log yet.', { exact: true })).toBeVisible();
   await page.keyboard.press('Space');
   await expect(record).not.toHaveAttribute('open');
+  await expandWeekGoals(page);
   await week.getByRole('button',{name:'+ Add goal',exact:true}).click();const goal=week.getByRole('textbox',{name:'Goal for this week',exact:true});await goal.fill('Walk');await goal.blur();
   await expect(week.getByRole('button',{name:'Hide steps for Walk',exact:true}).locator('span')).toHaveCSS('rotate','90deg');
   for(const words of ['First step','Second step']){await week.getByRole('button',{name:'+ Add step',exact:true}).click();await week.getByRole('textbox',{name:'One step toward this goal',exact:true}).last().fill(words);await week.getByRole('textbox',{name:'One step toward this goal',exact:true}).last().blur();}
@@ -1631,6 +1972,7 @@ for(const width of [360,390,416]) test(`Week compact rows and folded records at 
   await expect(rail).toHaveAttribute('data-overflow-left','');
   await expect(rail).not.toHaveAttribute('data-overflow-right');
   await expect(week.locator('.os-week-step-text').first()).toHaveCSS('font-size','18px');await expect(week.getByRole('button',{name:'+ Add step',exact:true})).toHaveCSS('font-size','16px');await expect(week.getByRole('button',{name:'+ Add step',exact:true})).toHaveCSS('font-weight','400');
+  await expandWeekGoals(page);
   await week.getByRole('button',{name:'+ Add goal',exact:true}).click();await expect(week.locator('.os-week-goal-group')).toHaveCount(2);const groupGap=await week.evaluate(el=>{const groups=[...el.querySelectorAll('.os-week-goal-group')];return groups[1].getBoundingClientRect().top-groups[0].getBoundingClientRect().bottom;});assert.equal(groupGap,24);await week.getByRole('textbox',{name:'Goal for this week',exact:true}).last().blur();await expect(week.locator('.os-week-goal-group')).toHaveCount(1);
   await page.evaluate(()=>window.circle.updateState(s=>{const key=window.api.getDateKey();return {...s,days:{...s.days,[key]:{...s.days[key],timeBlocks:[{id:'walk',start:'08:00',end:'09:00',title:'Morning walk',moments:['Birdsong','Met a friend']},{id:'read',start:'20:00',end:'21:00',title:'Reading',moments:['A good line']}]}}};}));
   await expect(record).not.toHaveAttribute('open');await expect(record.getByText('Morning walk',{exact:true})).toBeHidden();await summary.click();await expect(record.locator('article')).toHaveCount(2);await expect(record.locator('article').first().locator('strong')).toHaveText('Morning walk');await expect(record.locator('article').first().locator('time')).toHaveText('08:00');await expect(record.locator('article').first().locator('li')).toHaveText(['Birdsong','Met a friend']);await expect(record.locator('li').first()).toHaveCSS('font-size','16px');
@@ -1647,7 +1989,8 @@ for(const width of [360,390,416]) test(`Week compact rows and folded records at 
 }));
 
 test('Week tasks fade immediately with the shared checkbox response',{timeout:90_000},async()=>isolated(390,async page=>{
-  await page.getByRole('button',{name:'Log',exact:true}).click();await page.getByRole('button',{name:'Open Week',exact:true}).click();const week=page.locator('.os-week-overview');await week.getByRole('button',{name:'+ Add goal',exact:true}).click();const goal=week.getByRole('textbox',{name:'Goal for this week',exact:true});await goal.fill('A small start');await goal.blur();await week.getByRole('button',{name:'+ Add step',exact:true}).click();const text=week.getByRole('textbox',{name:'One step toward this goal',exact:true});await text.fill('Take one step');await text.blur();
+  await expandWeekGoals(page);
+  await page.getByRole('button',{name:'Log',exact:true}).click();await page.getByRole('button',{name:'Open Week',exact:true}).click();const week=page.locator('.os-week-overview');await expandWeekGoals(page);await week.getByRole('button',{name:'+ Add goal',exact:true}).click();const goal=week.getByRole('textbox',{name:'Goal for this week',exact:true});await goal.fill('A small start');await goal.blur();await week.getByRole('button',{name:'+ Add step',exact:true}).click();const text=week.getByRole('textbox',{name:'One step toward this goal',exact:true});await text.fill('Take one step');await text.blur();
   const button=week.getByRole('button',{name:'Complete step: Take one step',exact:true});await expect(button).toHaveAttribute('aria-busy','false');
   await expectPanelGlassCheckbox(button);
   const samples=await button.evaluate(async el=>{const row=el.closest('.os-week-step'),text=row.querySelector('textarea'),liquid=el.querySelector('.os-checkbox-liquid'),out=[],start=performance.now();el.click();for(let i=0;i<70&&row.isConnected;i++){await new Promise(requestAnimationFrame);out.push({checked:el.getAttribute('aria-pressed'),t:performance.now()-start,fill:Math.min(1,Number(liquid.getAnimations()[0]?.currentTime??300)/300),text:Number(getComputedStyle(text).opacity)});}return out;});
@@ -1656,7 +1999,8 @@ test('Week tasks fade immediately with the shared checkbox response',{timeout:90
 
 for(const reducedMotion of ['no-preference','reduce'])test(`Week goals share immediate completion and retain history with ${reducedMotion} motion`,{timeout:60_000},async()=>isolated(390,async page=>{
   await page.getByRole('button',{name:'Log',exact:true}).click();await page.getByRole('button',{name:'Open Week',exact:true}).click();
-  const week=page.locator('.os-week-overview');await week.getByRole('button',{name:'+ Add goal',exact:true}).click();
+  await expandWeekGoals(page);
+  const week=page.locator('.os-week-overview');await expandWeekGoals(page);await week.getByRole('button',{name:'+ Add goal',exact:true}).click();
   const text=week.getByRole('textbox',{name:'Goal for this week',exact:true});await text.fill('A kept goal');await text.blur();
   const button=week.getByRole('button',{name:'Complete goal: A kept goal',exact:true});await expect(button).toHaveAttribute('aria-busy','false');
   const frames=await button.evaluate(async el=>{const row=el.closest('.os-week-goal-group'),out=[];let start=null;el.click();for(let i=0;i<70&&row.isConnected;i++){await new Promise(requestAnimationFrame);if(el.getAttribute('aria-pressed')==='true'&&start===null)start=performance.now();if(start!==null)out.push({t:performance.now()-start,connected:row.isConnected,opacity:Number(getComputedStyle(row).opacity)});}return out;});
@@ -1818,9 +2162,19 @@ for (const width of [360,390,416]) test(`bottom navigation routes and stays visi
 
 async function openRoutineTool(page, name = "Routine") {
   if (!(await page.locator(".os-routine-open").isVisible())) {
-    await page.getByRole("button", { name, exact: true }).click();
+    await page.locator('.os-today-dashboard').getByRole("button", { name: 'Tasks & habits', exact: true }).click();
+    if (name === 'Protocol') {
+      const record = page.locator('.os-habit-session.is-history');
+      if (await record.isVisible()) await record.getByRole('button', { name:'Back', exact:true }).click();
+      await page.locator('.os-habit-session').getByRole('button', { name: 'Open Protocol', exact: true }).click();
+    }
   }
   await expect(page.locator(".os-routine-open")).toBeVisible();
+}
+
+async function expandWeekGoals(page) {
+  const disclosure = page.locator('.os-week-goals-disclosure');
+  if (await disclosure.count() && !await disclosure.evaluate(element => element.open)) await disclosure.locator(':scope > summary').click();
 }
 
 
@@ -1925,14 +2279,14 @@ for(const width of [360,390,416])test(`tool consistency across six apps and supp
         await button.dispatchEvent('pointercancel');
       }
       await page.waitForTimeout(260);await page.emulateMedia({reducedMotion:'reduce'});
-      for(const button of await buttons.all()){await button.dispatchEvent('pointerdown');assert.equal(await button.locator('.os-routine-nav-text').evaluate(el=>el.getAnimations().length),0,name+' reduced-motion header');await button.dispatchEvent('pointercancel');}
+      for(const button of await buttons.all()){await expect.poll(()=>button.locator('.os-routine-nav-text').evaluate(el=>el.getAnimations().length)).toBe(0);await button.dispatchEvent('pointerdown');assert.equal(await button.locator('.os-routine-nav-text').evaluate(el=>el.getAnimations().length),0,name+' reduced-motion header');await button.dispatchEvent('pointercancel');}
     }
     const actions=await box.locator('.os-routine-create, .os-protocol-add, .os-creative-button-shell:not(.role-habit) .os-creative-button').evaluateAll(buttons=>buttons.map(button=>{const s=getComputedStyle(button),r=button.getBoundingClientRect(),f=button.closest('.os-swipe-session').getBoundingClientRect();return {text:button.textContent.trim(),height:r.height,radius:s.borderRadius,size:s.fontSize,weight:s.fontWeight,left:r.left-f.left-1,right:f.right-r.right-1};}));
     for(const action of actions){assert.equal(action.height,52,name+' action height');assert.equal(action.radius,'12px',name+' action radius');assert.equal(action.size,'18px');assert.equal(action.weight,'700');assert.ok(Math.abs(action.left-24)<1&&Math.abs(action.right-24)<1,name+' full-width action '+JSON.stringify(action));}
     await auditAppType(page);results.push({name,...metrics,actions});
   }
   const nav=page.getByRole('navigation',{name:'Circle OS',exact:true});
-  await page.getByRole('button',{name:'Notes',exact:true}).click();
+  await page.locator('.os-today-dashboard').getByRole('button',{name:'Note',exact:true}).click();
   const note=notePage(page);await audit('.os-note-page','Notes collection');
   await note.getByRole('button',{name:'Add note',exact:true}).click();
   await note.getByRole('textbox',{name:'Note title',exact:true}).fill('Consistency fixture');
@@ -1957,12 +2311,14 @@ for(const width of [360,390,416])test(`tool consistency across six apps and supp
   await audit('.os-protocol-home','Protocol home / phases');
   await page.locator('.os-protocol-home').getByRole('button',{name:'Start a phase',exact:true}).click();await audit('.os-protocol-draft','Protocol draft');
   await page.locator('.os-protocol-draft').getByRole('button',{name:'Back',exact:true}).click();
-  await nav.getByRole('link',{name:'Today',exact:true}).click();await page.getByRole('button',{name:'Log',exact:true}).click();
+  await nav.getByRole('link',{name:'Today',exact:true}).click();await page.locator('.os-today-dashboard').getByRole('button',{name:'Log',exact:true}).click();
   await audit('.os-log-page:not(.os-log-week)','Log');
   await page.locator('.os-log-page:not(.os-log-week)').getByRole('button',{name:'History',exact:true}).click();await audit('.os-log-history-page','Log History');
   await page.locator('.os-log-history-page').getByRole('button',{name:'Log',exact:true}).click();
   await page.getByRole('button',{name:'Open Week',exact:true}).click();await audit('.os-week-overview','Week');
-  await page.locator('.os-week-overview .os-week-date-button').last().click();await audit('.os-week-overview','Week Sunday review');
+  await expect(page.locator('.os-week-plan-day')).toHaveCount(7);
+  await expect(page.locator('.os-week-goals-disclosure')).toHaveCount(0);
+  await page.locator('.os-week-overview').getByRole('button',{name:'Week display options',exact:true}).click();
   await page.locator('.os-week-overview').getByRole('button',{name:'History',exact:true}).click();await audit('.os-week-history-page','Week History');
   await page.locator('.os-log-session').screenshot({path:`outputs/tool-consistency-${width}.png`});
   console.log('Tool consistency',width,JSON.stringify(results));
@@ -3011,6 +3367,7 @@ for(const [width,height] of [[360,667],[390,844]])test(`Week history reads saved
   await box.screenshot({path:`outputs/week-history-${width}.png`});
   const metrics=await box.evaluate(el=>{const p=el.querySelector(".os-page-layout"),header=p.querySelector(".os-page-header-left"),heading=p.querySelector(".os-page-heading");return {gap:heading.getBoundingClientRect().top-header.getBoundingClientRect().bottom,width:el.getBoundingClientRect().width,scrollWidth:el.scrollWidth,scrollers:[...el.querySelectorAll("*")].filter(n=>["auto","scroll"].includes(getComputedStyle(n).overflowY)&&n.scrollHeight>n.clientHeight+1).length};});assert.equal(metrics.gap,24);assert.ok(metrics.scrollWidth<=metrics.width+1);assert.equal(metrics.scrollers,0);console.log("Week history metrics",width,metrics);
   await box.getByRole("button",{name:"History",exact:true}).tap();await logSettled(box);await box.locator('.os-week-saved-weeks > summary').click();await list.getByRole("button",{name:"Week of 2020-01-13",exact:true}).tap();await logSettled(box);await expect(box).toContainText("No review saved.");
+  await expandWeekGoals(page);
   await box.getByRole("button",{name:"History",exact:true}).click();await logSettled(box);await box.getByRole("button",{name:"Week",exact:true}).click();await logSettled(box);await expect(box.getByRole("button",{name:"+ Add goal",exact:true})).toBeVisible();
   assert.equal(await page.evaluate(()=>JSON.stringify({goals:window.circle.state.goals,tasks:window.circle.state.tasks,weeks:window.circle.state.weeks,chapters:window.circle.state.chapters,protocol:window.circle.state.protocol,outbox:window.circle.state.outbox,evidence:window.circle.state.evidence})),before);
   await page.reload();await ready(page);await expect(box.getByRole("button",{name:"History",exact:true})).toBeVisible();await box.getByRole("button",{name:"History",exact:true}).click();await logSettled(box);await expect(list.locator("button")).toHaveCount(2);
@@ -3359,7 +3716,7 @@ test("Note autosaves silently offline and restores only through the Trash page",
 
 async function thoughts(page){
   const box=page.locator(".os-writing-page.os-thoughts-page");
-  if(!await page.locator(".os-note-open").isVisible()) await page.getByRole("button",{name:"Deep Thoughts",exact:true}).click({position:{x:40,y:40}});
+  if(!await page.locator(".os-note-open").isVisible()) await page.locator('.os-today-dashboard').getByRole("button",{name:"Note",exact:true}).click();
   const session=page.locator(".os-checkin-session");
   await session.scrollIntoViewIfNeeded();
   if(!await box.locator(".os-deep-thought-question").isVisible()) await session.evaluate(element=>{element.dispatchEvent(new WheelEvent("wheel",{deltaX:500,deltaY:0,bubbles:true,cancelable:true}));});
@@ -3801,6 +4158,7 @@ test("Week task check colors Log/Week, Routine Undo removes it, and Routine re-c
     await page.getByRole("button", { name: "Log", exact: true }).click();
     await page.getByRole("button", { name: "Open Week", exact: true }).click();
     const week = page.locator(".os-week-overview");
+    await expandWeekGoals(page);
     await week.getByRole("button", { name: "+ Add goal", exact: true }).click();
     const goal = week.getByRole("textbox", { name: "Goal for this week", exact: true });
     await goal.fill("Read more");
@@ -5154,6 +5512,7 @@ for(const width of [360,390])test(`Vision and Week read and write sizes at ${wid
   await page.evaluate(()=>window.goto("/os"));await ready(page);
   await page.getByRole("button",{name:"Log",exact:true}).click();await page.getByRole("button",{name:"Open Week",exact:true}).click();
   const week=page.locator(".os-week-overview");
+  await expandWeekGoals(page);
   await week.getByRole("button",{name:"+ Add goal",exact:true}).click();const goal=week.getByRole("textbox",{name:"Goal for this week",exact:true});await expect(goal).toHaveCSS("font-size","18px");await goal.fill("An editable week goal");await goal.blur();
   await week.getByRole("button",{name:"Show steps for An editable week goal",exact:true}).click();
   await week.getByRole("button",{name:"+ Add step",exact:true}).click();const step=week.getByRole("textbox",{name:"One step toward this goal",exact:true});await expect(step).toHaveCSS("font-size","18px");await step.fill("An editable step");await expect(step).toHaveValue("An editable step");

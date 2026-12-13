@@ -7,6 +7,7 @@ import { CreativeButton, ButtonRewardBackdrop } from "./button-engine";
 import { isDeepThoughtRewardEligible } from "./deep-thought-model.js";
 import { sizeTextAreaToContent } from "./text-area-size";
 import { useWriting, type WritingContextValue } from "./writing-provider";
+import { NoteActions } from "./today/note-actions";
 import { WritingSyncPage } from "./writing-sync-page";
 import { RoutineHeaderButton } from "./routine-controls";
 import { useWritingSync } from "./writing-sync-provider";
@@ -18,6 +19,7 @@ import { writingAttribution, type WritingCommand, type WritingContent, type Writ
 type Session = { draft: WritingDraftInput; version: number; revision: number; savedRevision: number; conflict: boolean };
 type Page = "editor" | "history" | "sync" | "copies" | "detail" | "versions" | "version" | "trash" | "trash-detail" | "delete" | "drafts" | "conflict" | "quote";
 type Props = {
+  initialEntryId?: string;
   kind: WritingKind;
   source?: WritingSource;
   placeholder?: string;
@@ -59,7 +61,7 @@ function NoteExcerpt({ body }: { body: string }) {
 
 /** The live buffer is independent of provider refreshes. Commands are queued per
  * editor; only this editor's accepted Save may advance its optimistic base. */
-function WritingPage({ writing, kind, source = null, placeholder = "Write what comes up...", onLabel, onExit, navigation, onBusyChange, onSent, onAdmin, onClear, embedded = false, onNextQuestion, nextQuote, onQuoteNavigation, onQuoteReaction }: Props & { writing: WritingContextValue }) {
+function WritingPage({ writing, kind, source = null, placeholder = "Write what comes up...", onLabel, onExit, navigation, onBusyChange, onSent, onAdmin, onClear, embedded = false, onNextQuestion, nextQuote, onQuoteNavigation, onQuoteReaction, initialEntryId }: Props & { writing: WritingContextValue }) {
   const collection = isNote(kind);
   const back = useAppBack<Page>(collection ? "history" : "editor");
   const sync = useWritingSync();
@@ -104,6 +106,14 @@ function WritingPage({ writing, kind, source = null, placeholder = "Write what c
   const current = useRef(writing);
   useLayoutEffect(() => { current.current = writing; }, [writing]);
   const ready = writing.status === "ready";
+  const initialOpened = useRef(false);
+  useEffect(() => {
+    if (!initialEntryId || initialOpened.current || !ready) return;
+    const entry = writing.history.find(item => item.id === initialEntryId && item.kind === 'note');
+    // Direct entry is an initial destination, not a collection-to-editor flip.
+    // A mount-effect flip can lose its timers during React's development replay.
+    if (entry) { initialOpened.current = true; editEntry(entry, undefined, true); }
+  });
   const belongs = (entry: { kind: WritingKind }) => isNote(kind) ? entry.kind === "note" : entry.kind !== "note";
   const entries = read.history.filter(belongs);
   const trashed = read.trash.filter(belongs);
@@ -343,14 +353,15 @@ function WritingPage({ writing, kind, source = null, placeholder = "Write what c
     if (noteNavigation) setNotice("");
     setSelected(entry.id); go(entry.status === "trashed" ? "trash-detail" : "detail", element);
   }
-  function editEntry(entry: WritingHistoryEntry, element?: HTMLElement) {
+  function editEntry(entry: WritingHistoryEntry, element?: HTMLElement, direct = false) {
     // Existing open drafts stay in the ledger and can be recovered separately.
     const draft = read.drafts.find(item => item.entryId === entry.id);
     publish({ draft: draft ? { ...draft, content: { ...draft.content } } : {
       id: id(), entryId: entry.id, kind: entry.kind, startedAt: entry.startedAt, attribution: entry.attribution,
       content: { ...entry.content }, source: entry.source, baseVersionId: entry.versionId, baseGeneration: entry.generation,
     }, version: draft?.version || 0, revision: draft ? 1 : 0, savedRevision: 0, conflict: false });
-    setFresh(true); setNotice(""); setSent(false); setRewarded(false); go("editor", element);
+    setFresh(true); setNotice(""); setSent(false); setRewarded(false);
+    if (direct) back.reset("editor"); else go("editor", element);
     if (isNote(kind) && draft) scheduleNoteSave();
   }
   function discard() {
@@ -515,7 +526,7 @@ function WritingPage({ writing, kind, source = null, placeholder = "Write what c
       body = <div className="os-info-page-main os-notes-collection">
         {noteConflict && sync?.online && <Feedback message="Choose a note copy." action={{ label: "Review", run: () => go("sync") }} />}
         {rows.length ? <div className="os-notes-columns">{[0, 1].map(column => <div className="os-notes-column" key={column}>
-          {rows.filter((_, index) => index % 2 === column).map(row => <div className="os-notes-item" key={row.key}>
+          {rows.filter((_, index) => index % 2 === column).map(row => <div className="os-notes-item" key={row.key}><NoteActions entryId={row.key} disabled={disabled || !entries.some(entry => entry.id === row.key)} onOpen={button => row.open(button)}>
             <button type="button" className="os-notes-panel" data-note-entry={row.key} disabled={back.phase === "leaving"} onClick={event => {
               collectionReturn.current = { scroll: window.scrollY, entry: row.key };
               row.open(event.currentTarget);
@@ -524,7 +535,7 @@ function WritingPage({ writing, kind, source = null, placeholder = "Write what c
               <NoteExcerpt body={row.content.body} />
               <time dateTime={row.at}>{row.day === today ? time.format(new Date(row.at)) : shortDate.format(new Date(`${row.day}T12:00:00Z`))}</time>
             </button>
-          </div>)}
+          </NoteActions></div>)}
         </div>)}</div> : null}
       </div>;
       footer = <div className="os-notes-footer">{error || writing.error || notice ? status : null}<button className="os-notes-add" type="button" aria-label="Add note" disabled={disabled || back.phase === "leaving"} onClick={event => newNote(event.currentTarget)}>+</button></div>;
@@ -572,7 +583,7 @@ function WritingPage({ writing, kind, source = null, placeholder = "Write what c
             noteReturn.current ??= { source: event.currentTarget, saving: false };
             void finishNoteBack();
           }}>Back</HeaderButton>}
-        headerAction={list ? <HeaderButton className="os-card-label" disabled={disabled || back.flipping} onClick={event => go("trash", event.currentTarget)}>Trash</HeaderButton> : <button type="button" className="os-card-label os-notes-bin" aria-label="Move note to Trash" disabled={!ready || trashingNote || back.flipping || (!editingSaved && !shown.title.trim() && !shown.body.trim())} onClick={() => void trashOpenNote()}><TrashIcon /></button>}
+        headerAction={list ? <HeaderButton className="os-card-label" disabled={disabled || back.flipping} onClick={event => go("trash", event.currentTarget)}>Trash</HeaderButton> : <div className="os-note-header-actions">{editingSaved && session && <NoteActions entryId={session.draft.entryId} disabled={disabled} />}<button type="button" className="os-card-label os-notes-bin" aria-label="Move note to Trash" disabled={!ready || trashingNote || back.flipping || (!editingSaved && !shown.title.trim() && !shown.body.trim())} onClick={() => void trashOpenNote()}><TrashIcon /></button></div>}
         heading={list ? <h2 className="os-writing-heading">Notes</h2> : undefined}
         footer={list && navigation ? <div className="os-writing-footer-navigation">{footer}{navigation}</div> : footer}>
         <div className="os-note-content" ref={noteContent}>{body}</div>

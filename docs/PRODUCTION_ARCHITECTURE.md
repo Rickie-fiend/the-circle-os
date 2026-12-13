@@ -1,5 +1,21 @@
 # Circle OS architecture
 
+## Today save/recovery correction — 2026-12-14
+
+Approved inline editing correction: local save acknowledgement is registered once before React's updater and matches a stable prepared revision timestamp. Save still waits for local persistence; rejection only rolls back the matching item revision. Unchanged edits produce no item revision or shared queue operation. Accepted writes are independent of recovery-buffer cleanup, and already-applied recovered words do not reopen with an obsolete base. Save/Close/Escape restore focus to the tapped action/cue. Existing schedules, IDs, links and completion snapshots remain intact; no backend/schema change.
+
+## Today inline edit path — 2026-12-14
+
+InlineItem uses account-scoped circle-os-today-draft-edit-<kind>-<id> recovery and editTodayItem. This validates the saved action/cue base and reuses existing model transforms, local acknowledgement and shared-task/habit queue. Imprint setup habits instead use SetupHabitSave with an optional acknowledgement after its existing setup transaction. Completed snapshots remain separate. ToolShortcuts calls existing Today navigation; Log carries the chosen day. No database, hosted configuration or sync gate changes.
+
+Week uses CreationPanel for add/edit and the existing shared-task queue. editPlannedTask validates expected wording/day and applies wording/schedule in one transform/queue operation. Device preferences circle-os-week-drafts-v1 retain per-day create drafts; circle-os-week-edit-<taskId> retains proposed edits and their base wording/day, with memory recovery on localStorage failure. circle-os-week-visibility-v1 stores four display booleans separately from evidence. No database schema or hosted setting changes.
+
+## Today device preferences — 2026-12-12
+
+Log acknowledgement correction (2026-12-13): Today’s local fallback save matches the written slot through existing logBlockSignature rather than day-object identity. React development updater replay can create equivalent day objects and otherwise leave the caller waiting after local persistence. The generic save helper retains identity matching by default for other callers; only Log supplies slot matching. Local save success/failure still determines completion; no server/schema/gate change.
+
+The [Today/Week redesign](TODAY_WEEK_REDESIGN.md) adds account-separated local pin/composer preferences, with no server fields or APIs. Explicitly dated notes use the existing writing provider; quick tasks/rescheduling and current-hour Log writes reuse existing durable local/shared-sync actions. Device pins do not follow writing recovery to another device. No hosted settings change is part of this work.
+
 ## Local synthetic backup and restore — 2026-11-15
 
 Approved rehearsal complete: two exact database/media restores and two complete

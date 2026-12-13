@@ -1,5 +1,11 @@
 # Circle OS product
 
+## Today efficient preview — 2026-12-14
+
+Today offers direct action/cue edits for unchecked current/future tasks and habits, with explicit Save and recoverable unfinished edits. Checkboxes remain separate completion/Undo actions; past/completed wording stays historical. Adaptive rows omit repeated type labels. Done is a counted disclosure. Section headings open tools; a Home-style ellipsis provides all six named destinations. Log omits blank surrounding hours. See TODAY_WEEK_REDESIGN.md for the approved composition.
+
+Week arranges tasks across seven days with three-item previews. Tapping a day opens it in Today; +N more below tasks expands the preview. Bottom Add task and task wording open shared add/edit panels; standalone one-time task wording and day save together. The full weekday/date control opens the native browser/OS picker, without calendar-account access. Today owns completion and Routine owns repetition. History and Return to this week live in the visibility menu. Existing goals/linked steps remain in History → Previous goals without conversion or deletion. Filters default to unfinished tasks. See TODAY_WEEK_REDESIGN.md.
+
 ## Template review follow-up — 2026-11-13
 
 Routine and Week open without their retired setup chapters. Old Habit/Week definitions, answers and unfinished runs remain available through explicit chapter/history paths. Day One/replacement onboarding and Protocol gating are not replaced by this change.
@@ -47,6 +53,10 @@ behavior. [Roadmap](ROADMAP.md) owns release dependencies; [decisions](DECISION_
 records reasons and open choices. A target is not a claim of implementation.
 
 ## Purpose and destination
+
+Approved Today review follow-up: section creation opens small rising Pages; Note previews and full notes have direct device-local pin toggles. Today’s bottom labeled tool links are removed while the developer chooses their replacement. Existing section actions and paired full-tool navigation remain.
+
+Approved 2026-12-12: [Today and Week](TODAY_WEEK_REDESIGN.md) provide a selected-day workspace and Circle-only weekly planning/history. Quick actions use existing records; device-local note pins override the selected-day/latest-note preview. This supersedes older Today carousel descriptions. Routine retains repeat-schedule management and full tools retain their histories. The earlier device/release queue is deferred by the developer; this is not live acceptance or a release authorization.
 
 Circle OS helps a person notice the life they live, the life they want, and
 what they learn between the two. It supports chosen actions and reflection.

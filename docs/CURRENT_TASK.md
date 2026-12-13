@@ -1,5 +1,135 @@
 # Current task
 
+## Commit and push verified Today/Week work — 2026-12-14
+
+Developer explicitly requested committing every outstanding change and pushing main to Rickie-fiend's Circle OS repository. Confirmed destination is the existing fork remote, https://github.com/Rickie-fiend/the-circle-os.git, main. Fetched fork/main matches local base 7e05c50. The release package includes all 37 reviewed tracked/untracked paths, including the already tracked debug.log (browser warning lines), earlier approved Today/Week work and owning records. No credential patterns were found in the reviewed paths; no ignored secrets/runtime state are included.
+
+The final source already passes the production Webpack build/Vercel TypeScript, scoped lint and latest eight-case compiled menu/geometry selection documented below. Additional pre-commit model selection passes 45/45 across Today, Routine schedule/Imprint and Week planning/history/refinement/review. Whitespace passes. No new runtime verification of physical phones, actual owner data or live multi-device sync is claimed; full historical-suite coverage remains open. Existing verification details are retained in USER_JOURNEY_TESTING.md and the snapshots below.
+
+Git commit/push is authorized; the resulting commit and remote-SHA verification are reported in the chat. No separate deployment command or hosted configuration change is part of this request. Next: developer reviews main on the fork and carries forward the recorded phone/live-sync acceptance gaps.
+
+## Smaller Week menu and actual backdrop blur — 2026-12-14
+
+Developer approved 16px menu labels, white This week return action, 180px width and native-popover glass. Implemented locally on main at 7e05c50 with existing uncommitted/untracked work preserved; no staging, commit or deployment. Week's menu now renders in the browser top layer so the shared 12px glass blurs Week content behind it. Escape restores trigger focus, outside click and repeated trigger click dismiss cleanly, filter controls remain usable, and scroll/resize update the popup position. This week retains the accessible Return to this week name. All rows retain 44px targets; existing filter-state colors/grouping remain.
+
+Verification: installed Node runs `node_modules/next/dist/bin/next build --webpack` successfully including Vercel TypeScript; scoped ESLint for week-planner passes. Compiled selection `Compact Week menu and inline Today return|tool consistency` passes 8/8. At 320/360/390/416/1024px: 180px width, 16px labels, 44px rows, white one-line This week, top-layer visibility, no overflow, fixed positioning at the existing 24px right/68px top anchors, navigation and all three dismissal routes pass. Rendered 390px blur-on/blur-off comparison differs in 18,813 color channels; the final screenshot confirms Week content is blurred beneath the menu. Full-tool matrices at 360/390/416px retain 24px anchors, 660px short-tool floors, 600ms growth and natural Log/Week growth without overflow. Known ResizeObserver notices recur; whitespace passes.
+
+The preceding audit found an active 12px filter in the nested menu, yet sharp Week content remained behind it. A temporary top-layer diagnostic demonstrated the visual correction before source editing. No opacity, blur-strength, data, schema or sync-gate change was needed. No additional measured optimization was warranted. Design/Page/Today owner and decision record updated. Gaps: physical phone/browser-engine and actual owner-account acceptance remain; no new live-sync or whole-suite verification is claimed. Next: developer refreshes localhost Week and reviews compact text and visible glass blur.
+
+## Compact Week menu, bold ranges and inline Today return — 2026-12-14
+
+Developer approved the combined visual/navigation scope. Local implementation on main at 7e05c50 preserves all preceding uncommitted/untracked work; no staging, commit or deployment. Week's menu uses shared App Box glass with 200px width, 16px side/8px vertical padding and the existing responsive cap, grouping and 44px controls. Both date ranges are 16px/700. Today's calendar-dot return shares the navigation row, appears only outside the current week, and returns to the actual Circle day. No separate return row remains; ranges wrap inside the middle group on narrow screens. Existing Today/Week destinations, filters, records and tool geometry remain.
+
+Verified: installed Node runs `node_modules/next/dist/bin/next build --webpack`, including Vercel TypeScript, successfully. Scoped ESLint for day-rail/week-planner passes. Compiled selection `Compact Week menu and inline Today return` passes 5/5 at 320/360/390/416/1024px; three full-tool matrices pass at 360/390/416px. Checks cover 16px bold ranges, exact 24px painted arrow insets, 44x44 return target, no overflow, return selection/disappearance, Week navigation, 200px menu sizing/responsive cap, padding, rendered 12px glass blur/window background and absolute menu anchors (24px right/68px top). Matrices retain 24px anchors, 660px short-tool floors, 600ms growth and natural growth/no overflow. Today 320px and final Week 390px screenshots inspected. Whitespace passes.
+
+Intermediate checks caught a narrow-menu width assumption and screenshot review caught the shared window class changing popup positioning; explicit absolute positioning restores the overlay. A measurement assertion also incorrectly subtracted a nonexistent border; corrected to read actual computed border widths. Rebuilt and reran the focused five-width journeys after the fix; no geometry/style changes followed the passing matrices. Known ResizeObserver notices recur. No measured optimization justified unrelated changes.
+
+Design, Page standard, Today/Week owner and decision record updated. Physical-phone/native-browser review, live account/sync and full historical-suite acceptance remain outside this synthetic selection. Next: developer refreshes localhost /os/today and reviews the inline return and Week menu.
+
+## Today title, colors and visible-edge alignment — 2026-12-14
+
+Developer approved 28px bold Note preview title/18px regular body, Bone Log activity and shortcut words, tighter 16px shortcut labels, and 24px visible checkbox/pin insets while retaining 44px targets. Implemented through Today-scoped CSS; no shared-tool styling, data, pin/completion behavior or sync changes. Main at 7e05c50; prior uncommitted/untracked work preserved. No staging, commit or deployment.
+
+Production `node node_modules/next/dist/bin/next build --webpack` passes including Vercel TypeScript using the installed Node executable. Compiled browser command with installed Playwright cache: `CIRCLE_PRODUCTION_CSS=1 node --test --test-name-pattern='Today visible edges|tool consistency' tests/writing.browser.mjs` passes 6/6. At 360/390/416px both visible edges measure exactly 24px from the inner frame border; both targets remain 44x44px. Checks confirm title/body sizes, Bone activity/menu text, 16px labels and contiguous 44px menu rows. Full six-tool/supporting-view matrices retain 24px anchors, 660px short-tool floors, 600ms growth and natural Log/Week growth without overflow. The 390px screenshot was visually inspected. Whitespace passes.
+
+First compiled visual run confirmed correct edges but caught a stronger shared button font rule overriding the menu size; corrected the scoped selector, rebuilt and passed the complete six-case rerun. No further measured optimization was warranted. Owning Design/Page/Today references and decision record updated. Physical-phone appearance and actual-owner review remain; no new live-sync or whole-suite verification is claimed. Next: developer refreshes localhost /os/today to review the visual changes.
+
+## Today save freeze and recovery corrections — 2026-12-14
+
+Developer explicitly approved the four-bug scope after a read-only synthetic audit. Fixed locally on main at 7e05c50 alongside preserved pre-existing uncommitted/untracked work; no staging, commit or deployment. Today now registers acknowledgement before React updater replay, uses one stable prepared revision timestamp, skips unchanged item revisions, separates accepted saves from draft cleanup and restores focus after Save/Close/Escape. A recovered draft already applied to the saved item opens against the current base. IDs, schedules, links, completion snapshots and local-first acknowledgement remain; no visual, schema or hosted change.
+
+Verified: installed Node executable runs `node_modules/next/dist/bin/next build --webpack` successfully including Vercel TypeScript. Scoped ESLint passes with the existing unused-underscore shell warning. Compiled browser selection `Today save acknowledgement regression|Today efficient preview|Today shortcut destinations|tool consistency` passes 9/9. New task/habit cases each repeat five normal-motion Strict Mode saves, verify unchanged timestamps and focus, inject draft-cleanup failure and reload. A further compiled forced-local-write failure/retry/reload case passes 1/1. Three-width matrices retain 24px anchors, 660px short-tool floors, 600ms growth and no overflow. Known ResizeObserver notices recur; injected storage errors are expected. Whitespace passes.
+
+Owning architecture, record/Page contracts, decision log and bug/journey records updated. No measured optimization justified unrelated changes. Gaps: physical phone/native keyboard, actual owner account, Imprint setup and live multi-device sync remain unverified by these synthetic checks; the full historical suite was not run. Next: developer refreshes localhost /os/today and confirms task/habit editing on their account.
+
+## Efficient Today and inline editing — 2026-12-14
+
+Developer approved the revised preview/navigation/editing proposal and repository-document updates. Implemented locally on main at 7e05c50 alongside preserved pre-existing changes; no staging, commit or deployment. Today now has a Home-position ellipsis for six tools, tappable section headings, adaptive action/cue rows without repeated type labels, inline action/cue editors with recoverable proposals, a counted Done disclosure/Undo, and current-hour/recent-record Log preview. Existing schedules, IDs, links, completion snapshots, pins and Circle-day attribution remain.
+
+Production Webpack/Vercel TypeScript build and scoped lint pass (the existing unused-underscore warning remains); day models pass 3/3. Compiled-CSS browser run passes 7/7: three edit/draft/Undo widths, six shortcut destinations/stale proposal recovery, and full shared-tool matrices at 360/390/416px. Short-tool floors remain 660px with 24px anchors, 600ms growth and no overflow. Screenshot reviewed; cue color and shortcut shape corrected before that run. Known ResizeObserver notices recur. Final legacy-save/tab-order corrections pass a rebuilt production/Vercel TypeScript check, scoped lint, 3/3 day models and the focused compiled browser rerun (4/4). See USER_JOURNEY_TESTING.md for evidence and limits.
+
+Gaps: physical-phone/native keyboard, real-account Imprint setup acknowledgement and live multi-device sync are not newly verified. Existing general TypeScript cloudflare:workers resolution issue remains outside the passing Vercel build. No measured performance issue justified further optimization. Next: developer localhost/phone review of /os/today.
+
+## Week date target, menu and day navigation — 2026-12-13
+
+Approved follow-up implemented locally: one full weekday/date picker button with native editable-field fallback; History/Show all white, divider and 12px-indented tight filter group; day labels open their selected date in Today and +N more retains task expansion. Existing records, drafts and earlier uncommitted work preserved on main at 7e05c50. No staging, commit or deployment.
+
+Production build/Vercel TypeScript, focused lint and whitespace pass. Three compiled shared-tool matrices pass at 360/390/416px; the corrected focused Week journey passes 1/1, including both date-text regions, keyboard dispatch/fallback, menu measurements and exact selected-day navigation. Native dispatch is stubbed for the check; real phone picker appearance/selection remains for developer review. Measured 24px edges, 44px task/filter rows, shared 660px short-tool floors and no overflow remain. Menu screenshot inspected. [Evidence and limits](USER_JOURNEY_TESTING.md#week-date-target-menu-and-day-navigation--2026-12-13). Next: developer localhost/phone review; known ResizeObserver notices, full historical-suite and live-sync limits remain. No measured optimization justified unrelated changes.
+
+## Week shared panels and alignment — 2026-12-13
+
+Approved bottom Add task/shared add-edit panel slice is implemented and locally verified. Two top rows retain Back/ellipsis and week navigation; History/Return to this week live in the menu. One Save changes accepts wording/day together with stale-base checks; Close retains proposed edits and create drafts. Task rows have 44px pitch and +N more sits beneath task previews. All measured header/navigation/menu edges are 24px. First day begins at 161px rather than about 306px in the other-week audit.
+
+Production build/Vercel TypeScript, scoped lint (existing shell warning only) and whitespace pass. Final compiled browser selection passes 4/4, with a further focused draft-reload rerun passing 1/1. Three-width matrices preserve 24px anchors, 660px short-tool floors, shared motion and no overflow; the bottom Add face is 52px with 24px side rims. Page/edit screenshots inspected. [Detailed evidence and limits](USER_JOURNEY_TESTING.md#week-shared-panels-and-alignment--2026-12-13). Pre-existing uncommitted work on main at 7e05c50 preserved. No staging, commit or deployment. Next: developer localhost and physical-phone/native-date-picker/keyboard review. Live multi-device and full historical-suite coverage remain open. No measured optimization justified more changes.
+
+## Compact Week planning and visibility — 2026-12-13
+
+Approved local follow-up implemented and verified: one Add task/Done session, day selection/expansion, three-item previews and account-separated ellipsis visibility options matching the password eye (white shown, Orange hidden). Regular single-line day labels replace Today suffix/repeated captions/empty messages/per-day Add buttons. Drafts, existing task IDs and Previous goals remain intact.
+
+Production build, Vercel TypeScript, focused lint and whitespace pass. Final compiled browser checks pass 4/4, including continued typing focus, label/baseline/menu measurements, drafts/quota/reload, preview gates, filters and the 360/390/416px shared-tool matrix. Shared anchors/floors remain 24px/660px; empty Week grows to about 754.91px. Final screenshot inspected. [Full evidence and limits](USER_JOURNEY_TESTING.md#compact-week-planning-and-visibility--2026-12-13). Existing uncommitted work on main at 7e05c50 preserved; nothing staged, committed or deployed. Next: developer localhost/phone-keyboard review. Full historical browser-suite and live-sync acceptance remain outside this selection. No measured optimization justified more work.
+
+## Week planning — 2026-12-13
+
+Developer approved local implementation, focused verification and owning-document updates. Main Week now provides seven inline day sections, per-day draft recovery, task wording edits and one-time date changes using existing IDs and task sync. History → Previous goals retains old goal/step management with a week selector; no record conversion/deletion or deployment. All pre-existing uncommitted work on main at 7e05c50 is preserved.
+
+Verified locally: production build/Vercel TypeScript and whitespace checks pass; focused models pass 25/25; scoped lint has zero errors and the existing underscore warning. Final compiled browser selection passes 4/4: multi-day creation, wording/date changes with stable identity, quota recovery, reload and Previous goals access, plus six-tool matrices at 360/390/416px. Anchors/floors remain 24px/660px; Week grows naturally. Refreshed screenshot inspected. [Evidence and limits](USER_JOURNEY_TESTING.md#week-inline-planning--2026-12-13). Physical-phone/native-keyboard and live sync review remain open; the full historical browser suite was not run and still has retired Goal-creation paths. Next: developer localhost review and visual tweaks. No measured optimization justified unrelated changes.
+
+## Log header grouping and filled Close-X departure — 2026-12-13
+
+Final verification complete: production build/Vercel TypeScript, scoped lint, whitespace and 17/17 compiled browser checks pass. Three-width Close-X motion varies below 1px and retains drafts; shared header gap measures 16px. Routine and full-tool matrices preserve geometry (24px/660px). Updated Log screenshot inspected. [Evidence](USER_JOURNEY_TESTING.md#log-header-grouping-and-filled-close-x-departure--2026-12-13). Next: developer localhost/phone keyboard review; nothing committed or deployed.
+
+Approved local changes: ×/hour share a header with 16px gap to Activity matching Task; preview hours 16px/700 and Now removed. Reproduced ongoing growth during Close-X departure (~112px); shared CreationPanel freezes current height/cancels growth and guards resize/viewport callbacks, with latest close callback avoiding animation restarts. Source close/draft-retention and picker/save checks pass. Build/compiled results are recorded in the dated journey entry. Existing uncommitted work preserved; no staging, commit or deployment. Next: developer localhost and physical-keyboard review.
+
+## Ink popup, baseline alignment and Log Saving freeze — 2026-12-13
+
+Full compiled selection passes 12/12: five baseline widths, three full-tool matrices, popup/Strict Mode save and error/retry cases. Shared anchors/floors remain 24px/660px. Final Done correction passes its rebuilt production/Vercel TypeScript and focused 2/2 compiled recheck; Done right inset and wheel-row alignment measure within 1px. Rendered screenshot inspected. See [evidence](USER_JOURNEY_TESTING.md#ink-popup-alignment-and-log-saving-freeze--2026-12-13). Next: developer original-account/phone review.
+
+Approved scope implemented locally: Ink writing fields; compact 184px Ink popover on the right, Done right, both selected Hour/AM-PM Orange and rows aligned; Today heading/actions share first text baselines. Strict Mode reproduced Log data appearing while Saving/modal stayed pending. The fix matches the written slot signature rather than replayed day object identity; failed writes roll back only that slot. Source regressions pass pending-save recovery, repeated occupied-hour saves, selected-row alignment, narrow baselines and forced local failure/retry/reload. Final build/compiled evidence is in the dated journey entry. Existing uncommitted work is preserved. Next: developer localhost/original-account/phone review. No staging, commit or deployment.
+
+## Charcoal capture, growth and Log picker — 2026-12-13
+
+Verified: final production build/Vercel TypeScript, scoped lint, whitespace and 11/11 compiled browser cases pass. Observed height animation is 600ms; shared matrix retains 24px anchors/660px short-tool floors. Rendered picker screenshot inspected. See [evidence](USER_JOURNEY_TESTING.md#charcoal-capture-growth-and-log-picker--2026-12-13). Next: developer localhost/phone review.
+
+Approved scope implemented: Charcoal fields/Bone text, padded automatic growth through shared CreationPanel/animateFrameHeight, 600ms timing supplied to overview capture, persistent Add activity below rows, occupied-hour moments, compact separate glass picker with only selected Hour Orange, Bone AM/PM and no duplicate top time while open. Source browser check passes actual growth/color/spacing and occupied-hour behavior. Final build/compiled checks are recorded in the dated journey evidence. Prior uncommitted work preserved; no commit or deployment. Next: developer localhost/phone review.
+
+## Quick capture and Notes cards — 2026-12-13
+
+Additional compiled quota/read-error and future-task recovery checks passed 2/2; total final selected browser coverage is 13 passing cases across two runs. Developer phone/keyboard review remains the next action.
+
+Approved implementation: Bone preview dates; optional Note Title/required Body; auto-retained drafts and Close/Save without captions/Cancel/Keep draft/resize handles; Log hour picker with shared Hour/AM-PM wheels; content-sized Notes cards with pin-only button styling. Build/Vercel TypeScript, scoped lint (existing shell underscore warning), whitespace and 11 compiled browser cases pass. Old body-only drafts remain readable; occupied Log slots reject rather than overwrite. Prior changes remain uncommitted/unpublished. Next: developer localhost review, especially phone keyboard and time control. Detailed results are in the dated journey entry.
+
+## Today header, type and direct Note entry — 2026-12-13
+
+Approved changes implemented: remove Today/full selected-date headings and Week →; range opens Week without added animation, arrows use 24px app-screen insets and 44px targets; calendar-dot returns from another week; box headings 28px/700, section links 16px/700, range 16px/400. Direct preview Note entry selects editor without a mount-effect fade. Build/Vercel TypeScript, scoped lint, whitespace and all 11 final compiled browser cases pass. Full-tool anchors/floors remain 24px/660px. Earlier work remains preserved on main at 7e05c50. See [journey evidence](USER_JOURNEY_TESTING.md#today-header-type-and-direct-note-entry--2026-12-13). Next: developer localhost/original-account review; no staging, commit or deployment.
+
+## Today glass, white Note titles and pushpin — 2026-12-13
+
+Approved correction implemented locally: shared diagonal glass wash and prefixed blur on Today sections; Bone collection/opened-note titles including “Untitled”; clean outline pushpin centered in 44px targets. Build/Vercel TypeScript, scoped lint, whitespace check and five compiled-CSS browser cases pass, including the three-width six-tool matrix. Existing 24px anchors/660px short-tool floors remain. See [journey evidence](USER_JOURNEY_TESTING.md#today-glass-white-note-titles-and-pushpin--2026-12-13). Next: developer review at `http://127.0.0.1:3000/os/today`; phone appearance remains open. No staging, commit or deployment; all preceding work preserved.
+
+## Implement seven Today localhost follow-ups — 2026-12-12
+
+The developer explicitly approved the seven-item proposal, including code, focused checks and owning documents. Local changes match Notes glass, retain completion rows for 300ms, use Bone header/note words, share Routine’s rising creation frame, replace Note menus with direct pin toggles and remove Today’s bottom labeled links. Close/Escape retain quick drafts; destination, local acceptance/retry and account isolation remain. Existing uncommitted work is preserved on main at 7e05c50. No staging, commit, deployment or hosted change.
+
+Local implementation is verified with the production build/Vercel TypeScript, scoped lint, 34 model checks and 18 selected compiled browser cases (17 passed together; the offline Note retry case passed on isolated rerun). All three tool matrices retain 24px anchors and 660px short-tool floors. Rendered Notes/Today blur and intermediate completion frames pass. See [journey evidence](USER_JOURNEY_TESTING.md#seven-today-localhost-follow-ups--2026-12-12) for failures, fixes, measurements and limits. Next: developer visual review; physical-phone/native-keyboard and live recovery acceptance remain open. No publication.
+
+## Record Today localhost review follow-up — 2026-12-12
+
+The developer requested recording the next tasks, without implementing them in this turn. The exact seven requests are in [UX ideas](UX_IDEAS.md#next-tasks-from-localhost-review--2026-12-12), and WORK_PLAN.md makes them the next queue. Current local corrections remain under review: material, immediate checkoff removal, Orange note words, creation-panel consistency, pin menus and navigation need the requested follow-up. Next: inspect the Notes material and Routine animation/creation engines, then present the concrete code/test/document scope for approval. Documentation-only capture; no new runtime verification or app change is claimed.
+
+## Today and Week review corrections — 2026-12-12
+
+Developer explicitly approved the complete review proposal. Local corrections cover task layout, composer recovery/read errors, Log preview filtering, Week entry/date context and shared visual controls. Production build and Vercel TypeScript pass; model checks pass 52/52, compiled browser checks 12/12, and the final typography/geometry rerun passes 8/8. Scoped lint has zero errors and the existing warning. Next: developer visual review; physical-phone/live acceptance remains deferred. No staging, commit or deployment. Preserve all preceding uncommitted work. See the dated review-corrections entry in USER_JOURNEY_TESTING.md.
+
+## Interactive Today and Week — 2026-12-12
+
+**Approved:** Implement the reviewed [Today/Week design](TODAY_WEEK_REDESIGN.md), including code, focused checks and owning records. Device-local pins, explicit past/future note attribution and expandable existing Goals are confirmed. The previous phone/release queue is deferred at the developer’s request.
+
+**Local candidate:** Selected-day rail; compact task/Note/Log sections; direct current-day completion/Undo; inline task/Note/current-hour activity saves; account-separated local drafts and pins; note preview selection and exact-note entry; seven-day Week overview, eligible one-time task moves, existing goal editing and history. No backend field/migration, remote settings, commit or deployment.
+
+**Verification:** Complete for this local scope: 52/52 focused model cases, 21/21 selected compiled-CSS browser cases (18 in the main run plus three disclosure-aware history reruns), Next Webpack production build and Vercel TypeScript pass. Scoped ESLint has zero errors and only the existing unused-underscore warning. [Journey testing](USER_JOURNEY_TESTING.md#today-and-week-redesign---2026-12-12) records evidence and limits.
+
+**Next:** Developer review of the local candidate and compiled screenshots. Work remains uncommitted and unpublished; physical-phone/live recovery acceptance remains deferred. Earlier entries below retain their original delivery and approval history.
+
 ## Deliver reviewed changes to main - 2026-12-12
 
 The developer requested stopping localhost servers, committing/pushing all

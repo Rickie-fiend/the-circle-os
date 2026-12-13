@@ -1,5 +1,7 @@
 # Account writing storage and transport
 
+Today quick notes use the existing write-draft/save protocol with explicit selected-day attribution and actual creation time. Pins and composer preferences are account-separated device-local state, excluded from this cloud protocol. See [Today/Week](TODAY_WEEK_REDESIGN.md). This redesign adds no transport, acknowledgement or server schema change.
+
 ## Readable snapshot during refresh - 2026-12-12
 
 A same-account background read retains the last accepted display snapshot only

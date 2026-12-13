@@ -1,6 +1,34 @@
 # Circle Design Guide
 
+## Smaller Week menu and rendered blur — 2026-12-14
+
+Developer-approved refinement: Week menu labels are 16px/700, the popup is 180px wide with 16px side/8px vertical padding, and the white return action reads This week (accessible name Return to this week). All rows retain 44px targets. Existing filter-state colors and grouping remain. The shared glass popup uses the native auto-popover top layer, positioned from the Week frame at the existing right/top anchors with scroll/resize updates and viewport limits. This lets the material blur Week content behind it rather than sampling only the enclosing swipe frame's backdrop. Escape returns focus to the menu trigger; outside dismissal updates the controlled menu state. Reduced-transparency/forced-color fallbacks remain. No record or sync changes.
+
+## Compact Week menu and inline Today return — 2026-12-14
+
+Developer-approved refinement: Week's menu is 200px wide with 16px horizontal/8px vertical padding and the shared App Box glass window wash, border, radius, shadow and blur. Existing History/return/filter grouping and 44px targets remain. Today and Week date ranges use 16px/700. Today's calendar-dot Return to today is in the same navigation row beside the range, shown only outside the current week. The middle group can wrap its date range on narrow screens; the icon retains a 44px target and outer arrow tips retain 24px app-shell anchors. No separate return row remains. Return selects the actual Circle day, and the range still opens Week. No evidence, persistence or tool-geometry change.
+
+## Today preview typography and visible edges — 2026-12-14
+
+Developer-approved visual correction: Today Note preview titles use Geist 28px/700 with 18px/400 body. Log activity words and six shortcut labels use Bone. Shortcut labels are 16px/700 in contiguous 44px rows with zero vertical row padding and 8px outer vertical padding. Today checkbox rims and the pin's painted stroke end 24px inside the App Box border; the full 44px hit targets remain. Checkbox artwork aligns to the right of its hit area. The pin accounts for its SVG's unused viewBox space including half the stroke. These overrides are scoped to Today; other tools, pin states and data behavior remain.
+
+## Today efficient preview — 2026-12-14
+
+Approved Today refinement: section headings open their full tools, replacing Manage/All notes/Open Log. A circular glass ellipsis in Home's plus position opens six named tool destinations. Rows show action and an optional quieter cue underneath, without Habit/Task captions or empty cue space. Words open inline action/cue editing; Save and Close appear only while editing. Done has a full-width count disclosure with rotating chevron, quieter completed actions and current-day checkbox Undo. Existing type, 24px anchors, shared tools and completion motion remain. Log shows the current hour plus up to three preceding recorded hours; past days show the latest four recorded hours. See docs/TODAY_WEEK_REDESIGN.md.
+
+Week uses two top rows: shared Back/ellipsis header and date-range navigation. Visible arrow/ellipsis edges, day labels, dividers and the full-width bottom Add task face align 24px inside the App Box. The menu rim aligns to the same right anchor; its words sit 24px inside its own border. History and Show all are white; a simple divider separates navigation from Show all, with filter icons/labels indented 12px in a tight 44px-row group. Shared CreationPanel serves task creation and editing; its full weekday/date button is at least 44px tall/wide. Task rows use 44px pitch without extra row gaps; +N more below the preview expands the task column. Day labels open the selected day in Today. Single-line day labels remain 16px/400. Three matching rows preview each day; filters retain white shown/Orange hidden. See docs/TODAY_WEEK_REDESIGN.md.
+
+Approved Today localhost follow-up (2026-12-12; corrected 2026-12-13): Today sections match the Notes App Box material, including the shared diagonal window wash, radius and rendered backdrop blur. Manage, All notes and Open Log use Bone. Note titles/bodies, including the “Untitled” fallback, stay Bone in previews, collection and full reading/editing. Outline pushpins are centered in 44px targets, Bone unpinned and Orange pinned. Today and Routine creation share one rising dialog frame and motion; completion words retain the shared 300ms response before rows move to Done. Verification belongs in the journey record.
+
 ## Feedback
+
+Approved Log grouping/departure refinement (2026-12-13): Close × and right-side hour share one header row, with Activity 16px beneath, matching Task’s header-to-field gap. Preview hours use 16px/700; current hour alone is Orange and no Now caption remains. Closing capture holds its visible frame height, cancels ongoing growth and ignores resize/viewport updates through the existing 220ms departure; changing callbacks do not restart that departure. Retain normal shared growth before closing and direct reduced-motion endpoints.
+
+Latest approved Today capture refinement (2026-12-13): entry fields use solid brand Ink (#191813), superseding the earlier Charcoal fill; retain Bone text/padding/shared growth. Hour selection uses a compact 184px Ink popover anchored to the right-side time control, outside sheet layout, with Done on the right. Both selected Hour and AM/PM are Orange. Mount wheels after showing the popover so hidden initial layout cannot misalign their selected rows. Overview section title/action rows share their first text baseline; narrow headings wrap inside their own column, preserving 44px actions and shared type sizes.
+
+Approved capture material/picker refinement (2026-12-13): all quick writing fields have Charcoal fills, Bone text and 12px padding/radius, scoped as an exception to globally transparent textareas. Padded fields grow through the existing measured sheet/App Box animation using 600ms/cubic-bezier(0.42,0,0.28,1), with direct reduced-motion endpoints. Log’s picker has its own shared glass panel, two 64px columns and 8px gap. Only the selected Hour is Orange; other hour options and AM/PM use Bone, with selected period bold. Hide the collapsed time label while wheels are open. Add activity sits below the preview time rows and remains available after saving.
+
+Approved capture refinement (2026-12-13): quick Note has optional 28px/700 Title and required 18px/400 Body. Quick panels retain Close/Save, automatically retain drafts and omit date/action captions, Cancel, Keep draft and textarea resize grips. Log exposes a small hour control with shared Hour/AM-PM wheels. Note preview dates use Bone. Notes collection cards retain content-sized heights in two independent columns; pin styling targets only the pin control.
 
 Keep the resting app free of feedback UI. Quick loads, automatic retries,
 autosaves and pending cloud sync work in the background. When a person is
@@ -268,24 +296,21 @@ The [Page standard](app/os/APP_SESSION_STANDARD.md) distinguishes those contexts
 
 ## Navigation and materials
 
-Today uses the same glass panels, sizing, horizontal snap and selected-panel
-scale as Explore. The three independent rows pair Notes with Deep Thoughts,
-Routine with Protocol, and Log with Week. The first panel leads and the next
-peeks in from the right. At the end of a row the first panel peeks from the
-left. The tool names sit inside the panels. The panel opens its tool, and the
-Deep Thoughts question and Log plus targets follow the [Page standard](app/os/APP_SESSION_STANDARD.md#navigation-and-entry).
-Preview copy stays brief, and empty sections take up no room.
+Today/Week review corrections retain 24px section insets, 18px bold task wording, right-side shared neutral checkboxes and matching 18px Goals/dated-record disclosures. Narrow Today date rails scroll with 44px minimum targets. Quick saves reuse the primary button engine.
 
-- Notes shows the newest saved title, up to three lines of its 16px excerpt,
-  and a time or short date. A one-line second title sits below an Orange divider.
-- Deep Thoughts gives each question its own space. The first sits beneath the
-  heading and the second starts just below the middle of the panel, with an
-  Orange divider above it. A single question sits beneath the heading on its own.
-- Routine, Protocol and Week use 18px bold labels over 18px regular values.
-  The status dots in Routine and Protocol are Orange.
-- Log shows five hours centered on the current hour. All activity text starts
-  at the same left edge. The current time and the empty current-hour plus are
-  Orange, and the plus has a 44px tap target.
+Today uses compact glass sections under a selected-day rail, following the
+[Today/Week design](docs/TODAY_WEEK_REDESIGN.md). Task checkoffs and quick
+task/Note/current-hour Log capture happen on the overview. Sections grow with
+content; no equal-height empty panels or nested section scrollers remain.
+Use 24px shell gutters and section gaps, 18px/700 section headings, 18px body
+and 12px metadata. Box headings use 28px/700; Manage, All notes and Open Log use 16px/700. The date-range Week entry uses 16px/400 without a press animation. Its arrow tips sit 24px inside viewport edges. The Today and selected-date headings are removed; outside the current week an icon returns to today. Note selection is device pin, selected-day latest, then
+latest overall. Date labels disclose fallback and pinned notes. Preserve the
+existing Ink/Bone/Orange/Geist identity and full-tool geometry.
+
+Week leads with seven days of Circle tasks/habits. Existing Goals expand below
+the overview, retaining their day rail and previous-Sunday access. History and
+Day’s record retain existing evidence. This replaces Today’s older carousel
+composition; Explore keeps its independent carousels.
 
 The shared app header has an 8px gap between the mark and **CIRCLE OS**.
 The logo bar, account/menu button and connected bottom navigation retain glass

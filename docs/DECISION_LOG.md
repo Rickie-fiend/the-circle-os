@@ -1,5 +1,63 @@
 # Circle OS decision log
 
+## Smaller Week menu and rendered blur — 2026-12-14
+
+Developer-approved refinement: Week menu labels are 16px/700, the popup is 180px wide with 16px side/8px vertical padding, and the white return action reads This week (accessible name Return to this week). All rows retain 44px targets. Existing filter-state colors and grouping remain. The shared glass popup uses the native auto-popover top layer, positioned from the Week frame at the existing right/top anchors with scroll/resize updates and viewport limits. This lets the material blur Week content behind it rather than sampling only the enclosing swipe frame's backdrop. Escape returns focus to the menu trigger; outside dismissal updates the controlled menu state. Reduced-transparency/forced-color fallbacks remain. No record or sync changes.
+
+## Compact Week menu and inline Today return — 2026-12-14
+
+Developer-approved refinement: Week's menu is 200px wide with 16px horizontal/8px vertical padding and the shared App Box glass window wash, border, radius, shadow and blur. Existing History/return/filter grouping and 44px targets remain. Today and Week date ranges use 16px/700. Today's calendar-dot Return to today is in the same navigation row beside the range, shown only outside the current week. The middle group can wrap its date range on narrow screens; the icon retains a 44px target and outer arrow tips retain 24px app-shell anchors. No separate return row remains. Return selects the actual Circle day, and the range still opens Week. No evidence, persistence or tool-geometry change.
+
+## Today preview typography and visible edges — 2026-12-14
+
+Developer-approved visual correction: Today Note preview titles use Geist 28px/700 with 18px/400 body. Log activity words and six shortcut labels use Bone. Shortcut labels are 16px/700 in contiguous 44px rows with zero vertical row padding and 8px outer vertical padding. Today checkbox rims and the pin's painted stroke end 24px inside the App Box border; the full 44px hit targets remain. Checkbox artwork aligns to the right of its hit area. The pin accounts for its SVG's unused viewBox space including half the stroke. These overrides are scoped to Today; other tools, pin states and data behavior remain.
+
+## 2026-12-14 — Today save and recovery corrections
+
+Developer approved four fixes after a read-only audit reproduced intermittent task/habit Saving freezes, false failure after draft cleanup, lost keyboard focus and unnecessary unchanged writes. Today registers local acknowledgement before the replayable updater and uses one prepared revision timestamp. Accepted item writes remain successful if recovery cleanup fails; reopening recognizes already-applied proposals. Unchanged edits produce no item revision. Save/Close/Escape return focus to the tapped action/cue. No visual redesign, sync activation or deployment.
+
+## 2026-12-14 — Efficient Today and inline edits
+
+Developer explicitly approved the revised six-part proposal, including tap-to-edit with keyboard focus, adaptive action/cue rows, no repeated type captions, counted Done/Undo, direct section headings and Home-style ellipsis navigation. Existing quick capture remains direct. Log drops blank surrounding hours in favor of current hour/recent records. Save is explicit; Close retains proposals. Past/completed wording is historical; undo a current completion before editing. Existing identity, schedules, records and Circle-day rules remain. Local implementation/tests/owning-document updates only; no staging, commit or deployment.
+
+## 2026-12-13 — Week date target, menu grouping and restored day navigation
+
+Developer approved the full weekday/date target using the existing native picker, white History/Show all, a navigation/filter divider, and indented tightly grouped filter rows. The developer also explicitly restored tapping a day to open that day in Today; +N more retains preview expansion. Both date text regions and keyboard activation request showPicker; an unsupported/rejected call reveals the editable native date field. No external calendar integration or record/protocol change.
+
+## 2026-12-13 — Week shared task panels and measured alignment
+
+Developer approved bottom Add task, shared CreationPanel for creation and editing, combined wording/day acceptance, menu/header alignment fixes, tighter task spacing and +N more beneath task previews. Main header retains Back/ellipsis; date range/arrows occupy row two. History and Return to this week move into the menu. Existing IDs, goal links, completion history and local-first queues remain intact. No staging, commit, deployment or schema migration.
+
+## 2026-12-13 — Compact Week planning and visibility
+
+Developer approved the detailed single Add task session and ellipsis visibility menu. Checked DESIGN.md and auth CSS: password eye is white shown and Orange hidden; Week uses the same rule. Four independent labelled options filter item kind and completion; Show all resets them. Compact day labels, baseline alignment, no repeated captions/empty labels, and day expansion replace navigation to Today. Per-day drafts and existing records remain intact. Local implementation, focused checks and owning-document updates only.
+
+## 2026-12-13 — Week planning and retiring main Goal management
+
+Developer approved the concrete proposal and local implementation/tests/documentation. Week becomes a seven-day editable task outline, with individual local saves and per-day recovery. Goal creation and main Goal controls are retired; History → Previous goals preserves old management and linked tasks. Main daily-record and duplicate date controls are removed. Independent Week entry uses the current calendar week; explicit next-week navigation replaces the UI’s Sunday-evening rollover. Legacy review/Protocol contracts remain intact. No commit or deployment authorized.
+
+## 2026-12-13 — Today glass, Note titles and pin correction
+
+Developer approved Log Close-X correction and shared ×/hour row, 16px gap to Activity matching Task, 16px bold preview hours and removal of Now. Filled-close glitch was reproduced as continued height growth during downward departure (about 112px in the baseline). Shared CreationPanel now cancels growth and freezes the visible height before departure, guards resize/viewport work while closing and reads the latest close callback without restarting motion. Drafts remain intact.
+
+Latest developer-approved revision: Ink quick fields and compact right-anchored Ink time popup replace Charcoal fields/glass picker. Hour and AM/PM selected values are Orange, Done aligns right, title/action rows share text baselines. Investigate/fix Log stuck on Saving; synthetic Strict Mode reproduction confirms accepted data with an unsettled modal. Slot-content matching replaces day-object identity for Log acknowledgements; no timeout or premature success bypasses local acceptance.
+
+Approved later refinement: quick fields use Charcoal backgrounds and shared measured App Box growth timing; Add activity remains below Log rows, including occupied current hours. Existing-slot saves append a moment and preserve main activity. Picker uses separate shared glass, compact two-column Hour/AM-PM wheels, only selected Hour Orange, selected period bold Bone and no duplicate time heading while open. No shared wheel redesign or backend field change.
+
+Approved capture/card follow-up: optional Note Title plus required Body; automatic drafts; no captions, Cancel, Keep draft, Use current hour or resize grip. Close/Save remain. Log uses a small hour control/shared Hour/AM-PM wheels, retaining the selected Circle-day slot across rollover; occupied slots stay protected. Restore content-sized Notes cards and scope pin styles to pins. Preview dates are Bone. No backend/minute-level Log format change.
+
+Later approved Today refinement: remove Today/selected-date headings and Week →; the range itself opens Week without added press animation. Use 28px/700 box titles, 16px/700 section navigation and 16px/400 range. Arrow tips align 24px inside screen edges, retaining 44px targets. Other-week navigation exposes an icon-only calendar-dot Return to today; within this week the marked current date suffices. Fix direct preview Note entry so its editor remains visible, preserving writing and normal Back navigation.
+
+The developer approved restoring Today’s shared Notes glass appearance, Bone Note titles including “Untitled” in the collection/opened view, and a clean outline pushpin centered in a 44px target. The correction adds the shared window wash and prefixed blur to Today; pins retain Bone/Orange states and existing device-local storage. No title generation, record migration, navigation replacement or publication is included.
+
+## 2026-12-12 — Approved seven Today localhost follow-ups
+
+The developer approved the concrete code/test/document proposal for the seven requests in UX_IDEAS: rendered Notes material, retained completion animation, white header actions/note wording, shared Routine-style creation panels, direct pin toggles and removal of Today’s bottom labeled tool links. Close/Escape keep quick drafts. Device-local account-separated pins, explicit destinations, local acceptance, retry and existing record identities remain. No replacement navigation, backend change, publication or deployment is authorized.
+
+## 2026-12-12 — Interactive Today and Week planning
+
+The developer approved the [Today/Week design](TODAY_WEEK_REDESIGN.md): selected-day rail, compact actionable task/Note/Log sections, quick capture, explicit past/future note attribution, device-local account-separated pins, and a seven-day Week overview with expandable existing Goals. Pins require no backend field or sync. Existing record IDs, goal links, reviews and full-tool histories remain intact. Newest-created note ordering is an implementation default. This replaces the older Today carousel composition. Publication is separate.
+
 ## 2026-12-12 - Balanced birthday wheels and full selected years
 
 The developer reported uneven birthday spacing and clipped Orange/Bold years,
