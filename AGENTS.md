@@ -9,7 +9,7 @@ This file governs the whole repository. Circle OS is the live product at
 - `docs/PRODUCT.md` owns the product direction; `docs/ROADMAP.md` owns the
   delivery sequence; `docs/DECISION_LOG.md` distinguishes decisions from open
   questions. `docs/PRODUCTION_ARCHITECTURE.md` owns the current/target system map.
-- `docs/ONBOARDING_SPEC.md` owns the planned replacement onboarding. The old
+- `docs/ONBOARDING_SPEC.md` owns the implemented Imprint flow and remaining rollout gates. The old
   implemented flow and optional-action plan do not define that target.
 - `docs/PERSONAL_RECORDS_AND_ATHENA_PLAN.md` owns evidence/time/deletion/migration
   contracts; `docs/ACCOUNT_WRITING_SYNC.md` owns the bounded writing protocol.
@@ -37,9 +37,13 @@ This file governs the whole repository. Circle OS is the live product at
 - Do not assume or infer what the developer wants beyond what they explicitly
   state or describe. Ask for confirmation before acting on an interpretation.
 - Verify every code change against its intended behavior. Write or update
-  meaningful tests when necessary and use runtime/browser checks when appropriate.
-  Reverify after subsequent fixes or optimizations. Report the checks and results;
-  an unverified change remains explicitly unverified and is not declared done.
+  meaningful tests when necessary. Name what could break and choose the smallest
+  checks that demonstrate the affected behavior and relevant states. A focused
+  browser check can also serve as verification; do not repeat the same journey
+  without a reason. Recheck affected behavior after fixes or optimizations and
+  expand only when shared impact or a failure warrants it. Follow the workflow's
+  check selection and stopping rule. Report results and gaps; an unverified
+  change remains explicitly unverified and is not declared done.
 - After every task the developer approves, update the relevant repository
   documents before marking the task complete. Include those updates in the scope
   submitted for approval.
@@ -71,8 +75,10 @@ unchanged material already available in the session.
 
 Inspect relevant source when the task touches profiles, persistence, Athena,
 schedules, or chapter generation. Supabase account entry and account-separated
-local storage exist. Both writing migrations have bounded hosted verification;
-automatic product writing sync remains off. Other-domain sync remains planned.
+local storage exist. Production Imprint onboarding, writing and combined sync have recorded activation
+evidence. HEAD, recorded push, inspected deployment and device acceptance are
+separate facts; consult Architecture and Roadmap. Two-phone recovery, compatibility
+and operating gates remain qualified.
 The file-based profile server serves legacy mode, not signed-in account evidence.
 
 Then inspect the relevant source and run `git status --short`. Existing changes
@@ -92,6 +98,18 @@ migrate personal records. Plan and verify any migration separately. Never
 invent the contents of an unavailable file or discard data to remove a path.
 
 ## Session continuity
+
+- [README document map](README.md#project-documents) is the navigation entry point.
+- Keep Current Task to one job and Handoff to a 300–600-word snapshot. Move
+  completed history to a dated batch archive, preserving evidence and links;
+  do not prepend an endless completed-task log.
+- [UX Ideas](docs/UX_IDEAS.md) holds unfinished UX plans as sections rather than
+  one file per task. Domain contracts and Athena guidance remain separate owners.
+  Saving a proposal does not approve implementation or change an existing rule.
+- [Archive index](docs/archive/README.md) covers historical batches. Open relevant
+  snapshots only. Archived approval is not authority to resume a task.
+- Correct current summaries from source and dated evidence. Preserve historical
+  configurations/results as dated evidence, not claims of fresh verification.
 
 Use the shared [session-start checklist](docs/DEVELOPMENT_WORKFLOW.md#session-start)
 and [handoff checklist and template](docs/DEVELOPMENT_WORKFLOW.md#session-handoff).
@@ -113,7 +131,7 @@ if verification is blocked, record the gap and remind the developer.
 - Use simple language a fourth grader can understand.
 - Never invent evidence about a person. Mark inference as inference.
 - Preserve local-first behavior. Keep phone data safe before server sync.
-- The planned onboarding replaces the implemented flow. Preserve published old
+- Imprint onboarding replaces old Day One entry where enabled. Preserve published old
   versions, unfinished runs, completed access and records until the replacement's
   reviewed implementation/migration. Public signup target does not authorize
   activation or public rollout.
@@ -212,10 +230,13 @@ changing one by accident is the failure mode.
   current context. The six opened tools/supporting views use the focused
   full-page floor and 24px anchor; compact/chapter contexts retain existing
   shared rules. Main grows downward from its anchor, never centres by line
-  count. After geometry/type/gap changes, measure Note, Deep Thoughts, Habit
-  and Protocol heights and foreheads plus the cross-tool matrix. Empty/short
-  Pages match within their context; real content grows without a nested tool
-  scroller. Record deliberately replaced geometry and unchanged contexts.
+  count. For local geometry/type/gap changes, measure the affected views and
+  states. Changes to shared geometry/type tokens, Page layout or frame engines
+  require the cross-tool matrix, including Note, Deep Thoughts, Habit and
+  Protocol heights and foreheads. Choose widths under the workflow's check
+  selection rules. Empty/short Pages match within their context; real content
+  grows without a nested tool scroller. Record deliberately replaced geometry
+  and distinguish measured contexts from those outside the change.
 - **Give versus ask.** Content that gives is unrationed; content that asks stays
   rationed. A Line never acquires a run, version, cooldown or completion. Before
   raising any chapter budget, check supply rather than raising the number.
@@ -253,6 +274,9 @@ changing one by accident is the failure mode.
 Use the workflow's [check selection](docs/DEVELOPMENT_WORKFLOW.md#choosing-checks)
 and session-handoff checklist. Run the smallest useful checks that verify the
 approved change. Preserve the invariants above and report any verification gap.
+Stop when the selected checks demonstrate the intended behavior and relevant
+risks are covered. Broader runs need a named reason or release requirement.
+Keep detailed evidence once in its owning record and link from summaries.
 
 Review the final diff against the agreed behavior for disagreements, regressions,
 and missing verification. Report observed results, remaining gaps, and short steps

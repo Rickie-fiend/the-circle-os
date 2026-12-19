@@ -1,123 +1,20 @@
 # Account writing storage and transport
 
-Today quick notes use the existing write-draft/save protocol with explicit selected-day attribution and actual creation time. Pins and composer preferences are account-separated device-local state, excluded from this cloud protocol. See [Today/Week](TODAY_WEEK_REDESIGN.md). This redesign adds no transport, acknowledgement or server schema change.
+Status reviewed 2026-12-18 against source and dated evidence. Production Imprint
+onboarding, writing and combined sync have recorded activation evidence. Physical
+two-phone recovery, public signup, personal migration and operating/release gates
+remain separate. This review makes no new live-service verification claim.
 
-## Readable snapshot during refresh - 2026-12-12
+Historical rehearsals retain their dated activation settings. Current status and
+the release gates govern present claims.
 
-A same-account background read retains the last accepted display snapshot only
-while the provider is refreshing and the exact input identity and current
-account scope still match. Status remains refreshing; version-dependent actions
-still require the completed current read. Loading without a snapshot stays
-loading, and a read failure retains the existing error/retry behavior. Scope
-changes and changed inputs never borrow the previous snapshot. No ledger,
-receipt, acknowledgement, draft or transport rule changes.
-
-The synthetic regression reproduced empty history/view during a held read before
-the fix. Provider tests passed 17/17 after the fix. Full physical-phone offline
-reload flicker remains unverified; this corrects a confirmed display fault,
-not every possible cold-start transition.
-
-The follow-up production-route check covers a fully offline browser-process
-restart and reload at 360px/390px, sampling saved Note visibility for five
-seconds and checking exact editor text. Physical phones remain separate.
-An already-open receiver timing fixture observed 32ms local acceptance, 858ms
-acknowledgement and 30,279ms visible recovery, with its next inventory response
-at 29,848ms. This is one local synthetic sample: it demonstrates the current
-30-second poll's possible delay, not live service latency. Polling/transport
-remain unchanged. [Detailed evidence](USER_JOURNEY_TESTING.md#offline-note-startup-and-already-open-sync-timing---2026-12-12).
-
-## Local synthetic backup and restore — 2026-11-15
-
-Approved rehearsal complete: two exact database/media restores and two complete
-360/390px browser selections pass. Missing/corrupt backup rejection, pre-commit
-connection-termination rollback, owner isolation and stable retry pass. Final
-build/TypeScript, lint and existing focused suite 69/69 pass; cleanup confirmed.
-
-**Open safety failure:** an older snapshot restores a later-deleted entry/account
-and loses a newer accepted edit. Independent deletion suppression remains
-unimplemented. Local timings do not certify production recovery or 30-day expiry.
-No product-code, migration-file, hosted-resource or live-sync change; original backup untouched.
-[Evidence](USER_JOURNEY_TESTING.md#local-synthetic-backup-and-restore--2026-11-15)
-and [procedure](BACKUP_RESTORE_RUNBOOK.md).
-
-Next: review independent deletion/account-revocation evidence and current/off-site
-backup coverage before proposing the operating implementation.
-
-## Backup readiness audit — 2026-11-15
-
-Approved audit/documentation scope complete. [Runbook](BACKUP_RESTORE_RUNBOOK.md)
-records connector-confirmed Free plan, Singapore/PostgreSQL 17 project and empty
-branch list. Signed-in scheduled-backup Dashboard explicitly reports Free Plan
-does not include project backups. Developer then identified the existing local
-backup at D:/CircleOS-backups/before-catalog-003. Read-only inspection confirms
-roles/schema/data SQL, four writing tables, Auth data and one image; file times
-are 2026-11-12 06:56–06:58 Bangkok. This is a pre-catalog-003 historical copy,
-not a restore-verified/current backup. Off-site copies and scheduling remain
-unknown. Detailed coverage and limitations are in the runbook.
-
-Deletion markers live in the same database; restoring an older backup can predate
-them. Independent post-backup deletion/account/session reconciliation is proposed,
-not implemented. Production loss window, restore time and 30-day deleted-backup
-expiry remain unverified. The runbook prepares a synthetic local rehearsal and
-separate hosted drill gates, acceptance matrix, cost/target checks and cleanup.
-
-Next: review current/off-site coverage and independent deletion evidence, then
-approve a concrete isolated rehearsal. No new dump, restore, provisioning, product code,
-migration, live-sync activation, commit or deployment occurred.
-
-Hosted recovery follow-up — 2026-11-15: final clearing-inclusive hosted
-journeys pass twice at 360/390px with fresh A/B accounts per width. Corrected a
-History-row click during a guarded Page transition; test-only Send diagnostics
-remain. Earlier intermittent Send failure did not recur and is not marked fixed.
-Build/TypeScript, focused lint and 58/58 model/transport tests pass. All temporary
-accounts removed; scoped SQL confirms zero writing rows. No runtime/deployment
-change; sync stays off, phones deferred. Next review backup/restore separately.
-See [evidence](USER_JOURNEY_TESTING.md#hosted-recovery-diagnostics-and-repeat-acceptance--2026-11-15).
-
-Hosted production-store recovery — 2026-11-14: isolated sync-enabled production
-build now has real Auth/RPC recovery evidence at 360/390px using temporary accounts.
-Accepted writing restores exactly; interrupted recovery retries, local-only work
-does not return, deletion suppresses stale records and accounts remain separated.
-Final clearing-inclusive acceptance fails: latest run times out waiting for Deep
-Thought Send to create a saved entry; clearing remains unverified. Earlier complete
-recovery selection passed both widths, but current acceptance is not complete.
-Completed runs deleted temporary users; scoped writing-table cleanup is verified.
-Diagnose the Send/fixture boundary before a separate product-fix proposal.
-Live activation remains
-off; database backup restoration, retention, local-only draft protection and phone
-acceptance remain open. See [evidence](USER_JOURNEY_TESTING.md#hosted-production-writing-recovery--2026-11-14).
-
-Storage-loss qualification — 2026-11-14: approved synthetic desktop checks now
-cover partial and full local-data removal. Production recovery 24/24, store 22/22,
-provider 16/16 and controller/proof 12/12 pass; build/TypeScript and lint pass.
-Automatic writing sync stays off.
-Full origin loss has no unbacked-writing recovery source. Phone/OS eviction,
-hosted restore, retention and remote stale-copy suppression remain open.
-Next review backup/restore separately. Earlier gap lists are qualified only by
-this bounded evidence. See [results and limits](USER_JOURNEY_TESTING.md#storage-loss-and-recovery--2026-11-14).
-
-Durable-entry update — 2026-11-14: approved IndexedDB proof/closed-state fix now
-passes the complete 360/390px crash journeys, including exact writing/drafts,
-offline edits, clearing, empty composer, completed logout and account return.
-Recovery selection 18/18, controller/proof 12/12, build/TypeScript/lint pass.
-This supersedes the bounded crash blocker below. Phone/hosted verification of
-this runtime change and eviction/backup gates remain open; activation stays off.
-See [final evidence](USER_JOURNEY_TESTING.md#durable-offline-entry-and-crash-recovery--2026-11-14).
-
-Crash qualification — 2026-11-14: production-route synthetic Chromium crash
-journeys fail at both 360/390px. The service worker serves offline /os after the
-crash, but Auth shows Welcome back rather than the writing tools. Final recovery
-selection 15/17; build/TypeScript/lint pass. Approved diagnostic follow-up confirms
-exact saved entries/revisions and drafts survive. Offline proof exists before
-crashing and is absent after reopening; logout/password-flow markers are absent.
-Launch-time offline mode still fails with one blank startup tab. Exact proof-loss
-mechanism remains unestablished; later crash steps were not reached.
-Normal-restart evidence remains bounded as recorded. Activation stays off;
-phone testing is deferred. See [crash evidence](USER_JOURNEY_TESTING.md#forced-browser-crash-writing-recovery--2026-11-14).
-
-Updated: 2026-11-11, Asia/Bangkok. This is the implemented account-writing
-protocol and its verification boundary. Automatic product activation remains off.
-Other lifestyle domains and legacy profile-server records are outside this contract.
+Today inline Notes autosave through the existing write-draft/save protocol,
+keeping selected-day attribution and actual creation time. The live buffer keeps
+newer typing while earlier snapshots save; Done drains that queue before closing.
+Acknowledged draft versions/bases allow the next own revision during display
+refresh, while the store still enforces owner/version/generation checks. Pins
+and recovery preferences remain account-separated device-local state, excluded
+from cloud transport. No transport, acknowledgement or server schema changes.
 
 ## Current status
 
@@ -132,6 +29,11 @@ the live Ashen alias. Signed-out route denials and app/callback availability
 were verified. This does not close physical
 device, fresh email, whole-account recovery, deletion or operating gates.
 [Candidate and rollback](PRODUCTION_ARCHITECTURE.md#production-sync-activation-candidate---2026-12-09).
+
+### Earlier evidence qualifying the protocol
+
+The following dated checks predate production activation. Their off settings
+describe those test runs, not the current recorded production configuration.
 
 Natural-expiry follow-up — 2026-11-14: the approved real one-hour offline wait
 passes at 390px. An unchanged server-issued signed token actually expired; the
@@ -391,3 +293,124 @@ limit follow the test with the Supabase upgrade. See the
 The protocol's live-table scrubbing does not certify deletion from backups,
 disconnected devices, logs, external services or future AI indexes.
 Never put credentials or personal writing in fixtures or records.
+
+## Earlier bounded rehearsals and implementation context
+
+These dated sections retain their original configuration and verification limits.
+
+## Readable snapshot during refresh - 2026-12-12
+
+A same-account background read retains the last accepted display snapshot only
+while the provider is refreshing and the exact input identity and current
+account scope still match. Status remains refreshing; version-dependent actions
+still require the completed current read. Loading without a snapshot stays
+loading, and a read failure retains the existing error/retry behavior. Scope
+changes and changed inputs never borrow the previous snapshot. No ledger,
+receipt, acknowledgement, draft or transport rule changes.
+
+The synthetic regression reproduced empty history/view during a held read before
+the fix. Provider tests passed 17/17 after the fix. Full physical-phone offline
+reload flicker remains unverified; this corrects a confirmed display fault,
+not every possible cold-start transition.
+
+The follow-up production-route check covers a fully offline browser-process
+restart and reload at 360px/390px, sampling saved Note visibility for five
+seconds and checking exact editor text. Physical phones remain separate.
+An already-open receiver timing fixture observed 32ms local acceptance, 858ms
+acknowledgement and 30,279ms visible recovery, with its next inventory response
+at 29,848ms. This is one local synthetic sample: it demonstrates the current
+30-second poll's possible delay, not live service latency. Polling/transport
+remain unchanged. [Detailed evidence](USER_JOURNEY_TESTING.md#offline-note-startup-and-already-open-sync-timing---2026-12-12).
+
+## Local synthetic backup and restore — 2026-11-15
+
+Approved rehearsal complete: two exact database/media restores and two complete
+360/390px browser selections pass. Missing/corrupt backup rejection, pre-commit
+connection-termination rollback, owner isolation and stable retry pass. Final
+build/TypeScript, lint and existing focused suite 69/69 pass; cleanup confirmed.
+
+**Open safety failure:** an older snapshot restores a later-deleted entry/account
+and loses a newer accepted edit. Independent deletion suppression remains
+unimplemented. Local timings do not certify production recovery or 30-day expiry.
+No product-code, migration-file, hosted-resource or live-sync change; original backup untouched.
+[Evidence](USER_JOURNEY_TESTING.md#local-synthetic-backup-and-restore--2026-11-15)
+and [procedure](BACKUP_RESTORE_RUNBOOK.md).
+
+Next: review independent deletion/account-revocation evidence and current/off-site
+backup coverage before proposing the operating implementation.
+
+## Backup readiness audit — 2026-11-15
+
+Approved audit/documentation scope complete. [Runbook](BACKUP_RESTORE_RUNBOOK.md)
+records connector-confirmed Free plan, Singapore/PostgreSQL 17 project and empty
+branch list. Signed-in scheduled-backup Dashboard explicitly reports Free Plan
+does not include project backups. Developer then identified the existing local
+backup at D:/CircleOS-backups/before-catalog-003. Read-only inspection confirms
+roles/schema/data SQL, four writing tables, Auth data and one image; file times
+are 2026-11-12 06:56–06:58 Bangkok. This is a pre-catalog-003 historical copy,
+not a restore-verified/current backup. Off-site copies and scheduling remain
+unknown. Detailed coverage and limitations are in the runbook.
+
+Deletion markers live in the same database; restoring an older backup can predate
+them. Independent post-backup deletion/account/session reconciliation is proposed,
+not implemented. Production loss window, restore time and 30-day deleted-backup
+expiry remain unverified. The runbook prepares a synthetic local rehearsal and
+separate hosted drill gates, acceptance matrix, cost/target checks and cleanup.
+
+Next: review current/off-site coverage and independent deletion evidence, then
+approve a concrete isolated rehearsal. No new dump, restore, provisioning, product code,
+migration, live-sync activation, commit or deployment occurred.
+
+Hosted recovery follow-up — 2026-11-15: final clearing-inclusive hosted
+journeys pass twice at 360/390px with fresh A/B accounts per width. Corrected a
+History-row click during a guarded Page transition; test-only Send diagnostics
+remain. Earlier intermittent Send failure did not recur and is not marked fixed.
+Build/TypeScript, focused lint and 58/58 model/transport tests pass. All temporary
+accounts removed; scoped SQL confirms zero writing rows. No runtime/deployment
+change; sync stays off, phones deferred. Next review backup/restore separately.
+See [evidence](USER_JOURNEY_TESTING.md#hosted-recovery-diagnostics-and-repeat-acceptance--2026-11-15).
+
+Hosted production-store recovery — 2026-11-14: isolated sync-enabled production
+build now has real Auth/RPC recovery evidence at 360/390px using temporary accounts.
+Accepted writing restores exactly; interrupted recovery retries, local-only work
+does not return, deletion suppresses stale records and accounts remain separated.
+Final clearing-inclusive acceptance fails: latest run times out waiting for Deep
+Thought Send to create a saved entry; clearing remains unverified. Earlier complete
+recovery selection passed both widths, but current acceptance is not complete.
+Completed runs deleted temporary users; scoped writing-table cleanup is verified.
+Diagnose the Send/fixture boundary before a separate product-fix proposal.
+Live activation remains
+off; database backup restoration, retention, local-only draft protection and phone
+acceptance remain open. See [evidence](USER_JOURNEY_TESTING.md#hosted-production-writing-recovery--2026-11-14).
+
+Storage-loss qualification — 2026-11-14: approved synthetic desktop checks now
+cover partial and full local-data removal. Production recovery 24/24, store 22/22,
+provider 16/16 and controller/proof 12/12 pass; build/TypeScript and lint pass.
+Automatic writing sync stays off.
+Full origin loss has no unbacked-writing recovery source. Phone/OS eviction,
+hosted restore, retention and remote stale-copy suppression remain open.
+Next review backup/restore separately. Earlier gap lists are qualified only by
+this bounded evidence. See [results and limits](USER_JOURNEY_TESTING.md#storage-loss-and-recovery--2026-11-14).
+
+Durable-entry update — 2026-11-14: approved IndexedDB proof/closed-state fix now
+passes the complete 360/390px crash journeys, including exact writing/drafts,
+offline edits, clearing, empty composer, completed logout and account return.
+Recovery selection 18/18, controller/proof 12/12, build/TypeScript/lint pass.
+This supersedes the bounded crash blocker below. Phone/hosted verification of
+this runtime change and eviction/backup gates remain open; activation stays off.
+See [final evidence](USER_JOURNEY_TESTING.md#durable-offline-entry-and-crash-recovery--2026-11-14).
+
+Crash qualification — 2026-11-14: production-route synthetic Chromium crash
+journeys fail at both 360/390px. The service worker serves offline /os after the
+crash, but Auth shows Welcome back rather than the writing tools. Final recovery
+selection 15/17; build/TypeScript/lint pass. Approved diagnostic follow-up confirms
+exact saved entries/revisions and drafts survive. Offline proof exists before
+crashing and is absent after reopening; logout/password-flow markers are absent.
+Launch-time offline mode still fails with one blank startup tab. Exact proof-loss
+mechanism remains unestablished; later crash steps were not reached.
+Normal-restart evidence remains bounded as recorded. Activation stays off;
+phone testing is deferred. See [crash evidence](USER_JOURNEY_TESTING.md#forced-browser-crash-writing-recovery--2026-11-14).
+
+Updated: 2026-11-11, Asia/Bangkok. This is the implemented account-writing
+protocol and its verification boundary. Production activation is recorded below.
+Other lifestyle domains and legacy profile-server records are outside this contract.

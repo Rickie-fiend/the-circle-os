@@ -1,5 +1,306 @@
 # Circle OS user-journey test record
 
+## Stable Today and Week submit labels — 2026-12-20
+
+Developer approved the three-component label-only scope, then requested stopping
+testing and starting the review server. Today capture retains Add, inline edits
+retain Save, and Week retains Add/Save changes while pending. Only the label
+branches changed; disabling, pending-save guards and retry behavior remain.
+
+Before the stop request, the production Webpack build including TypeScript and
+scoped ESLint passed. An ignored runtime probe derived from the existing isolated
+writing fixture passed 5/5 normal-motion, non-Strict checks at 390px with compiled
+production CSS. Held saves verified stable labels, disabled controls, one save
+despite a duplicate form submission, and completion after release. Existing
+selected acknowledgement, retry and inline-capture journeys also passed.
+
+The broader selection was not wholly green: fixture startup timed out twice;
+the 390px inline case passed on retry. Week's older +2-more assertion failed,
+and a Strict Mode held Week edit remained disabled after its state text changed.
+The latter also reproduced with the old Saving label restored by a fixture-only
+loader, so this is not a demonstrated label regression. Its cause remains open.
+No shared save-engine or unrelated Week fix was attempted. Logs and the ignored
+probe are under outputs/stable-action-labels-*. The final probe includes one
+fixture startup reload before assertions; no dependencies were installed.
+
+No further tests were run after the developer's stop request. Phone, live-account,
+other-browser and full-suite acceptance are not claimed. Earlier outside-tap
+and transparent-action runtime gaps below remain separate. The local review
+server uses the completed build; no staging, commit or public deployment.
+
+## Plain inline Add and Done — 2026-12-20
+
+Developer approved removing the boxes behind Today inline Add and Done. Source
+review found the old `.os-day-actions button[type=submit]` Ink background. One
+scoped rule makes the inline submit backgrounds transparent without changing
+type, alignment, touch dimensions or behavior. Other submit contexts retain
+their own styles. No tests were added or run, carrying forward the developer's
+request; no rendered/runtime acceptance is claimed. Production Webpack build and
+TypeScript pass (`outputs/today-plain-actions-build.log`) using installed Node
+v24.22.1. The localhost server was restarted and reports Ready. Outside-tap
+runtime verification also remains open below.
+
+## Outside-tap inline closing — 2026-12-20
+
+Developer approved the reviewed follow-up and explicitly said tests were not
+needed. No tests were added or run. Runtime behavior remains unverified; earlier
+inline checks below do not verify this later source change.
+
+DayCapture listens for a primary outside press followed by a click outside its
+form. Internal controls (including the contained top-layer hour popup) are
+excluded. Pointer movement over 8px or cancellation prevents dismissal. Closing
+is queued after the tapped control's action and skipped during composition.
+It reuses the current Task/Activity Close or Note Done function: draft retention,
+busy handling, latest-Note acceptance and save errors retain that implementation.
+Listener cleanup is paired with mount cleanup. No layout, storage or sync change.
+
+Source was reviewed against the approved scope. Installed Node v24.22.1 runs
+`node_modules/next/dist/bin/next build --webpack` successfully including TypeScript
+(`outputs/today-outside-close-build.log`). The localhost server was restarted
+on port 3000 and reports Ready; no HTTP/browser check was run. No browser/runtime
+or phone acceptance is claimed. Manual review should tap empty space after
+typing, reopen Task/Activity drafts, check Note words after outside closing,
+and confirm internal Add/hour controls and scrolling still work.
+
+## Inline Today capture — 2026-12-20
+
+Developer approved the earlier inline proposal for all three Today + actions and
+confirmed Task/Activity stays ready after Add/Enter, Note autosaves until Done,
+and Close retains unfinished Task/Activity drafts. Prior focus/+ evidence is
+historical; this slice supersedes its retain-panels boundary. Earlier uncommitted
+and untracked work is preserved. No staging, commit, public deployment, hosted
+setup, personal record edits or external model/backend test traffic occurred.
+
+**Implementation.** DayCapture renders inside the existing section box, with
+Task/Activity Add and Enter acceptance through existing domain actions. Note
+reuses write-draft/save commands, 1-second pause matching the opened Note,
+composition guards and departure flush. A live buffer keeps typing independent
+of older saves. Own accepted draft/base receipts serialize subsequent revisions;
+Done drains newer text before clearing recovery. Draft keys, chosen day/hour,
+clearing revisions, account scope guards and conflicts remain. Account changes
+remount capture by owner. The centered + is hidden while its entry is open;
+Note replaces its preview while writing. Close returns focus to +. Week/Routine
+retain their shared panels. Inline fields are transparent/caret-only and grow
+without nested text scrolling. Scoped type overrides retain 28px/700 Title and
+18px Body despite the existing mobile field-size rule.
+
+**Commands and results.** Installed Node v24.22.1 runs
+`node_modules/next/dist/bin/next build --webpack` successfully including TypeScript
+(`outputs/today-inline-complete-build.log`). Scoped ESLint passes for DayCapture,
+TodayDashboard and writing.browser.mjs. `git diff --check` passes. The requested
+local production server was rebuilt/restarted on port 3000; GET /os/today returns
+HTTP 200. This is local review, not a public deployment.
+
+With the installed Playwright browser cache and `CIRCLE_PRODUCTION_CSS=1`,
+`node --test --test-name-pattern='Today inline entry|Today inline Note|Inline Log|Log local save failure|Today drafts survive|Today current-hour entry|Quick capture fields|Today corrections preserve|tool consistency' tests/writing.browser.mjs`
+passes 18/19 (`outputs/today-inline-complete-browser.log`). Only the older quota
+test expectation fails: it expected draft-only Close, while Done now saves and
+finishes accepted text. After correcting that expectation, selection
+`Today corrections preserve|Note pins share|Today quiet header` passes 6/6
+(`outputs/today-inline-regression-recheck.log`), including quota/read errors,
+direct Note entry at 320/390/1024px and both pin-motion preferences. No product
+change was made to satisfy that stale expectation.
+
+The final checks cover immediate typing without a modal, repeated Task/Activity
+Enter/Add, empty entries, same-hour activity/moments, Close/reload recovery,
+one Note across repeated autosaves, clearing to an empty revision, long natural
+growth, no field border/ring, correct title/body type, a held save with newer
+typing and Done, failed autosave/reload/retry, composition, competing saved text,
+account switching, hour selection and 06:00 attribution. All three six-tool
+matrices pass at 360/390/416px, retaining 24px content/logo anchors, 660px short
+Note/Deep Thoughts/Routine/Protocol frames and 600ms growth. Log/Week retain
+natural growth without overflow. The 390px inline Note screenshot was inspected.
+
+**Attempts and fixes.** The actual held-save test exposed provider display
+refresh rejecting a queued own revision after local acceptance. Diagnostic
+state showed newer words intact in recovery and only the first saved snapshot.
+The corrected path permits only an acknowledged own draft revision during
+refresh; the existing store still checks ownership, draft version and generation.
+The race passes in the final compiled selection. Initial autofocus-era/modal
+tests were updated for the changed interaction; older test finishing intent
+uses the new controls. A diagnostic assertion syntax mistake was corrected.
+One isolated fixture startup timed out before product interaction; its later
+account test and final selection passed. Logs prefixed today-inline preserve
+these attempts. Automatic approval review once hit a usage limit; that command
+was not executed, and the authorized diagnostic resumed after the developer's
+continue instruction when review became available. Expected injected storage
+errors and existing ResizeObserver notices remain distinct from product faults.
+
+**Limits and next review.** No measured optimization was justified. Physical
+phone keyboard/Save visibility, Safari and live-account recovery remain separate.
+On the local review page, tap each +, type immediately, add two tasks/activities,
+close/reopen an unfinished draft, and write a Note through autosave and Done.
+
+## Centered Today plus actions — 2026-12-19
+
+Developer explicitly approved + only, horizontally centered at the bottom of
+each existing Today App Box. Dashboard retains accessible names (+ Add task,
++ New note, + Add activity), availability/disabled guards and the existing
+immediate-focus panels. One scoped style centers 44px targets with auto side
+margins. Existing color, field/caret appearance, drafts, Save/retry and record
+contracts remain. Earlier working-tree changes are preserved.
+
+Installed Node v24.22.1 runs `node_modules/next/dist/bin/next build --webpack`
+successfully including TypeScript (`outputs/today-centered-add-build.log`).
+Scoped ESLint for today-dashboard.tsx and writing.browser.mjs passes.
+`git diff --check` passes. The requested production review server was restarted
+on port 3000 with this build; GET /os/today returns HTTP 200. No public deployment,
+staging, commit, real backend writes or personal record edits occurred.
+
+Browser selection uses the installed Playwright cache and
+`CIRCLE_PRODUCTION_CSS=1 node --test --test-name-pattern='Today capture is ready|Today drafts survive|tool consistency' tests/writing.browser.mjs`.
+The first sandboxed attempt stalled without output and was stopped; the isolated
+runner was restarted outside the sandbox. Selection passes 6/7: the 390px
+entry case times out waiting for the fixture's window.api before exercising
+the product. Its isolated recheck passes 1/1 in
+`outputs/today-centered-add-390-recheck.log`; all remaining cases pass in
+`outputs/today-centered-add-browser.log`. No product change was made for this
+fixture-start timeout. Checks
+extend the existing behavioral journey with + only, at least 44px targets and
+horizontal center within 1px, followed by immediate typing, draft reload and
+Save. The existing failure/retry and full-tool geometry matrices are included.
+Physical-phone appearance/native keyboard and other engines remain separate.
+
+All three six-tool matrices retain 24px content/logo anchors, 660px short
+Note/Deep Thoughts/Routine/Protocol frames and 600ms structural growth.
+Log/Week retain natural growth without overflow. Centering measures within
+1px at 360/390/416px. No measured optimization was justified.
+
+## Immediate capture focus and caret-only fields — 2026-12-19
+
+Developer approved the first entry slice and clarified immediate typing for all
+three Today actions, with no Orange/Bone field boxes or rings. Today now focuses
+Task, Note Body or Activity after showModal in the shared before-paint opening
+effect. Routine creation focuses its action instead of Close. An explicit
+data-creation-focus target survives Strict Mode effect replay. Routine creation
+writing fields lose their animated underline; existing Ink fills remain.
+No record, schema, sync timer, Reflect or deployment change is included.
+
+Installed Node v24.22.1 runs `node_modules/next/dist/bin/next build --webpack`:
+final build/TypeScript pass (`outputs/entry-focus-final-build.log`). Scoped ESLint
+passes for creation-panel, routine-create-panel, day-capture and writing.browser.
+Browser checks use synthetic isolated accounts, intercepted external traffic,
+the installed Playwright cache and `CIRCLE_PRODUCTION_CSS=1`.
+
+Selection `Today capture is ready|Routine orange plus|Today drafts survive|Log
+local save failure|Routine creation keeps a failed|Quick capture fields|tool
+consistency|Charcoal capture` passes 11/14 in `outputs/entry-focus-final.log`.
+All three Today widths (360/390/416) pass initial focus, keyboard typing without
+a field tap, empty disabled Save, caret/no border/ring/shadow, draft reload and
+accepted Save. Existing draft/failure/retry and shared growth checks pass. Three
+six-tool matrices retain 660px short frames, 24px content/logo anchors, 600ms
+growth and natural Log/Week growth without overflow.
+
+Initial autofocus-only attempts failed real focus checks; explicit focus after
+modal opening corrected them. The Routine test helper then clicked Habit before
+checking initial focus; it now opens directly. A later old At 06:00 selector
+matched both Today and Routine; it is now scoped to Routine. These are recorded
+test assumptions, not product changes to satisfy the tests. Final selection
+`Routine orange plus|Routine creation keeps a failed` passes 4/4 with fresh
+production CSS (`outputs/entry-focus-routine-recheck.log`), including initial
+action focus, caret-only fields, save, reload and retry at three widths.
+Earlier logs: entry-focus-browser, entry-focus-production and
+entry-focus-routine-final. The default Node shim could not find a compatible
+runtime; commands used the installed executable instead.
+
+Physical-phone keyboard display and Safari/other engines remain unverified.
+Local Chromium focus is not phone acceptance. Existing ResizeObserver notices
+and expected injected save errors recur. No measured optimization was justified.
+The developer should tap each Today Add action on a phone and type immediately;
+check caret-only fields, Close/reopen and keyboard/Save visibility.
+
+## Neutral visibility controls and Note pin motion — 2026-12-19
+
+Developer approved the combined visibility, pin-motion, focused-test and document
+scope. Main remains at fff023d. All earlier uncommitted work is preserved; no
+staging, commit, deployment, real account, hosted or evidence-store changes.
+
+Password controls and four Week filter labels/icons use Bone in both states.
+One shared SVG shows an open eye for visible and animates the slash for hidden
+with the existing 420ms timing. Week retains labels, aria-pressed, Show all,
+preference key, 180px menu, 44px rows and top-layer behavior. Orange dividers
+are unchanged. NoteActions animates only its inner SVG group after accepted
+local writes: 150ms push/lift, then 400ms settling. Press/release remains
+150/400ms. No frame, rest anchor or touch-target motion is introduced.
+
+**Commands and results.** Installed Node is
+`C:/Users/wickie''/AppData/Local/Author Software/nvm/installs/v24.22.1/node.exe`.
+`node_modules/next/dist/bin/next build --webpack` passes including TypeScript
+(`outputs/neutral-visibility-build.log`). Scoped ESLint passes for the shared
+icon, auth boundary, Week planner, NoteActions and both edited browser scripts.
+Browser tests use the installed Playwright browser directory, isolated synthetic
+accounts and intercepted external traffic. No real backend/model calls occur.
+
+With `CIRCLE_PRODUCTION_CSS=1`, initial selection
+`Note pins share|Quick note Untitled|Today drafts survive|Compact Week menu|tool consistency`
+passes 10/12 (`outputs/neutral-visibility-writing.log`). All three full tool
+matrices at 360/390/416px pass: Note, Deep Thoughts, Routine and Protocol keep
+660px short frames, 24px content/logo anchors and 600ms structural growth;
+Log/Week grow naturally without horizontal overflow. Five Week menu widths
+(320/360/390/416/1024px) pass. The two failures were test assumptions: an older
+pin-centering assertion contradicted the intentional Today painted 24px anchor;
+the new pin test expected Orange in an opened header whose existing stronger
+rule renders Bone. No product geometry or pin color was changed to satisfy them.
+
+After correcting these checks, selection
+`Note pins share|Quick note Untitled|Compact Week menu` passes 8/8
+(`outputs/neutral-visibility-recheck.log`). Final behavioral selection
+`Note pins share|Neutral Week eyes` passes 3/3
+(`outputs/neutral-visibility-final.log`). This measures both animation directions
+at 150ms, full 550ms duration, immediate accepted state, fixed frame bounds,
+44px targets, keyboard Space/Enter, no replay on reload, reduced-motion direct
+endpoints, unchanged state on failed pin/Week writes, saved Week visibility
+after reload and Show all. The auth selection
+`auth fields have neutral|password setup shows four` passes 2/2
+(`outputs/neutral-visibility-auth.log`), including sign-in visibility, both setup
+fields, neutral states, slash endpoints and reduced motion. The five-width menu
+checks also verify neutral filter colors, eye/pressed agreement and keyboard
+toggles. Local Week and opened-Note screenshots were visually inspected.
+After moving the Week screenshot before the synthetic save failure and waiting
+for its slash endpoint, the final Week-only rerun passes 1/1
+(`outputs/neutral-visibility-week-final.log`). Final scoped lint and
+`git diff --check` pass. A read-only link/heading audit passes 223 relative
+links across the ten touched design, planning, evidence and continuity records.
+
+**Limits and remaining conflict.** Known Vite/ResizeObserver and bundle-size
+notices recur; no new uncaught application error is accepted. This is local
+Chromium evidence, not physical-phone or all-browser acceptance. Existing
+opened-header pin Bone differs from the Today brief's pinned-Orange rule;
+colors were preserved and the conflict remains for developer review. Broad
+palette cleanup, blue and light/dark mode remain deferred. No justified measured
+optimization was identified, and no unrelated cleanup was performed.
+
+## Remaining consistency corrections — 2026-12-19
+
+Developer approved the concrete four-part CSS/test/document proposal. On main
+at fff023d, existing changes are preserved; no staging, commit, deployment or
+personal-record change. Today Save/Close now have 44px minimum dimensions;
+Action read/edit is 18px/700/1.3 including mobile; cues retain matching
+16px/400 metrics. Scoped writing and Log heading rules use 28px/700/1.2 and
+-0.015em without changing global compact/chapter tokens. Home local validation
+uses 16px/400/1.5 and wraps inside its existing composer.
+
+Installed Node v24.22.1 runs `node_modules/next/dist/bin/next build --webpack`
+including TypeScript successfully; scoped ESLint passes. With the recorded
+Playwright cache and `CIRCLE_PRODUCTION_CSS=1`, selection
+`remaining consistency|Today failed local edit|Today efficient preview edits|tool consistency|Home Quick Add retries`
+passes 11/11. Final `remaining consistency` recheck adds cue comparison and
+screenshots and passes 3/3. Logs: `outputs/consistency-fixes.log` and
+`outputs/consistency-roles-final.log`. No product change followed the checks.
+
+At 320/390/1024px, tests compare actual read/edit typography, measure target
+size and non-overlap, exercise blank Save and retained long drafts, compare
+Notes/Trash and Log/Week History headings, and check Home's 241-character
+validation, retained words and bounds. Cue reading/editing match. Existing
+normal-motion edit, failed local save/retry, Home retry and all three tool
+matrices pass. Short Note/Deep Thoughts/Routine/Protocol frames retain 660px
+height, 24px foreheads/logo gaps and 600ms growth at 844px viewport height;
+Log/Week grow naturally. The 320px validation screenshot was inspected.
+Synthetic isolated accounts block external traffic; induced save errors are
+expected. Known ResizeObserver notices recur. No measured optimization was
+warranted. This is local Chromium evidence, not physical-phone, live-account,
+all-browser or full-suite acceptance. Developer phone review remains.
+
 ## Smaller Week menu and actual backdrop blur — 2026-12-14
 
 Developer approved 16px menu labels, white This week return action, 180px width and native-popover glass. Implemented locally on main at 7e05c50 with existing uncommitted/untracked work preserved; no staging, commit or deployment. Week's menu now renders in the browser top layer so the shared 12px glass blurs Week content behind it. Escape restores trigger focus, outside click and repeated trigger click dismiss cleanly, filter controls remain usable, and scroll/resize update the popup position. This week retains the accessible Return to this week name. All rows retain 44px targets; existing filter-state colors/grouping remain.
@@ -10449,3 +10750,91 @@ cases passed. The separate broad Page-spacing audit stopped on Today before
 Reflect because its Check-in selector matched two elements at 360px and
 a hidden element at 390px. Existing ResizeObserver notices recurred during
 some transitions. A physical phone was outside the check.
+## UI/UX consistency audit and Today outside headings — 2026-12-19
+
+**Scope and approval.** On main at fff023d, the developer requested an audit,
+then selected only Today's Tasks & habits, Note and Log headings for outside
+placement. They approved the reviewed code/check/document scope and also
+requested the same three circular dots as the top account menu for Today's
+shortcut. The four audit fixes below remain unimplemented. Existing cleanup,
+Reflect/Athena planning and all other modified/deleted/untracked work are
+preserved. No stage, commit, deployment, schema, account or personal-record
+change is included. Synthetic isolated browser data and blocked external
+requests protect the owner's records.
+
+**Read-only audit.** The existing compiled-CSS six-tool matrix passes 3/3 at
+360/390/416px. Opened short frames remain 660px at an 844px viewport, with
+24px logo/header/content anchors, 600ms growth, normal Log/Week downward growth
+and no horizontal overflow. Additional root/editor/history checks at
+320/390/1024px found gaps not caught by its allowed-size/weight checks:
+
+| Surface | Measured finding | Required rule |
+| --- | --- | --- |
+| Today inline editing | Close is 9.73px wide; Save is 43.75px. Both are about 47px tall, with no expanded pseudo-element target. | At least 44px in both dimensions. |
+| Today task wording | Read is 18px/700; mobile Action edit settles at 16px/400, desktop at 18px/400. Settled input height is 48px at 390px; an earlier immediate 16px-height sample was transient and is not the finding. | Reading/editing share the same role metrics. |
+| Notes collection/Trash headings | 28px/700 with 27.44px line height (0.98), normal tracking. | Heading: 28px/700, 1.2 leading and -0.015em tracking. |
+| Week History heading | 28px/700 with 32.2px line height (1.15), -0.56px tracking. | Same shared heading role: 33.6px leading, -0.42px tracking. |
+| Home Quick Add | A 241-character Task displays “Use 240 characters or fewer.” at 14px. | Shared type roles exclude 14px. |
+
+Today's previous inside headings followed its former approved rule. Explore's
+outside headings, Reflect's approved 28px/18px overview hierarchy and Home's
+compact stack labels are different contexts, not blanket violations. A first
+Explore probe omitted its route stylesheet and account fixture; that result was
+discarded. The corrected compiled-route/connected fixture confirms 28px/700,
+33.6px leading and -0.42px tracking. No new physical-phone, full onboarding,
+Admin, all-browser or live-account acceptance is claimed.
+
+**Implementation.** Named section groups now hold the heading and a separate
+shared-glass content box. The heading row and box share the same outside edge,
+with 24px between them; groups keep 24px gaps and the centered 592px maximum.
+Existing box padding/material, content titles, pin/capture actions, selected-day
+rules and full-tool sessions are preserved. Future days hide the complete Log
+group. The shortcut reuses the account menu's ⋯ glyph in an aria-hidden span
+and its type metrics while preserving Orange, the 60px control and six routes.
+
+**Final verification.** Installed Node v24.22.1 at
+`C:/Users/wickie''/AppData/Local/Author Software/nvm/installs/v24.22.1/node.exe`
+runs `node_modules/next/dist/bin/next build --webpack` successfully after the
+CSS correction, including TypeScript. Scoped ESLint for the dashboard,
+shortcut and browser-test files passes. With
+`PLAYWRIGHT_BROWSERS_PATH=C:/Users/wickie''/AppData/Local/ms-playwright` and
+`CIRCLE_PRODUCTION_CSS=1`, the selection
+`Today outside section headings|Today quiet header|tool consistency|Today glass matches`
+passes **13/13** using freshly compiled CSS. After tightening the screenshot's
+composer-unmount wait and adding explicit return-scroll checks, the affected
+`Today outside section headings` selection passes **6/6** again; its log is
+`outputs/today-outside-titles-final.log`.
+
+Five widths (320/360/390/416/1024px), plus normal motion at 390px, verify exact
+24px heading-row/box gaps, coincident outside edges, 28px/700 type with 33.6px
+leading/-0.42px tracking, 44px heading targets, no overflow, empty/short/populated
+states, content titles inside, all three heading destinations, Back focus and
+exact vertical scroll restoration, future-day Log removal, and 42px enlarged
+headings retaining the gap without overflow. The actual account control is
+mounted with synthetic identity: both icons render the same ⋯ glyph, Geist,
+18px size, weight and line height; the shortcut retains its 60px target and
+six destinations. Escape restores its focus. Existing normal-motion Strict
+Mode direct Note entry passes at 320/390/1024px, and the rendered glass blur
+comparison passes. Final 320px and settled 390px screenshots were inspected.
+
+All three final tool matrices retain 660px short Note/Deep Thoughts/Routine/
+Protocol frames at an 844px viewport, 24px foreheads/outer logo gaps, 600ms
+growth and no horizontal overflow; Log and Week still grow naturally. This
+deliberately replaces Today's overview title placement only. Compact/chapter
+and Reflect rules are unchanged. Existing ResizeObserver notices recur in
+the Vite fixture. The first focused checks caught the generic action rule
+overriding moved heading buttons to 18px; the scoped inherited-heading rule
+fixes it. An intermediate normal-motion screenshot captured the composer
+departing; final screenshots wait for unmount. No product changes followed
+the passing 13-case run. No measured optimization justified additional changes.
+
+**Limits and next action.** The four audit issues remain open in Bugs. This is
+local Chromium fixture evidence, not physical-phone, owner-account, new live-sync,
+all-browser or full-suite acceptance. No deployment was requested. Developer
+reviews Today on a phone and chooses a separate audit fix when ready. The
+previous Reflect-planning continuity is preserved in the
+[dated archive](archive/README.md#2026-12-19-today-title-change).
+Final documentation verification passes 276 local file/anchor links across
+13 touched Markdown files; git diff --check passes. Browser-generated additions
+to debug.log were removed, preserving its pre-task contents. No staging or
+commit was performed.

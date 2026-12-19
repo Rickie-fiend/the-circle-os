@@ -1,0 +1,49 @@
+# Documentation archive
+
+Historical evidence only. Start with the [current map](../../README.md#project-documents).
+Snapshots retain their original scope and do not authorize restarting work.
+
+## 2026-12-20 inline capture
+
+[Previous handoff](2026-12-20-inline-capture/SESSION_HANDOFF.md) preserves the
+verified focus and centered + slices before Today switched to inline entry.
+
+## 2026-12-19 entry focus
+
+[Previous handoff](2026-12-19-entry-focus/SESSION_HANDOFF.md) preserves the
+visibility/pin-motion result and its remaining review limits before entry focus.
+
+## 2026-12-19 Today title change
+
+[Previous task](2026-12-19-today-titles/CURRENT_TASK.md) and
+[previous handoff](2026-12-19-today-titles/SESSION_HANDOFF.md) preserve the Reflect
+planning save, its 129-link check and the earlier cleanup continuity. Relative
+links are rebased; their planning boundaries remain unchanged.
+
+## 2026-12-18 cleanup
+
+[Task history](2026-12-18-doc-cleanup/CURRENT_TASK.md) and
+[session history](2026-12-18-doc-cleanup/SESSION_HANDOFF.md) preserve old continuity.
+The same batch preserves pre-cleanup Product, Architecture, Writing Sync, Work
+Plan, Design, Page standard, Home and Reflect snapshots. Older Home construction
+studies remain in the Home snapshot. Relative links are rebased.
+
+## 2026-12-19 consistency fixes
+
+[Previous task](2026-12-19-consistency-fixes/CURRENT_TASK.md) and
+[previous handoff](2026-12-19-consistency-fixes/SESSION_HANDOFF.md) preserve the
+title/icon results and subsequent Reflect Looking back planning addendum.
+
+## 2026-12-19 neutral visibility controls
+
+[Previous task](2026-12-19-neutral-visibility/CURRENT_TASK.md) and
+[previous handoff](2026-12-19-neutral-visibility/SESSION_HANDOFF.md) preserve the
+four-part consistency-fix results, phone-review gaps and deferred Reflect choices.
+
+## Earlier batches
+
+[November 11 cleanup](2026-11-11-doc-cleanup/README.md) indexes retired authorities.
+Other dated folders cover Routine, Imprint and domain studies. Dated October
+and November session files retain their filenames. Search this directory by date
+or domain; open only the relevant evidence. The [journey ledger](../USER_JOURNEY_TESTING.md)
+remains the detailed test record.

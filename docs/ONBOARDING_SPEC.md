@@ -459,7 +459,7 @@ Reduced motion uses immediate visual states.
 
 ## Verification and next action
 
-See the [onboarding preview checks](USER_JOURNEY_TESTING.md#onboarding-preview--2026-11-28)
+See the [onboarding preview checks](USER_JOURNEY_TESTING.md#onboarding-preview---2026-11-28)
 for the initial browser pass, later visual and geometry checks, and remaining
 mobile automation and physical phone coverage.
 

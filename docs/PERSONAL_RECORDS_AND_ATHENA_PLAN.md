@@ -271,6 +271,14 @@ Clearing an unsent answer clears its recovery buffer. Neither account editor
 has Versions/Undo UI or a Discard draft control; internal revisions remain.
 Embedded reading answers retain their own existing controls.
 
+Today follows this Note autosave contract inline. Done waits for the latest
+accepted snapshot; typing during an older save remains in the live/recovery
+buffer and is saved next. Empty untouched entry creates nothing; clearing a
+saved Note writes an empty revision. Tasks/activities still require Add/Enter,
+keep unfinished drafts when closed and stay ready for another after acceptance.
+An activity keeps its chosen day/hour; the next fresh entry uses the current
+context. Accepted writes remain accepted if recovery cleanup fails.
+
 Recovery has no automatic expiry. Cross-device drafts, technical cleanup,
 revision compaction and receipt retention need review. Cleanup cannot turn an
 old retry into a new write or erase reviewable history.
@@ -334,7 +342,7 @@ pulse. Definition archive retains completed evidence. Permanent deletion is
 terminal in the study. This distinguishes projection from the existing writing
 lifecycle below; it creates no production store or retention obligation. Missing
 historical times/origins remain unknown. See the
-[source audit and study boundaries](PERSONAL_IMPRINT_HOME.md#read-only-source-coverage-audit).
+[source audit and study boundaries](archive/2026-12-18-doc-cleanup/PERSONAL_IMPRINT_HOME.md#read-only-source-coverage-audit).
 
 Trash is recoverable, excluded from Athena and has no automatic expiry.
 Restore and confirmed Delete forever are distinct actions. Permanent deletion
@@ -390,6 +398,24 @@ Validate grounding/ownership and store a dated result. No interpretation on save
 correction or background profiling of free/paid people. Deterministic local
 calculations remain allowed.
 
+The 2026-12-14 [Athena foundation](ATHENA_FOUNDATION.md) extends that earlier
+request-only target with useful conversational memory by default, separate
+reviewable history and curated Reflect previews. These are planned contracts,
+not activated access or generation. Eligible app areas are available by default
+with exclusion controls; eligibility never sends every record to every request.
+Owner/source/evidence kind/learned time/validity belong to individual memories;
+a replaceable summary is derived from valid memories. No schema is selected.
+Preview refresh authorization and conversational memory updates need reviewed
+runtime paths; ordinary saves and corrections still start no model call.
+
+Personal learning stays within its account. Shared behavior improvement may use
+synthetic/developer tests and exchanges users explicitly choose to share through
+a separately reviewed process. Sharing one exchange grants no history-wide access;
+personal memory, admin access and analytics do not imply sharing consent. Do not
+copy private transcripts or personal memories into shared skills or repository
+fixtures. Review-sharing access/audit, retention, withdrawal and deletion remain
+open and no collection is activated. See [the improvement process](athena/IMPROVEMENT.md).
+
 Wrong / Has changed / Forget and source links are confirmed controls. Exact
 semantics remain proposals:
 
@@ -405,6 +431,15 @@ If refresh cannot be safe, withhold stale derived context.
 Old authored readings remain dated/immutable; qualifications or user deletion
 after source changes require review. Never feed superseded claims back as new
 personal evidence. No provider receives database administrator credentials.
+
+Additional planned conversation controls: Don't remember this conversation keeps
+it readable but excludes it from future memory/retrieval; Delete conversation
+uses a visible confirmed action and invalidates memories supported only by it.
+Forget stops future use, including through summaries, separately from source
+deletion. Retention, undo, independent sources and cross-device suppression remain
+unresolved. Instructions must not claim a control succeeded without a confirmed
+system result. [Memory guidance](athena/skills/athena-core/references/memory.md)
+records these intentions without activating controls.
 
 ## Replacement onboarding records
 

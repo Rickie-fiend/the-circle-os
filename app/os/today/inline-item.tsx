@@ -54,7 +54,7 @@ export function InlineItem({ item, editable }: { item: DayItem; editable: boolea
   if (field && editable) return <form ref={form} className="os-inline-item" aria-label="Edit item" onSubmit={event => { event.preventDefault(); void save(); }} onKeyDown={event => { if (event.key === 'Escape' && !busy) { event.stopPropagation(); close(); } }}>
     <textarea name="action" aria-label="Action" rows={1} maxLength={240} value={draft.text} readOnly={busy} onChange={event => { write(event.target.value, draft.cue); sizeTextAreaToContent(event.currentTarget); }} />
     {item.kind === 'habit' && <textarea name="cue" aria-label="Cue" placeholder="Cue" rows={1} maxLength={120} value={draft.cue} readOnly={busy} onChange={event => { write(draft.text, event.target.value); sizeTextAreaToContent(event.currentTarget); }} />}
-    <div><button type="submit" disabled={busy || !draft.text.trim()}>{busy ? 'Saving…' : 'Save'}</button><button type="button" aria-label="Close edit" disabled={busy} onClick={close}>×</button></div>
+    <div><button type="submit" disabled={busy || !draft.text.trim()}>Save</button><button type="button" aria-label="Close edit" disabled={busy} onClick={close}>×</button></div>
     {error && <p role="alert">{error}</p>}
     {error.includes('changed') && <button type="button" onClick={() => { persist(''); setError(''); }}>Use saved words</button>}
   </form>;

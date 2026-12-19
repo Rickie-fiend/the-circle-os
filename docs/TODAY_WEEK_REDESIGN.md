@@ -1,5 +1,38 @@
 # Today and Week
 
+Approved 2026-12-20 outside-tap follow-up: tapping outside the active inline
+entry uses Task/Activity Close (retain draft) or Note Done (wait for latest
+acceptance). Internal controls/hour selection remain interactive. Scrolling or
+dragging does not dismiss. Runtime behavior is unverified: the developer
+explicitly requested no tests for this follow-up.
+
+Approved 2026-12-19 follow-up: Today's three capture actions display only +,
+centered horizontally at the bottom of their respective App Boxes. Their
+accessible labels, 44px targets and date/readiness guards remain. The subsequently
+approved inline approach replaces Today panels: + opens entry inside the box;
+task/activity Add or Enter saves one item and leaves entry ready; Close keeps
+unfinished drafts. Note grows and autosaves quietly, with Done waiting for the
+latest text before closing. Empty input creates no record; failure keeps words.
+
+Approved 2026-12-20 label-only follow-up: Today capture keeps Add, inline editing
+keeps Save, and Week task creation/editing keeps Add or Save changes while a save
+is pending. Do not replace these labels with Saving…. Existing busy disabling,
+duplicate-submit guards, local acknowledgement and error/retry behavior remain.
+This is scoped to these three components, not all progress feedback in the app.
+
+## Outside Today headings and circular shortcut dots — 2026-12-19
+
+Developer approved moving only Tasks & habits, Note and Log above their glass
+boxes, preserving direct destinations and return focus/scroll. Each heading is
+28px/700 Geist, aligned with its box's outer left edge, with a 24px heading-row
+to box gap. Groups retain 24px separation and the existing centered 592px
+maximum. Boxes retain 24px inner padding, shared glass and natural growth.
+Note titles/questions and opened-tool headings remain inside. Future days hide
+the entire Log group. The shortcut now uses the top account menu's circular-dot
+ellipsis glyph and type metrics; its Orange color, 60px target, menu and six
+destinations retain their existing behavior. Other audit findings are separate
+unimplemented work; see [the audit](USER_JOURNEY_TESTING.md#uiux-consistency-audit-and-today-outside-headings--2026-12-19).
+
 ## Smaller Week menu and rendered blur — 2026-12-14
 
 Developer-approved refinement: Week menu labels are 16px/700, the popup is 180px wide with 16px side/8px vertical padding, and the white return action reads This week (accessible name Return to this week). All rows retain 44px targets. Existing filter-state colors and grouping remain. The shared glass popup uses the native auto-popover top layer, positioned from the Week frame at the existing right/top anchors with scroll/resize updates and viewport limits. This lets the material blur Week content behind it rather than sampling only the enclosing swipe frame's backdrop. Escape returns focus to the menu trigger; outside dismissal updates the controlled menu state. Reduced-transparency/forced-color fallbacks remain. No record or sync changes.
@@ -19,6 +52,11 @@ This supersedes the earlier Today overview navigation, row captions and Log prev
 Approved for implementation on 2026-12-12. This owns the redesigned day composition and weekly overview. Existing record, writing, sync and Page contracts continue to own persistence and full tools.
 
 ## Today
+
+Approved consistency correction, 2026-12-19: inline Save/Close have at least
+44px targets in both dimensions. Action read/edit uses 18px/700 with 1.3
+leading, including phones; cues retain matching 16px/400 metrics. Existing
+blank, draft, stale-edit and failed-save behavior is preserved.
 
 Today opens on the actual current Circle day, with a Monday–Sunday selector and deliberate previous/next-week navigation. The date range opens Week with no added press animation; there is no Today title, Week link or full selected-date heading above the boxes. Arrow tips sit 24px inside the viewport edges, with 44px targets. Within the current week, tap today’s marked date to return. Other weeks show a calendar-with-dot icon below the rail, accessible as Return to today; it disappears after returning. Selected date and actual current date are distinct. Selection reads records, never writes them. Returning from full tools restores the selected date and scroll position.
 
@@ -43,7 +81,17 @@ The account-separated `circle-os-note-pin-v1` preference references an existing 
 
 New note supports explicitly selected past, current and future days. Keep its destination visible, its real creation timestamp, and unknown occurrence time; do not invent an activity on that day. Tapping a preview opens the original note.
 
-Task/Note/Log composers use Routine’s shared rising creation panel and automatically keep text and destination in account-separated device storage across date changes, tool entry and reload. Note has optional Title (28px/700) and required Body (18px/400); old body-only drafts remain valid. No date/action captions, Cancel, Keep draft or Use current hour controls remain. Close/Escape retain drafts; Save clears recovery after local acceptance. Fields grow without resize grips or internal text scrolling. Log exposes shared Hour/AM-PM wheels through a small time control, retaining the selected slot across rollover. Occupied slots append a moment without overwriting activity; Home retains its current-hour guard. Circle days remain 06:00–05:59.
+Task/Note/Log composers sit inline in their existing Today boxes and keep text
+and destination in account-separated device storage across date changes, tool
+entry and reload. Note has optional Title (28px/700) and Body (18px/400); old
+body-only drafts remain valid. Task/Activity Add or Enter accepts one item and
+leaves entry ready; Close/Escape retain unfinished drafts. Note saves after a
+1-second pause/departure and Done waits for the newest local acceptance before
+clearing its recovery buffer. Empty untouched entry creates no record; clearing
+a saved Note creates an empty revision. Fields grow without resize grips or
+internal scrolling. Log keeps its Hour/AM-PM control and selected slot across
+rollover. Occupied slots append moments; Home retains its current-hour guard.
+Circle days remain 06:00–05:59. Week/Routine keep their existing creation panels.
 
 ## Week
 

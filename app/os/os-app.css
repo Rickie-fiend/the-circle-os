@@ -3469,9 +3469,10 @@ html:has(.os-imprint-home) { overscroll-behavior-y: none; }
 }
 
 .circle-os .os-log-page .os-page-heading h2 {
-  font-size: var(--text-lg);
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  font-size: var(--os-type-heading);
+  font-weight: var(--os-weight-bold);
+  letter-spacing: -0.015em;
+  line-height: 1.2;
   max-width: none;
 }
 
@@ -6128,7 +6129,7 @@ html:has(.os-imprint-home) { overscroll-behavior-y: none; }
   align-items: center;
   background: transparent;
   border: 0;
-  color: var(--c-orange);
+  color: var(--c-bone);
   cursor: pointer;
   display: flex;
   height: 44px;
@@ -6141,14 +6142,13 @@ html:has(.os-imprint-home) { overscroll-behavior-y: none; }
   transition: color 420ms ease;
   width: 44px;
 }
-.circle-os .os-auth-password-toggle svg { height: 22px; width: 22px; }
-.circle-os .os-auth-password-toggle[data-visible="true"] { color: #fff; }
-.circle-os .os-auth-password-slash {
+.circle-os .os-visibility-icon { height: 22px; width: 22px; vertical-align: middle; }
+.circle-os .os-visibility-slash {
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
   transition: stroke-dashoffset 420ms ease;
 }
-.circle-os .os-auth-password-toggle[data-visible="true"] .os-auth-password-slash { stroke-dashoffset: 1; }
+.circle-os .os-visibility-icon[data-visible="true"] .os-visibility-slash { stroke-dashoffset: 1; }
 .circle-os .os-auth-password-meter {
   background: var(--os-glass-window-background), var(--c-ink);
   border: 1px solid var(--os-glass-panel-border);
@@ -6166,7 +6166,7 @@ html:has(.os-imprint-home) { overscroll-behavior-y: none; }
 }
 .circle-os .os-auth-password-setup p { color: var(--c-bone); font-size: var(--text-sm); }
 @media (prefers-reduced-motion: reduce) {
-  .circle-os :is(.os-auth-password-toggle, .os-auth-password-slash, .os-auth-password-meter span) {
+  .circle-os :is(.os-auth-password-toggle, .os-visibility-slash, .os-auth-password-meter span) {
     transition: none !important;
   }
 }
@@ -10188,10 +10188,10 @@ body:has(.os-splash) .os-header .os-account-control { visibility: hidden; }
 }
 .circle-os .os-writing-bounded .os-writing-trash-button:disabled { cursor: default; opacity: 0.45; }
 .circle-os .os-writing-bounded .os-writing-heading {
-  font-size: var(--os-page-main-font-size);
+  font-size: var(--os-type-heading);
   font-weight: var(--os-weight-bold);
-  letter-spacing: var(--os-page-main-letter-spacing);
-  line-height: var(--os-page-main-line-height);
+  letter-spacing: -0.015em;
+  line-height: 1.2;
 }
 .circle-os .os-writing-bounded.os-writing-page > .os-page-heading:not(:empty) { padding-bottom: var(--space-4); }
 .circle-os .os-writing-bounded .os-writing-footer > .os-writing-action { text-align: center; }
@@ -10992,6 +10992,15 @@ body:has(.os-splash) .os-header .os-account-control { visibility: hidden; }
   transition: transform 450ms var(--ease-out);
 }
 .circle-os .os-focus-underline:focus-within::after { transform: scaleX(1); }
+.circle-os .os-routine-create-panel .os-focus-underline { border: 0; }
+.circle-os .os-routine-create-panel .os-focus-underline::after { content: none; }
+.circle-os .os-routine-create-panel :is(input, textarea),
+.circle-os .os-routine-create-panel :is(input, textarea):is(:focus, :focus-visible) {
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  caret-color: currentColor;
+}
 @media (prefers-reduced-motion: reduce) {
   .circle-os .os-focus-underline::after { transition: none; }
 }

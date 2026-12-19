@@ -1,5 +1,20 @@
 # Deferred manual review
 
+## Inline Today local review — 2026-12-20
+
+Outside-tap follow-up: implementation is unverified at runtime because the
+developer requested no tests. Check empty-space dismissal, retained unfinished
+Task/Activity drafts, Note latest-text acceptance/failure, inside controls and
+scrolling. Earlier automated inline results do not cover this later change.
+
+The local review build at http://localhost:3000/os/today has inline capture.
+On a phone, tap each centered + and type without a second field tap. Add two
+tasks/activities using Enter or Add; entry should stay ready. Close/reopen an
+unfinished draft. Write a long Note, pause, continue and choose Done; reopen it
+to verify the latest words. Check caret-only fields, natural growth and that
+the native keyboard does not block the active field/actions. Local Chromium
+checks do not establish phone, Safari, installed-app or live-account acceptance.
+
 The developer resumed the live-release checks below on 2026-12-12. Older
 deferred checks remain open unless a result explicitly covers them. Record new
 checks that need their device or review here. Release gates still require the
@@ -13,7 +28,7 @@ OS/browser versions, installed-app coverage and per-step timing are unrecorded.
 This is developer-reported coverage, not agent-observed execution or acceptance
 on two physical phones. No invitation or account change was made by the agent.
 Use [the live app](https://the-circle-os-ashen.vercel.app/os), not the protected
-Preview. The last recorded production app is `10dd4cc`, delivered on 2026-12-09;
+Preview. The latest explicitly verified production app is `6e2851f`, delivered on 2026-12-12;
 record the actual deployment used if it has changed. Production writing and
 combined sync were enabled in that delivery.
 [Delivery evidence](USER_JOURNEY_TESTING.md#production-sync-deployment---2026-12-09).
@@ -27,14 +42,11 @@ Do not put passwords or email-link tokens into result notes.
 
 ### 1. Fresh invitation and onboarding
 
-**Pending local fix, 2026-12-12:** The approved single-name production candidate
-has local synthetic browser evidence but has not been deployed. After delivery,
-confirm password setup opens the first onboarding name question directly,
-without the separate alias form. A blank name cannot continue; a failed name
-save keeps the typed text for Try again. Existing aliases and saved setup should
-resume without a new mandatory name answer. Record the actual deployed build;
-the currently live app does not include this fix.
-[Local evidence](USER_JOURNEY_TESTING.md#one-name-question-in-production---2026-12-12).
+**Delivered correction:** the single-name flow shipped in the recorded December
+12 release. Verify password setup opens the onboarding name question, blank names
+cannot continue and failed saves retain text. Existing aliases/drafts resume
+without a duplicate name question. Record the actual device/build.
+[Delivery evidence](USER_JOURNEY_TESTING.md#reviewed-main-delivery---2026-12-12).
 
 1. In the production CircleOS Server Supabase dashboard, invite a fresh test
    email you control. Record when it was requested and received.

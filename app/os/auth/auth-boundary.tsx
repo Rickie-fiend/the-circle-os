@@ -9,6 +9,7 @@ import { SupabaseConnection } from "./supabase-context";
 import { AccountContext } from "./account-context";
 import { Feedback } from "../feedback-bar";
 import { CreativeButton } from "../button-engine";
+import { VisibilityIcon } from "../visibility-icon";
 
 export function CircleAuthBoundary({ children, nameInOnboarding = false }: { children: ReactNode; nameInOnboarding?: boolean }) {
   const config = readAuthConfig();
@@ -48,11 +49,7 @@ function PasswordField({ name, label, invalid = false, onChange, visible, toggle
       <button className="os-auth-password-toggle" type="button" aria-controls={id}
         aria-label={`${visible ? "Hide" : "Show"} ${label.toLowerCase()}`} data-visible={visible}
         aria-pressed={visible} onClick={toggle}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z" />
-          <circle cx="12" cy="12" r="2.75" />
-          <path className="os-auth-password-slash" pathLength="1" d="m4 4 16 16" />
-        </svg>
+        <VisibilityIcon visible={visible} />
       </button>
     </div>
   </div>;

@@ -12,7 +12,9 @@ and [Roadmap](docs/ROADMAP.md).
 
 ## Project documents
 
-Read the relevant owner, not every plan or historical handoff.
+Start with AGENTS, Workflow, Current Task and the short Handoff. Then read the
+task owner using headings/search. Plans describe choices; evidence describes dated
+checks. Keep unfinished UX plans as sections in UX Ideas.
 
 | Need | Current owner |
 | --- | --- |
@@ -27,13 +29,19 @@ Read the relevant owner, not every plan or historical handoff.
 | Writing cloud protocol/limits | [Account writing sync](docs/ACCOUNT_WRITING_SYNC.md) |
 | Visual and interaction rules | [Design](DESIGN.md), [Page standard](app/os/APP_SESSION_STANDARD.md), [brand source](app/brand-system.ts) |
 | Admin-first catalog/Explore work | [Content Admin plan](docs/CONTENT_ADMIN_PLAN.md) |
-| Planned replacement onboarding | [Onboarding specification](docs/ONBOARDING_SPEC.md) |
+| Onboarding flow and rollout gates | [Onboarding specification](docs/ONBOARDING_SPEC.md) |
 | Founder audience hypotheses | [Audience and Purpose](docs/AUDIENCE_AND_PURPOSE.md) |
 | Selected Home direction, unresolved mapping | [Personal Imprint](docs/PERSONAL_IMPRINT_HOME.md) |
-| Deferred Reflect proposal | [Reflect proposal](docs/REFLECT_PAGE_POTENTIAL_IMPLEMENTATION.md) |
+| Deferred Reflect proposal | [Reflect proposal](docs/UX_IDEAS.md#reflect-expansion-and-discussion-history) |
+| Unfinished UX discussions | [UX Ideas](docs/UX_IDEAS.md) |
+| Athena planning and guidance | [Foundation](docs/ATHENA_FOUNDATION.md), [core](docs/athena/skills/athena-core/SKILL.md), [Burmese](docs/athena/skills/athena-burmese/SKILL.md), [evaluations](docs/athena/EVALUATION.md), [improvement](docs/athena/IMPROVEMENT.md) |
+| Planned usage analytics | [Analytics](docs/PRODUCT_ANALYTICS.md) |
+| Device review and operations | [Manual review](docs/MANUAL_REVIEW_QUEUE.md), [backups](docs/BACKUP_RESTORE_RUNBOOK.md) |
+| Admin setup and artwork | [Admin setup](docs/CONTENT_ADMIN_SETUP.md), [artwork](docs/ARTWORK_STYLE.md) |
+| Current Today/Week composition | [Today/Week](docs/TODAY_WEEK_REDESIGN.md) |
 | Operating the quote catalog | [Quotes](docs/QUOTES.md) |
 | Bugs and dated verification | [Bugs](bugs.md), [Journey record](docs/USER_JOURNEY_TESTING.md) |
-| Retired plans and prior session evidence | [Archive index](docs/archive/2026-11-11-doc-cleanup/README.md) |
+| Retired plans and prior session evidence | [Archive index](docs/archive/README.md) |
 
 Current documents distinguish implemented behavior, approved targets, proposals
 and open choices. Archived plans/history are evidence, not active instructions.
@@ -49,16 +57,15 @@ Git owns code and repository documents; external runtime files remain integratio
 - / and /brand: public Circle site and identity system.
 
 Verified Supabase invitation entry and account-separated local stores exist.
-Imprint setup runs in local development and on the protected `paing-branch`
-Vercel Preview with an isolated Supabase project. Production uses the existing
-entry flow. Production Imprint migration and activation are pending, and
-public signup remains planned. [Onboarding](docs/ONBOARDING_SPEC.md#approved-signed-in-imprint-pilot).
+Production Imprint onboarding, writing and combined sync were enabled in recorded
+deliveries. Latest explicitly inspected live delivery is 6e2851f on December 12;
+repository baseline is fff023d with a recorded December 14 push. A push does not
+establish a new inspected deployment. Public signup, two-phone recovery, personal
+migration and operating backups retain separate gates.
+[Current system](docs/PRODUCTION_ARCHITECTURE.md#current-system).
 
-Main records use IndexedDB with localStorage copy/migrations. Account writing
-has a separate owner-scoped ledger. Both writing SQL migrations have bounded
-hosted evidence, but automatic product sync remains off. General lifestyle sync,
-personal migration, device recovery and operating backups are not certified.
-Login is not a cloud backup.
+Main records use IndexedDB with localStorage copies/migrations; writing uses a
+separate owner-scoped ledger. Login alone is not recovery proof.
 
 Legacy mode can use the file-based profile server and prepared Athena content;
 account mode rejects that legacy transport. Development test mode isolates

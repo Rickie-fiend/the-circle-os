@@ -233,7 +233,7 @@
 
 .os-home-destination-options button { display: block; width: 100%; min-height: 44px; text-align: start; padding: 6px 12px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .circle-os .os-home-submit:disabled { opacity: .52; cursor: default; }
-.circle-os .os-home-save-error { position: absolute; bottom: calc(100% + 8px); left: 0; margin: 0; border-radius: 14px; padding: 8px 12px; font-size: 14px; }
+.circle-os .os-home-save-error { position: absolute; bottom: calc(100% + 8px); left: 0; margin: 0; border-radius: 14px; padding: 8px 12px; font-size: 16px; font-weight: 400; line-height: 1.5; box-sizing: border-box; max-width: 100%; overflow-wrap: anywhere; }
 @keyframes os-home-options-open { from { clip-path: inset(100% 0 0 round 22px); } to { clip-path: inset(0 round 22px); } }
 
 @media (prefers-reduced-motion: reduce) {

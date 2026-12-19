@@ -13,7 +13,7 @@ export function ToolShortcuts({ onOpen }: { onOpen: (tool: TodayTool, button: HT
     return () => document.removeEventListener('pointerdown', outside);
   }, [open]);
   return <div ref={root} className="os-today-shortcuts" onKeyDown={event => { if (event.key === 'Escape') { setOpen(false); trigger.current?.focus(); } }}>
-    <button ref={trigger} type="button" className="os-content-glass os-tools-trigger" aria-label="Open tools" aria-expanded={open} onClick={() => setOpen(!open)}>···</button>
+    <button ref={trigger} type="button" className="os-content-glass os-tools-trigger" aria-label="Open tools" aria-expanded={open} onClick={() => setOpen(!open)}><span aria-hidden="true">⋯</span></button>
     {open && <nav className="os-content-glass" aria-label="Tools">{tools.map(([tool, name]) => <button type="button" key={tool} onClick={() => { setOpen(false); if (trigger.current) onOpen(tool, trigger.current); }}>{name}</button>)}</nav>}
   </div>;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useCircleState } from '../circle-os-shell';
 import { useWriting } from '../writing-provider';
 import { CreativeButton } from '../button-engine';
@@ -24,6 +24,15 @@ export function TodayDashboard({ selected, onSelect, hidden, onOpen, onNote, onL
   const writing = useWriting();
   const [pinned, setPinned] = useDevicePreference(NOTE_PIN_KEY);
   const [capture, setCapture] = useState<'task' | 'note' | 'log' | null>(null);
+  const previousCapture = useRef(capture);
+  const dashboard = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!capture && previousCapture.current) {
+      const name = previousCapture.current === 'task' ? '+ Add task' : previousCapture.current === 'note' ? '+ New note' : '+ Add activity';
+      dashboard.current?.querySelector<HTMLButtonElement>('button[aria-label="' + name + '"]')?.focus({ preventScroll: true });
+    }
+    previousCapture.current = capture;
+  }, [capture]);
   const [all, setAll] = useState(false);
   const [settling, setSettling] = useState<string[]>([]);
   const [now, setNow] = useState(() => new Date());
@@ -60,38 +69,44 @@ export function TodayDashboard({ selected, onSelect, hidden, onOpen, onNote, onL
       <InlineItem item={item} editable={selected >= dateKey && !item.checked} />
     </div>;
   }
-  return <div className="os-today-dashboard" hidden={hidden} aria-label="Selected day">
+  return <div ref={dashboard} className="os-today-dashboard" hidden={hidden} aria-label="Selected day">
     <DayRail selected={selected} today={dateKey} onSelect={onSelect} onWeek={button => onOpen('week', button)} />
     {!ready ? <p role="status">Opening your day…</p> : <>
-      <section className="os-day-section os-content-glass" aria-label="Tasks and habits">
+      <section className="os-day-group" aria-label="Tasks and habits">
         <div className="os-day-section-title"><h2><button type="button" onClick={event => onOpen('routine', event.currentTarget)}>Tasks & habits</button></h2></div>
+        <div className="os-day-section os-content-glass">
         {open.length ? (all ? open : open.slice(0, 5)).map(row) : <p className="os-day-empty">{done.length ? 'All done for this day.' : 'Nothing planned.'}</p>}
         {open.length > 5 && <button type="button" onClick={() => setAll(!all)}>{all ? 'Show less' : `Show all ${open.length}`}</button>}
         {done.length > 0 && <details className="os-day-done"><summary>Done · {done.length}</summary>{done.map(row)}</details>}
-        {selected >= dateKey && <button type="button" onClick={() => setCapture('task')}>+ Add task</button>}
-        {capture === 'task' && <DayCapture kind="task" day={selected} onClose={() => setCapture(null)} />}
+        {selected >= dateKey && capture !== 'task' && <button className="os-day-add" type="button" aria-label="+ Add task" onClick={() => setCapture('task')}><span aria-hidden="true">+</span></button>}
+        {capture === 'task' && <DayCapture key={writing?.owner || 'legacy'} kind="task" day={selected} onClose={() => setCapture(value => value === 'task' ? null : value)} />}
+        </div>
       </section>
-      <section className="os-day-section os-content-glass" aria-label="Note">
+      <section className="os-day-group" aria-label="Note">
         <div className="os-day-section-title"><h2><button type="button" onClick={event => onOpen('note', event.currentTarget)}>Note</button></h2></div>
-        {note ? <NoteActions entryId={note.id} disabled={writing?.status !== 'ready'} onOpen={button => onNote(note.id, button)}>
+        <div className="os-day-section os-content-glass">
+        {capture === 'note' ? null : note ? <NoteActions entryId={note.id} disabled={writing?.status !== 'ready'} onOpen={button => onNote(note.id, button)}>
           <button type="button" className="os-day-note-preview" onClick={event => onNote(note.id, event.currentTarget)} disabled={writing?.status !== 'ready'}>
             {note.content.title.trim() && <strong>{note.content.title}</strong>}<span>{note.content.body}</span>
             <small>{note.id === pinned ? 'Pinned · ' : ''}{dayLabel(note.attribution.day, { month: 'short', day: 'numeric', year: 'numeric' })}</small>
           </button>
         </NoteActions> : writing?.status === 'error' ? <div role="alert"><p>Couldn’t open your notes.</p><button type="button" onClick={() => void writing.refresh()}>Try again</button></div> : <p className="os-day-empty">{writing?.status === 'loading' || writing?.status === 'refreshing' ? 'Opening your notes…' : 'Write something to remember.'}</p>}
-        {writing ? <button type="button" disabled={writing.status !== 'ready'} onClick={() => setCapture('note')}>+ New note</button> : <button type="button" onClick={event => onOpen('note', event.currentTarget)}>Open Notes</button>}
-        {capture === 'note' && <DayCapture kind="note" day={selected} onClose={() => setCapture(null)} />}
+        {capture !== 'note' && (writing ? <button className="os-day-add" type="button" aria-label="+ New note" disabled={writing.status !== 'ready'} onClick={() => setCapture('note')}><span aria-hidden="true">+</span></button> : <button type="button" onClick={event => onOpen('note', event.currentTarget)}>Open Notes</button>)}
+        {capture === 'note' && <DayCapture key={writing?.owner || 'legacy'} kind="note" day={selected} onClose={() => setCapture(value => value === 'note' ? null : value)} />}
+        </div>
       </section>
-      {selected <= dateKey && <section className="os-day-section os-content-glass" aria-label="Log">
+      {selected <= dateKey && <section className="os-day-group" aria-label="Log">
         <div className="os-day-section-title"><h2><button type="button" onClick={event => onLog(selected, event.currentTarget)}>Log</button></h2></div>
+        <div className="os-day-section os-content-glass">
         {hours.length ? hours.map(time => {
           const block = blocks.find(item => item.start === time);
           const isNow = current && Number(time.slice(0, 2)) === hour;
           return <div className="os-day-hour" key={time}><time aria-current={isNow ? 'time' : undefined}>{time}</time>
             {block ? <button type="button" onClick={event => onLog(selected, event.currentTarget)}>{block.title || block.activity || block.moments?.find(text => text.trim()) || block.note}</button> : <span>—</span>}</div>;
         }) : <p className="os-day-empty">Nothing recorded in Log.</p>}
-        {current && <button type="button" onClick={() => setCapture('log')}>+ Add activity</button>}
-        {capture === 'log' && <DayCapture kind="log" day={selected} hour={hour} onClose={() => setCapture(null)} />}
+        {current && capture !== 'log' && <button className="os-day-add" type="button" aria-label="+ Add activity" onClick={() => setCapture('log')}><span aria-hidden="true">+</span></button>}
+        {capture === 'log' && <DayCapture key={writing?.owner || 'legacy'} kind="log" day={selected} hour={hour} onClose={() => setCapture(value => value === 'log' ? null : value)} />}
+        </div>
       </section>}
     </>}
     {!capture && <ToolShortcuts onOpen={(tool, button) => tool === 'log' ? onLog(selected, button) : onOpen(tool, button)} />}

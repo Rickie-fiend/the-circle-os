@@ -1,5 +1,39 @@
 # Circle OS bugs and verification gaps
 
+## Inline Note queued save rejected during display refresh — 2026-12-20
+
+Found while verifying the approved inline implementation, then fixed locally.
+Holding the first save while typing newer words and selecting Done left only
+the first snapshot saved, with newer words retained and a misleading opening
+error. Own acknowledged draft/base receipts now permit the next queued revision
+during provider display refresh; store ownership/version/generation checks stay
+in force. The held-save, Done, competing-edit and account tests pass with compiled
+CSS. This was a defect in the in-progress slice, not a claim of a live failure.
+[Evidence](docs/USER_JOURNEY_TESTING.md#inline-today-capture--2026-12-20).
+
+## UI/UX consistency audit — 2026-12-19
+
+Fixed locally after explicit approval of the four-part proposal. Fresh compiled
+CSS checks pass at 320/390/1024px: Save/Close targets meet 44px in both dimensions
+without overlap, action/cue read/edit metrics match, affected headings meet the
+shared role, and Home errors use wrapping 16px/400 text. Existing failure/retry
+journeys and three full-tool matrices pass (11/11), with a final role/cue recheck
+passing 3/3. Physical-phone acceptance remains open. Original audit evidence:
+
+Measured locally with isolated synthetic accounts and existing compiled
+CSS. Today's inline Close target is 9.73px wide and Save 43.75px (44px required).
+Action wording changes from 18px/700 at rest to 16px/400 in the mobile editor;
+desktop editing is 18px/400. Notes/Trash headings use 0.98 line height with
+normal tracking; Week History uses 1.15 and -0.02em, against the shared heading
+role's 1.2 and -0.015em. Home Quick Add's 240-character validation renders at
+14px, outside the shared type roles. These findings were separate from the
+earlier title/icon slice and are resolved by the later approved correction.
+
+Today inside section names were consistent with the previous approved rule;
+outside placement is a newly approved change, not a retroactive bug finding.
+The earlier six-tool matrix passed 3/3 while missing these role-specific gaps.
+See [coverage, measurements and limits](docs/USER_JOURNEY_TESTING.md#uiux-consistency-audit-and-today-outside-headings--2026-12-19).
+
 ## Week menu glass did not blur Week content — 2026-12-14
 
 Confirmed visually: the nested menu's computed 12px backdrop filter affected background pixels but left Week text/dividers sharp within its ancestor swipe compositor. A temporary native-popover diagnostic visibly blurred that content. Developer-approved correction uses the browser top layer with the same shared material and anchored positioning. Final compiled five-width popup/dismissal/navigation checks and three tool matrices pass (8/8). A 390px blur-on/off comparison and screenshot verify rendered blur; no filter-strength or data change. Smaller 16px labels, white This week and 180px width are implemented. Physical-phone/owner review remains. See the dated USER_JOURNEY_TESTING entry.
@@ -228,9 +262,9 @@ Natural JWT expiry, phone acceptance and operating recovery remain open. See
 | Birthday years clipped | Local Chromium at 360px and 390px checked four-digit years at both ends of the wheel, validation and saved birthday return. Hosted and physical-phone verification are open. [Evidence](docs/USER_JOURNEY_TESTING.md#birthday-and-shared-app-ui--2026-11-30). |
 | Week Add step hidden after adding a goal | New goals expand their steps once created. Local Chromium at 360px, 390px and 416px checked Add step for eligible dates. A separate case covered Sunday rollover and selecting the first day of the planned week. [Evidence](docs/USER_JOURNEY_TESTING.md#birthday-and-shared-app-ui--2026-11-30). |
 | Log current-hour alignment | Local Chromium verified a shared activity start across hours, 8px row padding and 44px targets. Log and Week Back returned focus and scroll to Today. [Evidence](docs/USER_JOURNEY_TESTING.md#birthday-and-shared-app-ui--2026-11-30). |
-| Outdated button source checks | Developer-approved removal of nine obsolete test blocks/comments, 2026-11-14. Remaining checks 14/14, syntax and focused lint pass. No tests added or runtime bug fixed; prior browser evidence remains historical. See [record](docs/USER_JOURNEY_TESTING.md#retire-outdated-button-source-checks---2026-11-14). |
-| Week setup test date | Fixed synthetic declaration timestamps match the September fixture and preserve separate Character versions. Approved test-only correction, 2026-11-14: prior model selection now 24/24, related declaration checks 21/21 and focused lint pass. No runtime date bug or app change. See [evidence](docs/USER_JOURNEY_TESTING.md#week-setup-test-timestamps---2026-11-14). |
-| Habit source test gap | Two obsolete setup/identity source assertions replaced by saved-answer/projection model coverage and visible restoration/motion browser coverage, 2026-11-14. Focused model selection 42/42; final affected production-CSS browser selection 3/3. The motion fixture now measures copy independently of Schedule. No product defect or broad-suite certification is inferred. See [cleanup evidence](docs/USER_JOURNEY_TESTING.md#routine-presentation-cleanup---2026-11-14). |
+| Outdated button source checks | Developer-approved removal of nine obsolete test blocks/comments, 2026-11-14. Remaining checks 14/14, syntax and focused lint pass. No tests added or runtime bug fixed; prior browser evidence remains historical. See [record](docs/USER_JOURNEY_TESTING.md#retire-outdated-button-source-checks--2026-11-14). |
+| Week setup test date | Fixed synthetic declaration timestamps match the September fixture and preserve separate Character versions. Approved test-only correction, 2026-11-14: prior model selection now 24/24, related declaration checks 21/21 and focused lint pass. No runtime date bug or app change. See [evidence](docs/USER_JOURNEY_TESTING.md#week-setup-test-timestamps--2026-11-14). |
+| Habit source test gap | Two obsolete setup/identity source assertions replaced by saved-answer/projection model coverage and visible restoration/motion browser coverage, 2026-11-14. Focused model selection 42/42; final affected production-CSS browser selection 3/3. The motion fixture now measures copy independently of Schedule. No product defect or broad-suite certification is inferred. See [cleanup evidence](docs/USER_JOURNEY_TESTING.md#routine-presentation-cleanup--2026-11-14). |
 | Protocol checkbox-only action | Passive words, immediate ✓/press, synchronized Orange liquid text/face, no strike; reload, keyboard undo and reduced motion. Six production cases plus final recheck, 2026-11-11. Both previously open checked/press defects are resolved locally. |
 | Checkbox edge seams | All 24 fractional-offset/device-scale endpoint comparisons match hidden/unclipped references, 2026-11-11. |
 | Shared tool consistency | 24px anchors, typography and common engines; obsolete Week completion waits removed. 41 distinct compiled-CSS cases across runs/rechecks plus focused checks, 2026-11-11. |

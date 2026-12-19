@@ -1,44 +1,48 @@
 # Circle OS App Box and Page Standard
 
-## Smaller Week menu and rendered blur — 2026-12-14
+Reviewed 2026-12-19. This owns structure, gestures, navigation and motion.
+Design owns visual values; Product owns meaning. Historical updates are
+[preserved](../../docs/archive/2026-12-18-doc-cleanup/APP_SESSION_STANDARD.md).
+Functional app text uses Design's approved
+[app-wide role defaults and context exceptions](../../DESIGN.md#functional-app-typography).
+This does not merge opened-tool and compact/Chapter geometry or move titles.
 
-Developer-approved refinement: Week menu labels are 16px/700, the popup is 180px wide with 16px side/8px vertical padding, and the white return action reads This week (accessible name Return to this week). All rows retain 44px targets. Existing filter-state colors and grouping remain. The shared glass popup uses the native auto-popover top layer, positioned from the Week frame at the existing right/top anchors with scroll/resize updates and viewport limits. This lets the material blur Week content behind it rather than sampling only the enclosing swipe frame's backdrop. Escape returns focus to the menu trigger; outside dismissal updates the controlled menu state. Reduced-transparency/forced-color fallbacks remain. No record or sync changes.
+## Today and Week interaction
 
-## Compact Week menu and inline Today return — 2026-12-14
+Approved entry focus, 2026-12-19: Today capture opens with Task, Note Body or
+Activity focused immediately inside its existing Today box. Add/Enter accepts
+one task/activity locally and leaves entry ready for another. Close/Escape keep
+unfinished drafts. Note autosaves after a pause, keeps newer typing during saves,
+and Done waits for the latest accepted text before closing. Routine creation
+focuses its action field in the shared modal before paint.
+An outside tap invokes the same Task/Activity Close or Note Done path. Internal
+controls remain inside entry; pointer travel/cancellation and composition do
+not trigger outside dismissal. The tapped control acts before closing is requested.
+Browsing tools does not request text focus. Empty input, draft retention, exact
+local acceptance and failed-save retry retain their existing contracts.
 
-Developer-approved refinement: Week's menu is 200px wide with 16px horizontal/8px vertical padding and the shared App Box glass window wash, border, radius, shadow and blur. Existing History/return/filter grouping and 44px targets remain. Today and Week date ranges use 16px/700. Today's calendar-dot Return to today is in the same navigation row beside the range, shown only outside the current week. The middle group can wrap its date range on narrow screens; the icon retains a 44px target and outer arrow tips retain 24px app-shell anchors. No separate return row remains. Return selects the actual Circle day, and the range still opens Week. No evidence, persistence or tool-geometry change.
+The [current composition](../../docs/TODAY_WEEK_REDESIGN.md) supersedes old Today
+overview pairs. Opened tools retain their shared geometry and pairs. Today's
+Tasks & habits, Note and Log headings sit outside their boxes and open the same
+tools; returning restores their focus and selected-day scroll. Content titles,
+questions and opened-tool headings stay inside. Future days hide the whole Log
+group, including its heading. The shortcut uses the account menu's circular-dot
+ellipsis glyph and lists the existing six destinations. Eligible current/future wording
+edits inline. Save awaits local acknowledgement; Close/Escape retain proposals
+and return focus. Past/completed words are read only except current-day Undo.
+Log shows current hour plus up to three earlier records, latest four records on
+past days and no future Log. Completion responds before rows move to Done.
 
-## Today preview typography and visible edges — 2026-12-14
+Week day labels open Today; +N more expands previews. Add task and eligible
+wording use CreationPanel. Add/Enter saves and leaves entry ready; Save changes
+accepts wording/day together. Close/Escape retain drafts. Native date selection
+has an editable fallback. Menu dismissal and return focus use shared engines.
 
-Developer-approved visual correction: Today Note preview titles use Geist 28px/700 with 18px/400 body. Log activity words and six shortcut labels use Bone. Shortcut labels are 16px/700 in contiguous 44px rows with zero vertical row padding and 8px outer vertical padding. Today checkbox rims and the pin's painted stroke end 24px inside the App Box border; the full 44px hit targets remain. Checkbox artwork aligns to the right of its hit area. The pin accounts for its SVG's unused viewBox space including half the stroke. These overrides are scoped to Today; other tools, pin states and data behavior remain.
-
-## Today save/recovery correction — 2026-12-14
-
-Approved inline editing correction: local save acknowledgement is registered once before React's updater and matches a stable prepared revision timestamp. Save still waits for local persistence; rejection only rolls back the matching item revision. Unchanged edits produce no item revision or shared queue operation. Accepted writes are independent of recovery-buffer cleanup, and already-applied recovered words do not reopen with an obsolete base. Save/Close/Escape restore focus to the tapped action/cue. Existing schedules, IDs, links and completion snapshots remain intact; no backend/schema change.
-
-## Today direct editing and shortcuts — 2026-12-14
-
-The approved Today refinement replaces repeated section links with tappable headings and a floating ellipsis listing Notes, Deep Thoughts, Routine, Protocol, Log and Week. Dismiss by outside tap/Escape; Escape returns trigger focus. Tools reuse existing navigation and return context. Open unchecked current/future items edit inline; action/cue focus follows the tapped words. Save commits, Close/Escape retain account-scoped drafts; blank actions cannot delete. Earlier/completed rows stay read only except current-day checkbox Undo. Done keeps its disclosure open during interaction and omits cues. Existing full-tool geometry and current-day completion motion remain.
-
-Week’s two-row header keeps Back/ellipsis above date navigation. History and Return to this week live in the ellipsis disclosure. Bottom Add task and tapping eligible task wording open the same shared CreationPanel. Add/Enter saves individually and keeps entry ready; Save changes accepts wording/day together and closes. Close/Escape retain drafts. Day headings open the selected day in Today; +N more below tasks expands the preview. The full weekday/date button opens the native picker, with an editable native-field fallback. History/Show all are white; a divider and tight indented filter group preserve menu hierarchy. Preserve 24px visible edges, shared frame/motion and 44px targets. Previous goals retains legacy linked-step management.
-
-## Interactive Today entry — 2026-12-12
-
-Approved Log departure refinement: × and hour occupy one header row, Activity 16px below like Task. Preview hours use 16px/700, Orange current hour and no Now caption. Shared CreationPanel freezes visible height/cancels growth during 220ms close, blocks new resize/viewport work while departing and does not restart when the parent supplies a new callback. Shared 600ms growth remains before closing; reduced-motion close stays direct. Close/Escape retain drafts.
-
-Latest approved capture revision: quick fields use Ink, keeping shared measured growth. The hour picker is a right-anchored compact Ink native popover with right-aligned Done; both selected values Orange. Wheels mount visibly so selected rows align, without growing the sheet to fit the popup. Overview heading/action rows align first text baselines while maintaining 44px targets and established type sizes. Other full-tool anatomy remains unchanged.
-
-Approved capture growth/material refinement: quick fields are padded Charcoal, explicitly measured with padding and animated by CreationPanel/animateFrameHeight using the existing 600ms/easing tokens. Overview panels receive these tokens even outside opened tools. Reduced motion stays direct. Log picker has separate shared glass and compact Hour/AM-PM columns; Add activity stays outside time rows and occupied slots append moments through existing domain actions.
-
-2026-12-13 capture refinement supersedes the earlier Cancel/Keep draft controls: quick Note has Title/Body; task/activity retain one field. Close/Escape keep drafts automatically. Only Close/Save remain; captions, resize grips and Use current hour are removed. Fields grow inside the existing keyboard-fitting sheet. Log’s small hour control opens shared Hour/AM-PM wheels; chosen slot survives rollover. Collection cards remain content-sized with pin styling confined to pins; preview dates use Bone.
-
-Approved 2026-12-13 refinement: the date range opens Week without added press animation, replacing Week →. Today and full selected-date headings are removed. Arrow tips sit 24px inside viewport edges with 44px targets. Box headings use 28px/700, section navigation 16px/700, range 16px/400. Today’s marked date returns within the current week; other weeks offer an accessible calendar-dot return icon. Direct Note preview entry selects the editor without starting a mount-effect collection flip; regular collection navigation keeps useAppBack.
-
-Approved localhost follow-up: Today capture uses the same extracted creation panel as Routine (220ms rise/departure, existing measured growth and keyboard fitting). Close/Escape retain quick drafts; Cancel clears them. Today completion retains rows for the shared 300ms text/checkbox response before Done. Direct white/Orange pin toggles replace the Note options and long-press menus. Bottom labeled tool links are removed pending the developer’s next navigation choice.
-
-Review correction: failed draft storage retains current words in account-scoped memory, and Keep draft closes only after durable retention. Failed Note reads offer retry. Independent Log entry resets Week planning context; Today entry carries its selected week. Narrow date rails keep the selected date visible without scrolling the document.
-
-The [Today/Week design](../../docs/TODAY_WEEK_REDESIGN.md) replaces the overview carousel pairs with compact selected-day sections and task/Note/current-hour Log creation panels. Full tools retain their Page geometry, paired navigation and supporting histories. Returning restores the selected day and overview scroll. This supersedes older Today-preview entry descriptions only.
+Today capture grows naturally inline without a modal or nested writing scroller.
+Empty untouched composers create no record. Clearing a saved Note creates an
+empty revision. Drafts remain device-local and failed saves keep words for retry.
+Log retains its chosen slot across rollover; occupied slots append moments.
+Week/Routine creation retain their existing shared modal fitting and motion.
 
 ## Template controls update — 2026-11-14
 
@@ -97,6 +101,16 @@ phase, detail, correction, confirmation and writing-sync view.
 | Creation/clear | Existing 500ms reveal after 100ms lead / 300ms clear |
 | Preferences | Reduced motion: direct endpoints; reduced transparency: no glass/artwork; forced colors: readable and announced state |
 
+Note pins share one accepted-write animation across Today previews, collection
+cards and opened saved Notes: 150ms push/lift followed by 400ms settling.
+The shared 150ms press/400ms release response moves only the inner pin artwork.
+Pin persistence remains immediate and device/account scoped. Failed writes
+retain the prior state and show the existing error without a success animation.
+Mount, reload and changes from another pin do not replay motion. Reduced motion
+uses direct endpoints; the 44px target and App Box geometry stay fixed.
+Pin colors retain their existing contexts. The developer declined an Orange
+pin change on 2026-12-20; opened-header Bone is an accepted exception in Design.
+
 All six tools and supporting views use Design's 24px anchors, shared full-page
 floor and natural growth. No checkbox-first or three-second goal delay remains.
 Routine, its onboarding preview, Week, and Protocol use the shared App Box
@@ -110,8 +124,14 @@ into ordinary task completion.
 
 Reuse existing Page, header, gesture, button and App-back engines. Retire
 unreachable branches/unused selectors when an approved change supersedes them.
-Keep meaningful behavioral tests; run the compiled-CSS tool-consistency matrix,
-affected journeys and intermediate-motion checks for later visual/interaction work.
+Keep meaningful behavioral tests and follow the workflow's
+[check selection](../../docs/DEVELOPMENT_WORKFLOW.md#choosing-checks).
+Local changes need focused checks of the affected views and states. Shared
+geometry/type, Page, frame or gesture changes require cross-tool checks for
+their consumers, including the tool-consistency matrix where applicable.
+Use compiled CSS for final visual checks; measure intermediate motion when
+motion is affected. One focused journey can supply both test and verification
+evidence. Do not repeat unrelated geometry, motion or persistence checks.
 
 ## Terms and Page anatomy
 
@@ -211,7 +231,7 @@ Current Day One is to be replaced through the planned onboarding, not edited in 
 
 - Four roots are `/os/home`, `/os/today`, `/os/mirror` and `/os/explore`.
   Normal entry through `/os` opens Home. Older tool links such as
-  `/os#note` still open their tool. The bottom pill and Explore circle
+  `/os#note` still open their tool. The connected four-destination bottom bar
   persist in tools and hide together for the keyboard. Explore has Chapters,
   Habit/Protocol and Articles discovery carousels.
 - A horizontal touch gesture that starts on open root space moves one stop

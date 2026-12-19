@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
+import { useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { animateFrameHeight } from './app-session';
 export function CreationPanel({ children, onClose, onDismiss = onClose, closing = false, dialogRef, labelledBy }: { children: ReactNode; onClose: () => void; onDismiss?: () => void; closing?: boolean; dialogRef?: RefObject<HTMLDialogElement | null>; labelledBy?: string }) {
   const internalDialog = useRef<HTMLDialogElement>(null);
@@ -9,7 +9,7 @@ export function CreationPanel({ children, onClose, onDismiss = onClose, closing 
   const departing = useRef(closing);
   const finish = useRef(onClose);
   useLayoutEffect(() => { departing.current = closing; finish.current = onClose; }, [closing, onClose]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = dialog.current!;
     const body = scroll.current!;
     const viewport = window.visualViewport;
@@ -21,7 +21,9 @@ export function CreationPanel({ children, onClose, onDismiss = onClose, closing 
       element.style.setProperty('--routine-keyboard-inset', `${Math.max(0, window.innerHeight - (viewport?.height ?? window.innerHeight) - (viewport?.offsetTop ?? 0))}px`);
       growth.current?.cancel(); height = measure();
     };
-    element.showModal(); fit();
+    element.showModal();
+    element.querySelector<HTMLElement>('[data-creation-focus]')?.focus({ preventScroll: true });
+    fit();
     const observer = new ResizeObserver(() => {
       if (departing.current) return;
       const next = measure(); const previous = height; height = next;

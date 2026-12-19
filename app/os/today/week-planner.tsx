@@ -7,6 +7,7 @@ import { weekStartKey } from '../week-app-model.js';
 import { useDevicePreference } from './device-preferences';
 import { WeekTaskPanel } from './week-task-panel';
 import { CreativeButton } from '../button-engine';
+import { VisibilityIcon } from '../visibility-icon';
 export type WeekPlannerProps = { weekKey: string; onWeek: (key: string) => void; onDay: (day: string) => void; onPreviousGoals: () => void; menuOpen?: boolean; onMenuClose?: () => void; onHistory?: (event: MouseEvent<HTMLButtonElement>) => void };
 
 export function WeekPlanner({ weekKey, onWeek, onDay, onPreviousGoals, menuOpen, onMenuClose, onHistory }: WeekPlannerProps) {
@@ -46,7 +47,7 @@ export function WeekPlanner({ weekKey, onWeek, onDay, onPreviousGoals, menuOpen,
       {weekKey !== weekStartKey(dateKey) && <button className="os-week-menu-action" type="button" aria-label="Return to this week" onClick={() => changeWeek(weekStartKey(dateKey))}>This week</button>}
       <hr />
       <div className="os-week-filter-group"><button className="os-week-menu-action" type="button" onClick={() => show({ tasks: true, habits: true, unfinished: true, completed: true })}>Show all</button>
-      {(['tasks', 'habits', 'unfinished', 'completed'] as const).map(key => <button key={key} type="button" aria-pressed={filters[key]} onClick={() => show({ ...filters, [key]: !filters[key] })}><span aria-hidden="true">{({ tasks: '☷', habits: '↻', unfinished: '○', completed: '✓' })[key]}</span> {key[0].toUpperCase() + key.slice(1)}</button>)}
+      {(['tasks', 'habits', 'unfinished', 'completed'] as const).map(key => <button key={key} type="button" aria-pressed={filters[key]} onClick={() => show({ ...filters, [key]: !filters[key] })}><span aria-hidden="true"><VisibilityIcon visible={filters[key]} /></span> {key[0].toUpperCase() + key.slice(1)}</button>)}
       </div>
     </div>}
     {days.some(day => dayItems(state, day, dateKey).length > 0) && !days.some(day => dayItems(state, day, dateKey).some(item => filters[item.kind === 'task' ? 'tasks' : 'habits'] && filters[item.checked ? 'completed' : 'unfinished'])) && <div className="os-week-filter-empty">Nothing matches these filters. <button type="button" onClick={() => show({ tasks: true, habits: true, unfinished: true, completed: true })}>Show all</button></div>}

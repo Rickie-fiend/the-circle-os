@@ -67,6 +67,7 @@ import {ChapterEditor} from "/app/os/admin/chapter-editor.tsx";
 import {ChapterPlayer} from "/app/os/chapters/chapter-player.tsx";
 import {FeedbackProvider} from "/app/os/feedback-bar.tsx";
 import {SupabaseConnection} from "/app/os/auth/supabase-context.tsx";
+import {AccountContext} from "/app/os/auth/account-context.tsx";
 import * as scopes from "/app/os/account-scope.js";
 import * as circle from "/app/os/circle-os-model.js";
 import * as logHistory from "/app/os/log-history.js";
@@ -103,7 +104,7 @@ function Root(){const [path,setPath]=useState(location.pathname);const move=next
  return React.createElement(AppRouterContext.Provider,{value:router},React.createElement(PathnameContext.Provider,{value:path},
 React.createElement(CircleStateProvider,null,React.createElement(Probe),path==="/onboarding-preview/feeling-study"?React.createElement(FeelingStudy):React.createElement(OSFrame,null,path==="/os/home"?React.createElement(Home):path==="/os/explore"?React.createElement(SupabaseConnection.Provider,{value:window.testFeedback?catalogConnection:null},React.createElement(Explore)):path==="/os/type-chapter"?React.createElement(TypeChapterFixture):path==="/os/mirror"?React.createElement(Mirror):path==="/os/admin"?React.createElement(ChapterEditor):React.createElement(TodayExperience,{key:launch?"launch":"today",launch})))));}
 const root=createRoot(document.getElementById("root"));
-function renderFixture(){const app=React.createElement(Root);const connected=window.auditWritingSync?React.createElement(SupabaseConnection.Provider,{value:{...catalogConnection,config:{url:location.origin,key:"fixture-key"}}},app):app;const contents=window.testFeedback?React.createElement(FeedbackProvider,null,connected):connected;root.render(window.strictMode?React.createElement(React.StrictMode,null,contents):contents);}
+function renderFixture(){const app=React.createElement(Root);const connected=window.auditWritingSync?React.createElement(SupabaseConnection.Provider,{value:{...catalogConnection,config:{url:location.origin,key:"fixture-key"}}},app):app;const contents=window.testFeedback?React.createElement(FeedbackProvider,null,connected):connected;const identified=window.testAccountMenu?React.createElement(AccountContext.Provider,{value:{accountId:scopes.getAccountScope().accountId,alias:"Synthetic writer",busy:false,message:"",saveAlias:async()=>true,signOut:async()=>{}}},contents):contents;root.render(window.strictMode?React.createElement(React.StrictMode,null,identified):identified);}
 window.api={...scopes,...circle,...logHistory,...circleStore,...writingStore,...writingModel,...chapterPublications,createChapterRun,chapterRunId,publishedChapters,fixture,writePinnedChapter,readPinnedDoor,openDevelopmentTestSession,readSharedTaskSync,
  async init(account=true){if(account==="imprint")openDevelopmentTestSession();else if(account)scopes.activateAccountScope("synthetic-writer-a");if(account!=="fresh-imprint")await circleStore.saveCircleState(scopes.getAccountScope(),fixture());sessionStorage.setItem("writing-fixture-ready",account==="imprint"?"imprint":"yes");renderFixture();},
  mount:renderFixture,
@@ -174,13 +175,17 @@ test('Week panel planning, atomic edit, alignment and filters', { timeout: 15000
   await expect(edit).toHaveCount(0);
   await week.getByRole('button',{name:'Week display options',exact:true}).click();
   const options=week.getByRole('group',{name:'Week display options'});
-  await expect(options.getByRole('button',{name:'History',exact:true})).toHaveCSS('color','rgb(255, 255, 255)');
-  await expect(options.getByRole('button',{name:'Show all',exact:true})).toHaveCSS('color','rgb(255, 255, 255)');
+  await expect(options.getByRole('button',{name:'History',exact:true})).toHaveCSS('color','rgb(241, 239, 232)');
+  await expect(options.getByRole('button',{name:'Show all',exact:true})).toHaveCSS('color','rgb(241, 239, 232)');
   await expect(options.locator('hr')).toHaveCount(1);
   const groupGeometry=await options.evaluate(node=>{const all=node.querySelector('.os-week-filter-group > button'),task=node.querySelector('[aria-pressed]'),icon=task.querySelector('span');return {indent:icon.getBoundingClientRect().left-all.getBoundingClientRect().left,height:task.getBoundingClientRect().height};});
   assert.equal(groupGeometry.indent,12); assert.equal(groupGeometry.height,44);
   await page.screenshot({path:'outputs/week-menu-refinement-390.png',fullPage:true});
-  await expect(options.getByRole('button',{name:'Tasks',exact:true})).toHaveCSS('color','rgb(255, 255, 255)');
+  for (const name of ['Tasks','Habits','Unfinished','Completed']) {
+    const filter = options.getByRole('button',{name,exact:true});
+    await expect(filter).toHaveCSS('color','rgb(241, 239, 232)');
+    await expect(filter.locator('.os-visibility-icon')).toHaveAttribute('data-visible',await filter.getAttribute('aria-pressed'));
+  }
   const edges=await week.evaluate(el=>{
     const f=el.closest('.os-swipe-session').getBoundingClientRect();
     const ink=node=>{const r=document.createRange();r.selectNodeContents(node);return r.getBoundingClientRect();};
@@ -195,6 +200,8 @@ test('Week panel planning, atomic edit, alignment and filters', { timeout: 15000
   for(const key of ['back','more','previous','next','menuRight','menuText'])assert.ok(Math.abs(edges[key]-(key==='menuText'?16:24))<1.5,key+': '+edges[key]);
   assert.ok(edges.taskPitch<=44.5,'compact task pitch');
   await options.getByRole('button',{name:'Tasks',exact:true}).click();
+  await expect(options.getByRole('button',{name:'Tasks',exact:true})).toHaveCSS('color','rgb(241, 239, 232)');
+  await expect(options.getByRole('button',{name:'Tasks',exact:true}).locator('.os-visibility-slash')).toHaveCSS('stroke-dashoffset','0px');
   await expect(days.nth(1).getByRole('button',{name:'Renamed task',exact:true})).toHaveCount(0);
   await options.getByRole('button',{name:'Show all',exact:true}).click();
   await week.getByRole('button',{name:'Week display options',exact:true}).click();
@@ -228,13 +235,10 @@ test('Today corrections preserve text on quota failure and show failed reads hon
   });
   await form.locator('textarea').last().fill('Latest words survive');
   await expect(form.locator('textarea').last()).toHaveValue('Latest words survive');
-  await form.getByRole('button', { name: 'Close creation panel', exact: true }).click();
-  await expect(form).toBeVisible();
+  await form.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(form).toHaveCount(0);
+  await expect(dashboard.locator('.os-day-note-preview')).toContainText('Latest words survive');
   await page.evaluate(() => { Storage.prototype.setItem = window.originalSetItem; });
-  await form.getByRole('button', { name: 'Close creation panel', exact: true }).click();
-  await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
-  await expect(form.locator('textarea').last()).toHaveValue('Latest words survive');
-  await form.getByRole('button', { name: 'Close creation panel', exact: true }).click();
   await page.evaluate(async () => {
     window.originalTransaction = IDBDatabase.prototype.transaction;
     IDBDatabase.prototype.transaction = function(...args) {
@@ -259,6 +263,17 @@ for(const width of [320,360,390,416,1024])test(`Compact Week menu and inline Tod
  await range.click();const week=page.locator('.os-week-overview');await expect(week.locator('.os-day-week-controls > span')).toHaveCSS('font-weight','700');await week.getByRole('button',{name:'Next planning week',exact:true}).click();await week.getByRole('button',{name:'Week display options',exact:true}).click();
  const menu=week.getByRole('group',{name:'Week display options',exact:true});await expect(menu).toHaveCSS('width','180px');await expect(menu).toHaveCSS('padding','8px 16px');await expect(menu).toHaveCSS('backdrop-filter','blur(12px) saturate(1.2)');assert.equal(await menu.evaluate(el=>el.matches(':popover-open')),true);assert.equal(await menu.evaluate(el=>el.scrollWidth>el.clientWidth),false);
  for(const button of await menu.getByRole('button').all()){await expect(button).toHaveCSS('font-size','16px');await expect(button).toHaveCSS('height','44px');}
+ for (const name of ['Tasks','Habits','Unfinished','Completed']) {
+   const filter=menu.getByRole('button',{name,exact:true});
+   await expect(filter).toHaveCSS('color','rgb(241, 239, 232)');
+   await expect(filter.locator('.os-visibility-icon')).toHaveAttribute('data-visible',await filter.getAttribute('aria-pressed'));
+ }
+ const habits=menu.getByRole('button',{name:'Habits',exact:true});
+ const previous=await habits.getAttribute('aria-pressed');await habits.focus();await page.keyboard.press('Space');
+ await expect(habits).toHaveAttribute('aria-pressed',String(previous!=='true'));
+ await expect(habits).toHaveCSS('color','rgb(241, 239, 232)');
+ await expect(habits.locator('.os-visibility-slash')).toHaveCSS('stroke-dashoffset',previous==='true'?'0px':'1px');
+ await habits.press('Enter');await expect(habits).toHaveAttribute('aria-pressed',previous);
  const returnWeek=menu.getByRole('button',{name:'Return to this week',exact:true});await expect(returnWeek).toHaveText('This week');await expect(returnWeek).toHaveCSS('color','rgb(241, 239, 232)');await expect(returnWeek).toHaveCSS('white-space','nowrap');
  const anchor=await menu.evaluate(el=>{const r=el.getBoundingClientRect(),f=el.closest('.os-week-overview').getBoundingClientRect();return {position:getComputedStyle(el).position,right:f.right-r.right,top:r.top-f.top};});assert.equal(anchor.position,'fixed');assert.equal(anchor.right,24);assert.equal(anchor.top,68);
  if(width===390){const a=await menu.screenshot();await menu.evaluate(el=>el.style.setProperty('backdrop-filter','none','important'));const b=await menu.screenshot();await menu.evaluate(el=>el.style.removeProperty('backdrop-filter'));const ar=await sharp(a).raw().toBuffer(),br=await sharp(b).raw().toBuffer();const diff=ar.reduce((n,v,i)=>n+(Math.abs(v-br[i])>2?1:0),0);assert.ok(diff>1000,'rendered blur changes pixels behind top-layer menu');console.log('Week rendered blur differing channels',diff);}
@@ -270,8 +285,8 @@ for(const width of [360,390,416])test(`Today visible edges and preview type at $
  const d=page.locator('.os-today-dashboard');
  await page.evaluate(()=>window.circle.updateState(s=>window.api.updateTask(window.api.addTask(s,'edge-preview').state,'edge-preview','Sample task')));
  await d.getByRole('button',{name:'+ New note',exact:true}).click();const note=d.getByRole('form',{name:'Quick note'});
- await note.getByRole('textbox',{name:'Title',exact:true}).fill('A clear title');await note.getByRole('textbox',{name:'Body',exact:true}).fill('The body stays quieter.');await note.getByRole('button',{name:'Save',exact:true}).click();await expect(note).toHaveCount(0);
- await d.getByRole('button',{name:'+ Add activity',exact:true}).click();const log=d.getByRole('form',{name:'Quick log'});await log.getByRole('textbox',{name:'Activity',exact:true}).fill('Reading a book');await log.getByRole('button',{name:'Save',exact:true}).click();await expect(log).toHaveCount(0);
+ await note.getByRole('textbox',{name:'Title',exact:true}).fill('A clear title');await note.getByRole('textbox',{name:'Body',exact:true}).fill('The body stays quieter.');await finishTodayCapture(note);await expect(note).toHaveCount(0);
+ await d.getByRole('button',{name:'+ Add activity',exact:true}).click();const log=d.getByRole('form',{name:'Quick log'});await log.getByRole('textbox',{name:'Activity',exact:true}).fill('Reading a book');await finishTodayCapture(log);await expect(log).toHaveCount(0);
  await expect(d.locator('.os-day-note-preview strong')).toHaveCSS('font-size','28px');await expect(d.locator('.os-day-note-preview span')).toHaveCSS('font-size','18px');await expect(d.locator('.os-day-hour button').first()).toHaveCSS('color','rgb(241, 239, 232)');
  const edges=await d.evaluate(d=>{const face=d.querySelector('.os-checkbox-face'),pin=d.querySelector('.os-note-actions-trigger svg'),path=pin.querySelector('path'),inside=el=>el.closest('.os-day-section').getBoundingClientRect().right-1;const stroke=parseFloat(getComputedStyle(path).strokeWidth)*pin.getScreenCTM().a/2;return {checkbox:inside(face)-face.getBoundingClientRect().right,pin:inside(pin)-path.getBoundingClientRect().right-stroke,targets:[d.querySelector('.os-row-tick'),d.querySelector('.os-note-actions-trigger')].map(el=>({w:el.getBoundingClientRect().width,h:el.getBoundingClientRect().height}))};});
  for(const key of ['checkbox','pin'])assert.ok(Math.abs(edges[key]-24)<.5,key+': '+JSON.stringify(edges));assert.ok(edges.targets.every(t=>t.w>=44&&t.h>=44));console.log('Today artwork edges',width,JSON.stringify(edges));
@@ -342,6 +357,36 @@ for (const kind of ['task','habit']) test(`Today save acknowledgement regression
   await page.reload();await ready(page);await d.getByRole('button',{name:'Durable edit',exact:true}).click();await expect(edit.getByRole('textbox',{name:'Action',exact:true})).toHaveValue('Durable edit');await edit.getByRole('button',{name:'Save',exact:true}).click();await expect(edit).toHaveCount(0);
 },{strictMode:true,reducedMotion:'no-preference'}));
 
+for (const width of [320,390,1024]) test(`remaining consistency roles and targets at ${width}px`, {timeout:90000},async()=>isolated(width,async page=>{
+  const d=page.locator('.os-today-dashboard');
+  await page.evaluate(()=>window.circle.updateState(s=>window.api.updateTask(window.api.addTask(s,'role-task').state,'role-task','Read a page')));
+  const words=d.getByRole('button',{name:'Read a page',exact:true});
+  const metrics=el=>{const s=getComputedStyle(el);return [s.fontSize,s.fontWeight,s.lineHeight,s.letterSpacing];};
+  const read=await words.evaluate(metrics);await words.click();
+  const edit=d.getByRole('form',{name:'Edit item',exact:true}),action=edit.getByRole('textbox',{name:'Action',exact:true});
+  assert.deepEqual(await action.evaluate(metrics),read);
+  assert.deepEqual(read,['18px','700','23.4px','normal']);
+  const targets=await edit.locator('button').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return {w:r.width,h:r.height,left:r.left,right:r.right};}));
+  assert.ok(targets.every(r=>r.w>=44&&r.h>=44));assert.ok(targets[0].right<=targets[1].left);
+  await action.fill('');await expect(edit.getByRole('button',{name:'Save',exact:true})).toBeDisabled();
+  await action.fill('Long action words '.repeat(10));await edit.getByRole('button',{name:'Close edit',exact:true}).click();await words.click();await expect(action).toHaveValue('Long action words '.repeat(10));
+  await edit.getByRole('button',{name:'Close edit',exact:true}).click();
+  await page.evaluate(()=>window.circle.updateState(s=>window.api.updateHabitDefinitionParts(window.api.addHabitDefinition(s,'role-habit').state,'role-habit',{action:'Read a line',cue:'After breakfast',identity:''})));
+  const cue=d.getByRole('button',{name:'After breakfast',exact:true}),cueRead=await cue.evaluate(metrics);await cue.click();
+  assert.deepEqual(await edit.getByRole('textbox',{name:'Cue',exact:true}).evaluate(metrics),cueRead);
+  await edit.getByRole('button',{name:'Close edit',exact:true}).click();
+  async function heading(selector){const h=page.locator(selector);await expect(h).toBeVisible();assert.deepEqual(await h.evaluate(metrics),['28px','700','33.6px','-0.42px']);}
+  await d.getByRole('button',{name:'Note',exact:true}).click();await heading('.os-note-page .os-writing-heading');
+  await page.locator('.os-note-page').getByRole('button',{name:'Trash',exact:true}).click();await heading('.os-note-page .os-writing-heading');
+  const nav=page.getByRole('navigation',{name:'Circle OS',exact:true});await nav.getByRole('link',{name:'Today',exact:true}).click();
+  await d.getByRole('button',{name:'Log',exact:true}).click();await page.locator('.os-log-page:not(.os-log-week)').getByRole('button',{name:'History',exact:true}).click();await heading('.os-log-history-page .os-page-heading h2');
+  await page.locator('.os-log-history-page').getByRole('button',{name:'Log',exact:true}).click();await page.getByRole('button',{name:'Open Week',exact:true}).click();await page.getByRole('button',{name:'Week display options',exact:true}).click();await page.locator('.os-week-overview').getByRole('button',{name:'History',exact:true}).click();await heading('.os-week-history-page .os-page-heading h2');
+  await nav.getByRole('link',{name:'Home',exact:true}).click();await page.getByRole('button',{name:'Quick Add',exact:true}).click();const text=page.getByRole('textbox',{name:'Text to save',exact:true});await text.fill('a'.repeat(241));await page.getByRole('button',{name:'Choose where to save',exact:true}).click();await page.getByRole('group',{name:'Save as',exact:true}).getByRole('button',{name:'Task',exact:true}).click();
+  const error=page.getByRole('alert');await expect(error).toContainText('240');assert.deepEqual((await error.evaluate(metrics)).slice(0,3),['16px','400','24px']);await expect(text).toHaveValue('a'.repeat(241));
+  assert.equal(await error.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&el.scrollWidth<=el.clientWidth+1;}),true);
+  await page.screenshot({path:`outputs/consistency-home-error-${width}.png`,fullPage:true});
+}));
+
 test('Today failed local edit retains words and retries', {timeout:120000}, async()=>isolated(390,async page=>{
   await page.evaluate(()=>window.circle.updateState(s=>window.api.updateTask(window.api.addTask(s,'failed-inline').state,'failed-inline','Original words')));
   const d=page.locator('.os-today-dashboard'),edit=d.getByRole('form',{name:'Edit item',exact:true});
@@ -391,7 +436,7 @@ for (const width of [320, 360, 390, 416, 1024]) test(`Today redesign quick actio
   await expect(dashboard.getByRole('dialog')).toBeVisible();
   const task = dashboard.getByRole('form', { name: 'Quick task' });
   await task.locator('textarea').fill('Call the family');
-  await task.getByRole('button', { name: 'Save', exact: true }).click();
+  await finishTodayCapture(task);
   await expect(dashboard.getByRole('button', { name: 'Complete: Call the family', exact: true })).toBeVisible();
   const rowGeometry = await dashboard.locator('.os-day-item').first().evaluate(el => ({
     shell: el.querySelector('.os-creative-button-shell').getBoundingClientRect().width,
@@ -406,7 +451,7 @@ for (const width of [320, 360, 390, 416, 1024]) test(`Today redesign quick actio
   await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
   const note = dashboard.getByRole('form', { name: 'Quick note' });
   await note.locator('textarea').last().fill('Remember the appointment');
-  await note.getByRole('button', { name: 'Save', exact: true }).click();
+  await finishTodayCapture(note);
   await expect(dashboard.locator('.os-day-note-preview')).toContainText('Remember the appointment');
   await expect(dashboard.locator('.os-day-note-preview span')).toHaveCSS('color', 'rgb(241, 239, 232)');
   await dashboard.getByRole('button', { name: 'Pin note', exact: true }).click();
@@ -421,7 +466,7 @@ for (const width of [320, 360, 390, 416, 1024]) test(`Today redesign quick actio
   await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
   await note.locator('textarea').last().fill('A note for next week');
   const destination = await page.evaluate(() => JSON.parse(localStorage.getItem(window.api.accountStorageKey(window.api.getAccountScope(), 'circle-os-today-draft-note-v1'))).day);
-  await note.getByRole('button', { name: 'Save', exact: true }).click();
+  await finishTodayCapture(note);
   await expect.poll(() => page.evaluate(() => window.writing.history.find(entry => entry.content.body === 'A note for next week')?.attribution.day)).toBe(destination);
   await expect(dashboard.locator('.os-day-note-preview')).toContainText('Remember the appointment');
   await dashboard.getByRole('button', { name: 'Unpin note', exact: true }).click();
@@ -437,7 +482,7 @@ for (const width of [320, 360, 390, 416, 1024]) test(`Today redesign quick actio
   const addLog = dashboard.getByRole('button', { name: '+ Add activity', exact: true });
   if (await addLog.count()) {
     await addLog.click(); const log = dashboard.getByRole('form', { name: 'Quick log' });
-    await log.locator('textarea').fill('Reading'); await log.getByRole('button', { name: 'Save', exact: true }).click();
+    await log.locator('textarea').fill('Reading'); await finishTodayCapture(log);
     await expect(dashboard.getByRole('region', { name: 'Log', exact: true })).toContainText('Reading');
   }
   await page.screenshot({ path: `outputs/today-redesign-${width}.png`, fullPage: true });
@@ -602,14 +647,21 @@ test('Routine schedules repeat tasks, preserve Record and recover after reload',
   await page.getByRole('button',{name:'Back',exact:true}).click();
   await expect(page.getByRole('button',{name:'Complete task: Synthetic daily reading',exact:true})).toBeVisible();
 }));
+async function finishTodayCapture(form) {
+  const kind = await form.getAttribute('aria-label');
+  await form.getByRole('button', { name: kind === 'Quick note' ? 'Done' : 'Add', exact: true }).click();
+  if (kind !== 'Quick note') await expect(form).toHaveAttribute('aria-busy', 'false');
+  if (kind !== 'Quick note' && !await form.getByRole('alert').count()) await form.getByRole('button', { name: 'Close entry', exact: true }).click();
+}
 async function ready(page){await page.waitForFunction(()=>Boolean(window.api),{},{timeout:60_000});await expect(page.locator(".os-route-stage")).toHaveAttribute("aria-busy","false",{timeout:30_000});await page.evaluate(()=>document.fonts.ready);}
-async function isolated(width,work,{account=true,reducedMotion="reduce",height=844,clock=false,deviceScaleFactor=1,feedback=false,writingSync=false,strictMode=false}={}){
+async function isolated(width,work,{account=true,reducedMotion="reduce",height=844,clock=false,deviceScaleFactor=1,feedback=false,writingSync=false,strictMode=false,accountMenu=false}={}){
   const context=await browser.newContext({viewport:{width,height},deviceScaleFactor,isMobile:true,hasTouch:true,timezoneId:"Asia/Bangkok",reducedMotion});
   const errors=[],external=[];context.on("page",page=>page.on("pageerror",cause=>errors.push(cause.message)));
   await context.addInitScript(()=>{window.resizeNotifications=0;window.addEventListener("error",event=>{if(event.message.includes("ResizeObserver"))window.resizeNotifications++;});});
   if(feedback)await context.addInitScript(()=>{window.testFeedback=true;});
   if(writingSync)await context.addInitScript(()=>{window.auditWritingSync=true;});
   if(strictMode)await context.addInitScript(()=>{window.strictMode=true;});
+  if(accountMenu)await context.addInitScript(()=>{window.testAccountMenu=true;});
   await context.route("**/*",route=>{if(new URL(route.request().url()).origin===baseURL)return route.continue();external.push(route.request().url());return route.abort();});
   try{const page=await context.newPage();page.setDefaultTimeout(30_000);if(clock)await page.clock.install();await open(page);await page.evaluate(account=>window.api.init(account),account);await ready(page);await work(page,context);await auditAppType(page);assert.deepEqual(errors,[],"no uncaught errors");assert.deepEqual(external,[],"no external backend/model traffic");if(account)assert.deepEqual(await page.evaluate(()=>window.backendCalls),[],"account writing never calls the legacy transport");}
   finally{await context.close();}
@@ -1181,6 +1233,74 @@ for (const width of [360, 390, 416]) test(`Today dashboard opens all six tools a
   }
 }));
 
+for (const [width, reducedMotion] of [[320, 'reduce'], [360, 'reduce'], [390, 'reduce'], [416, 'reduce'], [1024, 'reduce'], [390, 'no-preference']]) test(`Today outside section headings and circular shortcut dots at ${width}px (${reducedMotion})`, { timeout: 90000 }, async () => isolated(width, async page => {
+  const dashboard = page.locator('.os-today-dashboard');
+  async function geometry() {
+    const measurements = await dashboard.locator('.os-day-group').evaluateAll(groups => groups.map(group => {
+      const title = group.querySelector('.os-day-section-title'), button = title.querySelector('button');
+      const box = group.querySelector('.os-day-section'), bounds = box.getBoundingClientRect(), label = title.getBoundingClientRect();
+      const target = button.getBoundingClientRect(), type = getComputedStyle(button);
+      return { name: button.textContent, gap: bounds.top - label.bottom, left: label.left - bounds.left, width: label.width - bounds.width,
+        targetWidth: target.width, targetHeight: target.height, size: type.fontSize, weight: type.fontWeight, line: type.lineHeight,
+        tracking: type.letterSpacing, headingFont: getComputedStyle(title.querySelector('h2')).font, inside: box.contains(title), innerHeadingCount: box.querySelectorAll('.os-day-section-title').length };
+    }));
+    for (const item of measurements) {
+      assert.equal(item.gap, 24); assert.equal(item.left, 0); assert.equal(item.width, 0);
+      assert.equal(item.inside, false); assert.equal(item.innerHeadingCount, 0);
+      assert.ok(item.targetWidth >= 44 && item.targetHeight >= 44);
+      assert.equal(item.size, '28px', JSON.stringify(item)); assert.equal(item.weight, '700'); assert.equal(item.line, '33.6px'); assert.equal(item.tracking, '-0.42px');
+    }
+    assert.equal(await dashboard.evaluate(el => el.scrollWidth > el.clientWidth + 1), false);
+    return measurements;
+  }
+  assert.equal((await geometry()).length, 3);
+  const shortcut = dashboard.getByRole('button', { name: 'Open tools', exact: true });
+  const accountIcon = page.getByRole('button', { name: 'Open account', exact: true }).locator('span');
+  await expect(accountIcon).toBeVisible();
+  await expect(shortcut.locator('span[aria-hidden="true"]')).toHaveText('⋯');
+  assert.equal(await shortcut.locator('span').textContent(), await accountIcon.textContent());
+  for (const property of ['font-family', 'font-size', 'font-weight', 'line-height'])
+    assert.equal(await shortcut.evaluate((el, property) => getComputedStyle(el).getPropertyValue(property), property), await accountIcon.evaluate((el, property) => getComputedStyle(el).getPropertyValue(property), property));
+  await expect(shortcut).toHaveCSS('font-size', '18px');
+  const shortcutBox = await shortcut.boundingBox(); assert.equal(shortcutBox.width, 60); assert.equal(shortcutBox.height, 60);
+  await shortcut.click();
+  await expect(dashboard.getByRole('navigation', { name: 'Tools', exact: true }).getByRole('button')).toHaveCount(6);
+  await page.keyboard.press('Escape'); await expect(shortcut).toBeFocused();
+  for (const [name, selector] of [['Tasks & habits', '.os-routine-open'], ['Note', '.os-note-open'], ['Log', '.os-log-open']]) {
+    const opener = dashboard.getByRole('button', { name, exact: true });
+    await opener.scrollIntoViewIfNeeded();
+    const scrollBefore = await page.evaluate(() => window.scrollY);
+    await opener.click(); await expect(page.locator(selector)).toBeVisible();
+    await page.locator(selector).getByRole('button', { name: 'Back', exact: true }).first().click();
+    await expect(dashboard).toBeVisible(); await expect(opener).toBeFocused();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scrollBefore);
+  }
+  await page.evaluate(() => window.circle.updateState(s => window.api.updateTask(window.api.addTask(s, 'outside-title-task').state, 'outside-title-task', 'Read a page')));
+  await expect(dashboard.getByRole('button', { name: 'Read a page', exact: true })).toBeVisible();
+  await geometry();
+  await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
+  const form = dashboard.getByRole('form', { name: 'Quick note', exact: true });
+  await form.getByRole('textbox', { name: 'Title', exact: true }).fill('A content title');
+  await form.getByRole('textbox', { name: 'Body', exact: true }).fill('A saved note remains inside its box.');
+  await finishTodayCapture(form);
+  await expect(dashboard.locator('.os-day-section .os-day-note-preview strong')).toHaveText('A content title');
+  await expect(dashboard.getByRole('dialog')).toHaveCount(0);
+  await geometry();
+  await expect(dashboard.getByRole('region', { name: 'Note', exact: true }).locator('.os-day-section')).not.toContainText('Couldn’t open');
+  await page.screenshot({ path: `outputs/today-outside-titles-${width}-${reducedMotion}.png`, fullPage: true });
+  const enlargedStyle = await page.addStyleTag({ content: '.circle-os .os-day-group h2 { font-size: 42px !important; }' });
+  const enlarged = await dashboard.locator('.os-day-group').evaluateAll(groups => groups.map(group => {
+    const title = group.querySelector('.os-day-section-title'), box = group.querySelector('.os-day-section');
+    return { gap: box.getBoundingClientRect().top - title.getBoundingClientRect().bottom, overflow: group.scrollWidth > group.clientWidth + 1 };
+  }));
+  assert.ok(enlarged.every(item => item.gap === 24 && !item.overflow), JSON.stringify(enlarged));
+  await enlargedStyle.evaluate(el => el.remove());
+  await dashboard.getByRole('button', { name: 'Next week', exact: true }).click();
+  await expect(dashboard.getByRole('region', { name: 'Log', exact: true })).toHaveCount(0);
+  assert.equal((await geometry()).length, 2);
+  console.log('Today outside heading geometry', width, JSON.stringify(await geometry()));
+}, { accountMenu: true, reducedMotion }));
+
 for (const width of [320, 390, 1024]) test(`Today quiet header and direct Note entry at ${width}px`, { timeout: 90000 }, async () => isolated(width, async page => {
   const dashboard = page.locator('.os-today-dashboard');
   await expect(dashboard.locator('.os-day-top, .os-day-heading')).toHaveCount(0);
@@ -1199,7 +1319,7 @@ for (const width of [320, 390, 1024]) test(`Today quiet header and direct Note e
   await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
   const form = dashboard.getByRole('form', { name: 'Quick note' });
   await form.locator('textarea').last().fill('Strict Mode preview note');
-  await form.getByRole('button', { name: 'Save', exact: true }).click();
+  await finishTodayCapture(form);
   await dashboard.locator('.os-day-note-preview').click();
   const editor = page.locator('.os-note-open').getByRole('textbox', { name: 'Write a note', exact: true });
   await expect(editor).toHaveValue('Strict Mode preview note');
@@ -1214,6 +1334,180 @@ for (const width of [320, 390, 1024]) test(`Today quiet header and direct Note e
   await page.screenshot({ path: `outputs/today-direct-note-${width}.png`, fullPage: true });
 }, { strictMode: true, reducedMotion: 'no-preference' }));
 
+for (const width of [360, 390, 416]) test('Today inline entry adds repeatedly and autosaves one Note at ' + width + 'px', { timeout: 90000 }, async () => isolated(width, async page => {
+  const dashboard = page.locator('.os-today-dashboard');
+  for (const [action, kind, label] of [['+ Add task', 'task', 'Task'], ['+ Add activity', 'log', 'Activity']]) {
+    const add = dashboard.getByRole('button', { name: action, exact: true });
+    await expect(add).toHaveText('+');
+    await add.click();
+    const form = dashboard.getByRole('form', { name: 'Quick ' + kind, exact: true });
+    const field = form.getByRole('textbox', { name: label, exact: true });
+    await expect(field).toBeFocused();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    assert.equal(await form.evaluate(el => el.parentElement.classList.contains('os-day-section')), true);
+    await expect(form.getByRole('button', { name: 'Add', exact: true })).toBeDisabled();
+    for (const suffix of ['first', 'second']) {
+      await page.keyboard.type(kind + ' ' + suffix);
+      if (suffix === 'first') await page.keyboard.press('Enter');
+      else await form.getByRole('button', { name: 'Add', exact: true }).click();
+      await expect(field).toHaveValue('');
+      await expect(field).toBeFocused();
+      await expect(form).toBeVisible();
+    }
+    if (kind === 'task') {
+      assert.equal(await page.evaluate(() => Object.values(window.circle.state.tasks.items).filter(x => /^task (first|second)$/.test(x.text)).length), 2);
+    } else {
+      await expect.poll(() => page.evaluate(() => Object.values(window.circle.state.days).some(d => d.timeBlocks.some(b => b.activity === 'log first' && b.moments.includes('log second'))))).toBe(true);
+    }
+    await page.keyboard.type(kind + ' unfinished');
+    await form.getByRole('button', { name: 'Close entry', exact: true }).click();
+    await page.reload(); await ready(page);
+    await add.click();
+    await expect(field).toHaveValue(kind + ' unfinished');
+    await page.keyboard.press('Escape');
+    await expect(form).toHaveCount(0);
+  }
+  await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
+  const note = dashboard.getByRole('form', { name: 'Quick note', exact: true });
+  const body = note.getByRole('textbox', { name: 'Body', exact: true });
+  await expect(body).toBeFocused();
+  await expect(body).toHaveCSS('font-size', '18px');
+  await expect(note.getByRole('textbox', { name: 'Title', exact: true })).toHaveCSS('font-size', '28px');
+  await expect(note.getByRole('textbox', { name: 'Title', exact: true })).toHaveCSS('font-weight', '700');
+  await expect(note.getByRole('button', { name: 'Save', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.keyboard.type('First inline note');
+  await expect.poll(() => page.evaluate(() => window.writing.history.filter(x => x.content.body === 'First inline note').length)).toBe(1);
+  await expect(body).toHaveValue('First inline note');
+  await note.getByRole('textbox', { name: 'Title', exact: true }).fill('Optional title');
+  await body.fill('A growing inline note\n'.repeat(20));
+  await expect.poll(() => page.evaluate(() => window.writing.history.find(x => x.content.title === 'Optional title')?.content.body)).toBe('A growing inline note\n'.repeat(20));
+  assert.ok(await body.evaluate(el => el.clientHeight >= el.scrollHeight - 1));
+  for (const field of await note.locator('textarea').all()) {
+    await field.focus();
+    await expect(field).toHaveCSS('outline-style', 'none');
+    await expect(field).toHaveCSS('border-top-width', '0px');
+    await expect(field).toHaveCSS('box-shadow', 'none');
+  }
+  if (width === 390) await page.screenshot({ path: 'outputs/today-inline-note-390.png', fullPage: true });
+  await body.fill('');
+  await note.getByRole('textbox', { name: 'Title', exact: true }).fill('');
+  await note.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(note).toHaveCount(0);
+  assert.equal(await page.evaluate(() => window.writing.history.filter(x => x.kind === 'note').length), 1);
+  assert.equal(await page.evaluate(() => window.writing.history.find(x => x.kind === 'note').content.body), '');
+  await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
+  await expect(body).toHaveValue('');
+  await note.getByRole('button', { name: 'Done', exact: true }).click();
+  assert.equal(await page.evaluate(() => window.writing.history.filter(x => x.kind === 'note').length), 1);
+}, { strictMode: true, reducedMotion: 'no-preference' }));
+
+test('Today inline Note retains newer typing during autosave and Done waits', { timeout: 90000 }, async () => isolated(390, async page => {
+  const dashboard = page.locator('.os-today-dashboard');
+  await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
+  const note = dashboard.getByRole('form', { name: 'Quick note' });
+  const body = note.getByRole('textbox', { name: 'Body', exact: true });
+  await page.evaluate(() => {
+    const original = window.writing.commit;
+    let held = false;
+    window.writing.commit = async command => {
+      if (command.type === 'save' && !held) {
+        held = true;
+        await new Promise(resolve => { window.releaseInlineSave = resolve; });
+      }
+      return original(command);
+    };
+  });
+  await body.fill('Autosaved words');
+  await expect.poll(() => page.evaluate(() => Boolean(window.releaseInlineSave))).toBe(true);
+  await body.fill('Latest words before Done');
+  await note.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(note).toBeVisible();
+  await expect(body).toHaveValue('Latest words before Done');
+  await page.evaluate(() => window.releaseInlineSave());
+  await expect(note.getByRole('alert')).toHaveCount(0);
+  try {
+    await expect.poll(() => page.evaluate(() => window.writing.history.find(x => x.kind === 'note')?.content.body)).toBe('Latest words before Done');
+  } catch (cause) {
+    console.log('Synthetic inline race', await page.evaluate(() => ({ draft: localStorage.getItem(window.api.accountStorageKey(window.api.getAccountScope(), 'circle-os-today-draft-note-v1')), error: document.querySelector('.os-day-inline-capture [role=alert]')?.textContent, ledger: JSON.stringify(window.writing.drafts), body: document.querySelector('#quick-note')?.value, busy: document.querySelector('.os-day-inline-capture')?.getAttribute('aria-busy') })));
+    throw cause;
+  }
+  await expect(note).toHaveCount(0);
+  await page.reload(); await ready(page);
+  await expect(dashboard.locator('.os-day-note-preview')).toContainText('Latest words before Done');
+  assert.equal(await page.evaluate(() => window.writing.history.filter(x => x.kind === 'note').length), 1);
+}, { strictMode: true }));
+
+test('Today inline Note keeps text on failed autosave and recovers after reload', { timeout: 90000 }, async () => isolated(390, async page => {
+  const dashboard = page.locator('.os-today-dashboard');
+  await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
+  const note = dashboard.getByRole('form', { name: 'Quick note' });
+  const body = note.getByRole('textbox', { name: 'Body', exact: true });
+  await page.evaluate(() => {
+    window.inlineOriginalPut = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function(...args) { if (this.name === 'writing') throw new DOMException('Synthetic full storage', 'QuotaExceededError'); return window.inlineOriginalPut.apply(this, args); };
+  });
+  await body.fill('Keep this failed autosave');
+  await expect(note.getByRole('alert')).toBeVisible();
+  await note.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(note).toBeVisible();
+  await expect(body).toHaveValue('Keep this failed autosave');
+  await page.reload(); await ready(page);
+  await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
+  await expect(body).toHaveValue('Keep this failed autosave');
+  await note.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(note).toHaveCount(0);
+  assert.equal(await page.evaluate(() => window.writing.history.filter(x => x.content.body === 'Keep this failed autosave').length), 1);
+}, { strictMode: true }));
+
+test('Today inline Note defers composition and preserves a competing edit', { timeout: 90000 }, async () => isolated(390, async page => {
+  const dashboard = page.locator('.os-today-dashboard');
+  await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
+  const note = dashboard.getByRole('form', { name: 'Quick note' });
+  const body = note.getByRole('textbox', { name: 'Body', exact: true });
+  await body.dispatchEvent('compositionstart');
+  await body.fill('Composed first words');
+  await page.waitForTimeout(1200);
+  assert.equal(await page.evaluate(() => window.writing.history.length), 0);
+  await body.dispatchEvent('compositionend');
+  await expect.poll(() => page.evaluate(() => window.writing.history.some(x => x.content.body === 'Composed first words'))).toBe(true);
+  await page.evaluate(async () => {
+    const entry = window.writing.history.find(x => x.kind === 'note');
+    const draft = { id: crypto.randomUUID(), entryId: entry.id, kind: 'note', source: null, startedAt: entry.startedAt, attribution: entry.attribution, content: { title: '', body: 'Competing saved words', tags: [] }, baseVersionId: entry.versionId, baseGeneration: entry.generation };
+    const header = () => ({ owner: window.writing.owner, operationId: crypto.randomUUID(), at: new Date().toISOString() });
+    const receipt = await window.writing.commit({ ...header(), type: 'write-draft', draft, expectedDraftVersion: 0 });
+    await window.writing.commit({ ...header(), type: 'save', draft: { ...draft, version: receipt.draftVersion } });
+  });
+  await body.fill('My newer local words');
+  await expect(note.getByRole('alert')).toBeVisible();
+  await expect(body).toHaveValue('My newer local words');
+  assert.equal(await page.evaluate(() => window.writing.history.find(x => x.kind === 'note').content.body), 'Competing saved words');
+  await note.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(note).toBeVisible();
+}, { strictMode: true }));
+
+test('Today inline Note isolates account changes and restores the original draft', { timeout: 90000 }, async () => isolated(390, async page => {
+  const dashboard = page.locator('.os-today-dashboard');
+  await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
+  const note = dashboard.getByRole('form', { name: 'Quick note' });
+  const body = note.getByRole('textbox', { name: 'Body', exact: true });
+  await body.dispatchEvent('compositionstart');
+  await body.fill('Only account A draft');
+  await page.evaluate(() => window.api.activateAccountScope('inline-account-b'));
+  await ready(page);
+  if (!await note.count()) await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
+  await expect(body).toHaveValue('');
+  await body.fill('Only account B note');
+  await note.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(note).toHaveCount(0);
+  assert.equal(await page.evaluate(() => window.writing.history.some(x => x.content.body.includes('account A'))), false);
+  await page.evaluate(() => window.api.activateAccountScope('synthetic-writer-a'));
+  await ready(page);
+  await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
+  await expect(body).toHaveValue('Only account A draft');
+  assert.equal(await page.evaluate(() => window.writing.history.some(x => x.content.body.includes('account B'))), false);
+}, { strictMode: true }));
+
 test('Quick capture fields retain drafts and Notes cards grow with content', { timeout: 90000 }, async () => isolated(390, async page => {
   const dashboard = page.locator('.os-today-dashboard');
   await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
@@ -1222,17 +1516,16 @@ test('Quick capture fields retain drafts and Notes cards grow with content', { t
   await form.getByRole('textbox', { name: 'Body', exact: true }).fill('Short body.');
   await expect(form.getByRole('button', { name: /Cancel|Keep draft|Use current hour/ })).toHaveCount(0);
   await expect(form.getByRole('textbox', { name: 'Body', exact: true })).toHaveCSS('resize', 'none');
-  await page.keyboard.press('Escape');
   await page.reload(); await ready(page);
   await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
   await expect(form.getByRole('textbox', { name: 'Title', exact: true })).toHaveValue('Short note');
   await expect(form.getByRole('textbox', { name: 'Body', exact: true })).toHaveValue('Short body.');
-  await form.getByRole('button', { name: 'Save', exact: true }).click();
+  await finishTodayCapture(form);
   await expect(dashboard.locator('.os-day-note-preview small')).toHaveCSS('color', 'rgb(241, 239, 232)');
   await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
   await form.getByRole('textbox', { name: 'Title', exact: true }).fill('Long note');
   await form.getByRole('textbox', { name: 'Body', exact: true }).fill('A longer memory with enough words to fill the preview. '.repeat(18));
-  await form.getByRole('button', { name: 'Save', exact: true }).click();
+  await finishTodayCapture(form);
   await dashboard.getByRole('button', { name: 'Note', exact: true }).click();
   const short = page.locator('.os-notes-panel').filter({ hasText: 'Short note' }), long = page.locator('.os-notes-panel').filter({ hasText: 'Long note' });
   assert.ok((await long.boundingBox()).height > (await short.boundingBox()).height + 24);
@@ -1245,63 +1538,32 @@ test('Quick capture fields retain drafts and Notes cards grow with content', { t
     await log.getByRole('button', { name: 'Choose Log hour' }).click();
     await log.getByRole('listbox', { name: 'Hour', exact: true }).press('ArrowDown');
     await log.getByRole('textbox', { name: 'Activity', exact: true }).fill('Chosen hour activity');
-    await log.getByRole('button', { name: 'Save', exact: true }).click();
+    await finishTodayCapture(log);
     await expect(log).toHaveCount(0);
     await expect.poll(() => page.evaluate(() => Object.values(window.circle.state.days).some(day => day.timeBlocks.some(block => block.title === 'Chosen hour activity')))).toBe(true);
   }
 }));
 
-test('Charcoal capture uses shared growth and Log keeps its add action', { timeout: 90000 }, async () => isolated(390, async page => {
+test('Inline Log hour picker preserves activity and appends moments', { timeout: 90000 }, async () => isolated(390, async page => {
   const dashboard = page.locator('.os-today-dashboard');
-  await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
-  const form = page.getByRole('form', { name: 'Quick note' });
-  for (const field of await form.locator('textarea').all()) await expect(field).toHaveCSS('background-color', 'rgb(25, 24, 19)');
-  await page.evaluate(() => {
-    window.growthFrames = [];
-    const original = Element.prototype.animate;
-    Element.prototype.animate = function(frames, options) {
-      if (this.tagName === 'DIALOG' && JSON.stringify(frames).includes('height')) window.growthFrames.push({ frames, options });
-      return original.call(this, frames, options);
-    };
-  });
-  await form.getByRole('textbox', { name: 'Body', exact: true }).fill('Growing text\n'.repeat(10));
-  await expect.poll(() => page.evaluate(() => window.growthFrames.some(item => item.options.duration === 600))).toBe(true);
-  await form.getByRole('button', { name: 'Close creation panel' }).click();
-  await dashboard.getByRole('button', { name: '+ Add task', exact: true }).click();
-  await expect(page.getByRole('textbox', { name: 'Task', exact: true })).toHaveCSS('background-color', 'rgb(25, 24, 19)');
-  await page.getByRole('button', { name: 'Close creation panel' }).click();
-  const add = dashboard.getByRole('button', { name: '+ Add activity', exact: true });
-  await add.click();
-  const log = page.getByRole('form', { name: 'Quick log' });
-  await expect(log.getByRole('textbox', { name: 'Activity', exact: true })).toHaveCSS('background-color', 'rgb(25, 24, 19)');
+  await dashboard.getByRole('button', { name: '+ Add activity', exact: true }).click();
+  const log = dashboard.getByRole('form', { name: 'Quick log' });
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await log.getByRole('button', { name: 'Choose Log hour' }).click();
-  await expect(log.getByRole('button', { name: 'Choose Log hour' })).toHaveCount(1);
-  await expect(log.locator('.os-log-hour-panel')).toHaveCSS('background-color', 'rgb(25, 24, 19)');
-  await expect(log.locator('.os-time-wheels')).toHaveCSS('column-gap', '8px');
-  await expect(log.getByRole('listbox', { name: 'Hour', exact: true }).locator('[aria-selected=true]')).toHaveCSS('color', 'rgb(227, 107, 55)');
-  for (const option of await log.locator('.os-time-wheels [aria-selected=false]').all()) await expect(option).toHaveCSS('color', 'rgb(241, 239, 232)');
-  await expect(log.getByRole('listbox', { name: 'AM/PM' }).locator('[aria-selected=true]')).toHaveCSS('color', 'rgb(227, 107, 55)');
-  const alignment = await log.locator('.os-log-hour-panel').evaluate(panel => {
-    const chosen = [...panel.querySelectorAll('[aria-selected=true]')].map(node => node.getBoundingClientRect());
-    return { width: panel.getBoundingClientRect().width, delta: Math.abs(chosen[0].top - chosen[1].top) };
-  });
-  assert.equal(alignment.width, 184); assert.ok(alignment.delta < 1, JSON.stringify(alignment));
-  const doneInset = await log.getByRole('button', { name: 'Done', exact: true }).evaluate(button => {
-    const panel = button.closest('.os-log-hour-panel').getBoundingClientRect(), target = button.getBoundingClientRect();
-    return { right: panel.right - target.right, width: target.width };
-  });
-  assert.ok(Math.abs(doneInset.right - 17) < 1 && doneInset.width < 100, JSON.stringify(doneInset));
-  await log.getByRole('button', { name: 'Done', exact: true }).click();
-  await log.getByRole('button', { name: 'Choose Log hour' }).click();
-  await page.screenshot({ path: 'outputs/charcoal-log-picker.png', fullPage: true });
+  const popup = log.locator('.os-log-hour-panel');
+  await expect(popup).toBeVisible();
+  await expect(popup).toHaveCSS('width', '184px');
+  await popup.getByRole('listbox', { name: 'Hour', exact: true }).press('ArrowDown');
+  await popup.getByRole('button', { name: 'Done', exact: true }).click();
   await log.getByRole('textbox', { name: 'Activity', exact: true }).fill('First activity');
-  await log.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(log).toHaveCount(0);
-  await expect(add).toBeVisible(); await add.click();
+  await log.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(log.getByRole('textbox', { name: 'Activity', exact: true })).toHaveValue('');
   await log.getByRole('textbox', { name: 'Activity', exact: true }).fill('Second moment');
-  await log.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(log).toHaveCount(0);
-  await expect.poll(() => page.evaluate(() => Object.values(window.circle.state.days).some(day => day.timeBlocks.some(block => block.title === 'First activity' && block.moments.includes('Second moment'))))).toBe(true);
+  await log.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(log.getByRole('textbox', { name: 'Activity', exact: true })).toHaveValue('');
+  // New entries use the current hour; the first kept its deliberate chosen hour.
+  await expect.poll(() => page.evaluate(() => Object.values(window.circle.state.days).some(day => day.timeBlocks.some(block => block.activity === 'First activity')))).toBe(true);
+  await expect.poll(() => page.evaluate(() => Object.values(window.circle.state.days).some(day => day.timeBlocks.some(block => block.activity === 'Second moment' || block.moments.includes('Second moment'))))).toBe(true);
 }, { reducedMotion: 'no-preference', strictMode: true }));
 
 test('Log local save failure leaves retryable words instead of pending Saving', { timeout: 90000 }, async () => isolated(390, async page => {
@@ -1313,46 +1575,32 @@ test('Log local save failure leaves retryable words instead of pending Saving', 
     IDBObjectStore.prototype.put = function(...args) { if (this.name === 'state') throw new Error('Synthetic state failure'); return window.savedPut.apply(this, args); };
     Storage.prototype.setItem = function(key, value) { if (key.includes('circle-os-state-v2')) throw new Error('Synthetic quota'); return window.savedStorage.call(this, key, value); };
   });
-  await form.getByRole('button', { name: 'Save', exact: true }).click();
+  await finishTodayCapture(form);
   await expect(form.getByRole('button', { name: 'Try again', exact: true })).toBeEnabled();
   await expect(form.getByRole('textbox', { name: 'Activity', exact: true })).toHaveValue('Retry this activity');
   await page.evaluate(() => { IDBObjectStore.prototype.put = window.savedPut; Storage.prototype.setItem = window.savedStorage; });
   await form.getByRole('button', { name: 'Try again', exact: true }).click();
+  await expect(form.getByRole('textbox', { name: 'Activity', exact: true })).toHaveValue('');
+  await form.getByRole('button', { name: 'Close entry', exact: true }).click();
   await expect(form).toHaveCount(0);
   await page.reload(); await ready(page);
   assert.equal(await page.evaluate(() => Object.values(window.circle.state.days).flatMap(day => day.timeBlocks).filter(block => block.title === 'Retry this activity').length), 1);
 }, { strictMode: true, reducedMotion: 'no-preference' }));
 
-for (const width of [320, 390, 416]) test(`Log Close X holds its filled frame through departure at ${width}px`, { timeout: 90000 }, async () => isolated(width, async page => {
-  await page.locator('.os-today-dashboard').getByRole('button', { name: '+ Add activity', exact: true }).click();
-  const form = page.getByRole('form', { name: 'Quick log' });
-  const layout = await form.evaluate(form => {
-    const header = form.querySelector('header').getBoundingClientRect(), field = form.querySelector('textarea').getBoundingClientRect();
-    const close = form.querySelector('[aria-label="Close creation panel"]').getBoundingClientRect(), hour = form.querySelector('[aria-label="Choose Log hour"]').getBoundingClientRect();
-    return { gap: field.top - header.bottom, row: Math.abs(close.top - hour.top) };
-  });
-  assert.equal(layout.gap, 16); assert.ok(layout.row < 1, JSON.stringify(layout));
-  await expect(page.locator('.os-day-hour time').first()).toHaveCSS('font-size', '16px');
-  await expect(page.locator('.os-day-hour time').first()).toHaveCSS('font-weight', '700');
-  await expect(page.locator('.os-day-hour small')).toHaveCount(0);
-  await form.getByRole('textbox', { name: 'Activity', exact: true }).fill('Line\n'.repeat(10));
-  const heights = await form.evaluate(async form => {
-    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    const dialog = form.closest('dialog');
-    form.querySelector('[aria-label="Close creation panel"]').click();
-    const frames = [];
-    const end = performance.now() + 700;
-    while (dialog.isConnected && dialog.open && performance.now() < end) {
-      frames.push(dialog.getBoundingClientRect().height);
-      await new Promise(resolve => requestAnimationFrame(resolve));
-    }
-    return frames;
-  });
-  assert.ok(heights.length >= 2);
-  assert.ok(Math.max(...heights) - Math.min(...heights) < 1, JSON.stringify(heights));
+for (const width of [320, 390, 416]) test('Inline Log closes without a sheet and keeps growing drafts at ' + width + 'px', { timeout: 90000 }, async () => isolated(width, async page => {
+  const dashboard = page.locator('.os-today-dashboard');
+  await dashboard.getByRole('button', { name: '+ Add activity', exact: true }).click();
+  const form = dashboard.getByRole('form', { name: 'Quick log' });
+  const field = form.getByRole('textbox', { name: 'Activity', exact: true });
+  await field.fill('Line\n'.repeat(10));
+  assert.ok(await field.evaluate(el => el.clientHeight >= el.scrollHeight - 1));
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await form.getByRole('button', { name: 'Close entry', exact: true }).click();
   await expect(form).toHaveCount(0);
-  await page.locator('.os-today-dashboard').getByRole('button', { name: '+ Add activity', exact: true }).click();
-  await expect(form.getByRole('textbox', { name: 'Activity', exact: true })).toHaveValue('Line\n'.repeat(10));
+  const add = dashboard.getByRole('button', { name: '+ Add activity', exact: true });
+  await expect(add).toBeFocused();
+  await add.click();
+  await expect(field).toHaveValue('Line\n'.repeat(10));
 }, { reducedMotion: 'no-preference' }));
 
 test('Today glass matches Notes rendered blur', { timeout: 90000 }, async () => isolated(390, async page => {
@@ -1376,25 +1624,126 @@ test('Today glass matches Notes rendered blur', { timeout: 90000 }, async () => 
     assert.ok(sharpValue > 150 && blurred < sharpValue / 3, `rendered blur ${blurred}, sharp ${sharpValue}`);
     return blurred;
   }
-  const todayBlur = await sample(dashboard.getByRole('region', { name:'Tasks and habits' }));
+  const todayBlur = await sample(dashboard.getByRole('region', { name:'Tasks and habits' }).locator('.os-day-section'));
   await dashboard.getByRole('button', { name:'Note', exact:true }).click();
   const notesBlur = await sample(page.locator('.os-note-open .os-note-glass-session'));
   assert.ok(Math.abs(todayBlur - notesBlur) < 15, `Today ${todayBlur}, Notes ${notesBlur}`);
 }));
 
-test('Quick note Untitled titles are white and pin faces are centered', { timeout: 90000 }, async () => isolated(390, async page => {
+test('Neutral Week eyes retain saved visibility and reject a failed preference write', { timeout: 90000 }, async () => isolated(390, async page => {
+  const week=page.locator('.os-week-overview');
+  async function menu() {
+    if (!await week.isVisible()) await page.locator('.os-today-dashboard .os-day-range').click();
+    await week.getByRole('button',{name:'Week display options',exact:true}).click();
+    return week.getByRole('group',{name:'Week display options',exact:true});
+  }
+  let options=await menu();
+  const habits=()=>options.getByRole('button',{name:'Habits',exact:true});
+  await expect(habits()).toHaveAttribute('aria-pressed','false');
+  await habits().click();await expect(habits().locator('.os-visibility-slash')).toHaveCSS('stroke-dashoffset','1px');
+  await page.reload();await ready(page);options=await menu();
+  await expect(habits()).toHaveAttribute('aria-pressed','true');
+  await expect(habits()).toHaveCSS('color','rgb(241, 239, 232)');
+  await expect(habits().locator('.os-visibility-slash')).toHaveCSS('stroke-dashoffset','1px');
+  await page.screenshot({path:'outputs/neutral-visibility-week-390.png',fullPage:true});
+  await page.evaluate(()=>{
+    const original=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(key,value){
+      if(key.includes('circle-os-week-visibility-v1')){Storage.prototype.setItem=original;throw new DOMException('Synthetic preference failure','QuotaExceededError');}
+      return original.call(this,key,value);
+    };
+  });
+  await habits().click();await expect(week).toContainText('Could not keep these display settings');
+  await expect(habits()).toHaveAttribute('aria-pressed','true');
+  await expect(habits().locator('.os-visibility-icon')).toHaveAttribute('data-visible','true');
+  await options.getByRole('button',{name:'Show all',exact:true}).click();
+  for(const name of ['Tasks','Habits','Unfinished','Completed']) await expect(options.getByRole('button',{name,exact:true})).toHaveAttribute('aria-pressed','true');
+}, {reducedMotion:'no-preference'}));
+
+for (const reducedMotion of ['no-preference', 'reduce']) test(`Note pins share accepted-state motion in all three views with ${reducedMotion}`, { timeout: 90000 }, async () => isolated(390, async page => {
+  const dashboard = page.locator('.os-today-dashboard');
+  await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
+  const form = dashboard.getByRole('form', { name: 'Quick note' });
+  await form.locator('textarea').last().fill('A note for pin motion');
+  await finishTodayCapture(form);
+  const pinKey = () => page.evaluate(() => localStorage.getItem(window.api.accountStorageKey(window.api.getAccountScope(), 'circle-os-note-pin-v1')));
+  async function toggle(root, pinning) {
+    const button = root.getByRole('button', { name: pinning ? 'Pin note' : 'Unpin note', exact: true });
+    const result = await button.evaluate(async (button, pinning) => {
+      const container = button.closest('.os-day-section, .os-swipe-session, .os-notes-item');
+      const bounds = () => { const r = container.getBoundingClientRect(); return [r.x,r.y,r.width,r.height]; };
+      const before = bounds(); button.click();
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const art = button.querySelector('.os-note-pin-art');
+      const animation = art.getAnimations().find(item => item.animationName === (pinning ? 'os-note-pin-in' : 'os-note-pin-out'));
+      const sample = { before, after: bounds(), pressed: button.getAttribute('aria-pressed'), color: getComputedStyle(button).color, duration: animation?.effect.getTiming().duration };
+      if (animation) { animation.pause(); animation.currentTime = 150; sample.transform = getComputedStyle(art).transform; animation.finish(); }
+      return sample;
+    }, pinning);
+    assert.equal(result.pressed, String(pinning));
+    // Opened-tool headers retain their existing Bone override; preview/card pins use Orange.
+    const inHeader = await root.locator('.os-note-header-actions').count();
+    if (!inHeader || !pinning) assert.equal(result.color, pinning ? 'rgb(227, 107, 55)' : 'rgb(241, 239, 232)');
+    if (inHeader) await expect(root.locator('.os-note-actions-trigger')).toHaveCSS('color','rgb(241, 239, 232)');
+    assert.deepEqual(result.before, result.after, 'pin motion leaves the frame in place');
+    if (reducedMotion === 'reduce') assert.equal(result.duration, undefined);
+    else {
+      assert.equal(result.duration, 550);
+      const matrix = result.transform.match(/matrix\(([^)]+)\)/)[1].split(',').map(Number);
+      assert.ok(pinning ? matrix[5] > 0 : matrix[5] < 0, 'push down / lift up');
+      await expect(root.locator('.os-note-pin-art[data-pin-motion]')).toHaveCount(0);
+    }
+    assert.equal(Boolean(await pinKey()), pinning, 'local acceptance precedes animation completion');
+    const target = await root.getByRole('button', { name: pinning ? 'Unpin note' : 'Pin note', exact: true }).boundingBox();
+    assert.ok(target.width >= 44 && target.height >= 44);
+  }
+  await toggle(dashboard, true);
+  await page.reload(); await ready(page);
+  await expect(dashboard.getByRole('button', { name: 'Unpin note', exact: true })).toBeVisible();
+  assert.equal(await dashboard.locator('.os-note-pin-art').evaluate(el => el.getAnimations().length), 0, 'reload never replays pin motion');
+  await toggle(dashboard, false);
+  await dashboard.getByRole('button', { name: 'Note', exact: true }).click();
+  const collection = page.locator('.os-notes-columns');
+  await toggle(collection, true); await toggle(collection, false);
+  await page.locator('.os-notes-panel').click();
+  const opened = page.locator('.os-note-page');
+  await logSettled(opened);
+  await toggle(opened, true); await toggle(opened, false);
+  await opened.getByRole('button', { name: 'Pin note', exact: true }).focus();
+  await page.keyboard.press('Space');
+  await expect(opened.getByRole('button', { name: 'Unpin note', exact: true })).toHaveAttribute('aria-pressed','true');
+  await page.keyboard.press('Enter');
+  await expect(opened.getByRole('button', { name: 'Pin note', exact: true })).toHaveAttribute('aria-pressed','false');
+  if (reducedMotion !== 'reduce') await expect(opened.locator('.os-note-pin-art[data-pin-motion]')).toHaveCount(0);
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(key, value) {
+      if (key.includes('circle-os-note-pin-v1')) throw new DOMException('Synthetic pin failure', 'QuotaExceededError');
+      return original.call(this, key, value);
+    };
+  });
+  await opened.getByRole('button', { name: 'Pin note', exact: true }).click();
+  await expect(opened.getByRole('alert')).toContainText('Could not save the pin');
+  await expect(opened.getByRole('button', { name: 'Pin note', exact: true })).toHaveAttribute('aria-pressed','false');
+  if (reducedMotion !== 'reduce') await expect(opened.locator('.os-note-pin-art[data-pin-motion]')).toHaveCount(0);
+  assert.equal(await pinKey(), null);
+}, { reducedMotion }));
+
+test('Quick note Untitled titles are white and pin artwork keeps its anchor', { timeout: 90000 }, async () => isolated(390, async page => {
   const dashboard = page.locator('.os-today-dashboard');
   await dashboard.getByRole('button', { name: '+ New note', exact: true }).click();
   const form = dashboard.getByRole('form', { name: 'Quick note' });
   await form.locator('textarea').last().fill('A quick note without a title');
-  await form.getByRole('button', { name: 'Save', exact: true }).click();
+  await finishTodayCapture(form);
   const pin = dashboard.getByRole('button', { name: 'Pin note', exact: true });
   await expect(pin).toHaveCSS('color', 'rgb(241, 239, 232)');
   const geometry = await pin.evaluate(button => {
     const target = button.getBoundingClientRect(), icon = button.querySelector('svg').getBoundingClientRect();
-    return { width: target.width, height: target.height, dx: Math.abs(target.x + target.width / 2 - icon.x - icon.width / 2), dy: Math.abs(target.y + target.height / 2 - icon.y - icon.height / 2) };
+    const path = button.querySelector('path'), frame = button.closest('.os-day-section').getBoundingClientRect();
+    const stroke = parseFloat(getComputedStyle(path).strokeWidth) * button.querySelector('svg').getScreenCTM().a / 2;
+    return { width: target.width, height: target.height, inset: frame.right - 1 - path.getBoundingClientRect().right - stroke, dy: Math.abs(target.y + target.height / 2 - icon.y - icon.height / 2) };
   });
-  assert.ok(geometry.width >= 44 && geometry.height >= 44 && geometry.dx < 1 && geometry.dy < 1, JSON.stringify(geometry));
+  assert.ok(geometry.width >= 44 && geometry.height >= 44 && Math.abs(geometry.inset - 24) < .5 && geometry.dy < 1, JSON.stringify(geometry));
   await pin.click();
   await expect(dashboard.getByRole('button', { name: 'Unpin note', exact: true })).toHaveCSS('color', 'rgb(227, 107, 55)');
   await dashboard.getByRole('button', { name: 'Note', exact: true }).click();
@@ -1416,7 +1765,7 @@ test('Today completion keeps the row through shared animation and creation close
   await expect(form).toHaveCount(0);
   await dashboard.getByRole('button', { name:'+ Add task', exact:true }).click();
   await expect(form.locator('textarea').last()).toHaveValue('Animated task');
-  await form.getByRole('button', { name:'Save', exact:true }).click();
+  await finishTodayCapture(form);
   const tick = dashboard.getByRole('button', { name:'Complete: Animated task', exact:true });
   await expect(tick).toBeVisible();
   const frames = await tick.evaluate(async button => {
@@ -1451,12 +1800,14 @@ test('Today drafts survive reload, failed saves retry once, and direct pins stay
     };
   });
   await context.setOffline(true);
-  await form.getByRole('button', { name: 'Save', exact: true }).click();
+  await form.locator('textarea').last().fill('Keep this offline reminder updated');
+  await finishTodayCapture(form);
   await expect(form.getByRole('alert')).toBeVisible();
-  await expect(form.locator('textarea').last()).toHaveValue('Keep this offline reminder');
+  await expect(form.locator('textarea').last()).toHaveValue('Keep this offline reminder updated');
   await form.getByRole('button', { name: 'Try again', exact: true }).click();
-  await expect(dashboard.locator('.os-day-note-preview')).toContainText('Keep this offline reminder');
-  assert.equal(await page.evaluate(() => window.writing.history.filter(entry => entry.content.body === 'Keep this offline reminder').length), 1);
+  await form.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(dashboard.locator('.os-day-note-preview')).toContainText('Keep this offline reminder updated');
+  assert.equal(await page.evaluate(() => window.writing.history.filter(entry => entry.content.body === 'Keep this offline reminder updated').length), 1);
   await context.setOffline(false);
   await dashboard.locator('.os-day-note-preview').scrollIntoViewIfNeeded();
   await expect(dashboard.getByRole('button', { name: 'Pin note', exact: true })).toBeVisible();
@@ -1488,7 +1839,7 @@ test('Today future task planning and Week rescheduling preserve one task', { tim
   const form = dashboard.getByRole('form', { name: 'Quick task' });
   await form.locator('textarea').last().fill('A planned task');
   const plannedDay = await page.evaluate(() => JSON.parse(localStorage.getItem(window.api.accountStorageKey(window.api.getAccountScope(), 'circle-os-today-draft-task-v1'))).day);
-  await form.getByRole('button', { name: 'Save', exact: true }).click();
+  await finishTodayCapture(form);
   await expect(dashboard.getByRole('button', { name: 'Complete: A planned task', exact: true })).toBeDisabled();
   await dashboard.getByRole('button', { name: 'Open Week', exact: true }).click();
   const planner = page.locator('.os-week-planner');
@@ -1596,14 +1947,18 @@ for (const width of [360, 390, 416]) test(`Routine orange plus opens the creatio
   assert.ok(heights[0] > 100 && Math.abs(heights[0] - heights[1]) < 1, JSON.stringify(heights));
   const target = await add.boundingBox();
   assert.ok(target.width >= 44 && target.height >= 44);
-  const panel = await openRoutineCreate(page);
+  await add.click();
+  const panel = page.getByRole('dialog', { name: 'Add to routine' });
   await expect(panel.getByRole("heading", {name:"Add to routine"})).toHaveCSS("text-transform", "none");
   const actionInput = panel.getByPlaceholder("What will you do?");
   await expect(actionInput).toHaveValue("");
+  await expect(actionInput).toBeFocused();
   await actionInput.press("Tab");
   await actionInput.focus();
   await expect(actionInput).toHaveCSS("outline-style", "none");
-  await expect.poll(() => actionInput.evaluate(el => getComputedStyle(el.parentElement, "::after").transform)).toBe("matrix(1, 0, 0, 1, 0, 0)");
+  await expect(actionInput).toHaveCSS('box-shadow', 'none');
+  await expect(actionInput).toHaveCSS('border-top-width', '0px');
+  assert.equal(await actionInput.evaluate(el => getComputedStyle(el.parentElement, "::after").content), 'none');
   if (width === 390) await page.screenshot({path:"outputs/routine-creation-390.png"});
   await expect(panel.getByRole("button", { name: "Create habit" })).toBeDisabled();
   await panel.getByLabel("What will you do?").fill("Read one page");
@@ -1632,7 +1987,7 @@ for (const width of [360, 390, 416]) test(`Routine orange plus opens the creatio
   await panel.getByRole("button", { name: "Create task" }).click();
   await expect(panel).toBeHidden();
   await expect(page.getByRole("button", { name: "Complete task: Call a friend" })).toBeVisible();
-  await expect(page.getByText("At 06:00", { exact: true })).toBeVisible();
+  await expect(page.locator('.os-routine-open').getByText("At 06:00", { exact: true })).toBeVisible();
   await expect.poll(() => page.evaluate(async () => {
     const state = await window.api.loadCircleState(window.api.getAccountScope());
     return Object.values(state.tasks.items).filter(task => task.text === "Call a friend").map(task => task.schedule.days);
@@ -1792,7 +2147,7 @@ test('Today current-hour entry retains its destination across the 06:00 boundary
   const form = dashboard.getByRole('form', { name: 'Quick log' });
   await form.locator('textarea').last().fill('Before sunrise');
   await page.clock.setSystemTime(new Date('2026-12-12T06:01:00+07:00'));
-  await form.getByRole('button', { name: 'Save', exact: true }).click();
+  await finishTodayCapture(form);
   await expect(form).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => window.circle.state.days['2026-12-11']?.timeBlocks.find(block => block.start === '05:00')?.activity)).toBe('Before sunrise');
 }, { clock: true }));

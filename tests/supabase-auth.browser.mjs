@@ -560,8 +560,10 @@ test("auth fields have neutral focus and stay within the viewport", { timeout: 1
         assert.ok(bounds.width <= 448);
         assert.ok(Math.abs(bounds.x + bounds.width / 2 - width / 2) < 1);
       }
+      await expect(page.getByRole("button", { name: "Show password", exact: true })).toHaveCSS("color", "rgb(241, 239, 232)");
       await page.getByRole("button", { name: "Show password", exact: true }).click();
       await expect(password).toHaveAttribute("type", "text");
+      await expect(page.getByRole("button", { name: "Hide password", exact: true })).toHaveCSS("color", "rgb(241, 239, 232)");
       await page.getByRole("button", { name: "Hide password", exact: true }).click();
       await expect(password).toHaveAttribute("type", "password");
       assert.ok((await primary.boundingBox()).height >= 44);
@@ -679,18 +681,18 @@ test("password setup shows four continuous progress increments and uses shared e
   await expect(page.getByRole("status")).toContainText("Add a symbol");
   assert.equal(fixture.passwordRequests, 0);
   const visible = page.getByRole("button", { name: "Show new password" });
-  const orange = await visible.evaluate(element => getComputedStyle(element).color);
+  await expect(visible).toHaveCSS("color", "rgb(241, 239, 232)");
   await visible.click();
   await expect(password).toHaveAttribute("type", "text");
   await expect(confirmation).toHaveAttribute("type", "text");
   const hide = page.getByRole("button", { name: "Hide new password" });
-  await expect(hide).toHaveCSS("color", "rgb(255, 255, 255)");
-  await expect(hide.locator(".os-auth-password-slash")).toHaveCSS("stroke-dashoffset", "1px");
+  await expect(hide).toHaveCSS("color", "rgb(241, 239, 232)");
+  await expect(hide.locator(".os-visibility-slash")).toHaveCSS("stroke-dashoffset", "1px");
   await page.getByRole("button", { name: "Hide repeat password" }).click();
   await expect(password).toHaveAttribute("type", "password");
   await expect(confirmation).toHaveAttribute("type", "password");
-  await expect(visible).toHaveCSS("color", orange);
-  await expect(visible.locator(".os-auth-password-slash")).toHaveCSS("stroke-dashoffset", "0px");
+  await expect(visible).toHaveCSS("color", "rgb(241, 239, 232)");
+  await expect(visible.locator(".os-visibility-slash")).toHaveCSS("stroke-dashoffset", "0px");
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await password.fill("");

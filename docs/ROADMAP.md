@@ -36,6 +36,10 @@ Implementation, remote setup and publication need reviewed scopes.
 
 ## Current delivery state
 
+Repository baseline is fff023d (December 14 Today/Week), with a recorded push.
+Latest explicitly inspected live delivery is 6e2851f below; no later deployment
+is inferred from the push. UX Ideas contains the current unfinished discussions.
+
 Latest app delivery is `6e2851f` on 2026-12-12, pushed to fork/main and Ready
 on the live Ashen alias. It includes the reviewed account/onboarding/Home/UI,
 Note refresh, explicit experience decision, Reflect glass and birthday fixes.

@@ -1,5 +1,318 @@
 # Circle OS decision log
 
+## 2026-12-20 — App-wide typography defaults and retained Note pin colors
+
+Developer approved the existing role table as the default across functional
+Circle OS app surfaces: 28px/700 headings, 18px/700 action wording, 18px/400
+body, 16px/700 navigation, 16px/400 supporting text and 12px/400 metadata.
+Map by purpose and retain explicitly approved context exceptions, including
+older Chapter typography, compact Note previews and bottom navigation.
+[Design](../DESIGN.md#functional-app-typography) owns the single table and
+exceptions; the Page standard follows it without merging geometry contexts.
+
+The developer said Note pins do not need to change to Orange. Preserve existing
+per-context pin colors; the opened-header Bone override is an accepted exception
+rather than an unresolved recoloring task. This does not recolor Today or
+collection pins. The developer also marked Faster entry complete; direct Add
+habit on Today remains an unselected idea.
+
+UX Ideas and Work Plan now distinguish completed local fixes, approved defaults
+and unselected scope. The old required consistency-command proposal is
+superseded by the focused workflow. No product CSS/component or test change is
+made in this rule-consolidation task. It does not establish fresh app-wide
+rendered compliance. Further demonstrated mismatches need a concrete reviewed
+slice. History/Trash and Reflect retain their separate approval boundaries.
+
+Verification is documentation-only: wording/scope and local links/anchors were
+reviewed; scoped whitespace checks pass. No product tests, lint, build or fresh
+rendered audit belongs to this decision save. The developer subsequently
+requested merging the concurrent Reflect continuity and treating this most
+recent chat as current. Current Task now follows this typography slice; the
+merged Handoff preserves Reflect's decisions, open visuals and approval limits.
+
+## 2026-12-20 — Further Reflect agreements saved
+
+Developer requested saving the further agreements, not implementing Reflect.
+Feeling drafts retain the selected dial value and optional note across departure
+and reload. Saved values/notes have no edit or deletion action. Gratitude moments
+have no Undo or deletion action. New check-ins record the present and return the
+history to the current week, even when the person was browsing an older period.
+
+Gratitude's Day view uses a Bone circle with Orange moments, no hour labels/ticks
+or repeated explanation/navigation. Selecting a moment reveals only its time;
+the date stays above. The seven-clock Week and calendar Month mockups were
+rejected. A single circle across scales and a thread are unchosen suggestions.
+
+Letters require a final Seal confirmation. Clear an unfinished title/body to
+discard the draft, with no separate Discard action. Sealed/received letters have
+no deletion action. Availability follows 06:00 in the person's current local
+timezone after travel. Earlier one-letter, hidden-waiting, read-only reading,
+notification-dismissal and Athena-private-by-default agreements remain.
+
+[The shared plan](UX_IDEAS.md#agreed-reflect-direction--2026-12-19) distinguishes
+these settled product choices from storage/sync enforcement and remaining UI
+details. Existing account-level data/deletion contracts are not changed. Looking
+back stays deferred. The mockups are fictional visual studies, not runtime
+evidence or permission to implement, migrate personal records or deploy.
+
+## 2026-12-20 — Focused testing with explicit risks and a stopping rule
+
+Developer explicitly approved the strengthened testing proposal after a
+read-only process review. Name what could break and select the cheapest checks
+that demonstrate the affected behavior and states. A focused browser test can
+also supply verification. Local changes do not automatically trigger every
+tool or viewport; shared changes require coverage of affected consumers and
+releases retain broader acceptance. Reuse valid builds, rerun affected checks
+after changes and stop when the selected guarantees are demonstrated.
+
+The review found historical three-width tool matrices taking about 25–30
+seconds per run, fixture-start delays and passing broad coverage that missed
+role-specific defects. These are dated observations, not a fresh benchmark or
+a claim that every existing test was audited. Saving/recovery checks also
+found a real queued-save defect and remain tied to the risks they protect.
+
+[Workflow](DEVELOPMENT_WORKFLOW.md#choosing-checks) owns selection, focused
+commands, build dependencies, failure classification, maintenance and stopping.
+AGENTS, Design and the Page standard now agree with that owner, replacing their
+blanket visual/interaction matrix requirement. Evidence is recorded once and
+linked from continuity documents; use elapsed time, setup failures and missed
+defects to assess effectiveness. This approval changes documentation only:
+no package scripts, product code, test deletion or harness refactoring.
+
+## 2026-12-20 — Stable Today and Week submit labels
+
+Developer approved removing Saving… from Today capture Add, Today inline Save
+and Week task Add/Save changes. Keep the normal action wording while pending;
+existing disabling, duplicate-save protection, local acknowledgement and failed
+save/retry behavior stay in place. The scope is three components and their
+records/checks, not every Saving notice or Admin action. This implements the
+approved quiet-work direction for these buttons only. See the
+[Today/Week contract](TODAY_WEEK_REDESIGN.md) and the
+[verification record](USER_JOURNEY_TESTING.md#stable-today-and-week-submit-labels--2026-12-20).
+
+## 2026-12-20 — Efficiency and removal as design priorities
+
+Developer explicitly approved the wording in the
+[design guide](../DESIGN.md#efficiency-and-removal): keep only what matters in
+the UI and reduce steps, words and controls. Routine work happens quietly;
+avoid Saving…, unnecessary confirmations, extra feedback and repeated
+information when the result is clear. Feedback remains when it helps someone
+understand a meaningful result, wait through a blocked action or fix a problem.
+This approval covers documentation and continuity records only. It does not
+implement UI changes or supersede the existing scoped feedback contract.
+
+## 2026-12-20 — Remove inline Add/Done backgrounds
+
+Developer approved removing the leftover Ink boxes behind inline Today Add and
+Done. A scoped CSS override makes those submit backgrounds transparent, keeping
+centered wording and existing touch targets. No interaction/storage change.
+The prior request to skip tests is retained for this small visual follow-up;
+the build refreshes localhost and does not establish rendered acceptance.
+
+## 2026-12-20 — Outside taps close inline Today entry
+
+Developer explicitly approved outside-entry taps using the existing close path:
+Task/Activity retains unfinished drafts; Note saves its latest words before
+closing and stays open on save failure. Add, hour controls and scrolling keep
+their existing roles. Implementation is scoped to DayCapture and records.
+The developer requested no tests. No browser/model tests were run for this
+follow-up; its runtime behavior remains unverified. Build is for refreshing the
+previously requested local review server, not a user-journey acceptance claim.
+
+## 2026-12-20 — Inline Today capture and quiet Note autosave
+
+Developer approved the previously proposed inline approach for all three Today
+actions, then confirmed task/activity entry stays ready after Add/Enter, Note
+saves as the person writes with Done closing it, and closing an unfinished
+task/activity keeps its draft. The centered + buttons remain; their panels are
+replaced by inline entry. This supersedes the earlier retain-panels decision.
+Keep caret-only fields, optional Note title, natural growth, local acceptance,
+exact retry, device/account isolation and original Circle-day/Log-slot attribution.
+No new schema, cloud protocol, Reflect work or public deployment is authorized.
+
+## 2026-12-19 — Centered plus actions on Today
+
+After reviewing entry focus, the developer approved replacing the three Today
+capture labels with + buttons centered horizontally at the bottom of each
+existing App Box. Preserve accessible names, 44px targets, current colors,
+availability and the existing immediate-focus creation panels. No inline-entry
+or autosave redesign was selected. Source, focused tests and records are in
+scope. The requested local review server should show the updated build.
+
+## 2026-12-19 — Immediate creation focus and caret-only writing fields
+
+Developer approved the reviewed first entry slice and categorized sequence,
+then clarified that all three Today Add actions must allow immediate typing.
+Task and Activity focus their main fields; New note focuses Body, leaving Title
+optional. Routine creation focuses What will you do? Remove colored field
+outlines/rings and Routine creation's animated underline; keep the existing Ink
+fill and visible caret. Shared modal opening happens before paint. Existing
+drafts, empty input, local acceptance and retries remain unchanged. This scope
+includes focused tests and repository records; no deployment is requested.
+Remaining categories need their own concrete scope review. Reflect is excluded.
+
+## 2026-12-19 — Neutral visibility controls and shared Note pin motion
+
+Developer approved the combined reviewed source/test/document scope. Password
+eyes and Week filter icons/labels use Bone in both states; open/slashed eyes
+communicate visibility. Week reuses the password-eye drawing in place of fixed
+category symbols. This supersedes December 13's shown-white/hidden-Orange rule.
+Orange was used there for a pop of color, not a required state language. Keep
+the existing quiet Orange dividers. No blue or light/dark mode is adopted.
+
+Today Note preview, collection cards and opened saved Notes share a small
+accepted pin push / unpin lift, using 150ms press and 400ms settling. Save first
+without delay, animate only accepted changes and honor reduced motion. Existing
+44px targets, rest anchors, account/device pin storage and per-context colors
+remain. The opened-header Bone pin override conflicts with the Today brief's
+pinned-Orange wording; record it for separate review rather than expanding
+this slice. [Design](../DESIGN.md#today-and-week) owns the visual rules;
+[journey evidence](USER_JOURNEY_TESTING.md#neutral-visibility-controls-and-note-pin-motion--2026-12-19)
+records checks and limits. No commit or deployment was authorized.
+
+## Current decision summary
+
+Reviewed 2026-12-18; Reflect planning updated 2026-12-19. Dated reasons remain
+below; newer explicit decisions supersede older trials. UX proposals do not
+become decisions by being saved.
+
+| Decision | Current rule and reason | Owning reference |
+| --- | --- | --- |
+| Product and audience | Support chosen action/reflection without scoring a person's worth. Founder audience assumptions remain hypotheses, not research. | [Product](PRODUCT.md), [audience](AUDIENCE_AND_PURPOSE.md) |
+| Delivery | The 10–20 person web test requires accounts, automatic sync of saved personal records, Imprint onboarding and English UI. An earlier rehearsal with one or two people can gather onboarding and daily-use feedback. Paid membership, live Athena, Burmese UI and hosted backup work follow the larger test. Native follows web learning. | [Roadmap](ROADMAP.md) |
+| Work cycle | Critical safety/blocked journeys before dependent work; optimize only a named measured problem, then reverify. Broad optimization is not a blanket prerequisite. | [Workflow](DEVELOPMENT_WORKFLOW.md) |
+| Document authority | Repository-owned documents replace unavailable external product notes. Runtime external files still require deliberate migration. | [AGENTS](../AGENTS.md), [architecture](PRODUCTION_ARCHITECTURE.md) |
+| Manual review | Developer reviews the behavior, exact scope and checks before edits; approval covers that scope. Neither agent approves the other. | [AGENTS](../AGENTS.md) |
+| Onboarding | Invited accounts complete Imprint once, with saved-question resume. The pilot uses the existing invitation flow. Public signup is a separate target. | [Onboarding](ONBOARDING_SPEC.md) |
+| Day One under Imprint | Imprint retires Day One entry, resume and Chapter History links. Published versions remain immutable. Removal of these links does not authorize deletion of records. | [Rollout decision](#2026-11-29---creating-your-imprint-is-the-only-onboarding) |
+| Identity | Name/nickname is enough; no required public real name or second alias field in the target. Current auth alias remains distinct from personal evidence. | [Product](PRODUCT.md#privacy-and-identity) |
+| Home | Signed-in Personal Imprint uses strand artwork and six areas of saved activity. The artwork reflects use without scoring a person's worth. | [Home brief](PERSONAL_IMPRINT_HOME.md#signed-in-home-imprint--2026-11-23) |
+| Reflect | Delivered two-panel overview remains unchanged. Agreed next direction: Athena first, personal time views, light feeling/gratitude check-ins and future-self letters; declarations archived from the main experience with records preserved. Planning only; unresolved contracts and implementation review remain. | [Reflect agreements](UX_IDEAS.md#agreed-reflect-direction--2026-12-19) |
+| Tool family | Six opened tools/supporting views use Routine's shared visual/motion engines, 24px anchors, full-page floor and natural growth. Reason: measurable consistency and reusable behavior. | [Design](../DESIGN.md#shared-tool-contract---2026-11-11), [Page standard](../app/os/APP_SESSION_STANDARD.md) |
+| Checkboxes | Routine, its onboarding preview, Week, and Protocol use the shared App Box glass with neutral shadows. The press animation, Orange liquid, and immediate white Log ✓ remain. The onboarding preview stays read-only. Protocol toggles only through its checkbox and kept words fill Orange. | [Design](../DESIGN.md#frame-and-controls) |
+| Completion timing | Shared immediate 300ms response; retire Week's checkbox-first and three-second waits. Structural change is 600ms; typing immediate. | [Page standard](../app/os/APP_SESSION_STANDARD.md#shared-tool-interaction-contract---2026-11-11) |
+| Entry/navigation | Four-root navigation. Normal entry through `/os` opens Home. Older tool links remain usable. Where Imprint onboarding is enabled, completion opens Home and replaces Day One entry. Opened tools stay selected. | [Page standard](../app/os/APP_SESSION_STANDARD.md#navigation-and-entry) |
+| Content pause | Note Line entry hidden and automatic writing Sparks paused; retain content, versions and progress. Reason: developer's explicit temporary pause while designs are reviewed. | [Product](PRODUCT.md#current-daily-tools) |
+| Writing | Multiple titled Notes, silent autosave/recovery; Deep Thoughts Send/correction/Next question. No ordinary Thoughts composer, Versions/Undo or Discard draft UI on account writing. | [Product](PRODUCT.md#current-daily-tools), [record contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md) |
+| History/corrections | Preserve prior wording/dates. Week reviews remain read only; past Habit corrections/shared day view deferred. Trash has no expiry and stays out of Athena. | [Record contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md) |
+| Deleted questions | Keep minimal question/app-use metadata after Deep Thought deletion without answer/version/draft bodies. Reason: deletion must not reset answered questions/first use. | [Record contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md#trash-permanent-deletion-and-retention) |
+| Protocol | Separate editing, next-day agreement changes, immutable old terms/seals and read-only past phases. Five durations: 1/3/7/14/21 days. | [Page standard](../app/os/APP_SESSION_STANDARD.md#routine-and-protocol) |
+| Week | Seven-day task planner; Routine owns repetition and Today completion. Previous goals retains legacy linked-step management and history. Sunday review outcomes remain deliberate. | [Product](PRODUCT.md#current-daily-tools) |
+| Wanted life | Character is authoritative; Routine identity then Mission are labelled fallbacks. Vision/Character/Mission/Tuesday/Six months and finite Dreamline stay distinct. | [Product](PRODUCT.md#wanted-life-records) |
+| Give versus ask | Lines are unrationed and have no run/version/cooldown/completion; Chapters that ask remain rationed. Check supply before proposing a budget increase. | [Page standard](../app/os/APP_SESSION_STANDARD.md#writing-and-lines) |
+| Immutable content | Published chapter id@version and authored reading editions never change. New prose means a new version/edition; derived observations are not authored publication. | [Page standard](../app/os/APP_SESSION_STANDARD.md#reflect-declarations-and-editions) |
+| Local-first | Keep local evidence until exact acknowledgement; explicit empty/deleted revisions prevent stale restoration. Device clocks never choose conflict winners. | [Writing sync](ACCOUNT_WRITING_SYNC.md), [record contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md) |
+| Day/time | Local Circle day starts 06:00. Writing retains its starting day; old records retain attribution through travel. Quota reset in Myanmar time is separate. | [Record contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md#time-backdating-and-travel) |
+| Athena requests | Readings remain requested, dated and immutable. Continuous conversation and curated previews are planned extensions; sending a conversational reply changes today's answer-only behavior only after runtime review. Opening alone creates no reply or usage. | [Product](PRODUCT.md#athena) |
+| Athena evidence | Relevant same-owner history with sources/corrections; no drafts/Trash/deleted/login/payment context, model calls on ordinary save or background profiling. Default useful conversational memory is planned; runtime authorization remains open. No administrator credentials for a model. | [Record contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md#athena-evidence-and-user-controls) |
+| Paid boundary | Core/history/sync stay free; received readings remain readable after expiry. Earlier paid-generation target is under review for conversation/preview access; free AI access is undecided pending cost/quality work. | [Product](PRODUCT.md#membership) |
+| Membership time | Manual 30/90/180/365-day grants, active renewals from expiry, expired renewals from grant, local expiry display. Myanmar daily carry clears at membership monthly reset; failed requests use no allowance. | [Product](PRODUCT.md#membership) |
+| Language | Simple English UI and Burmese/English input in the invited test; Burmese UI follows. Planned Athena language control sets the first response, later replies follow the person's language, including Myanglish; exact mixing/script behavior and Burmese examples need review. | [Foundation](ATHENA_FOUNDATION.md#language-direction) |
+| Privacy/operations | Verified email/reset, manual lost-email recovery; Singapore target; admin read-only writing, admin-only writing-bearing logs, manual account deletion, deleted backups at most 30 days, no beta user export. Actual procedures/provider disclosures need evidence. | [Product](PRODUCT.md#privacy-and-identity) |
+| Deployment | Explicit developer request only; no release authority from a plan or another agent's review. | [AGENTS](../AGENTS.md) |
+
+## Dated decisions and reasons
+
+## Remaining UI consistency fixes — 2026-12-19
+
+Developer explicitly approved the reviewed four-part correction: 44px inline
+Save/Close targets; matching Today action/cue reading and editing metrics;
+shared Notes/writing and Log/Week history heading metrics; and readable,
+wrapping 16px Home validation. Changes are scoped to the three owning CSS
+files, rendered browser checks and repository records. Preserve draft/save/
+retry behavior, current outside titles, chapter/Reflect typography and existing
+personal records. No commit or deployment is authorized.
+
+## Today outside headings and shortcut dots — 2026-12-19
+
+After a read-only consistency audit, the developer selected only Today's Tasks
+& habits, Note and Log section headings for outside placement and approved the
+reviewed title, browser-check and documentation scope. They also explicitly
+approved matching the shortcut icon to the top menu's three circular dots.
+Headings remain tappable, use the existing 28px/700 role and align with the
+outside box edge, 24px above the box. Keep the 24px group gap, glass material,
+content titles, selected-day navigation and full-tool geometry. The shortcut
+uses the same ellipsis glyph/type metrics with its existing Orange color and
+60px target. Other measured audit issues remain open and unimplemented.
+No new data behavior, Reflect redesign, commit or deployment is authorized.
+[Design](../DESIGN.md#today-and-week) owns the visual rule;
+[journey evidence](USER_JOURNEY_TESTING.md#uiux-consistency-audit-and-today-outside-headings--2026-12-19)
+records the bounded audit and checks.
+
+## Reflect planning save — 2026-12-19
+
+The developer requested saving the agreed December 18–19 discussion. Reflect's
+main value is seeing patterns and changes over time with little extra input;
+Today receives daily records, Explore supplies authored material and Athena
+offers perspective/conversation. Athena stays first with the strongest action.
+
+Feelings opens on its chart and has a second dial Page, several timestamped
+check-ins per day, an optional note and deliberate Save. Saved values/notes are
+read-only. Gratitude opens on Tap when you're grateful, with a wave contained in
+the App Box and a quiet pause that ignores extra taps without restarting. No
+third-tap question is chosen. Its second Page starts history on Week, with direct
+Month/Week/Day navigation; moments are individual records, not another layer.
+Archive existing declarations from the future main UI while preserving records.
+
+Looking back and future-self letters are agreed use cases; their detailed rules,
+along with feeling drafts/deletion, gratitude recovery and record/sync contracts,
+remain open in [the plan](UX_IDEAS.md#agreed-reflect-direction--2026-12-19).
+Later on December 19, the developer deferred Looking back and moved the
+discussion to letters. The aim is personal recognition/nostalgia from existing
+records, not an exhaustive past feed. A required Remember this curation gesture
+was rejected as forced. Rediscovery plus comparison remains a useful direction,
+but record selection and feature scope are unresolved; no algorithm was chosen.
+The developer then agreed the [letter experience](UX_IDEAS.md#letters-through-time)
+and requested saving it: in-Reflect delivery only; optional title/body and a
+tappable date defaulting to tomorrow with shortcuts/custom choice; recoverable
+drafts; deliberate Seal; one sealed letter at a time, unavailable for opening,
+editing or deletion while waiting. Hide its waiting title/date/envelope so it can
+be forgotten. Deliver at 06:00 on the chosen date. A cross-app top notice stays
+until Open or an upward swipe; dismissal remains dismissed for that letter,
+while errors stay persistent and unread letters remain in Reflect. The next
+letter unlocks only after opening. Received letters stay read-only with no reply;
+Athena has no default access, and delivered letters require explicit sharing.
+Validation, timezone/travel, draft disposal, delivered deletion, notification
+arbitration and durable/offline/multi-device/privacy contracts remain open.
+Generated mockups contain fictional data and establish no runtime evidence.
+This save changes no application, personal record, service or deployment and
+does not approve implementation. Current Design/Page/onboarding contracts stay
+in force until a reviewed implementation reconciles the planned changes.
+
+## Athena skill skeleton and reviewed improvement — 2026-12-14
+
+Developer approved the documentation/skeleton implementation plan. Use two
+provider-independent packages, [Athena core](athena/skills/athena-core/SKILL.md) and
+[Burmese communication](athena/skills/athena-burmese/SKILL.md), with focused task
+references and always-present essential core boundaries. Future application
+loading must be implemented explicitly; these are not installed coding-agent
+skills. No product runtime, schema, provider or deployment changes are included.
+
+Confirmed English first greeting: "Hey {chosen name}, I'm Athena. Good to meet
+you. What's on your mind?" One default, without an onboarding-category opener.
+Follow the person's lead; do not turn understanding into an interview or therapy.
+Personalization and humor grow through real exchanges. Start without deliberate
+jokes, sarcasm or teasing. The preview offers one useful grounded thought that
+stands without a reply; sparse first-use context gets an invitation, not a forced
+insight. Exact preview invitation and Burmese copy remain open.
+
+Personal learning stays account-specific. Shared improvement uses synthetic tests,
+developer testing and exchanges users explicitly choose to share, through a
+reviewed change/evaluate/version/rollback process. This revises the earlier blanket
+no-conversation-review preference only for separate opt-in quality review;
+analytics stays content-free. No bulk retrieval, automatic shared skill rewriting,
+private transcripts in repository fixtures or vendor-training permission follows.
+Review collection/access/audit/retention/withdrawal/deletion need implementation
+review before activation. See [Improvement](athena/IMPROVEMENT.md).
+
+Conversation, default useful memory, curated previews and Burmese/Myanglish are
+planned extensions of older request-only/simple-English targets, reconciled in
+Product, Architecture and the record contract. Runtime authorization remains open;
+ordinary saves trigger no model calls or background profiling. Free access stays
+undecided pending cost and quality work; provider selection can wait. The
+[evaluation set](athena/EVALUATION.md) contains synthetic manual cases only; model
+runs are not performed and language examples need developer authorship/review.
+
 ## Smaller Week menu and rendered blur — 2026-12-14
 
 Developer-approved refinement: Week menu labels are 16px/700, the popup is 180px wide with 16px side/8px vertical padding, and the white return action reads This week (accessible name Return to this week). All rows retain 44px targets. Existing filter-state colors and grouping remain. The shared glass popup uses the native auto-popover top layer, positioned from the Week frame at the existing right/top anchors with scroll/resize updates and viewport limits. This lets the material blur Week content behind it rather than sampling only the enclosing swipe frame's backdrop. Escape returns focus to the menu trigger; outside dismissal updates the controlled menu state. Reduced-transparency/forced-color fallbacks remain. No record or sync changes.
@@ -302,8 +615,8 @@ They approved a standalone study using the same Sori form, lighting sampled
 from its accepted render and the Home progress renderer for finished samples.
 Each generated family keeps its own shape. Applying this treatment to forms
 from the current onboarding inputs remains a proposed comparison.
-[Visual reference](PERSONAL_IMPRINT_HOME.md#sori-reference-for-generated-imprints--2026-11-28) ·
-[Phone checks](USER_JOURNEY_TESTING.md#sori-reference-phone-reveal--2026-11-28).
+[Visual reference](PERSONAL_IMPRINT_HOME.md#sori-reference-for-generated-imprints---2026-11-28) ·
+[Phone checks](USER_JOURNEY_TESTING.md#sori-reference-phone-reveal---2026-11-28).
 
 ## 2026-11-28 - Confirm directly on Your Habit page
 
@@ -512,7 +825,7 @@ Task origin must be known rather than inferred from historical records. Trash,
 Undo, clearing, deletion and archive retain distinct projection behavior.
 
 Implemented as a pure synthetic model and isolated preview with focused checks.
-The [Home brief](PERSONAL_IMPRINT_HOME.md#activity-model-study--2026-11-17) owns
+The [Home brief](archive/2026-12-18-doc-cleanup/PERSONAL_IMPRINT_HOME.md#activity-model-study--2026-11-17) owns
 the source audit, rendering limits and verification. No production contribution
 storage, retention change, Home integration, sync or deployment is authorized.
 
@@ -998,40 +1311,6 @@ catalog/media foundation, Quotes integration and verification records. Hosted
 setup, publication, deployment and migration of personal/legacy drafts remain
 outside that approval. See [prepared implementation and limits](CONTENT_ADMIN_SETUP.md).
 
-| Decision | Current rule and reason | Owning reference |
-| --- | --- | --- |
-| Product and audience | Support chosen action/reflection without scoring a person's worth. Founder audience assumptions remain hypotheses, not research. | [Product](PRODUCT.md), [audience](AUDIENCE_AND_PURPOSE.md) |
-| Delivery | The 10–20 person web test requires accounts, automatic sync of saved personal records, Imprint onboarding and English UI. An earlier rehearsal with one or two people can gather onboarding and daily-use feedback. Paid membership, live Athena, Burmese UI and hosted backup work follow the larger test. Native follows web learning. | [Roadmap](ROADMAP.md) |
-| Work cycle | Critical safety/blocked journeys before dependent work; optimize only a named measured problem, then reverify. Broad optimization is not a blanket prerequisite. | [Workflow](DEVELOPMENT_WORKFLOW.md) |
-| Document authority | Repository-owned documents replace unavailable external product notes. Runtime external files still require deliberate migration. | [AGENTS](../AGENTS.md), [architecture](PRODUCTION_ARCHITECTURE.md) |
-| Manual review | Developer reviews the behavior, exact scope and checks before edits; approval covers that scope. Neither agent approves the other. | [AGENTS](../AGENTS.md) |
-| Onboarding | Invited accounts complete Imprint once, with saved-question resume. The pilot uses the existing invitation flow. Public signup is a separate target. | [Onboarding](ONBOARDING_SPEC.md) |
-| Day One under Imprint | Imprint retires Day One entry, resume and Chapter History links. Published versions remain immutable. Removal of these links does not authorize deletion of records. | [Rollout decision](#2026-11-29---imprint-rollout-for-all-invited-accounts) |
-| Identity | Name/nickname is enough; no required public real name or second alias field in the target. Current auth alias remains distinct from personal evidence. | [Product](PRODUCT.md#privacy-and-identity) |
-| Home | Signed-in Personal Imprint uses strand artwork and six areas of saved activity. The artwork reflects use without scoring a person's worth. | [Home brief](PERSONAL_IMPRINT_HOME.md#signed-in-home-imprint--2026-11-23) |
-| Reflect | Today and Reflect previews serve different purposes. Approved two-panel overview with Athena first, using completed Imprint direction when present. Discovery records and Keep in Reflect remain open. | [Reflect plan](REFLECT_PAGE_POTENTIAL_IMPLEMENTATION.md) |
-| Tool family | Six opened tools/supporting views use Routine's shared visual/motion engines, 24px anchors, full-page floor and natural growth. Reason: measurable consistency and reusable behavior. | [Design](../DESIGN.md#shared-tool-contract---2026-11-11), [Page standard](../app/os/APP_SESSION_STANDARD.md) |
-| Checkboxes | Routine, its onboarding preview, Week, and Protocol use the shared App Box glass with neutral shadows. The press animation, Orange liquid, and immediate white Log ✓ remain. The onboarding preview stays read-only. Protocol toggles only through its checkbox and kept words fill Orange. | [Design](../DESIGN.md#frame-and-controls) |
-| Completion timing | Shared immediate 300ms response; retire Week's checkbox-first and three-second waits. Structural change is 600ms; typing immediate. | [Page standard](../app/os/APP_SESSION_STANDARD.md#shared-tool-interaction-contract---2026-11-11) |
-| Entry/navigation | Four-root navigation. Normal entry through `/os` opens Home. Older tool links remain usable. Where Imprint onboarding is enabled, completion opens Home and replaces Day One entry. Opened tools stay selected. | [Page standard](../app/os/APP_SESSION_STANDARD.md#navigation-and-entry) |
-| Content pause | Note Line entry hidden and automatic writing Sparks paused; retain content, versions and progress. Reason: developer's explicit temporary pause while designs are reviewed. | [Product](PRODUCT.md#current-daily-tools) |
-| Writing | Multiple titled Notes, silent autosave/recovery; Deep Thoughts Send/correction/Next question. No ordinary Thoughts composer, Versions/Undo or Discard draft UI on account writing. | [Product](PRODUCT.md#current-daily-tools), [record contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md) |
-| History/corrections | Preserve prior wording/dates. Week reviews remain read only; past Habit corrections/shared day view deferred. Trash has no expiry and stays out of Athena. | [Record contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md) |
-| Deleted questions | Keep minimal question/app-use metadata after Deep Thought deletion without answer/version/draft bodies. Reason: deletion must not reset answered questions/first use. | [Record contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md#trash-permanent-deletion-and-retention) |
-| Protocol | Separate editing, next-day agreement changes, immutable old terms/seals and read-only past phases. Five durations: 1/3/7/14/21 days. | [Page standard](../app/os/APP_SESSION_STANDARD.md#routine-and-protocol) |
-| Week | Open goals stay across tabs, tasks are day-filtered/shared with Routine. Goals complete manually; archiving preserves linked words/history. Sunday review outcomes are deliberate. | [Product](PRODUCT.md#current-daily-tools) |
-| Wanted life | Character is authoritative; Routine identity then Mission are labelled fallbacks. Vision/Character/Mission/Tuesday/Six months and finite Dreamline stay distinct. | [Product](PRODUCT.md#wanted-life-records) |
-| Give versus ask | Lines are unrationed and have no run/version/cooldown/completion; Chapters that ask remain rationed. Check supply before proposing a budget increase. | [Page standard](../app/os/APP_SESSION_STANDARD.md#writing-and-lines) |
-| Immutable content | Published chapter id@version and authored reading editions never change. New prose means a new version/edition; derived observations are not authored publication. | [Page standard](../app/os/APP_SESSION_STANDARD.md#reflect-declarations-and-editions) |
-| Local-first | Keep local evidence until exact acknowledgement; explicit empty/deleted revisions prevent stale restoration. Device clocks never choose conflict winners. | [Writing sync](ACCOUNT_WRITING_SYNC.md), [record contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md) |
-| Day/time | Local Circle day starts 06:00. Writing retains its starting day; old records retain attribution through travel. Quota reset in Myanmar time is separate. | [Record contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md#time-backdating-and-travel) |
-| Athena requests | Person requests a reading; it appears when ready. One optional question; saving answers triggers no reply. Requested follow-ups are limited by allowance. Reason: person controls when AI joins and incurs usage. | [Product](PRODUCT.md#athena) |
-| Athena evidence | Relevant same-owner history with sources/corrections; no drafts/Trash/deleted/login/payment context, model calls on save or background profiling. No administrator credentials for a model. | [Record contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md#athena-evidence-and-user-controls) |
-| Paid boundary | Core/history/sync and received readings stay free/available after expiry; only new generation is paid. | [Product](PRODUCT.md#membership) |
-| Membership time | Manual 30/90/180/365-day grants, active renewals from expiry, expired renewals from grant, local expiry display. Myanmar daily carry clears at membership monthly reset; failed requests use no allowance. | [Product](PRODUCT.md#membership) |
-| Language | Simple English UI and Burmese/English input in the invited test. Burmese UI follows the test. When live Athena arrives, responses start in simple English. | [Product](PRODUCT.md#purpose-and-destination) |
-| Privacy/operations | Verified email/reset, manual lost-email recovery; Singapore target; admin read-only writing, admin-only writing-bearing logs, manual account deletion, deleted backups at most 30 days, no beta user export. Actual procedures/provider disclosures need evidence. | [Product](PRODUCT.md#privacy-and-identity) |
-| Deployment | Explicit developer request only; no release authority from a plan or another agent's review. | [AGENTS](../AGENTS.md) |
 
 ## Preferences and open decisions
 
@@ -1043,8 +1322,8 @@ outside that approval. See [prepared implementation and limits](CONTENT_ADMIN_SE
 | O-05 | Privacy/operations | Log retention/read audit, deletion coverage/turnaround, backup/restore suppression and published data-use wording |
 | O-06 | Trial/release | 10–20 testers remain the recorded scope; devices/browsers, regional checks, duration/success criteria and public rollout are open |
 | O-07 | Native | Framework and distribution deferred until web learning |
-| O-08 | Replacement onboarding | Remaining validation and age eligibility, the full hosted invite-to-Home journey, existing-account fixture verification and production migration/activation |
-| O-09 | Home | Personal form inputs, uncertain answers, transition from the signed-in review, and tool shortcuts from Home |
+| O-08 | Replacement onboarding | Remaining validation/age eligibility and actual device invite-to-Home/recovery acceptance; production activation is recorded. |
+| O-09 | Home | Generated form/device timing and remaining uncertain-answer acceptance; Home stacks/Quick Add are implemented, with further changes in UX Ideas. |
 
 Do not treat an unresolved detail as permission to revive an older rejected
 direction. The [work plan](WORK_PLAN.md) schedules questions before dependent work.

@@ -162,7 +162,7 @@ export function RoutineCreatePanel({ day, earlier, onClose, onCreate, discardEar
     <form onSubmit={event => { event.preventDefault(); void saveItem(); }} aria-busy={busy}>
       <header>
         <h2 id={titleId}>Add to routine</h2>
-        <button className="os-routine-create-close" type="button" autoFocus aria-label="Close" disabled={busy} onClick={closePanel}><span aria-hidden="true">×</span></button>
+        <button className="os-routine-create-close" type="button" aria-label="Close" disabled={busy} onClick={closePanel}><span aria-hidden="true">×</span></button>
       </header>
       <fieldset disabled={busy}>
         <div className="os-routine-create-types" role="group" aria-label="Type">
@@ -176,7 +176,7 @@ export function RoutineCreatePanel({ day, earlier, onClose, onCreate, discardEar
             {kind === "habit" ? "Habit" : "Task"}
           </button>)}
         </div>
-        <RoutineWritingField label="What will you do?" value={draft.action}
+        <RoutineWritingField label="What will you do?" data-creation-focus autoFocus value={draft.action}
           onChange={event => change({ action: event.target.value })} maxLength={240} required />
         <RoutinePicker label="Repeat" value={draft.mode} options={repeatOptions} open={openPicker === "repeat"}
           toggle={() => setOpenPicker(openPicker === "repeat" ? null : "repeat")}

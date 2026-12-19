@@ -1,60 +1,18 @@
 # Circle OS product
 
-## Today efficient preview — 2026-12-14
-
-Today offers direct action/cue edits for unchecked current/future tasks and habits, with explicit Save and recoverable unfinished edits. Checkboxes remain separate completion/Undo actions; past/completed wording stays historical. Adaptive rows omit repeated type labels. Done is a counted disclosure. Section headings open tools; a Home-style ellipsis provides all six named destinations. Log omits blank surrounding hours. See TODAY_WEEK_REDESIGN.md for the approved composition.
-
-Week arranges tasks across seven days with three-item previews. Tapping a day opens it in Today; +N more below tasks expands the preview. Bottom Add task and task wording open shared add/edit panels; standalone one-time task wording and day save together. The full weekday/date control opens the native browser/OS picker, without calendar-account access. Today owns completion and Routine owns repetition. History and Return to this week live in the visibility menu. Existing goals/linked steps remain in History → Previous goals without conversion or deletion. Filters default to unfinished tasks. See TODAY_WEEK_REDESIGN.md.
-
-## Template review follow-up — 2026-11-13
-
-Routine and Week open without their retired setup chapters. Old Habit/Week definitions, answers and unfinished runs remain available through explicit chapter/history paths. Day One/replacement onboarding and Protocol gating are not replaced by this change.
-
-Template quantities are targets; optional difficulty is labelled Effort in Admin. Authors can arrange action wording using target/unit/effort slots. The Routine result is a read-only tool Page with shared header/body/rows, without generated preview disclaimers or per-item type labels. Numeric answers match 18px prose roles; glass time questions offer a Circle picker and unsaved 6:00 AM hint.
-
-
-## Admin templates — local implementation, 2026-11-13
-
-Local completion follow-up — 2026-11-14: Explore browses published Chapters,
-Habit/Protocol templates and Articles in three bounded glass carousels. Each row
-retains its title and two blank panels when empty, or a blank neighbour for one
-item. Display only available saved cover/title/description fields, retain the
-header/account control and bottom navigation on Today's background, and open
-exact published versions. Browsing creates no personal evidence.
-
-Explicit Add to Routine creates the confirmed group for 21 days from the current
-Circle day, or ongoing when selected. Keep existing identity/items and permit
-individual stopping. Reopening the same template opens its existing group while
-any item remains active, including when a newer catalog edition exists. All
-stopped/expired permits a deliberate fresh copy, retaining old records. Local
-save acknowledgement precedes navigation; failure retains the preview/operation.
-Circle marks disclose immutable source versions, resolved settings and answered
-configuration/reflection snapshots. Other-domain cloud sync remains off.
-
-Approved Protocol Start slice (2026-11-14): the signed-in exact-version reader can explicitly start a local Protocol from confirmed template terms/duration after Preview. Existing phases/drafts are protected; Day One remains required. Source/version, resolved settings and answered setup/reflection snapshots accompany the personal copy. Template terms remain fixed after starting, while phase name and ending remain accessible. Admin previews cannot adopt. This bounded slice does not provide Explore discovery, hosted template publication or cloud sync.
-
-Admin has Habit/task and Protocol template editors with Explore titles,
-descriptions, media, reorderable Pages and item groups. Questions configure
-cue/time, target or Effort, or collect reflection. Fixed, direct-answer, choice
-and bounded linear settings are authored in Admin; answers do not change the
-authored task set. Previews stay temporary until explicit adoption in the signed-in
-reader; Admin actions remain disabled. Completion is checkbox-only. Publishing
-templates uses applied migration 004; bounded synthetic hosted/browser acceptance
-passed on 2026-11-14. Real authored publication remains deliberate.
-
-
-### Routine scheduling — 2026-11-13
-
-Standalone Routine habits/tasks support Once, Daily for a chosen period, and Daily until stopped. New choices start on the current local Circle day. Once stays pending until completed or archived; finite daily periods count inclusive calendar Circle days, not successful ticks. Clear stops future occurrences and retains records. Existing habits retain ongoing repetition and existing tasks retain one-time behavior. Week-linked steps keep their existing date ownership. A repeat task has separate dated completion/undo records.
-
-
-Updated 2026-11-23, Asia/Bangkok. This document owns product direction and
-behavior. [Roadmap](ROADMAP.md) owns release dependencies; [decisions](DECISION_LOG.md)
-records reasons and open choices. A target is not a claim of implementation.
+Status reviewed 2026-12-18 against source and dated evidence. Production Imprint
+onboarding, writing and combined sync have recorded activation evidence. Physical
+two-phone recovery, public signup, personal migration and operating/release gates
+remain separate. This review makes no new live-service verification claim.
 
 ## Purpose and destination
 
-Approved Today review follow-up: section creation opens small rising Pages; Note previews and full notes have direct device-local pin toggles. Today’s bottom labeled tool links are removed while the developer chooses their replacement. Existing section actions and paired full-tool navigation remain.
+Approved Today follow-up: centered + actions open inline task, Note and activity
+entry in their existing boxes. Add/Enter accepts task/activity and leaves entry
+ready for another. Note autosaves quietly and Done finishes after local
+acceptance. Empty composers create no record; unfinished drafts and failed
+saves keep their words. Note previews/full notes retain device-local pins.
+Existing section actions and paired full-tool navigation remain.
 
 Approved 2026-12-12: [Today and Week](TODAY_WEEK_REDESIGN.md) provide a selected-day workspace and Circle-only weekly planning/history. Quick actions use existing records; device-local note pins override the selected-day/latest-note preview. This supersedes older Today carousel descriptions. Routine retains repeat-schedule management and full tools retain their histories. The earlier device/release queue is deferred by the developer; this is not live acceptance or a release authorization.
 
@@ -82,21 +40,23 @@ backups follow the 10–20 person test. Critical data-safety and blocked journey
 are release gates. Broad optimization is deferred. [Release gates](ROADMAP.md#release-gates)
 
 The friends-and-family UI uses simple English. People may write Burmese,
-English or both. Burmese UI translation follows the test. When live Athena
-is introduced, it must understand those inputs and respond in simple English.
-Burmese responses are planned later. Thai is outside this scope.
+English or both. Burmese UI translation follows the test. The earlier
+simple-English-response target for live Athena is extended by the planned
+language-controlled Burmese/English/Myanglish direction in [Athena](#athena).
+Exact mixed-language and output-script behavior needs review. Thai is outside
+this scope; the invited-test UI and release gates are unchanged.
 
 ## Current product and planned work
 
 | Area | Current state | Target or limit |
 | --- | --- | --- |
-| Navigation | In the local implementation, `/os` opens Home on normal entry, `/os/today` opens Today and `/os/mirror` opens Reflect. Today, Home and Reflect share the bottom pill. Explore has its own adjacent circle and three discovery rows. | Existing Day One and old tool links still have an entry path. Planned replacement onboarding also ends at Home. |
+| Navigation | Normal /os entry opens Home; /os/today opens Today. Four roots share connected bottom navigation. | Old tool links retain their routes. |
 | Daily tools | Full-page Note/Deep Thoughts, Routine/Protocol and Log/Week pairs, with supporting views | Preserve current functions while reviewing new root compositions. |
 | Accounts | Supabase email/password entry and account-separated local stores; legacy and development-test modes remain distinct | Public signup is the new onboarding target; current invitation-only configuration is not changed by documenting it. |
-| Writing sync | Both writing migrations applied. Bounded hosted checks cover access, conflicts and production-store recovery in an isolated build. | Automatic product activation remains off. Physical-device recovery and operational gates remain open. |
-| Other lifestyle sync | Published Chapters and Log have opt-in test pilots for new account records. Legacy mode can use the file-based profile server. | Live activation, wider domain sync and personal migration remain pending. |
+| Writing sync | Production-enabled in recorded deliveries; both migrations applied. | Device recovery and operating gates remain open. |
+| Other lifestyle sync | Chapter, Log, Routine/Week and Protocol use the approved production host/account gates. | Older-record compatibility, personal migration and whole-account recovery retain bounded evidence. |
 | Athena | Prepared readings, immutable editions/history and local calculations | Live requested generation, membership enforcement and new memory controls remain planned. |
-| Onboarding | Production uses existing entry. The protected Preview uses invitation-based Imprint setup and opens Home after the reveal. | Finish hosted journey checks and review the production migration and activation separately. |
+| Onboarding | Verified-account Imprint flow is implemented and production-enabled in recorded deliveries. | Public signup and wider release remain separate decisions. |
 | Hidden tools | Dreamline and The Four retained behind disabled flags | No activation or data removal is implied. |
 
 Implementation details and evidence limits belong in [architecture](PRODUCTION_ARCHITECTURE.md),
@@ -122,12 +82,9 @@ passed with exact cleanup. Real authored publication remains deliberate.
   review. Saved activity colors the artwork as the person uses Circle OS.
   The long-term design also recognizes the person's starting point using
   their replacement-onboarding answers. [Personal Imprint](PERSONAL_IMPRINT_HOME.md#signed-in-home-imprint--2026-11-23).
-- **Today:** receives input through Note, Deep Thoughts, Routine, Protocol, Log
-  and Week. The left half of the Imprint peeks in from the right edge.
-  Three swipeable glass rows preview the paired tools and open them directly.
-  Readers can choose either Deep Thoughts question or jump to the empty
-  current Log hour. The [Today preview decision](DECISION_LOG.md#2026-11-27--today-panel-refinements)
-  describes the content of all six panels.
+- **Today:** selected-day Tasks & habits, Note and Log sections offer direct
+  completion, edits and capture. Headings/ellipsis open the six full tools.
+  [Today/Week](TODAY_WEEK_REDESIGN.md) owns the detailed composition.
 - **Reflect:** holds wanted-life records, received readings and reflection on
   actual life. The right half of the Imprint peeks in from the left edge.
   The local overview puts Athena’s readings first in its own glass panel.
@@ -137,7 +94,7 @@ passed with exact cleanup. Real authored publication remains deliberate.
   empty state. Reflect has no suggestion box, completed Chapter History, or
   Resume Day One control. Saved chapter runs are retained. New discovery
   records and Keep in Reflect remain proposals.
-  See the [Reflect plan](REFLECT_PAGE_POTENTIAL_IMPLEMENTATION.md).
+  See the [Reflect plan](UX_IDEAS.md#reflect-expansion-and-discussion-history).
 - **Explore** browses published Chapters, Habit and Protocol templates, and
   articles. Previewing a catalog Chapter keeps answers temporary when there is
   no saved run. Existing Chapters and Quests remain reachable through their
@@ -205,12 +162,10 @@ rollout are separate future decisions.
   trailing hour at a time through 05:00. A row's plus opens a main activity
   in an empty hour and a smaller moment once one exists. History preserves
   original dates and times and supports deliberate past-day text corrections.
-- **Week:** every open goal appears on every day tab; folded goals show only
-  the selected day's tasks. Add tasks only to today/future days. Steps are the
-  same Routine tasks. Completion/clear actions update both views and preserve
-  History. Clearing a goal archives linked unfinished tasks. Day's Record and
-  day/goal History start folded. Saved Week reviews remain read only; Sunday
-  review and its Protocol outcomes stay deliberate, not automatic entry.
+- **Week:** seven-day task planner with three-row previews, filters, shared
+  add/edit panels and day navigation into Today. Routine owns repetition.
+  Previous goals retains legacy linked steps and saved reviews; task identity,
+  historical records and deliberate Protocol review outcomes remain intact.
 
 [Design](../DESIGN.md) owns dimensions and type;
 [Page standard](../app/os/APP_SESSION_STANDARD.md) owns interaction and motion.
@@ -255,11 +210,13 @@ Athena distinguishes the person's words, recorded events, calculations and
 inference. Never invent evidence. Keep uncertainty and sources explicit.
 Authoritative philosophy and authored wisdom belong to the developer.
 
-The paid target is person-requested readings in Reflect with one optional
+The earlier paid target is person-requested readings in Reflect with one optional
 reflection question. A requested result appears when ready without a second
 reveal request; this does not authorize unrequested preparation. Saving an answer
 saves evidence only. AI follow-ups require a separate request and have no fixed
-count limit beyond the allowance.
+count limit beyond the allowance. This remains a separate reading experience;
+the planned conversation extension below changes the answer-only reply behavior,
+not the current runtime.
 
 Readings are short, direct, calm and advisory, grounded in relevant same-owner
 history. Drafts, Trash, deleted writing and login/payment details are excluded.
@@ -273,6 +230,37 @@ derived screen observations are never published as authored readings. Preserve
 received readings and chapter versions. The present browser archive is bounded;
 older-edition paging/retention requires review.
 
+### Planned conversation and skill direction — 2026-12-14
+
+The [foundation](ATHENA_FOUNDATION.md) now records a continuous conversation,
+account-specific default useful memory and brief curated Reflect previews as
+planned extensions of the earlier paid-request-only target. Their runtime
+authorization and entitlement contracts remain open. No ordinary save triggers
+interpretation, background profiling or shared skill changes.
+
+Start with one greeting: "Hey {chosen name}, I'm Athena. Good to meet you. What's
+on your mind?" Follow the person's lead without interviewing or acting as a
+therapist. Personalization and humor develop through actual familiarity; do not
+use deliberate humor to manufacture closeness. Conversation can be worthwhile
+without a task or self-improvement exercise.
+
+A preview offers one grounded thought that stands without a reply. Before enough
+context exists, use an invitation to meet Athena rather than force an insight.
+Keep valid text until meaningful change; suppress invalid text after corrections
+or exclusions. Requested readings remain separate, dated and immutable.
+
+Two provider-independent [skill packages](athena/skills/athena-core/SKILL.md) now
+contain draft guidance and supporting references; their creation activates no
+product feature. The [Burmese package](athena/skills/athena-burmese/SKILL.md) extends
+the earlier simple-English-response target to planned Burmese/mixed/Myanglish
+communication. Detailed language conventions and examples remain unvalidated.
+
+Personal learning stays within the account. Shared improvement follows a
+[developer-reviewed loop](athena/IMPROVEMENT.md) using synthetic tests and exchanges
+users explicitly choose to share, separately from content-free analytics. No bulk
+conversation review, automatic shared self-modification or review-data collection
+is activated. Sharing, retention and deletion controls need implementation review.
+
 Provider/model, prompt instructions, evidence service, processing facts, quality
 checks and operating budget remain integration work. The model receives selected
 authorized evidence through a constrained server service, never administrator
@@ -282,8 +270,11 @@ merely because its source exists.
 ## Membership
 
 Planned free core remains usable when AI expires or fails. Paid membership
-enables new requested Athena generation. Previously received readings remain
-readable after expiry.
+was the earlier target for new requested Athena generation. Free trial versus
+ongoing free access, conversation/preview entitlement and what paid access adds
+are now open pending cost and quality evaluation; no free allowance is agreed.
+Previously received readings remain readable after expiry. Existing prepared
+content and current runtime access do not change from this planning work.
 
 Admin manually confirms payment and grants 30, 90, 180 or 365 days. There is no
 automatic payment collection in the initial membership rollout. Renew active access from current expiry;
@@ -340,3 +331,60 @@ Keep secrets and personal writing out of frontend bundles, docs and test fixture
 
 Earlier requirements and verification remain in the
 [dated archive](archive/2026-11-11-doc-cleanup/README.md), not as competing rules.
+
+## Feature contracts and dated implementation context
+
+These entries retain bounded implementation context. Current product status above
+and the current Today/Week specification qualify older local-only descriptions.
+
+## Today efficient preview — 2026-12-14
+
+Today offers direct action/cue edits for unchecked current/future tasks and habits, with explicit Save and recoverable unfinished edits. Checkboxes remain separate completion/Undo actions; past/completed wording stays historical. Adaptive rows omit repeated type labels. Done is a counted disclosure. Section headings open tools; a Home-style ellipsis provides all six named destinations. Log omits blank surrounding hours. See TODAY_WEEK_REDESIGN.md for the approved composition.
+
+Week arranges tasks across seven days with three-item previews. Tapping a day opens it in Today; +N more below tasks expands the preview. Bottom Add task and task wording open shared add/edit panels; standalone one-time task wording and day save together. The full weekday/date control opens the native browser/OS picker, without calendar-account access. Today owns completion and Routine owns repetition. History and Return to this week live in the visibility menu. Existing goals/linked steps remain in History → Previous goals without conversion or deletion. Filters default to unfinished tasks. See TODAY_WEEK_REDESIGN.md.
+
+## Template review follow-up — 2026-11-13
+
+Routine and Week open without their retired setup chapters. Old Habit/Week definitions, answers and unfinished runs remain available through explicit chapter/history paths. Day One/replacement onboarding and Protocol gating are not replaced by this change.
+
+Template quantities are targets; optional difficulty is labelled Effort in Admin. Authors can arrange action wording using target/unit/effort slots. The Routine result is a read-only tool Page with shared header/body/rows, without generated preview disclaimers or per-item type labels. Numeric answers match 18px prose roles; glass time questions offer a Circle picker and unsaved 6:00 AM hint.
+
+
+## Admin templates — local implementation, 2026-11-13
+
+Local completion follow-up — 2026-11-14: Explore browses published Chapters,
+Habit/Protocol templates and Articles in three bounded glass carousels. Each row
+retains its title and two blank panels when empty, or a blank neighbour for one
+item. Display only available saved cover/title/description fields, retain the
+header/account control and bottom navigation on Today's background, and open
+exact published versions. Browsing creates no personal evidence.
+
+Explicit Add to Routine creates the confirmed group for 21 days from the current
+Circle day, or ongoing when selected. Keep existing identity/items and permit
+individual stopping. Reopening the same template opens its existing group while
+any item remains active, including when a newer catalog edition exists. All
+stopped/expired permits a deliberate fresh copy, retaining old records. Local
+save acknowledgement precedes navigation; failure retains the preview/operation.
+Circle marks disclose immutable source versions, resolved settings and answered
+configuration/reflection snapshots. That dated local slice preceded the later production sync activation.
+
+Approved Protocol Start slice (2026-11-14): the signed-in exact-version reader can explicitly start a local Protocol from confirmed template terms/duration after Preview. Existing phases/drafts are protected; Day One remains required. Source/version, resolved settings and answered setup/reflection snapshots accompany the personal copy. Template terms remain fixed after starting, while phase name and ending remain accessible. Admin previews cannot adopt. This bounded slice does not provide Explore discovery, hosted template publication or cloud sync.
+
+Admin has Habit/task and Protocol template editors with Explore titles,
+descriptions, media, reorderable Pages and item groups. Questions configure
+cue/time, target or Effort, or collect reflection. Fixed, direct-answer, choice
+and bounded linear settings are authored in Admin; answers do not change the
+authored task set. Previews stay temporary until explicit adoption in the signed-in
+reader; Admin actions remain disabled. Completion is checkbox-only. Publishing
+templates uses applied migration 004; bounded synthetic hosted/browser acceptance
+passed on 2026-11-14. Real authored publication remains deliberate.
+
+
+### Routine scheduling — 2026-11-13
+
+Standalone Routine habits/tasks support Once, Daily for a chosen period, and Daily until stopped. New choices start on the current local Circle day. Once stays pending until completed or archived; finite daily periods count inclusive calendar Circle days, not successful ticks. Clear stops future occurrences and retains records. Existing habits retain ongoing repetition and existing tasks retain one-time behavior. Week-linked steps keep their existing date ownership. A repeat task has separate dated completion/undo records.
+
+
+Updated 2026-11-23, Asia/Bangkok. This document owns product direction and
+behavior. [Roadmap](ROADMAP.md) owns release dependencies; [decisions](DECISION_LOG.md)
+records reasons and open choices. A target is not a claim of implementation.

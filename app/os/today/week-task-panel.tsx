@@ -62,6 +62,6 @@ export function WeekTaskPanel({ initialDay, taskId, onClose, onSaved }: { initia
     <textarea ref={field} data-os-padded-editor aria-label="Task" placeholder="What would you like to do?" rows={2} maxLength={240} readOnly={busy} value={draft.text} onChange={event => write(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} />
     {error && <p role="alert">{error}</p>}
     {task && error.includes('changed while') && <button type="button" onClick={() => { const latestDay = task.schedule?.start || initialDay; try { persist(JSON.stringify({ ...drafts, [key]: { id: taskId, text: task.text, day: latestDay, baseText: task.text, baseDay: latestDay } })); setError(''); } catch { setError('Could not open the saved version. Try again.'); } }}>Use saved task</button>}
-    <CreativeButton styleId="default" sizing="content" keepMountedOnSuccess type="submit" disabled={busy || !draft.text.trim()}>{busy ? 'Saving…' : error ? 'Try again' : taskId ? 'Save changes' : 'Add'}</CreativeButton>
+    <CreativeButton styleId="default" sizing="content" keepMountedOnSuccess type="submit" disabled={busy || !draft.text.trim()}>{error ? 'Try again' : taskId ? 'Save changes' : 'Add'}</CreativeButton>
   </form></CreationPanel>;
 }

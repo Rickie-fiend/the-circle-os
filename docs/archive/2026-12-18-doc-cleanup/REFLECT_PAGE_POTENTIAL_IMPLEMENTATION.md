@@ -1,3 +1,5 @@
+<!-- Historical snapshot before the approved 2026-12-18 cleanup; not current authority. -->
+
 # Reflect page: potential implementation
 
 Date: 2026-11-11, Asia/Bangkok.
@@ -13,10 +15,10 @@ changes are outside this save. No new implementation task is started here.
 
 ## Start here when returning
 
-Read [AGENTS.md](../AGENTS.md) and the session preflight. Then use this proposal
-with [Audience and Purpose](AUDIENCE_AND_PURPOSE.md), the
-[onboarding specification](ONBOARDING_SPEC.md), the
-[Page standard](../app/os/APP_SESSION_STANDARD.md), and the owning Product, Design, Page, architecture
+Read [AGENTS.md](../../../AGENTS.md) and the session preflight. Then use this proposal
+with [Audience and Purpose](../../AUDIENCE_AND_PURPOSE.md), the
+[onboarding specification](../../ONBOARDING_SPEC.md), the
+[Page standard](../../../app/os/APP_SESSION_STANDARD.md), and the owning Product, Design, Page, architecture
 and decision documents. Review the open choices below before code.
 
 The discussion began with a declaration-heavy proposal. After reading the
@@ -63,7 +65,7 @@ earlier effort. Encouragement must refer to actual evidence.
 | Explore | What could I explore? | Existing Chapters and Quests, preserving access, resume and review. |
 
 Home's visual direction is recorded separately in
-[Personal Imprint](PERSONAL_IMPRINT_HOME.md). Do not adopt its unresolved data
+[Personal Imprint](../../PERSONAL_IMPRINT_HOME.md). Do not adopt its unresolved data
 mapping or feeling interactions incidentally through Reflect work.
 
 The roots can read the same underlying evidence for different purposes. They
@@ -203,7 +205,7 @@ Corrections should refresh dependent current previews. Trashed writing leaves
 active previews and Athena evidence; dependent interpretations need invalidation
 or exclusion. Reading editions stay dated and immutable. How to qualify an old
 reading after its source changes, and deletion propagation, remain open design
-questions under the [records plan](PERSONAL_RECORDS_AND_ATHENA_PLAN.md).
+questions under the [records plan](../../PERSONAL_RECORDS_AND_ATHENA_PLAN.md).
 
 Preserve local-first saves, exact acknowledgement before retiring queued work,
 explicit clearing/deletion records, person-chosen conflicts and one profile per
@@ -212,8 +214,8 @@ each domain's sync and lifecycle rather than assuming writing sync covers all.
 
 ## Saved visual reference and limits
 
-- [Standalone concept](design/reflect-page-concept.html).
-- [Editable concept fragment](design/reflect-page-concept.fragment.html).
+- [Standalone concept](../../design/reflect-page-concept.html).
+- [Editable concept fragment](../../design/reflect-page-concept.fragment.html).
 
 ### Reviewed two-panel draft — 2026-12-01
 
@@ -223,7 +225,7 @@ divider and separate tap targets. The standalone Reflect heading is removed.
 The panels use Today’s glass finish, 24px gutters and inset, 16px panel gap,
 and Geist type roles. Panel height follows the contents in this stacked layout.
 The first-visit switch shows the same layout with empty previews. See the
-[browser checks](USER_JOURNEY_TESTING.md#reflect-glass-panel-draft--2026-12-01).
+[browser checks](../../USER_JOURNEY_TESTING.md#reflect-glass-panel-draft--2026-12-01).
 
 The approved app slice brings this overview to `/os/mirror`. It previews the
 saved authored edition with its available date and the completed Imprint
@@ -231,7 +233,7 @@ direction in the person’s words. Existing readers and histories stay behind
 the corresponding buttons. The discovery detail is empty. Reflect’s suggestion
 box, completed Chapter History and Resume Day One controls were removed in a
 follow-up. Saved chapter runs stay in storage. See the
-[latest checks](USER_JOURNEY_TESTING.md#reflect-glass-and-panel-removals--2026-12-01).
+[latest checks](../../USER_JOURNEY_TESTING.md#reflect-glass-and-panel-removals--2026-12-01).
 
 ### Reviewed draft order — 2026-12-01
 
@@ -245,7 +247,7 @@ Use Preview first visit above the phone to see No readings yet, No direction
 chosen yet, and No discoveries saved yet. Those details have no History
 entry. The populated examples retain their illustrative History. The discovery
 source remains open. Chromium checks for this draft are recorded in the
-[journey record](USER_JOURNEY_TESTING.md#reflect-draft-review--2026-12-01).
+[journey record](../../USER_JOURNEY_TESTING.md#reflect-draft-review--2026-12-01).
 
 ### Original save
 

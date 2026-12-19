@@ -1,12 +1,261 @@
 # Circle OS UX ideas
 
+This is the shared backlog for unfinished UX discussions and proposed changes.
+Keep related plans as sections here rather than creating a file for each planned
+task. [Work plan](WORK_PLAN.md) owns delivery order; Design and the Page standard
+own approved rules. Saving an idea here does not approve its implementation.
+Existing dated implementation entries below retain their recorded status.
+
+## App-wide consistency and efficient entry — 2026-12-18
+
+**Current status, 2026-12-20:** developer marked Faster entry complete and
+approved the existing typography role table as the default across functional
+app surfaces, preserving explicitly approved context exceptions. Note pins do
+not need an Orange change; existing per-context colors remain, including the
+opened-header Bone exception. These choices are now owned by
+[Design](../DESIGN.md#functional-app-typography), not an unselected proposal.
+
+Task/Activity initial focus, Body-first Today Note and action-first Routine
+creation use caret-only fields. Today capture is now inline with Add/Enter
+for Task/Activity and quiet Note autosave/Done. Today's three outside headings
+and matching shortcut dots have local evidence, as do the four-part fixes for
+inline targets, read/edit metrics, tool headings and Home validation type.
+[Audit and verification](USER_JOURNEY_TESTING.md#uiux-consistency-audit-and-today-outside-headings--2026-12-19).
+Later outside-tap/plain-action and physical-phone acceptance gaps retain their
+own records. This is not a fresh app-wide rendered audit or approval for direct
+Add habit, additional outside titles, History/Trash or Reflect implementation.
+
+### Developer's goals and ideas
+
+- Make typography, spacing, alignment and UI/UX consistent across the app.
+- Establish enforceable defaults, with deliberate exceptions.
+- Today's Tasks & habits, Note and Log section titles now sit outside their
+  App Boxes, like Explore. Broader outside-title placement remains unselected.
+- Reduce steps to record tasks, habits, notes and Log activities. Immediate
+  typing is implemented for the approved Add/New paths; direct Add habit on
+  Today remains an optional unselected addition.
+- Keep unfinished UX plans together here instead of creating a file per task.
+
+### Read-only findings
+
+Source review on main at `fff023d` found a detailed shared contract in
+[Design](../DESIGN.md#shared-tool-contract---2026-11-11), the
+[Page standard](../app/os/APP_SESSION_STANDARD.md) and shared app tokens.
+Dated feature rules and repeated CSS overrides make the current defaults harder
+to follow. This was a source review, not a new rendered app-wide audit.
+
+The original review found Quick Note focusing its optional Title and Routine
+creation focusing Close. Those paths were replaced by the approved Body/action
+focus work. Today still has no direct Add habit. Native-phone keyboard coverage
+retains its recorded limits.
+
+The six-tool browser matrix exists in `tests/writing.browser.mjs`, separately
+from the default `npm test` selection. Its general typography audit checks
+allowed sizes, weights and font family; that alone cannot establish that the
+same semantic role uses the same metrics across screens.
+
+### Shared visual rules
+
+- Outside titles are approved for Today's three named sections and existing
+  Explore rows. Broader overview placement remains a proposal. Content titles,
+  chapter questions and Protocol names stay in their approved contexts.
+- Keep the opened tools' existing shared Page anatomy and distinguish overview,
+  opened-tool and compact/chapter geometry.
+- Reuse Geist, the existing brand palette and the approved
+  [functional app role table](../DESIGN.md#functional-app-typography).
+  Preserve the documented older Chapter, compact Note preview and bottom
+  navigation exceptions. A source override alone does not approve an exception.
+
+- Use 24px shell gutters, 24px inner box padding and 24px major-section gaps.
+  Smaller gaps have named shared values. Measure visible text/icon edges as well
+  as control bounds; preserve at least 44px targets.
+- Reuse the shared frame material, radius, buttons, checkboxes, menus, creation
+  panels and motion engines. Overview sections grow with content.
+- Record each exception's surface, reason and approval. Matching roles should
+  match across screens; different roles need not look identical.
+
+The defaults and documented exceptions are approved. This does not certify
+every existing screen or authorize a broad restyle; further mismatches need a
+demonstration and a concrete reviewed slice.
+
+### Efficient-entry behavior and remaining idea
+
+The approved entry paths are intent-based: the selected Add/New/Edit paths
+open ready to type; browsing a tool or checking off an item does not request
+text focus. The Page standard owns their exact behavior.
+
+| Intent | Initial focus / status |
+| --- | --- |
+| Add task | Task wording |
+| Add habit | Routine creation focuses Habit action; a direct Today action remains unselected |
+| New note | Body, with Title optional |
+| Add Log activity | Activity, with hour available to change |
+| Edit wording | The field the person tapped |
+| Browse a tool or complete a habit | No text-entry focus |
+
+The approved entry path allows typing after Add/New without another field tap.
+Task/Activity accepts with Add/Enter; Note autosaves and Done finishes entry.
+Preserve existing drafts and save contracts: empty input creates no record,
+failed saves retain words and offer retry, and closing retains the draft.
+Consider a direct Add habit action on Today to remove navigation through
+Routine; this is a separate unselected addition.
+
+### Enforcement and verification
+
+Consolidate the existing `DESIGN.md` rather than adding another competing rule
+file. Align `APP_SESSION_STANDARD.md` and the development workflow with it.
+Shared components and role tokens should own defaults, with explicit exceptions.
+
+The earlier proposal for a blanket required consistency command is superseded
+by the approved [focused workflow](DEVELOPMENT_WORKFLOW.md#choosing-checks).
+Compare actual semantic roles and changed states on affected surfaces; a list
+of allowed font sizes alone is insufficient. Shared changes cover affected
+consumers with the existing tool matrix where applicable. Use compiled CSS
+for final visual checks and add widths, growth, preferences or recovery cases
+when affected. Real-phone keyboard acceptance remains separate from autofocus
+source attributes or desktop Chromium.
+
+**Remaining choices:** outside-title scope beyond existing Today/Explore rules,
+whether to add a direct Today Add habit action, and the exact files/checks for
+any further demonstrated mismatch. Broad global rollout is not implemented or
+verified by the role-default decision. History/Trash's do-not-implement boundary
+and Reflect's separate planning remain.
+
+**Next action:** choose the next bounded item. Do not repeat completed entry or
+type/target fixes, or add a mandatory broad suite. Any new code change still
+requires a concrete reviewed scope; no commit or deployment is authorized.
+
+## History and Trash redesign — 2026-12-18
+
+Discussion saved: 2026-12-18, Asia/Bangkok.
+
+### Status
+
+Unfinished design discussion. The developer explicitly requested saving the
+discussion and said: **"dont implement it yet"**. This record authorizes no
+application, schema, migration, hosted configuration or deployment changes.
+The developer has more to discuss before an implementation proposal is settled.
+
+The latest direction replaces the earlier proposal to improve separate
+tool-specific History and Trash screens:
+
+> "we should just make history and trash a one full page, containing
+> information across the app."
+
+Use one full-page History and Trash area across the app as the working direction.
+Its exact structure is open: a combined list, separate modes/tabs, navigation,
+filters and the complete set of included record types have not been decided.
+Do not silently interpret "across the app" as either only the original six
+tools or every other domain already being approved for new deletion behavior.
+
+### Priorities and confirmed preferences
+
+- Efficiency means fewer taps, faster finding and editing, and clearer screens.
+- Review began with Notes, Deep Thoughts, Routine, Protocol, Log and Week,
+  especially their inconsistent History and Trash presentation.
+- Design Trash and Restore for Routine, Protocol, Log and Week as well as
+  improving the existing writing recovery views.
+- Routine should support both whole habits/tasks and individual dated
+  completions through clearly separate actions. In the reviewed question,
+  moving a whole item to Trash hides that item and its history until restored;
+  removing a dated completion affects only that occurrence.
+- Week should support individual tasks, saved weekly reviews and legacy goals.
+  Calendar weeks remain date navigation rather than whole-week Trash bundles.
+  A task shared with Routine has one record and one Trash entry across views.
+- Deep Thoughts is not needed on Home. Its presentation in Today remains part
+  of this discussion.
+- Home Protocol should resemble the existing compact habit/task stacks, with
+  one term visible at a time. There is only one active phase. No date or day
+  count is needed in that Home view.
+- Further improvements are welcome for discussion; that invitation does not
+  select every suggestion below or authorize implementation.
+
+### Suggestions discussed, not a final specification
+
+- A common full-page structure, consistent Back control, heading position,
+  spacing, readable dates, previews and immediate empty states.
+- Show a short answer excerpt in Deep Thoughts history, rather than only the
+  question. Preserve its existing direct tap-to-edit behavior.
+- Keep useful excerpts in Notes Trash. Whether the new global area changes
+  the existing Notes collection remains open.
+- Reduce unnecessary disclosure levels in Week and Protocol history.
+- Search may help find Notes and Deep Thoughts; date navigation may better
+  serve Log and Week. Global search/filter behavior is not yet selected.
+- Make Home section headings open their tools and show a small stack-position
+  indicator. These are suggestions, not confirmed additions.
+- Allow Protocol term completion and Undo in the Home stack, keeping editing
+  and the day seal in Protocol. Exact interaction and sealed-day states still
+  need review.
+- Give Deep Thoughts and Protocol visible previews in Today. A question should
+  resume its exact draft or saved answer. Selected-day behavior, order, size,
+  question choice and empty states remain open.
+- Possible new Trash units: a finished/ended Protocol phase with its terms and
+  records; a Log activity block with its moments. These units were proposed by
+  Codex and still need explicit review.
+- Restore should preserve identity, original dates and shared links. A past
+  phase should remain historical rather than restart. An old task should not
+  silently move to today. Exact reactivation and scheduling rules remain open.
+- Trashing/restoring a saved Week review should not replay or undo its earlier
+  Protocol outcome. Linked legacy-goal/task recovery still needs a concrete rule.
+
+The earlier two-step suggestion (shared UI first, new recovery behavior second)
+is not an approved delivery sequence. Rework it around the global page after
+the remaining discussion.
+
+### Current implementation and review evidence
+
+Source inspection found existing writing Trash/Restore, Routine completion
+Record and definition archives, Protocol past phases and archival Remove,
+Log history/text corrections, and Week activity/review history. These are
+different existing lifecycles, not one implemented global Trash system.
+
+An isolated synthetic fixture using the actual components and development CSS
+was reviewed in Opera with a 390 by 844 viewport override. Observed views
+included Notes Trash, a populated Deep Thoughts history/editor, Routine Record,
+Protocol Past phases, Log History, Week History and Home. The override was
+reset and the fixture server stopped. The fixture did not use the owner's
+account or records. No application source was changed.
+
+Observed issues include different heading positions between writing and
+Log/Week history, no answer excerpt in Deep Thoughts rows, different Routine
+history anatomy, and an extra Saved weeks disclosure even in the empty case.
+Tapping a saved Deep Thought already opens its editor directly; an earlier
+read-then-edit assumption was corrected during the review.
+
+This was a bounded design review, not acceptance testing. Other populated
+histories, new Trash/Restore paths, compiled production CSS and physical-phone
+behavior were not verified. Existing ResizeObserver notices recurred in the
+fixture; no new cause or fix was established.
+
+### Constraints for the next proposal
+
+Follow [Design](../DESIGN.md), the
+[Page standard](../app/os/APP_SESSION_STANDARD.md), the
+[record contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md#trash-permanent-deletion-and-retention)
+and [writing sync](ACCOUNT_WRITING_SYNC.md). A new global surface does not
+automatically change existing lifecycle or evidence contracts.
+
+New recovery requires local storage and sync support, not just new controls.
+For example, Log's current cleared state is not a recoverable Trash entry, and
+saved Week reviews currently have no Trash/Restore exchange. Preserve
+local-first writes, account ownership, immutable history and the 06:00 day.
+Define behavior for shared records, restored schedules, concurrent changes,
+existing archives, derived Imprint activity and future Athena evidence before
+dependent implementation. Do not relabel all old archives as Trash without a
+reviewed compatibility plan. Permanent deletion for additional domains remains
+separate, unresolved scope.
+
+**Next action:** continue the design discussion. Settle the global page's
+contents, navigation and recovery semantics, then present a concrete file,
+behavior and verification scope for manual approval. Do not implement yet.
+
 ## Week add/edit panel follow-up — 2026-12-13
 
 Approved and implemented: bottom primary Add task opens Routine’s shared panel; tapping task wording uses the same panel for renaming/moving with one Save changes. Two top rows retain Back/ellipsis and week navigation; menu contains History/Return to this week. Visible/menu edges follow 24px anchors, task gaps are removed beyond 44px targets, and +N more sits under the task preview.
 
 ## Compact Week refinement — 2026-12-13
 
-Approved single Add task/Done session, date-heading selection, compact previews and one ellipsis filter menu. Colour follows existing password eye: white shown, Orange hidden. No new goal system or scheduling model.
+Approved single Add task/Done session, date-heading selection, compact previews and one ellipsis filter menu. Updated December 19: visibility controls use Bone in both states, with open/slashed eyes instead of color to show visibility. No new goal system or scheduling model.
 
 ## Week simplification — 2026-12-13
 
@@ -33,10 +282,19 @@ features are chosen in this slice.
   history and save behavior need planning.
 - **Today:** Plan a UI/UX redesign. Moving its date/greeting to Home is the
   separately approved change, not the complete redesign.
-- **Brand palette:** Explore blue, off-white or another color that pairs with
-  Orange. No additional brand token or color change is approved yet.
+- **Brand palette:** Review existing color roles before testing an optional hint
+  of blue, then consider light/dark mode. Blue must earn its place; no additional
+  token or theme change is approved. The December 19 approved slice makes
+  password/Week visibility controls neutral, keeps the Orange dividers, and adds
+  shared accepted-state Note pin motion. Broader palette work remains discussion.
 
 ## Today
+
+**Selected 2026-12-19–20:** the three capture actions show a centered + at each
+App Box's bottom, retaining accessible names. The developer subsequently
+approved inline entry and quiet Note autosave: task/activity stays ready after
+Add/Enter, Note Done finishes after local acceptance, Close retains unfinished
+task/activity drafts. This replaces the earlier retain-panels boundary.
 
 ### Next tasks from localhost review — 2026-12-12
 
@@ -50,6 +308,10 @@ The developer explicitly requested recording these as the next work. This is a r
 4. **Note wording:** A note created through the preview appears Orange. A note's title and content must always be white in preview and full-page reading/editing.
 5. **Consistent creation panels:** Add task, New note and Add activity should each open a small Page from below, matching Routine's existing habit/task creation interface and entrance/exit animations. Reuse that interface and motion with different contents for the three destinations, rather than the current inline composers. Preserve drafts, explicit destinations, local acceptance and failure recovery.
 6. **Direct pin control:** The Note options menu is obscured by the Log App Box. Remove the ellipsis menu from the Note preview and full-page note. Replace it with a white pin icon. Clicking pins the note and turns the icon Orange; clicking again unpins it and returns it to white. Preserve the device-local, account-separated pin contract.
+
+   Current color scope, 2026-12-20: the developer declined an Orange pin change.
+   Preserve existing context colors, including the opened-header Bone exception;
+   [Design](../DESIGN.md#today-and-week) owns that settled scope.
 7. **Remove bottom tool links:** Remove the labeled Notes, Deep Thoughts, Routine, Protocol, Log and Week links at the very bottom of Today. The developer will choose another access method later; do not invent a replacement now.
 
 Verification should include visual comparison with Notes, intermediate checkbox/text animation frames, the three creation panels and their draft/retry paths, white note wording after preview creation, pin/unpin and account separation, and the shared mobile tool matrix. These reports remain open until reproduced and verified after implementation.
@@ -117,3 +379,637 @@ The developer chose the [interactive Today and Week design](TODAY_WEEK_REDESIGN.
 - Keep ordinary saves quiet. Provide a clear, checkable status when a record
   has saved on the phone and is still waiting for account sync.
 - After time away, show the current day with an optional route to earlier days.
+
+## Reflect expansion and discussion history
+
+The current agreed planning direction is recorded below. The older discussion is
+retained afterward as history. [Product](PRODUCT.md#the-experience) owns delivered
+behavior: the existing two-panel overview has not been replaced by this save.
+
+### Agreed Reflect direction — 2026-12-19
+
+**Status and approval:** the developer requested saving the agreements from the
+December 18–20 discussion, most recently on December 20. This is a planning save,
+not a completed implementation
+specification or authorization to edit application code, migrate/archive personal
+records, activate services, stage, commit or deploy. Continue resolving the open
+choices one by one, then prepare and review a concrete implementation proposal.
+Saving this direction does not change the current Design or Page standard.
+
+#### Purpose and hierarchy
+
+- Reflect helps the person see patterns and changes across time. Its main value
+  comes from looking, comparing and remembering, with little extra input.
+- Today remains the main place to record daily life. Reflect must not become
+  another Note page with a different title or duplicate Today's current feed.
+- Explore supplies authored ideas, Chapters, questions and practices to try.
+  Reflect revisits the person's own records. Athena offers a perspective and
+  conversation; factual displays must not silently become her interpretations.
+- Athena is the main selling product. She stays first, with the strongest action
+  and enough room for a short curated preview. Talk to Athena opens the ongoing
+  conversation; Readings is a separate, quieter destination. Follow the
+  [Athena foundation](ATHENA_FOUNDATION.md#conversation-readings-and-curated-preview)
+  for the planned preview, first encounter and conversation boundaries. A visit
+  is not a reason to manufacture a fresh insight, and ordinary record saves do
+  not request an AI response.
+- The agreed starting composition is Athena, then the personal time views
+  (Feelings, Looking back and Gratitude), with Letters through time accessible
+  below. Letters can stay compact and become more prominent when one is ready
+  to open. Exact sizes, heading placement and previews remain for visual review.
+- Period controls belong with the personal records. They do not change Athena's
+  conversation or pretend that a scheduled letter belongs to the selected month.
+
+#### Shared visual and interaction direction
+
+Use [Design](../DESIGN.md), the [Page standard](../app/os/APP_SESSION_STANDARD.md)
+and [brand tokens](../app/brand-system.ts): Geist, Ink/Bone/Orange/Charcoal, the
+existing glass, neutral shadows, 24px anchors and section gaps, shared controls
+and accessible targets. Reuse the actual Circle header and joined icon-and-label
+navigation. Keep content growing naturally and frames stable during Page travel.
+Do not impose the six opened tools' full-page minimum on compact Reflect views.
+Outside overview headings remain a separate proposal, not a new approved default.
+
+The viewed generated images used fictional data. They explored the overall page
+and calendar/trail alternatives; their header approximations, sample counts,
+dates and styling details are not production specifications or runtime evidence.
+The first mockup placed Athena too low; the agreed hierarchy above corrects that.
+
+#### Feelings: preview first, check-in one step away
+
+One Feelings App Box has two Pages, with the chart preview showing first:
+
+1. **Preview:** show recorded feelings across time with Month/Week/Day controls.
+   Start the time view on the current week. Tapping an individual point reveals
+   its value, date, time and saved note, if any. Check in turns the same App Box
+   to the dial. Keep missing observations visibly missing; no fabricated points,
+   automatic explanation or assumption that an unrecorded day felt bad.
+2. **Check-in:** ask How do you feel right now? with the dial as the main action.
+   Allow several timestamped moments in one day. No answer is selected
+   automatically; moving the dial alone does not save a record. Add a note —
+   optional expands a text field, keeping writing secondary. Save check-in
+   accepts the value and optional note together and returns to the chart. A failed
+   save retains the selection and text for retry. Back creates no saved moment.
+
+Saved answers and their notes have no edit or deletion action. An unfinished
+selection and optional note stay as a private recoverable draft across leaving
+and reloading. Only Save check-in creates the saved moment; the draft stays out
+of the chart and Athena's context. An answer describes that moment, not the whole
+day or the person's worth. These tool UI decisions do not redefine account-level
+data/deletion rights or the remaining recovery/sync contracts.
+
+A new feeling check-in records the present moment, even while browsing an older
+period. After an accepted check-in, return the history to the current week so the
+new record is visible. Choosing an old period never silently backdates a save.
+
+The feeling dial redesign remains open. Reconcile the new multiple-moment
+Reflect path with the initial onboarding answer and earlier planned Home entry
+in the [onboarding contract](ONBOARDING_SPEC.md#preview-and-feeling-behavior).
+This save does not change onboarding, enable daily popups or create a second
+independent copy of the same check-in.
+
+#### Gratitude: one small action, then quiet history
+
+The exact reminder is **Tap when you're grateful.** The Gratitude App Box has
+two Pages, with the check-in Page showing first:
+
+1. **Check-in:** tapping the main touch surface records a gratitude moment's
+   time. No text, category, rating, questionnaire or follow-up is required. The
+   pause itself is useful; gratitude is not a daily task to finish.
+2. **Your moments:** a separate footer cue turns the same App Box to its visual
+   history. Back to gratitude returns to the touch surface. Visible controls
+   provide access; swiping can provide the equivalent shortcut through the shared
+   gesture engine. Browsing, navigating or swiping must not record gratitude.
+
+Each accepted tap starts a calm wave at the actual touch position. The wave
+spreads outward, stays clipped inside the Gratitude App Box and fades into
+stillness. Wording stays still. The initial visual suggestion was a soft Bone
+wave with restrained Orange warmth; exact appearance needs visual review.
+Reduced motion needs a quiet direct acknowledgement instead of travelling motion.
+
+Use the wave and settling period as the quiet pause before another tap can
+record a moment. Extra taps during that period do not create records or restart
+the animation. Start with this pause alone: no third-tap question, visible timer,
+warning, streak, target or reward effect. About three seconds was discussed as a
+visual trial, not a fixed approved duration. Animation acknowledgement is not
+proof of a successful save; failure/retry remains to be specified. Accepted
+gratitude moments have no Undo or deletion action. The quiet pause handles rapid
+repeat taps; it does not introduce another confirmation or recording step.
+New moments record the present, and accepted check-ins return the history to the
+current week rather than leaving it on an older browsed period.
+
+#### Gratitude time views and navigation
+
+The developer wanted compact layers with consistent but slightly different
+visuals, rather than displaying every scale at once. The agreed starting point:
+
+| View | Role |
+| --- | --- |
+| Month | Show which days contain moments; one quiet mark per day, with no stronger mark for a higher count. |
+| Week | Show moments distributed across seven days, with more detail than the month. This is the initial history view. |
+| Day | Position moments by time; individual saved times are available on selection. |
+
+Keep Month/Week/Day available as direct scale choices, alongside previous/next
+period controls. A person may tap deeper or jump to a scale without repeatedly
+climbing a hierarchy. Preserve selection and return position on Back. Exact
+Week/Month forms, density handling and the transition between scales still need
+visual review. Do not treat the earlier calendar or seven-clock mockup as chosen.
+
+**Day clock agreed on December 20:** use one clean Bone circle with Orange marks
+for saved moments. Keep the Circle day starting at 06:00 internally, but show no
+hour labels (00:00, 12:00, etc.), axis ticks, hands or progress indicator. Selecting
+a moment shows only its time, such as 4:15 PM. The selected date already appears
+above the clock and is not repeated in its centre. Remove duplicate Back/Week
+navigation and explanatory copy; keep only useful date/scale controls and one
+return path. The generated clean Day study was accepted as a visual direction,
+not implemented code or measured geometry.
+
+The matching Week study with seven small clocks and the Month calendar study
+were rejected. The developer wants something more unique and efficient. A single
+circle changing scale and a continuous thread were subsequently suggested, but
+neither has been selected. Continue that discussion without assuming that every
+scale must be circular or that all alternatives will be built.
+
+Moments are the records reached through these views, not a separate overview
+layer. Hour does not need a separate screen in this starting direction; individual
+times are reached within Day. The clean Day clock is now chosen; calendar,
+chronological trail, month ribbons, field of dots and a shared feeling/gratitude
+timeline were other brainstormed alternatives, not chosen implementations.
+Year views are not
+settled. Gratitude contains timestamps, so it can show when the person paused;
+it cannot recover what they appreciated or prove a cause for a feeling change.
+
+#### Looking back, letters and existing declarations
+
+**Looking back — deferred on 2026-12-19.** The developer requested recording the
+discussion and moving on. It remains a possible Reflect use case, not a settled
+feature specification or a prerequisite for continuing the other discussions.
+
+- The desired experience is to encounter personally meaningful things from a
+  past period and feel reflective or nostalgic, rather than see everything that
+  happened. Reuse existing records without another writing or recording task.
+- Combining rediscovery with a deeper comparison path felt useful, but the
+  developer wanted to explore further before settling the experience.
+- The app and developer cannot know which moment will matter to a person.
+  Significance can emerge only when someone encounters an ordinary old detail
+  after life has changed. Do not label a selected record important or infer its
+  personal meaning merely because it is long, frequent or completed.
+- The proposed Remember this action was rejected as forced. The experience must
+  not depend on users choosing in the present what they will want to remember
+  later or maintaining a curated memory collection.
+- Other ideas discussed included revisiting a day, then-and-now comparison,
+  recorded beginnings/endings, following a saved activity across time, another
+  older moment and the same period in an earlier year. A small glimpse with
+  surrounding saved context was the latest suggestion, not a chosen algorithm.
+- Selection is the central unresolved problem. Eligible records, how glimpses
+  are chosen, period navigation, contextual detail, comparison, sparse states
+  and whether this becomes a launch feature all remain open. Timestamps alone
+  cannot supply an unrecorded story; no source or emotion may be invented.
+
+History finds a record; the intended value here would be recognition and
+reflection. Athena's interpretation stays distinct from original evidence.
+Leave this area deferred until the developer explicitly resumes it.
+
+##### Letters through time
+
+**Agreements saved 2026-12-19 and updated 2026-12-20.** The developer requested recording the following
+letter decisions. These are future product behavior, not delivered functionality
+or authorization to implement. The letter is a quiet encounter with one's past
+self, not a goal deadline or progress grade. Receiving matters more than composing.
+
+**Writing and drafts**
+
+- Use a compact Letter Page within the existing App Box. Provide an optional
+  title, the letter text, one tappable date and the primary Seal letter action.
+  Let real content grow the App Box downward; do not add an inner text scroller
+  or shrink type to force a long letter into a fixed preview.
+- Default the date to tomorrow. Show the date itself, for example 25 Dec 2026,
+  without a Deliver on label or other unnecessary explanation. Tapping it offers
+  one month, six months and one year shortcuts plus Choose a date. The person
+  may choose any future date; no minimum waiting interval was chosen.
+- Title, body and chosen date recover automatically when an unfinished letter
+  is closed or reloaded. No separate Save draft action is needed. Only Seal
+  letter schedules delivery. Backspacing the title and body until the draft is
+  empty discards it; there is no separate Discard/Delete action. An empty draft
+  is not a scheduled letter. Drafts stay outside Athena's context. Device/cloud
+  draft scope, durable clearing and conflict behavior still need a contract.
+
+**Sealing, waiting and the next letter**
+
+- Seal letter requires one final confirmation, with a way to return to writing.
+  The confirmation may show the chosen date before the letter disappears into
+  the waiting state. Its exact wording/layout still need visual review; another
+  routine save confirmation is not being added to other tools.
+- Only one sealed letter may wait at a time. Once sealed, its contents cannot
+  be opened or edited before delivery. Sealed and received letters have no
+  deletion action; received writing remains read-only. This is a letter-tool UI
+  rule, not a change to the existing account-level data/deletion contract.
+- Hide the waiting letter's title, delivery date and scheduled envelope from
+  the active Reflect experience. No countdown, reminders, waiting status or
+  new-letter invitation should keep bringing it to mind. The developer wants
+  the person to forget about it and later experience its return as a surprise.
+- The person must open the delivered letter before writing the next one.
+  Delivery alone does not unlock the next letter. A dismissed notification does
+  not count as opening it. Previously opened letters remain accessible.
+- This supersedes the earlier suggested pending-letter preview and a visible
+  scheduled-envelope list. Do not add another draft/composer path that bypasses
+  the one-letter cycle. Exact collection/navigation layout remains to be reviewed.
+
+**Delivery and the shared top notification bar**
+
+- Deliver inside Reflect only: no email delivery or email notification.
+  Make the letter available at 06:00 on its chosen date, using the Circle-day
+  boundary in the person's current local timezone, including after travel. It
+  does not stay tied to the timezone where the letter was sealed. Durable
+  scheduling, offline return, clock changes and cross-device enforcement still
+  need an implementation contract; the product timing choice is settled.
+- Reuse the existing top feedback bar for a letter-ready notification across
+  every app page, not just Reflect. The proposed wording is A letter from your
+  past self is ready, with Open leading to the received letter. When the app is
+  not in use, the notice can be seen on return; no OS push service is implied.
+- The notice stays until the letter is opened or the person swipes the bar up
+  to ignore it. Dismissal stays dismissed for that letter on future visits. The
+  unread letter remains visibly available in Reflect, so ignoring the bar does
+  not lose it or unlock the next composition.
+- Upward swipe dismissal applies only to letter notifications. Errors retain
+  their persistent behavior. Notice arbitration with errors/progress, keyboard
+  access to dismissal and cross-device dismissal state still need review under
+  [Design's feedback contract](../DESIGN.md#feedback). This is a planned scoped
+  extension, not permission to make every feedback notice dismissible.
+
+**Opening, reading and Athena privacy**
+
+- Opening reveals the title, original written date and original letter text.
+  Keep it read-only and available to revisit, with no reply step. The App Box
+  grows naturally for long letters; keep the reading Page efficient.
+- Opening clears the unread state and notification and permits the next letter.
+  Persistence/retry rules must prevent an incidental render or failed opening
+  from losing unread access or incorrectly advancing the one-letter cycle.
+- Letters are private from Athena by default. Sealed letters remain outside
+  her access entirely. A person may explicitly share a delivered letter with
+  her; opening/reading it alone is not sharing or an AI request. The share UI,
+  authorization, subsequent memory/exclusion/deletion behavior and reconciliation
+  with broader planned evidence access remain to be specified.
+
+**Remaining letter details:** final empty/draft/unread/read collection states;
+optional-title/body validation and empty-letter handling; confirmation copy and
+layout; date editing/relative shortcuts at boundaries; notification priority and
+accessible dismissal; local/offline saves, durable draft clearing, recovery,
+account isolation and exact retries; enforcement of current-local 06:00 delivery
+and the one-letter cycle across devices; and explicit sharing. Do not reopen
+settled retention, no-deletion UI or product timing choices as unanswered questions.
+Do not treat the UI's sealed state as a verified storage/access protection.
+
+##### Existing declarations
+
+**Existing declarations:** archive Vision, Mission and Typical Tuesday from the
+main Reflect experience for now. Preserve their existing records, dates,
+versions and meanings; the developer may decide later whether to bring them
+back. This is a future UI direction, not permission to move/delete generated
+personal state. The archive entry/access path remains to be specified. The empty
+What I'm learning surface is not the new main experience; direct discovery
+writing and Keep in Reflect have not been authorized as replacement features.
+
+#### Choices still needed before an implementation proposal
+
+- The core letter experience is agreed above; finish its remaining validation,
+  durable draft/date/privacy, collection and failure/recovery details before proposing
+  implementation. Looking back is deferred. Do not silently adopt illustrative
+  questions, examples or discarded visual alternatives.
+- Review the feeling dial; default/range handling across scales; overlapping
+  points; point-note reading; empty/short/dense states; durable draft recovery
+  and history access. Draft retention and no saved-record edit/deletion actions
+  are settled, as is returning the history to the current week after a save.
+- Choose gratitude's Week/Month visuals, then review exact wave/pause and reduced-
+  motion behavior, dense-point selection and failure/retry. The clean Bone Day
+  circle/Orange moments, no Undo/deletion action and present-time recording are
+  settled; selecting a past period must not backdate new evidence.
+- Define saved timestamps, the 06:00 Circle-day attribution, month/week grouping
+  at boundaries, timezone/travel, onboarding compatibility and multi-device
+  behavior under the [record contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md).
+- Prepare local-first, owner-scoped storage/sync and exact-retry contracts for
+  these new records. Existing writing sync does not automatically cover them.
+  Separate UI rate limiting from durable retry deduplication; neither is an
+  approved implementation here. No ordinary check-in triggers AI generation.
+- Resolve final overview/detail geometry, archive navigation, return behavior,
+  mockups, accessibility and accepted error cases. Preserve Athena/Explore's
+  distinct uses and all existing records.
+- Obtain review of the file-level implementation scope and meaningful tests,
+  mobile runtime checks, offline/retry, account isolation and reduced-motion
+  verification. No new application/browser/phone verification is claimed by
+  saving this discussion. Release and deployment remain separate decisions.
+
+**Next discussion:** continue the unique, compact Week/Month gratitude visuals,
+then settle the other remaining Reflect interaction/data choices one at a time
+before drafting the reviewed implementation
+proposal. Looking back stays deferred with no selection method or implementation
+scope approved. Nothing is implemented by this planning save.
+
+### Earlier Reflect discussion retained for context
+
+Consolidated 2026-12-18. The following is the older direction and its dated
+implementation context. The December 19 agreements above supersede conflicting
+future proposals here; they do not rewrite delivered behavior or earlier evidence.
+
+Date: 2026-11-11, Asia/Bangkok.
+
+Status: **two-panel overview implemented locally on December 1; discovery
+records and other proposed expansion remain deferred**.
+
+The developer requested saving this discussion and its concept for future work.
+This authorizes preserving the proposal, not implementing its features or adopting
+every suggested label, layout, record type or action as a product decision.
+Application, database, personal-data, sync activation, migration and deployment
+changes are outside this save. No new implementation task is started here.
+
+### Start here when returning
+
+Read [AGENTS.md](../AGENTS.md) and the session preflight. Then use this proposal
+with [Audience and Purpose](AUDIENCE_AND_PURPOSE.md), the
+[onboarding specification](ONBOARDING_SPEC.md), the
+[Page standard](../app/os/APP_SESSION_STANDARD.md), and the owning Product, Design, Page, architecture
+and decision documents. Review the open choices below before code.
+
+The discussion began with a declaration-heavy proposal. After reading the
+audience brief, it changed to a simpler Reflect experience. The developer then
+clarified that Today may preview recent inputs and that Reflect must preview
+different information. The earlier proposed "My days" activity summary is
+therefore not the recommended Reflect preview.
+
+### Audience and intended value
+
+The primary audience in the brief is unemployed graduates in their twenties in
+Myanmar who feel stuck or unsure how to move forward. The brief is based on the
+founder's account and hypotheses, not verified research about every person.
+
+Reflect should help someone discover interests, choose a direction gradually,
+recognize real effort and understand what experience teaches them. They can
+arrive without a purpose, goal or confident answer. Use simple English and
+respect real limits such as money, safety, opportunity and family circumstances.
+
+Starting, trying, learning that something does not suit them and returning after
+an interruption may all matter. An activity is evidence of that activity, not a
+score for worth or willpower. A missed day does not establish avoidance or erase
+earlier effort. Encouragement must refer to actual evidence.
+
+### Requirements and proposal boundaries
+
+| Item | Status from this discussion |
+| --- | --- |
+| Today and Reflect preview different information, with taps opening full pages | Developer requirement. Avoid repetitive previews across roots. |
+| Today previews recent Notes, Habit/Tasks and Log | Developer's possible direction; exact contents and composition are undecided. |
+| Reflect fits the audience brief | Developer requirement. |
+| Three Reflect previews: What matters to me, What I'm learning, Athena's reading | Assistant recommendation, saved as a potential implementation. |
+| User-authored direction/discoveries; clearly separate Athena interpretation | Recommended source contract, explained in the discussion; still a proposal. |
+| Keep in Reflect action, direct discovery writing, preview selection rules | Proposed new features requiring their own review. |
+| Visible Character and Six-month pages and the Explore your direction entry | Possible deeper design, not adopted or implemented by this save. |
+
+### Place in the overall experience
+
+| Destination | Person's question | Proposed preview responsibility |
+| --- | --- | --- |
+| Home | Where am I in my life? | Personal Imprint and feeling check-in under their separate proposed contracts. |
+| Today | What am I doing and recording? | Recent inputs and current daily activity; opens the working tools. |
+| Reflect | What matters to me, and what am I learning? | Chosen direction, personal discoveries and saved Athena readings. |
+| Explore | What could I explore? | Existing Chapters and Quests, preserving access, resume and review. |
+
+Home's visual direction is recorded separately in
+[Personal Imprint](PERSONAL_IMPRINT_HOME.md). Do not adopt its unresolved data
+mapping or feeling interactions incidentally through Reflect work.
+
+The roots can read the same underlying evidence for different purposes. They
+must not maintain independent editable copies of an entry. Reflect may link to
+a supporting Note or activity without showing another recent-input feed.
+
+The intended loop is experience in Today, understanding in Reflect, then a
+person-chosen next step when useful. Reflection does not have to end in another
+commitment. Explore offers material the person may choose to try.
+
+### Proposed Reflect overview
+
+The [reviewed draft below](#reviewed-two-panel-draft--2026-12-01) now uses two
+glass panels. The original layout proposal and content directions follow.
+
+Use one continuous shared glass surface with three spacious, tappable sections.
+Each has a short preview and opens its focused full page. Keep comfortable
+mobile gutters, existing type roles, natural scrolling, stable frame behavior
+and shared return/navigation engines. Avoid nested working panels.
+
+This preserves Reflect's existing three-part meaning: wanted life, recorded
+life and the space between. Athena's voice can contribute across them; the
+proposal does not adopt a separate "Your life / Athena" tab split.
+
+#### What matters to me
+
+Preview the person's current chosen direction or interest in their own words.
+The planned onboarding's Wanted Change is the proposed initial source. An
+uncertain answer remains uncertain rather than receiving an invented direction.
+
+Tapping opens a direction page where they can review and deliberately update
+what matters now. Versioning, clearing and correction behavior need a contract.
+An onboarding answer does not automatically become a declaration, goal, Habit
+or permanent identity. Notes and Routine do not silently change their direction.
+
+Possible deeper access is labelled "Explore your direction" in the concept:
+
+- Vision: the life worth wanting.
+- Character: who the person is becoming.
+- Mission: how they intend to live.
+- Typical Tuesday: an ordinary day in that wanted life.
+- Six months: a nearer picture between today and the larger Vision.
+
+These retain their existing distinct meanings and dated histories. Character
+remains authoritative under the product decision. Current front pages expose
+Vision, Mission and Typical Tuesday; Character and Six months require a separate
+visible-page review. Do not require five completed declarations to use Reflect.
+
+#### What I'm learning
+
+Preview a discovery the person has explicitly recorded about their experience:
+an interest, something that helped, a difficulty, a changed view or something
+that did not suit them. Existing activity alone does not establish its meaning.
+
+Two possible entry paths were discussed:
+
+1. Write a reflection directly through a reviewed Reflect flow.
+2. Select suitable existing saved writing with a proposed "Keep in Reflect"
+   action. Reference the original entry rather than copying it into another
+   notebook. Selecting writing does not request AI interpretation.
+
+The exact path is unresolved. A selected existing sentence and a newly written
+conclusion have different provenance: the former references existing writing;
+the latter is a new dated reflection, with supporting links when relevant.
+Reuse the account writing engine rather than inventing a second persistence
+system. No discovery record kind, tag, selection model or schema is approved.
+
+The preview rules should avoid featuring the same selected writing again as a
+recent-input preview on Today. Its original tool/history remains accessible.
+Whether and how this exclusion works across tools still needs review.
+
+This gives a proposed free path without a required extra daily form: onboarding
+supplies a starting direction, and existing writing can supply discoveries.
+First-use/empty states can offer a simple optional question. They must not imply
+that the system has discovered something about the person without evidence.
+
+#### Athena's reading
+
+Preview an actual dated reading, clearly attributable to Athena. Tapping opens
+the complete reading, its optional question and access to reading History.
+Existing authored editions remain immutable and earlier editions read-only.
+
+The planned service runs only when requested, subject to account authorization,
+paid access and allowance. Saving writing, a discovery, an answer or a direction
+change does not request a reading or reply. Requested readings appear when ready;
+answering the optional question saves personal evidence, while asking Athena to
+respond is a separate action. Received readings stay available after paid expiry.
+
+Athena may propose connections from permitted records. Those remain labelled
+interpretations; they do not silently replace the person's direction or become
+self-authored discoveries. Exact confirmation and memory-control flows need
+review. Existing prepared content and future live generation remain distinct.
+
+### Example journey and source meanings
+
+The following is fictional, not evidence about the developer or another person:
+
+1. Onboarding: the person chooses "Find a direction."
+2. Today: they record drawing and write "I enjoyed drawing today."
+3. Reflect: they deliberately keep that sentence as something they learned.
+4. Later: they choose "I want to explore creative work" as their direction.
+5. If they choose a next action, confirmation creates or updates the appropriate
+   existing Task/Habit record. Reading a suggestion creates no commitment.
+
+The activity, personal discovery, wanted direction and Athena interpretation are
+different claims. Drawing does not automatically establish an artistic identity,
+career choice or progress toward an unrelated goal. A Week step and its Routine
+task remain the same task, not two actions.
+
+### Proposed data flow
+
+```mermaid
+flowchart TD
+    O[Onboarding answers and confirmed setup] --> S[Account-owned source records]
+    T[Today tools] -->|Save locally first| S
+    S -->|Recent input previews| P[Today overview]
+    S -->|Explicit direction and selected discoveries| R[Reflect overview]
+    Q[Person requests Athena] --> A[Planned authorized Athena service]
+    S -->|Relevant permitted evidence| A
+    A -->|New dated reading| R
+    R -->|Person confirms a next step| T
+```
+
+"Source records" is a conceptual boundary, not a proposed single table or a copy
+of all domains into CircleState. Keep the separate writing ledger, domain
+records, declarations, calculations, personal reflections, inferred memory and
+authored readings in their appropriate lifecycles. Preserve account ownership
+and references to original source IDs/revisions.
+
+For the planned Athena path, authenticate and check entitlement/allowance,
+select relevant same-person saved evidence, exclude drafts/Trash/deleted or
+invalid derived context, incorporate corrections, validate grounding, and store
+the dated result. Login/payment details are outside the AI context. Opening a
+page is not a generation request.
+
+Corrections should refresh dependent current previews. Trashed writing leaves
+active previews and Athena evidence; dependent interpretations need invalidation
+or exclusion. Reading editions stay dated and immutable. How to qualify an old
+reading after its source changes, and deletion propagation, remain open design
+questions under the [records plan](PERSONAL_RECORDS_AND_ATHENA_PLAN.md).
+
+Preserve local-first saves, exact acknowledgement before retiring queued work,
+explicit clearing/deletion records, person-chosen conflicts and one profile per
+account. Keep the 06:00 Circle day and original historical attribution. Review
+each domain's sync and lifecycle rather than assuming writing sync covers all.
+
+### Saved visual reference and limits
+
+- [Standalone concept](design/reflect-page-concept.html).
+- [Editable concept fragment](design/reflect-page-concept.fragment.html).
+
+#### Reviewed two-panel draft — 2026-12-01
+
+The overview starts with Athena’s readings in its own glass panel. What
+matters to me and What I’m learning share the second panel, with an Orange
+divider and separate tap targets. The standalone Reflect heading is removed.
+The panels use Today’s glass finish, 24px gutters and inset, 16px panel gap,
+and Geist type roles. Panel height follows the contents in this stacked layout.
+The first-visit switch shows the same layout with empty previews. See the
+[browser checks](USER_JOURNEY_TESTING.md#reflect-glass-panel-draft--2026-12-01).
+
+The approved app slice brings this overview to `/os/mirror`. It previews the
+saved authored edition with its available date and the completed Imprint
+direction in the person’s words. Existing readers and histories stay behind
+the corresponding buttons. The discovery detail is empty. Reflect’s suggestion
+box, completed Chapter History and Resume Day One controls were removed in a
+follow-up. Saved chapter runs stay in storage. See the
+[latest checks](USER_JOURNEY_TESTING.md#reflect-glass-and-panel-removals--2026-12-01).
+
+#### Reviewed draft order — 2026-12-01
+
+Athena’s readings opens the overview, followed by What matters to me and What
+I’m learning. The populated draft shows a dated reading, one first-person line
+about a chosen direction, and a dated discovery in the person’s words.
+Each preview opens its own detail. Back focuses the preview that opened it.
+The mock navigation follows the current Today, Home, Reflect and Explore layout.
+
+Use Preview first visit above the phone to see No readings yet, No direction
+chosen yet, and No discoveries saved yet. Those details have no History
+entry. The populated examples retain their illustrative History. The discovery
+source remains open. Chromium checks for this draft are recorded in the
+[journey record](USER_JOURNEY_TESTING.md#reflect-draft-review--2026-12-01).
+
+#### Original save
+
+The concept uses fictional writing and illustrative full-page details. Its labels,
+icon approximations, dates, History examples and spacing are discussion aids,
+not approved product records or final screen specifications. Deeper direction
+entries are placeholders; direct discovery writing and live AI are not wired.
+It must not override the existing shared navigation or visual system.
+
+An inline concept was prepared in this discussion. Browser rendering and
+interaction verification did not complete: the default preview browser was
+unavailable and the installed browser could not start successfully. Do not
+claim measured geometry, accessibility conformance, successful navigation tests
+or runtime acceptance from the concept. No application tests were run for this
+documentation save.
+
+Current implementation has account-bound local writing and prepared Athena
+reading/history surfaces. Bounded hosted writing transport/recovery checks have
+separate evidence; automatic writing-sync activation remains off. General
+lifestyle sync and requested live Athena remain planned. The new onboarding,
+Reflect previews and discovery selection described here are not built.
+
+Save-time checks: 11 local links in the new proposal and added pointers resolve;
+new documentation whitespace and `git diff --check` pass. The concept's inline
+script passes the installed Node syntax check. The bundled visualization renderer
+produced the standalone export; its host-state change listener was removed for
+export, leaving only optional widget-state read/write calls. Export structure
+and size checks pass. These checks do not establish rendered UI behavior.
+
+### Choices to settle when work resumes
+
+1. Final Today preview ownership and selection, including whether featured
+   Reflect writing is omitted from recent-input previews.
+2. Direction's relationship to onboarding Wanted Change and declarations;
+   multiple interests, uncertainty, edits, history and empty/cleared states.
+3. Whether discoveries start with direct writing, Keep in Reflect or both;
+   selection granularity, labels, ordering, unpinning, correction and deletion.
+4. Whether Character and Six months receive visible pages in this slice and
+   where the deeper direction entry belongs.
+5. Exact overview order/length, tap targets, detail pages, History, Back, reload,
+   return position, empty states and offline behavior.
+6. Prepared versus requested readings, honest freshness, sources, question/reply
+   controls, membership/usage states and basic memory-control semantics.
+7. Source correction/deletion effects on discoveries, derived context and
+   qualifications attached to old readings without rewriting them.
+
+When returning, review this proposal against the then-current app and authorities.
+Prepare a bounded file-level implementation proposal and obtain approval.
+Do not infer permission to change product rules, create schemas, migrate data,
+activate sync, integrate AI or deploy from this saved discussion.
+
+Future verification should cover different Today/Reflect previews over shared
+sources; explicit user ownership of discoveries/direction; no generation on
+save/visit; confirmation before commitments; source edits/Trash/deletion;
+account isolation, reload/offline recovery, immutable histories and return paths.
+Use synthetic data and the shared mobile consistency checks when touching layout
+or interaction. No new runtime or geometry result is claimed here.
