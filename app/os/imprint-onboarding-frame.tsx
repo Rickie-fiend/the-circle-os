@@ -12,7 +12,7 @@ import { isImprintOnboardingPilot, isHostedOnboardingName, isVerifiedImprintPilo
 import { SupabaseConnection } from "./auth/supabase-context";
 import { useAccountIdentity } from "./auth/account-context";
 import { composeHabitText } from "./circle-os-model.js";
-import { ImprintSetupDirection, imprintSetupRpc, setupHabitId, SetupHabitSave, setupRequest, setupTransaction, syncImprintSetup,
+import { ImprintFeeling, ImprintSetupDirection, imprintSetupRpc, setupHabitId, SetupHabitSave, setupRequest, setupTransaction, syncImprintSetup,
   type SetupArtwork, type SetupDraft, type SetupHabit, type SetupLedger } from "./imprint-setup-store";
 import { ImprintBackground } from "./home/imprint-background";
 import { useWriting } from "./writing-provider";
@@ -253,7 +253,7 @@ function VerifiedFrame({ scope, children }: { scope: AccountScope; children: Rea
         action={{ label: "Try again", run: () => void runningSetup() }} />}
     </>}
   ><ImprintSetupDirection.Provider value={complete ? ledger?.head?.draft.direction : undefined}>
-    {children}
+    <ImprintFeeling.Provider value={{ status: ledger?.head?.completed ? "ready" : error ? "error" : "loading", draft: ledger?.head?.completed ? ledger.head.draft : undefined, retry: () => void runningSetup() }}>{children}</ImprintFeeling.Provider>
   </ImprintSetupDirection.Provider></OSFrame></SetupHabitSave.Provider>;
 }
 
@@ -303,6 +303,6 @@ function PilotFrame({ scope, children }: { scope: AccountScope; children: ReactN
       visible={!complete || home || waitingForHome} sharedView={view} paintHome={paintHome} />}
     hideApp={hideApp} usePilotArtwork
   ><ImprintSetupDirection.Provider value={complete ? readFinishedImprintPilotDraft(scope)?.direction : undefined}>
-    {children}
+    <ImprintFeeling.Provider value={{ status: "ready", draft: complete ? readFinishedImprintPilotDraft(scope) : undefined }}>{children}</ImprintFeeling.Provider>
   </ImprintSetupDirection.Provider></OSFrame>;
 }

@@ -216,6 +216,13 @@
   cursor: pointer;
 }
 
+.quiet-orbit-ring { fill:none; stroke:var(--c-bone, #f1efe8); stroke-width:3; opacity:var(--orbit-still, .84); filter:drop-shadow(0 0 var(--orbit-glow-blur, 4px) rgba(241,239,232,var(--orbit-glow-alpha, .35))); animation:quiet-orbit-breathe 5.5s ease-in-out infinite; animation-play-state:paused; }
+.quiet-orbit[data-resting="true"] .quiet-orbit-ring { animation-play-state:running; }
+.quiet-orbit-bead { fill:var(--c-orange, #e36b37); pointer-events:none; }
+@keyframes quiet-orbit-breathe { 0%,100% {opacity:var(--orbit-low, .78);} 50% {opacity:var(--orbit-high, .9);} }
+@media (prefers-reduced-motion:reduce) { .quiet-orbit-ring { animation:none; opacity:var(--orbit-still, .84); } }
+@media (forced-colors:active) { .quiet-orbit-ring { animation:none; stroke:CanvasText; opacity:1; filter:none; } .quiet-orbit-bead { fill:Highlight; } }
+
 .onboarding-feeling-value {
   position: absolute;
   inset: 0;

@@ -1,4 +1,4 @@
-import { habitHistoryRecord, habitCompletionId, routineHabitVisible } from '../circle-os-model.js';
+import { habitHistoryRecord, habitCompletionId, routineHabitVisible, protocolDay, protocolTermsForDate, protocolCompletionId, protocolSealId, getDateKey } from '../circle-os-model.js';
 import { goalStepForTask, taskIsUnderDoneGoal } from '../goal-model.js';
 import { scheduleActive } from '../routine-schedule.js';
 
@@ -6,6 +6,30 @@ export function shiftDay(day, offset) {
   const date = new Date(`${day}T12:00:00Z`);
   date.setUTCDate(date.getUTCDate() + offset);
   return date.toISOString().slice(0, 10);
+}
+
+// A read-only projection: browsing another day never changes the active phase.
+export function dayProtocol(state, day, today) {
+  const runs = Object.values(state.protocol?.runs || {}).filter(run => {
+    if (!['active','completed','ended'].includes(run.status) || run.archivedAt || !run.startDateKey || !Number.isInteger(run.days) || run.days < 1) return false;
+    if (run.status === 'ended' && day >= today) return false;
+    const index = protocolDay(run, day);
+    if (index < 1 || index > run.days) return false;
+    if (run.status !== 'active') {
+      const ended = new Date(run.endedAt);
+      if (run.endedAt && Number.isFinite(ended.getTime())) return day <= getDateKey(ended);
+      return Boolean(state.protocol.seals?.[protocolSealId(run.id,day)] || Object.values(state.protocol.completions || {}).some(c => c.runId === run.id && c.dateKey === day));
+    }
+    return true;
+  }).sort((a,b) => b.startDateKey.localeCompare(a.startDateKey) || String(b.createdAt).localeCompare(String(a.createdAt)) || b.id.localeCompare(a.id));
+  const run = runs[0];
+  if (!run) return null;
+  const terms = protocolTermsForDate(state,run,day).filter(item => item.text.trim()).map(item => ({...item,
+    completed:Boolean(state.protocol.completions?.[protocolCompletionId(item.id,day)]?.completed)}));
+  const sealed = Boolean(state.protocol.seals?.[protocolSealId(run.id,day)]?.sealed);
+  return {run,day:protocolDay(run,day),sealed,terms,
+    editable: day === today && run.status === 'active' && !sealed,
+    missingWording: day < today && terms.some(item => item.wordingSource === 'current')};
 }
 
 export function dayItems(state, day, today) {

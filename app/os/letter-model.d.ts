@@ -1,0 +1,14 @@
+export type LetterDraft = { id:string; title:string; body:string; date:string; startedAt:string; writtenDay:string; timeZone:string };
+export type Letter = LetterDraft & { sealedAt:string; openedAt:string|null; dismissedAt:string|null };
+export type LetterLedger = { revision:number; draft:LetterDraft|null; letters:Record<string,Letter>; clearedAt?:string };
+export function emptyLetters():LetterLedger;
+export function localDate(now?:Date):string;
+export function futureLetterDate(now?:Date,months?:number):string;
+export function newLetterDraft(id:string,now?:Date,timeZone?:string):LetterDraft;
+export function hasLetterWords(draft:LetterDraft|null):boolean;
+export function letterDue(letter:Letter,now?:Date):boolean;
+export function pendingLetter(state:LetterLedger):Letter|null;
+export function writeLetterDraft(state:LetterLedger,revision:number,draft:LetterDraft,at:string):LetterLedger;
+export function sealLetter(state:LetterLedger,draft:LetterDraft,now?:Date):LetterLedger;
+export function openLetter(state:LetterLedger,id:string,now?:Date):LetterLedger;
+export function dismissLetter(state:LetterLedger,id:string,now?:Date):LetterLedger;

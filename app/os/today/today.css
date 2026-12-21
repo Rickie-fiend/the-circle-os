@@ -19,6 +19,21 @@
 .circle-os .os-day-week-controls button { font-size: 24px; min-width: 44px; text-align: center; }
 .circle-os .os-day-section { padding: 16px; border-radius: 24px; min-width: 0; }
 .circle-os .os-day-section-title { margin: 0; }
+.circle-os .os-day-title-link { display: inline-flex; align-items: center; gap: 8px; }
+.circle-os .os-day-title-chevron { font: 700 16px/1.4 var(--font-sans), sans-serif; color: var(--c-bone); }
+.circle-os .os-day-protocol { display: grid; gap: 24px; }
+.circle-os .os-day-protocol > .os-day-protocol-name { margin: 0; font: 700 28px/1.2 var(--font-sans), sans-serif; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.circle-os .os-day-protocol-name + .os-day-protocol-group,
+.circle-os .os-day-protocol-group + .os-day-protocol-group { margin-top: 16px; }
+.circle-os .os-day-protocol-group { display: grid; gap: 24px; min-width: 0; }
+.circle-os .os-day-protocol-group h4 { margin: 0; font: 700 18px/1.3 var(--font-sans), sans-serif; }
+.circle-os .os-day-protocol-terms { display: grid; gap: 0; }
+.circle-os .os-today .os-today-dashboard .os-day-protocol .os-protocol-term-row { display: flex; align-items: center; gap: 12px; padding: 0; margin: 0; border: 0; background: none; min-height: 44px; }
+.circle-os .os-today .os-today-dashboard .os-day-protocol .os-protocol-block-text { flex: 1; min-width: 0; position: relative; padding: 0; font: 400 18px/1.5 var(--font-sans), sans-serif; color: var(--c-bone); opacity: 1; text-decoration: none; overflow-wrap: anywhere; }
+.circle-os .os-today-dashboard .os-day-protocol .os-creative-button-shell.role-habit .os-row-tick.os-creative-button:has(.os-checkbox-face) { justify-content: flex-end; }
+.circle-os .os-today-dashboard .os-day-protocol .os-row-tick .os-creative-button-label { position: absolute; inset: 0; width: auto; }
+.circle-os .os-day-protocol-footer { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; font: 400 12px/1.5 var(--font-sans), sans-serif; }
+.circle-os .os-day-protocol-error { margin: 0; font: 400 16px/1.5 var(--font-sans), sans-serif; }
 .circle-os .os-day-item { display: flex; align-items: center; gap: 12px; padding-block: 8px; }
 .circle-os .os-day-item > div { min-width: 0; overflow-wrap: anywhere; }
 .circle-os .os-day-item .os-row-tick { flex-shrink: 0; }
@@ -131,7 +146,6 @@
 .circle-os .os-day-item > .os-creative-button-shell { flex: 0 0 44px; width: 44px; }
 .circle-os .os-day-item > div:not(.os-creative-button-shell) { flex: 1; }
 .circle-os .os-day-item button.os-day-item-text { font-weight: 700; line-height: 1.3; }
-.circle-os .os-today-dashboard .os-checkbox-face.os-checkbox-face.os-checkbox-face { border-color: var(--os-glass-panel-border); background: var(--os-glass-window-background), var(--os-glass-panel-background); box-shadow: var(--os-glass-panel-neutral-shadow); backdrop-filter: blur(var(--os-glass-panel-blur)) saturate(1.2); }
 .circle-os .os-today-dashboard .os-day-rail { grid-template-columns: repeat(7, minmax(44px, 1fr)); overflow-x: auto; }
 .circle-os .os-day-navigation { min-width: 0; }
 .circle-os .os-day-note-preview span { font-size: 18px; line-height: 1.5; }

@@ -147,7 +147,7 @@ export function WeekPage({
 
   return <PageLayout className="os-log-page os-log-week os-week-overview" theme="dark" placement="content-flow"
     headerLeft={<RoutineHeaderButton className="os-card-label" onClick={onBack}>Back</RoutineHeaderButton>}
-    headerRight={previousGoals ? <RoutineHeaderButton onClick={onHistory}>History</RoutineHeaderButton> : <RoutineHeaderButton aria-label="Week display options" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>…</RoutineHeaderButton>}
+    headerRight={previousGoals ? undefined : <RoutineHeaderButton aria-label="Week display options" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>…</RoutineHeaderButton>}
     heading={previousGoals ? <h2>Previous goals</h2> : undefined}
     footer={review} footerNavigation={<RoutineSwipeCue back label="Log" onClick={onLog} />}>
     <div className="os-week-overview-body" ref={body}>

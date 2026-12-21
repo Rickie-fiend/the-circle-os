@@ -11,15 +11,15 @@ Completed-task narratives are [archived](archive/2026-12-18-doc-cleanup/WORK_PLA
 Developer agreed to the categorized sequence with Reflect-related work excluded.
 On 2026-12-20 the developer marked Faster entry complete and approved app-wide
 typography defaults with existing context exceptions, declining an Orange pin
-change. Further code slices require concrete review. History/Trash retains its
-earlier do-not-implement boundary until its choices and implementation are approved.
+change. History/Trash's bounded global page and subsequent per-tool interface
+consolidation were then approved and implemented locally. Further slices need review.
 
 | Category | Next bounded slice / status |
 | --- | --- |
 | Entry | Developer marked Faster entry complete. Inline Task/Log Add/Enter, quiet Note autosave/Done, centered + and caret-only fields have recorded local evidence. Separate later outside-tap/plain-action and native-phone acceptance gaps remain in their records. Direct Add habit remains an unselected idea. |
 | Consistency | App-wide role defaults and existing exceptions approved; current pin colors retained. Known type/target fixes have local evidence. Focused verification replaces the blanket required command. Any further code needs a demonstrated mismatch and reviewed scope; no fresh app-wide audit is claimed. |
 | Home/Today previews | Review compact Protocol stack, Deep Thoughts placement and exact preview interactions before implementation. |
-| Global History/Trash | Settle contents/navigation/recovery; separate shared UI from each domain's storage/sync work. Not approved for implementation. |
+| Global History/Trash | Global page, Today shortcut, day boxes/filters, existing writing recovery and per-tool interface consolidation implemented locally. Focused evidence is in User Journey Testing. Planned Trash/Restore for Routine, Protocol, Log and Week dropped by developer decision; navigation warnings and device/release acceptance remain open. |
 | Reliability | Measure offline Note flicker, per-domain sync delay and Imprint wait; reproduced safety/blocking defects take priority. |
 | Recovery/release | Retain deferred physical-phone, compatibility, deletion, install/update and operating acceptance; no release authorization. |
 | Admin/Explore | Existing core implementation is not new work; reconcile older plan wording, then review remaining operations/media/import/content work. |
@@ -37,9 +37,13 @@ a subsequent recorded push is not new deployment verification.
 
 ## Ordered work
 
+Reflect Letters has an approved device-only implementation slice (2026-12-21).
+Cloud recovery and cross-device one-letter enforcement remain separate; local
+verification and phone acceptance are recorded in Current Task/Journey Testing.
+
 | Work | Next action and limit |
 | --- | --- |
-| UX discussions | Entry is marked complete and consistency defaults are settled. Choose the next bounded item in UX Ideas; History/Trash still needs its choices and implementation approval. |
+| UX discussions | Entry and consistency defaults are settled. Global History is locally implemented with writing-only Trash; non-writing Trash/Restore is removed from planned work. Choose further bounded work in UX Ideas. |
 | Athena planning | Review core guidance, supply Burmese/Myanglish examples and settle language, provider and evaluation questions in Athena Foundation. |
 | Critical defects | Reproduce data-safety or blocked launch journeys before dependent expansion. Bugs owns current triage. |
 | Device/recovery acceptance | Manual Review owns actual two-phone recovery, offline/restart/conflicts, account separation, keyboard and installed-app steps. |

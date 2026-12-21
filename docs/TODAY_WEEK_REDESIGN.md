@@ -53,6 +53,20 @@ Approved for implementation on 2026-12-12. This owns the redesigned day composit
 
 ## Today
 
+Approved Protocol addition, 2026-12-20: order is Tasks & habits, Protocol, Note,
+Log. All four outside titles use a still Bone chevron within their existing
+navigation target. Protocol's compact glass box shows the selected date's
+applicable phase, non-negotiable/negotiable groups, and day/seal footer. Preserve
+dated terms and existing records; only the current, unsealed active day allows
+checks. Editing and sealing remain in the full tool. Missing phases show “No
+Protocol for this day.” plus Start a phase, Continue setup or Open Protocol.
+Starting opens today's existing draft setup, not a past/future run. The exact
+reviewed 40/24/0/40/24px spacing is owned by Design. Group titles are 18px bold
+and terms 18px regular; each term retains its separate 44px touch row. Checked
+wording stays Bone in Today and the full tool. No-phase creation uses a centered
+**+** with an accessible Start a phase name. A manually ended phase leaves today's
+preview empty, while past dates and History retain it. Home headings stay passive.
+
 Approved consistency correction, 2026-12-19: inline Save/Close have at least
 44px targets in both dimensions. Action read/edit uses 18px/700 with 1.3
 leading, including phones; cues retain matching 16px/400 metrics. Existing

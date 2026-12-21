@@ -82,19 +82,36 @@ passed with exact cleanup. Real authored publication remains deliberate.
   review. Saved activity colors the artwork as the person uses Circle OS.
   The long-term design also recognizes the person's starting point using
   their replacement-onboarding answers. [Personal Imprint](PERSONAL_IMPRINT_HOME.md#signed-in-home-imprint--2026-11-23).
-- **Today:** selected-day Tasks & habits, Note and Log sections offer direct
+- **Today:** selected-day Tasks & habits, Protocol, Note and Log sections offer direct
   completion, edits and capture. Headings/ellipsis open the six full tools.
   [Today/Week](TODAY_WEEK_REDESIGN.md) owns the detailed composition.
-- **Reflect:** holds wanted-life records, received readings and reflection on
-  actual life. The right half of the Imprint peeks in from the left edge.
-  The local overview puts Athena’s readings first in its own glass panel.
-  What matters to me and What I’m learning share a second. The first previews
-  a saved authored edition. The second can show the person’s chosen Imprint
-  direction and opens the existing declarations. What I’m learning shows an
-  empty state. Reflect has no suggestion box, completed Chapter History, or
-  Resume Day One control. Saved chapter runs are retained. New discovery
-  records and Keep in Reflect remain proposals.
-  See the [Reflect plan](UX_IDEAS.md#reflect-expansion-and-discussion-history).
+- **Reflect:** shows Athena's existing readings preview/reader, followed by a
+  Feelings weekly chart and Quiet orbit check-in Page. Several device-only
+  moments may be saved per day, with recoverable drafts and optional notes.
+  Its chart uses single-letter weekdays and shows only a selected dot's number.
+  The date row shares Today's format/artwork. Check in is centred; the composer
+  offers Orange Add a note near Save. Saved notes/time remain stored.
+  Gratitude saves timestamped moments on this device, separated by account.
+  Accepted taps play the existing wave; repeated taps during saving and the
+  4.5-second pause are ignored. Your moments opens local Week lanes, a Month
+  river trail and a Day circle. Selection shows a date or recorded time; crowded
+  dots can be selected by tapping nearby and sliding through dates or times.
+  Moments in the same displayed minute share a visual dot while all records
+  remain saved. Month date text stays Bone; only its chevron is
+  Orange. Cloud recovery remains separate.
+  The onboarding answer remains a read-only source shown once. Their section
+  titles sit outside the App Boxes. The old
+  personal panel and declaration/discovery views are removed. No readable
+  declaration archive is needed; stored records and Chapter runs stay intact.
+  Letters through time follows Gratitude. It has account-separated device-only
+  drafts, optional title/body (either can stand alone), a future delivery date,
+  deliberate confirmation and one sealed/unopened letter at a time on this
+  device. Waiting contents are hidden. Availability follows current-local 06:00;
+  opening unlocks another letter. Received letters remain read-only. A shared
+  notice can be dismissed without opening. No letter enters Athena context.
+  Letter cloud recovery, cross-device enforcement and explicit sharing remain
+  separate. Feeling cloud sync, Month/Day views and Athena entry changes remain in the
+  [Reflect plan](UX_IDEAS.md#agreed-reflect-direction--2026-12-19).
 - **Explore** browses published Chapters, Habit and Protocol templates, and
   articles. Previewing a catalog Chapter keeps answers temporary when there is
   no saved run. Existing Chapters and Quests remain reachable through their
@@ -131,12 +148,32 @@ rollout are separate future decisions.
 
 ### Current daily tools
 
+Approved 2026-12-20: Today adds a selected-day Protocol preview after Tasks &
+habits. It shows phase name, dated term groups and day/seal status; only the
+current unsealed active day permits check/Undo through existing Protocol saves.
+Past/future/sealed views are read only. Missing phases offer a short empty state
+and explicit setup/tool action without starting a run on browse. Today section
+titles have a still chevron. Home titles stay passive and the counter stays
+fully opaque during travel. Home Protocol and Deep Thoughts previews remain
+separate unimplemented plans.
+
+Home stack refinement approved 2026-12-20 keeps its three categories and dated
+record selection. A position control and guarded swipes/keys browse the cards;
+checking stays on the item for Undo. Travel and height settling are scoped to
+Home under [the Home contract](PERSONAL_IMPRINT_HOME.md#glass-stacks-for-today).
+
+Approved 2026-12-20: Home, Today, Routine, Protocol and Week use one square
+completion face with a drawn Orange check. Check/Undo, local-first records and
+Protocol's separate word response retain their existing meaning. This does not
+implement Protocol/Deep Thoughts previews; the later Home stack refinement is
+recorded separately above.
+
 - **Notes:** the signed-in tool opens a two-column collection. Tap a preview
   to open the full-page note or use the footer plus to write a new one. The
   editor saves silently after a pause and on Back. If a save fails, the
   editor keeps the open text and offers retry. Clearing an existing note
   saves an empty revision. Leaving a blank new note creates no entry. The
-  open note's bin moves it to Trash. Open Trash from the collection to
+  open note's bin moves it to Trash. Open Trash from global History to
   restore a note or confirm permanent deletion. The collection shows current
   notes and local recovery copies. Older check-in writing stays in storage.
 - **Deep Thoughts:** a question with Send, correction through Save changes,
@@ -144,19 +181,21 @@ rollout are separate future decisions.
   same question/answer without sending it. Recovery is silent; clearing the
   answer clears its buffer. Historical ordinary Thoughts keep their record kind.
 - **Writing pair:** the Notes collection and Deep Thoughts share manual swipes
-  and tappable footer cues. The collection has Back and Trash. Deep Thoughts
-  has Quote and History. Line access is temporarily hidden. Automatic writing
+  and tappable footer cues. The collection has Back; Deep Thoughts has Quote.
+  Their History/Trash entry controls are consolidated in global History.
+  Line access is temporarily hidden. Automatic writing
   Sparks are paused, with published content and unfinished runs preserved.
 - **Routine:** habits and tasks share existing completion/undo and archive
   actions. An Orange clear cross archives a row without erasing prior evidence.
-  Record combines today with Undo and read-only earlier days. Saved name,
+  Global History shows saved completions; current-day Undo remains in Routine. Saved name,
   time/location and result stay distinct. A checked habit shows the person's
   **Who this makes you** wording when provided. Today shows the saved action in
   completed habit previews and **All done for today** after all due items are
   complete and at least one item was checked off.
 - **Protocol:** draft/running phases keep their agreed terms and dated seals.
-  Only the checkbox toggles a term; words are passive, remain visible and fill
-  Orange without strikethrough. Editing is separate; changed agreements begin
+  Only the checkbox toggles a term; words are passive, remain Bone and visible
+  without strikethrough. The December 20 clarification retires the old Orange
+  word animation. Editing is separate; changed agreements begin
   next Circle day. Past phases are read only. Durations are 1, 3, 7, 14 or 21 days.
 - **Log:** the visible timeline starts at 06:00. The bottom plus adds one
   trailing hour at a time through 05:00. A row's plus opens a main activity
@@ -172,6 +211,26 @@ rollout are separate future decisions.
 These full-page tools grow naturally without the retired compact writing cap.
 
 ### Personal records and history
+
+Today's tool-shortcut menu opens `/os/history`. Recent first is the default;
+Find, Type and Sort by combine, including inclusive single-day/date ranges.
+Daily glass boxes keep individual records chronological and Routine/Log
+separate. Opening a record and returning preserves browsing choices.
+
+The implemented projection includes saved writing, Routine completions, Log
+blocks, past Protocol phases, Week reviews/legacy goals and retained authored
+Athena editions. Shared dated task completions appear once. Existing writing
+editing, past Log corrections, previous-goal management and Protocol record
+archiving remain available through global details. Per-tool History/Trash,
+Routine Record, Past phases and Athena archive entry controls are removed;
+the Notes collection and current-day actions remain. This grants no new access
+to retired Chapters/declarations or planned Reflect records.
+
+Trash is limited to the existing writing lifecycle. The developer dropped
+planned Trash/Restore for Routine, Protocol, Log and Week on 2026-12-20.
+Their saved records remain reviewable in History under existing visibility and
+archive rules; their current removal/archive behavior stays unchanged.
+No schema, migration, sync activation or release gate changes accompany this page.
 
 Free core access includes writing, corrections, tools, reviewable history,
 received readings and sync. Paid access gates new AI generation.
@@ -341,7 +400,7 @@ and the current Today/Week specification qualify older local-only descriptions.
 
 Today offers direct action/cue edits for unchecked current/future tasks and habits, with explicit Save and recoverable unfinished edits. Checkboxes remain separate completion/Undo actions; past/completed wording stays historical. Adaptive rows omit repeated type labels. Done is a counted disclosure. Section headings open tools; a Home-style ellipsis provides all six named destinations. Log omits blank surrounding hours. See TODAY_WEEK_REDESIGN.md for the approved composition.
 
-Week arranges tasks across seven days with three-item previews. Tapping a day opens it in Today; +N more below tasks expands the preview. Bottom Add task and task wording open shared add/edit panels; standalone one-time task wording and day save together. The full weekday/date control opens the native browser/OS picker, without calendar-account access. Today owns completion and Routine owns repetition. History and Return to this week live in the visibility menu. Existing goals/linked steps remain in History → Previous goals without conversion or deletion. Filters default to unfinished tasks. See TODAY_WEEK_REDESIGN.md.
+Week arranges tasks across seven days with three-item previews. Tapping a day opens it in Today; +N more below tasks expands the preview. Bottom Add task and task wording open shared add/edit panels; standalone one-time task wording and day save together. The full weekday/date control opens the native browser/OS picker, without calendar-account access. Today owns completion and Routine owns repetition. Return to this week lives in the visibility menu. Global History opens legacy records and Previous goals management without conversion or deletion. Filters default to unfinished tasks. See TODAY_WEEK_REDESIGN.md.
 
 ## Template review follow-up — 2026-11-13
 

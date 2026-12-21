@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { BottomNavigation, rootDestinations } from "./bottom-navigation";
 import { Feedback, FeedbackSlot } from "./feedback-bar";
+import { LettersProvider } from "./letters-provider";
 import { ImprintBackground } from "./home/imprint-background";
 import type { TodayTool } from "./today/today-previews";
 import { TodayDashboard } from "./today/today-dashboard";
@@ -2619,7 +2620,7 @@ export function OSFrame({
   }
 
   return (
-    <div className={`circle-os${imprintHome ? " os-imprint-home" : ""}`} data-os-root={rootView}>
+    <LettersProvider><div className={`circle-os${imprintHome ? " os-imprint-home" : ""}`} data-os-root={rootView}>
       <div className="os-future-room-background" aria-hidden="true" />
       <div ref={shellRef} className="os-app-shell"
         onTouchStart={startRootTouch} onTouchMove={trackRootTouch}
@@ -2648,7 +2649,7 @@ export function OSFrame({
         </div>
         {!hideApp && <BottomNavigation onNavigate={moveToRoute} />}
       </div>
-    </div>
+    </div></LettersProvider>
   );
 }
 
@@ -2881,6 +2882,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
       setRoutineOpen(["#routine", "#protocol"].includes(hash));
       setNoteOpen(["#note", "#thoughts"].includes(hash));
       setLogToolOpen(hash === "#log");
+      if(hash === '#log' && new URLSearchParams(window.location.search).has('historyGoals')) setPreviousGoals(true);
       if (hash === "#note") setCheckInApp(0);
       if (hash === "#thoughts") setCheckInApp(1);
       if (!hash) restoreTodayPreview();
@@ -3697,7 +3699,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
     setNewGoalEditorId((current) => (current === editorId ? null : current));
   }
 
-  const logAppIndex = Math.min(
+  const logAppIndex = previousGoals ? 1 : Math.min(
     appSessionIndex(state, "today-log", logAppVersion),
     logAppMaxIndex,
   );
@@ -4158,11 +4160,6 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
     window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
     setLogToolOpen(false);
     if (!restoreTodayPreview()) window.requestAnimationFrame(() => window.scrollTo(0, 0));
-  }
-
-  function toggleHabitMode(event: ReactMouseEvent<HTMLButtonElement>) {
-    const nextMode = habitMode === "yesterday" ? "habit" : "yesterday";
-    routineBack.flip(nextMode, undefined, event.currentTarget);
   }
 
   function resetLogForm() {
@@ -5311,6 +5308,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
         </section>
 
         {showTodayPreviews ? <TodayDashboard
+          onStartProtocol={button => { startProtocol(); openTodayPreview('protocol',button); }}
           selected={selectedTodayDay || dateKey}
           onSelect={setSelectedTodayDay}
           hidden={toolOpen}
@@ -5621,11 +5619,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
                 habitMode !== "habit" ? "content-flow" : "identity-stack"
               }
               idleFooter={routineOpen && habitMode === "habit" ? <RoutineSwipeCue onClick={() => changeHabitAppPage(sealedProtocolDay ? 2 : 1)} /> : undefined}
-              idleHeaderAction={habitMode !== "habit" ? undefined : (
-                <RoutineHeaderButton className="os-new-habit" onClick={toggleHabitMode}>
-                  Record
-                </RoutineHeaderButton>
-              )}
+              idleHeaderAction={undefined}
               hideIdleHeading
               idleApps={[
                 ...(sealedProtocolDay ? [
@@ -5901,11 +5895,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
             <PageLayout
               className="os-log-page"
               headerLeft={<RoutineHeaderButton className="os-card-label" onClick={closeLogTool}>Back</RoutineHeaderButton>}
-              headerRight={
-                <RoutineHeaderButton className="os-new-habit" onClick={(event) => logBack.flip("history", undefined, event.currentTarget)}>
-                  History
-                </RoutineHeaderButton>
-              }
+              headerRight={undefined}
               heading={
                 <input
                   aria-label="What this day is called"
@@ -6123,7 +6113,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
               onClearStep={clearTask}
               onSelectDay={setLogChosenDayKey}
               onHistory={event => weekBack.flip("history", undefined, event.currentTarget)}
-              onBack={previousGoals ? () => setPreviousGoals(false) : closeLogTool}
+              onBack={previousGoals ? () => { if(new URLSearchParams(window.location.search).has('historyGoals'))router.push('/os/history');else setPreviousGoals(false); } : closeLogTool}
               onLog={() => saveLogAppIndex(0)}
               onAddGoal={() => addGoalToWeek(logWeekKey)}
               onAddStep={addStepToGoal}

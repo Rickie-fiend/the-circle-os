@@ -472,3 +472,20 @@ and verify dial touch/keyboard behavior and optional prompting on target devices
 Before connecting real accounts, settle the remaining compatibility, record
 and Home choices. The [current task](CURRENT_TASK.md) tracks the proposed
 generated Imprint comparison and outstanding phone checks.
+
+
+## Reflect weekly feeling preview — 2026-12-21
+
+The approved read-only Reflect slice displays the existing saved onboarding
+answer and its original attribution. It does not change onboarding validation,
+saving, completion or daily prompting. Multiple-moment saving and dial changes
+remain outside this slice.
+
+
+## Reflect check-in integration — 2026-12-21
+
+Reflect now supports additional device-only moments using its accepted Quiet
+orbit dial. Onboarding keeps its braided dial and original completion contract.
+Its saved answer is projected exactly once without copying it to the new ledger.
+This does not enable Home prompts, daily popups, cloud feeling sync or a second
+onboarding run.

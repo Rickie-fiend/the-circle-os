@@ -1,5 +1,47 @@
 # Circle OS architecture
 
+## Device-only Letters — 2026-12-21
+
+OSFrame mounts the account-epoch-keyed LettersProvider. letter-store.ts uses
+scopedTransaction with circle-letters-v1 / letters; this is separate from
+CircleState, writing sync, Feelings and Gratitude. The ledger holds revisions,
+an optional recovery draft, explicit clearing time and immutable sealed text
+with opened/dismissed metadata. Readwrite transactions enforce one pending
+letter, compare draft revisions and reject stale sealing snapshots. The draft
+ID identifies the seal operation, so exact retries cannot duplicate a letter.
+Scope abort rejects late callbacks. BroadcastChannel sends only change signals;
+tabs reload the scoped ledger and stale editors must retry/use the saved draft.
+
+The provider reevaluates current-local delivery at the next 06:00 boundary,
+focus, visibility, and a 15-second clock-change poll. It never rewrites a sealed
+date after travel. Opened letters remain readable after a backwards clock move.
+Feedback's letter-only category sits below existing categories and persists until
+opened/dismissed. Shared errors and progress retain priority and behavior.
+Reflect uses existing Page/frame/back/button engines. No backend, cloud sync,
+OS push, email delivery or Athena evidence integration is added. Hiding sealed
+text in the UI is not proof of storage/access protection. Account deletion and
+lost-device recovery need the later domain/operating scope.
+
+## Local Gratitude recording — 2026-12-21
+
+GratitudeSurface subscribes to account scope and keys its recorder by epoch.
+gratitude-store.ts uses scopedTransaction with circle-gratitude-v1 / gratitude,
+separate from CircleState, Feelings and writing sync. gratitude-model.js owns
+immutable snapshots, multi-ID pending staging and exact acceptance. A committed
+pending moment recovers on reload; the wave follows acknowledged local acceptance.
+Shared Feedback supplies delayed progress and actionable retry. No server/schema,
+cloud sync, evidence feed or existing records are changed.
+
+GratitudeHistory is the second Page in the existing SwipeSession. Its Week,
+Month and Day modes share one drawing floor and return action. The separate
+gratitude-history-model.js projects periods, original timezone/06:00 positions,
+the deterministic river, same-minute visual projection and selection indexing.
+GratitudeScrub provides pointer capture, horizontal stepping and keyboard
+selection over large plot/lane controls. Vertical intent and cancellation restore
+the previous selection; touch-action pan-y preserves document scrolling.
+The recorder supplies ledger snapshots after acceptance and on history entry;
+no new store or API is introduced. Shared frame/gesture engines are unchanged.
+
 Status reviewed 2026-12-18 against source and dated evidence. Production Imprint
 onboarding, writing and combined sync have recorded activation evidence. Physical
 two-phone recovery, public signup, personal migration and operating/release gates
@@ -7,6 +49,18 @@ remain separate. This review makes no new live-service verification claim.
 
 Dated audit sections describe their inspection date; later delivery records may
 supersede their configuration. Current system is the implementation summary.
+
+## Global History projection — 2026-12-20
+
+`/os/history` reads the current owner-scoped CircleStateProvider and writing
+ledger through a pure adapter. It creates no day/evidence, new database table,
+endpoint, migration or sync stream. Stable source IDs and saved day/snapshot
+semantics remain authoritative. Details reuse AccountWritingPage, Log correction,
+previous-goal management and Protocol archive transforms; writing Restore/Delete
+use the existing owner/generation-checked local command path. Failed writing
+commands retry with the same operation ID. A per-owner sessionStorage cache
+holds private filter/query/scroll UI state, not personal evidence or server data.
+Legacy-mode writing import and new non-writing recovery are not introduced.
 
 ## Current system
 
@@ -166,6 +220,14 @@ completions and seals as one revision. An accepted start is linked to its
 preceding phase so a late concurrent start cannot replace the winner after
 the winner ends. Projection replaces only the records owned by that phase.
 [Protocol pilot evidence](USER_JOURNEY_TESTING.md#protocol-phase-sync-pilot---2026-12-04)
+
+Today Protocol projection added locally 2026-12-20: day-model reads the selected
+date's existing phase/term/check/seal records. The compact preview reuses the
+Protocol row renderer and saveProtocolChange queue for current unsealed active
+days; it adds no transport, schema or sync activation. Empty-state Start reuses
+the existing draft action and full-tool Begin. Historical/future browsing writes
+no evidence. See [Today contract](TODAY_WEEK_REDESIGN.md#today) and its focused
+[journey evidence](USER_JOURNEY_TESTING.md#today-protocol-and-counter-flicker--2026-12-20).
 
 Starting a published Protocol template from Explore uses the same phase
 exchange. The catalog reader queues the phase before opening Protocol. The
@@ -690,3 +752,40 @@ Updated 2026-11-23, Asia/Bangkok. This owns the current/target system map.
 [Product](PRODUCT.md) owns direction; [record contract](PERSONAL_RECORDS_AND_ATHENA_PLAN.md)
 owns evidence lifecycles; [writing sync](ACCOUNT_WRITING_SYNC.md) owns its protocol.
 Dated implementation history remains [archived](archive/2026-11-11-doc-cleanup/PRODUCTION_ARCHITECTURE.md).
+
+## Reflect personal panel removal — 2026-12-20
+
+Developer approved removing the old personal panel and its declaration/discovery
+views, then confirmed no readable declaration archive is needed. Athena readings
+remain. Existing records and Chapter runs stay in their stores unchanged. No
+History addition, deletion, migration, schema, sync or other Reflect feature
+is included. This replaces the earlier proposed archive-access requirement.
+
+
+## Read-only Feelings preview — 2026-12-21
+
+The existing Imprint frame supplies saved feeling data through ImprintFeeling.
+Verified accounts read the completed setup head; the local pilot reads its
+completed setup draft. No duplicate store or new fetch/sync protocol is added.
+The adapter excludes unsaved answers and invalid values, preserves saved Circle
+day attribution, and keeps unknown dates separate. The context defaults to an
+empty ready state outside Imprint mode. Frame epoch changes isolate accounts.
+
+
+## Local feeling check-in implementation — 2026-12-21
+
+ReflectFeelings consumes the original ImprintFeeling context plus its own
+owner-scoped feeling-store.ts ledger. feeling-model.js owns revision guards,
+prepared snapshots and idempotent acceptance. The store reuses scopedTransaction
+with circle-feelings-v1 / feelings, separate from CircleState and writing sync.
+No existing records are migrated or edited. The component serializes draft
+writes, preserves pending submissions on retry, and ignores callbacks after
+unmount/account change. Shared SwipeSession/PageLayout supply chart/check-in
+travel and natural frame growth; no shared engine changes.
+
+Saved moments are immutable in this interface; the weekly chart projects one
+dot per day/score. Only its selected number is shown; all original moments,
+notes and times stay stored. Shared week-date-controls.tsx supplies Today's
+existing formatting/icons to both date rows. Cloud feeling sync
+and cross-device recovery remain unimplemented. Account credentials are never
+stored in this ledger. See the record contract for time, retry and deletion scope.

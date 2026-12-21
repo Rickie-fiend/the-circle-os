@@ -1,10 +1,30 @@
 # Circle Design Guide
 
 Reviewed 2026-12-20. Approved visual contract; Product owns meaning and the Page
-standard owns interaction. Today's three outside section headings are approved;
-broader title changes and new focus behavior remain proposals in UX Ideas.
+standard owns interaction. Today's four outside section headings are approved;
+History/Trash and Reflect overview also use the scoped outside-title contract below. Broader title
+changes and new focus behavior remain proposals in UX Ideas.
 Historical wording is preserved in the
 [design snapshot](docs/archive/2026-12-18-doc-cleanup/DESIGN.md).
+
+## Letters through time — 2026-12-21
+
+Letters through time (2026-12-21) follows the shared frame, type, controls and
+motion below. Its overview heading sits outside a compact invitation after
+Gratitude. Opened writing, confirmation, collection and reading use compact
+Reflect Pages with a 344px content floor (346px including frame borders), 24px
+anchors and natural downward growth. The composer title is 18px/700 (an approved
+local exception to the heading role); received titles stay 28px/700, body 18px/400,
+date control 16px/700 and written date 12px/400. Blank optional body content
+costs no reader space. The composer has no repeated fixed heading. Date choices
+use 44px controls and native custom date entry; primary actions reuse the
+52px Ink button. The composer uses the full inner width, with a three-line empty
+body and a 44px title target. The footer groups the labelled Open on date,
+its disclosed shortcuts/custom entry and Seal letter. The overview invitation
+is one plain tappable row. No nested writing scroller or new global geometry is added.
+Letter-ready feedback occupies the shared header slot, below errors/progress
+in priority. Only this notice allows upward swipe or its labelled 44px dismiss
+control; normal feedback behavior is retained.
 
 ## Efficiency and removal
 
@@ -20,6 +40,27 @@ wait through a blocked action or fix a problem.
 Before adding anything, ask: can this be removed while keeping the experience
 clear and useful?
 
+## Global History and Trash — 2026-12-20
+
+History and Trash use compact, naturally growing day App Boxes, not the opened
+tools' full-page floor. Use 24px outer gutters, inner padding and major gaps;
+shared glass, Bone/Ink/Orange/Charcoal and the functional type roles apply.
+The outside title aligns with the day boxes' left edge; the glass icon pill
+aligns with their right edge. Back sits above this row. The pill is 52px high
+with 4px padding, 44px targets and 20px Find/Trash/History icons.
+
+Type and Sort by sit side by side in a filter box. Find reveals search; Date
+reveals an inclusive range with one collapsed date when both ends match.
+Controls and top-layer menus use glass; Type uses two columns where labels fit
+(one below 368px), Sort uses one. Selected options use Orange text without a
+checkmark, retaining accessible selected-state semantics. Date fields may stack
+on narrow phones. Day rows have Orange dividers, separate Routine/Log entries
+and short excerpts. Do not add repeated dates or routine save feedback.
+
+All these boxes use the shared height animation helper for structural growth,
+600ms with cubic-bezier(0.42,0,0.28,1); reduced motion follows the endpoint
+directly. Local rules do not change shared tool geometry or Note pin colors.
+
 ## Today and Week
 
 Approved centered capture actions, 2026-12-19: each Today section's existing
@@ -28,23 +69,24 @@ at the bottom of its App Box. Preserve its accessible name, existing color,
 44px minimum target and availability. Tapping + opens inline entry in that box.
 
 Today sections use shared glass, 24px padding and natural content growth. Tasks
-& habits, Note and Log have 28px/700 headings outside their boxes, aligned to
+& habits, Protocol, Note and Log have 28px/700 headings outside their boxes, aligned to
 the box's outer left edge at the 24px shell gutter on phones. Keep 24px from
 each heading row to its box and between section groups. The headings still
 open their tools with at least 44px targets. Content titles and questions stay
-inside; opened tools and Reflect retain their current anatomy. Today's shortcut
+inside; opened tools retain their current anatomy. Reflect overview uses the approved outside titles below. Today's shortcut
 uses the account menu's circular-dot ellipsis glyph and type metrics, keeping
-its Orange color, 60px target and existing six destinations.
+its Orange color, 60px target and six tool destinations plus global History.
 Note preview titles use 28px/700
 with 18px/400 body, in Bone. Visible checkbox/pin edges meet 24px anchors while
-preserving 44px targets. The circular ellipsis has six 16px/700 Bone destinations
+preserving 44px targets. The circular ellipsis has seven 16px/700 Bone destinations
 in contiguous 44px rows with 8px outer vertical padding. The date range is
 16px/700 with inline Return to today outside the current week.
 
 Week has shared Back/ellipsis and date-navigation rows, 24px visible anchors,
 44px task rows, three-row previews and a full-width bottom Add task action.
 Its top-layer glass menu is 180px wide, with 16px side/8px vertical padding and
-16px/700 labels. This week, History and all visibility filters are Bone.
+16px/700 labels. This week and all visibility filters are Bone; History is now
+reached through Today's shortcut menu.
 Shown filters use an open eye; hidden filters use a slashed eye. Password
 visibility uses the same neutral eye drawing and existing slash timing.
 Keep the navigation/filter divider and existing Orange content dividers.
@@ -58,6 +100,52 @@ Existing per-context pin colors remain. On 2026-12-20 the developer declined
 changing Note pins to Orange as part of consistency work. The opened-header
 Bone override is retained as an accepted context exception; it is no longer
 an unresolved recoloring task. Existing Today/collection state colors remain.
+
+### Today Protocol and title cues — 2026-12-20
+
+Each tappable Today section title has a still 16px Bone chevron 8px after the
+label within the existing target. The glyph is hidden from accessible names.
+Home stack headings stay passive; their position control stays at full opacity
+during guarded travel, avoiding a disabled-state flash.
+
+Protocol sits after Tasks & habits and before Note. Its compact glass box has
+24px padding and natural height. After review, phase name stays 28px/700;
+group titles use 18px/700, and Today preview terms use the 18px/400 prose role
+with 1.5 leading as an explicit local hierarchy exception to bold task wording.
+Use 40px from phase name to first group, 24px from group title to first row,
+no extra gap between the separate 44px rows, 40px between groups and 24px before
+the footer. Full-tool term typography is unchanged. Terms keep
+44px targets and 24px visible right anchors; omit empty groups. The footer
+shows Day N of M and Day sealed when applicable, at 12px/400.
+
+Only the current, unsealed active day allows check/Undo. Reuse Protocol's
+passive words, existing save action and full-tool editing/sealing. Checked
+wording stays Bone everywhere in Protocol; completion changes the checkbox only.
+The selected date projects applicable saved phases and term versions. A missing
+phase shows “No Protocol for this day.” with a centered + (accessible name Start
+a phase), Continue setup or Open Protocol as appropriate. The + reuses the other
+Today boxes' 44px centered bottom target and opens today's draft setup without
+beginning a run or backdating it. Failed saves retain the prior check state and
+offer retry through the checkbox. Unknown earlier wording remains labelled.
+Manually ended phases leave today's preview empty with +; earlier dates and
+History retain them as read-only records. A completed sealed final day keeps
+its existing read-only presentation.
+
+## Home stack refinement — 2026-12-20
+
+Home retains its existing categories and Imprint placement. Stack text/checkbox
+edges use 24px inner anchors, a 64px short-card floor and naturally wrapping
+18px/700 action wording. Retain 26px bar corners, 7px lower-rim spacing and
+shared glass; the third rim is quiet at 18% opacity. Heading/position share a
+44px row with an 8px gap before the bar. The Bone 16px/700 position control
+has at least a 44px target and disappears with only one item.
+
+Use 320ms overlapping fades and 8px vertical travel, reversing for backwards
+browsing. No scale collapse, blank midpoint or animated rim clipping. Hold the
+frame during travel, then reuse animateFrameHeight for a 320ms content-height
+settle. One transition at a time, direct endpoints under reduced motion. The
+outgoing card retains its inert checkbox image; active completion targets stay
+disabled during travel. This is scoped to Home stacks, not shared tool frames.
 
 ## Quick capture
 
@@ -301,8 +389,8 @@ their existing layout and shared 44px interaction rows.
 | Control | Current visual rule |
 | --- | --- |
 | Primary Ink action | Shared 52px minimum height, 12px radius and 18px/700 label. Full-width Page actions sit between 24px anchors. |
-| Completion face | Routine, its onboarding preview, Week, and Protocol use a 28px round face with the shared App Box glass wash, Bone border, blur, and neutral shadow. The 22px Orange liquid rises inside the face. |
-| Checkmark | Immediate white Geist ✓, 16px/400, matching Log's save mark |
+| Completion face | Home, Today, Routine, Week and Protocol share a 24px square with 7px corners, Ink face, 55% Bone rim and faint neutral inner reflection. No Orange background fill. Supporting previews inherit the shared face. Native Admin inputs retain their existing appearance. |
+| Checkmark | Orange 16px SVG check draws over 300ms and reverses for Undo. Log's separate save mark is unchanged. |
 | Clear | 8px cross, 1.5px strokes, at least 44px target |
 | Every interactive control | At least 44px effective target and meaningful accessible name |
 
@@ -312,9 +400,13 @@ turned downward. Standalone Notes and Log plus marks use 16px/700, including
 the Today Log shortcut. Keep words on actions such as Add goal and Add step
 where the thing being added needs a name.
 
-Liquid rises over the shared 300ms completion response. Protocol word taps do
-nothing: only its checkbox toggles. Kept words remain visible and fill Orange
-with the same upward liquid clip, curve and 300ms duration, without strikethrough.
+The check draws over the shared 300ms completion response. Preserve the .86
+press scale and 150ms press/400ms release feel. Press shading belongs to the
+24px face, never the larger invisible touch target; keep their layers aligned.
+Reduced motion shows the endpoint directly. Protocol word taps do
+nothing: only its checkbox toggles. Checked and unchecked wording remain Bone,
+visible and without strikethrough. The developer's December 20 clarification
+supersedes the older Orange word-fill rule; do not animate term text on completion.
 
 Use the shared glass variables under .circle-os in app/os/os-app.css, including
 panel/action dimensions and blur. Keep the button engine and shared control
@@ -442,22 +534,17 @@ uses the reviewed strand artwork and saved-activity color. A form generated from
 onboarding answers and Home stacks/Quick Add are implemented with bounded
 verification. Further changes remain proposals in UX Ideas.
 [Onboarding](docs/ONBOARDING_SPEC.md) is implemented for verified accounts; public signup and release acceptance remain separate.
-Reflect uses two stacked panels with Today’s glass, gutters and type roles.
-Athena’s readings occupies the first panel. What matters to me and What I’m
-learning share the second, with an Orange divider. Panel height follows the
-content. The settled route lets both panels blur the live Imprint backdrop.
-See the [Reflect plan](docs/UX_IDEAS.md#reflect-expansion-and-discussion-history) for the
-remaining discovery choices.
-
-Opened Athena and Vision use the shared App Box material with the compact
-reading minimum and 24px inset. Athena's Reading is the cover heading. An
-opened What I’m learning page uses that same compact App Box and a single
-backdrop blur owner. Settled Reflect overview and detail routes release the
-arrival compositor so their glass can sample the actual backdrop. An
-empty reading says Still learning. Vision, Mission Statement and Typical
-Tuesday each use their own title as the heading. Set up and Save declaration
-use the App Box surface and rim with the neutral button shadow and shared
-pressed state.
+Reflect shows Athena readings, the Feelings chart/check-in App Box, then
+device-only Gratitude recording, using existing glass and type roles. All three use 28px/700
+headings outside the glass, aligned with the boxes' outer left edges at the
+24px shell gutter. Keep 24px from each title to its box and between groups.
+The Athena preview remains tappable and labelled by its outside heading; no
+duplicate section heading remains inside the boxes. Opened readers keep their own
+existing Page headings. The old personal panel and declaration/discovery views
+are removed. No readable declaration archive is required; stored records remain
+untouched. Athena retains its compact App Box, 24px inset, downward growth,
+blur ownership and existing reading/empty states. Further work remains in the
+[Reflect plan](docs/UX_IDEAS.md#agreed-reflect-direction--2026-12-19).
 
 The developer decides visual language. Installed Taste skills can improve craft
 but cannot override Circle identity, this guide or the Page standard.
@@ -472,3 +559,99 @@ new independent copies receive the marker. A new version of an existing chapter
 preserves its design. Previews use the same rendering path. Images retain their
 natural proportions, with alternative text and optional captions. This adoption
 does not restyle historical chapters or alter completion/answer rules.
+
+
+## Feelings weekly preview — 2026-12-21
+
+The compact glass box follows Athena. It uses 24px padding, a 28px/700 heading,
+16px/700 period controls and 12px chart labels. Seven columns show M T W T F S S
+and the 0–10 range. Individual Orange points have 44px selectable targets; no
+interpolation fills missing evidence. The track is 140px high with natural
+content growth. Reuse Today's week-range format, SVG arrows and inline calendar
+return icon. Orange arrow edges align 24px inside the frame, retaining 44px targets.
+Future weeks are disabled. Selection reveals only the selected day/score dot's
+number beside that dot; repeated equal scores share one dot. No detail block is
+shown. No check-ins sits centred inside an empty plot in 65% Bone. Check in is
+centred. The same App Box turns to the approved check-in Page using the shared
+Page/frame engine, compact 344px floor, 24px anchor and 600ms growth. Real notes
+grow downward without an inner scroller. Month/Day views remain separate work.
+The composer uses Orange Add a note in its Sub Body, 24px before the Save action.
+Writing remains optional. Saved notes/time stay in storage without chart details.
+
+
+## Quiet orbit dial trial — 2026-12-21
+
+Developer chose a continuous Bone circle with an Orange position bead and
+approved a gently faster breathing ring. Reflect check-in and the development
+study use this appearance. Onboarding keeps its existing braid.
+The 3px ring breathes over 5.5 seconds, ease-in-out. Strength increases smoothly
+with position: opacity .78–.90 at 0 and .90–1.00 at 10. A soft Bone glow grows
+from 4px blur/.35 alpha to 8px/.70, with a crisp continuous core. This approved
+glow is scoped to the trial ring. The Orange bead grows
+from 10 to 16 SVG units in diameter across that range. Unanswered uses a neutral
+.78–.90 breath and low-end glow with no bead. Size and strength follow the floating drag/settle
+position, not abrupt whole-number steps. Reduced motion retains the static
+midpoint brightness for the selected value. Neither ring
+geometry nor selected bead position moves at rest. Breathing pauses during
+dragging, settling, inactive state and hidden documents. A centred 48px number
+retains the existing dial size; unanswered shows a dash with no bead.
+The bead follows touch directly and settles to the nearest whole value over
+600ms with quartic ease-out: speed decreases continuously to zero without
+overshoot. The full visible ring preserves the existing bounded 0–10 scale;
+dragging across the bottom does not wrap 10 to 0. Reduced motion uses a still
+ring and direct selection; forced colors keeps a visible ring and bead.
+The developer accepted this dial and approved integrating the device-only
+check-in flow. Onboarding keeps its existing appearance.
+
+
+## Gratitude wave study — 2026-12-21
+
+The approved tap-and-wave surface sits in Reflect below Feelings and in the
+development study. A reusable GratitudeSurface uses the actual compact
+SwipeSession/PageLayout glass with an outside 28px/700 title and 24px gap/gutter.
+The reminder is **Tap when you're grateful.**, in still 18px/400 Bone.
+The main touch target fills the Page body. One soft Bone crest with a broad
+diffuse trail and restrained Orange warmth begins at the actual tap point,
+clipped by the App Box radius. The accepted slower trial travels continuously
+over 4.5 seconds with cubic-bezier(.22,.6,.36,1), reducing speed from early in
+the motion and never holding at a mid-animation kink. Fade overlaps the final
+second. The full 4.5 seconds are also the pause; extra taps do not restart it. Keyboard activation
+uses the box centre. Reduced motion uses a stationary 44px acknowledgement for
+the same pause. Focus remains visible; dragging/cancelling must not trigger
+a wave. There is no idle animation. The wave now follows
+local acceptance. Retry preserves the original moment and acknowledges success
+with a centred wave. Reload recovery never replays animation.
+
+Reflect audit correction, 2026-12-21: Feelings check-in Back sits in the Page
+header with the Orange arrow, 24px content anchor and 44px target. Check in uses
+16px/700 navigation; Athena preview dates use 12px metadata. Main/Sub spacing is
+24px. Optional note writing is borderless, 18px/400 with 1.5 leading.
+Athena detail uses the same 24px outer gutter as the overview. Reflect header
+spacing uses one 24px gap, without the shared header's additional bottom padding.
+
+## Gratitude time views — 2026-12-21
+
+Your moments turns the same App Box to read-only history, initially Week. Month,
+Week and Day have the same 308px drawing floor, 48px period-row minimum and
+reserved selection line, with natural growth for larger text. The date row reuses
+Today's typography/icons; arrow edges have 24px inner anchors. One footer returns
+to Gratitude. All three share one height; the entry retains its compact context
+and grows to accommodate its new history cue.
+
+Month uses the final approved flowing river from the interactive study: one
+continuous smooth route, two fine companion lines each side, stable subtle
+differences and 65/25/10% Bone opacity. No broad fanning, sharp tips, flat joins
+or rerandomization on selection. Equal Orange marks indicate recorded days.
+The selected date is Bone with only its chevron Orange and opens Day. Week uses
+seven 44px lanes and single-letter day controls; selecting a dot shows only its
+time above it. A day control opens that circle. Day has one Bone circle and
+selected time in its centre, with no hour labels or hands.
+
+Tap near a dot to select it; slide horizontally through dates or times, one
+step per 12px. Month and Day use the whole drawing as a selection control;
+Week gives each day a 44px lane. Arrow keys and Home/End also select. Vertical
+scrolling and cancelled gestures restore the prior selection. No chooser opens.
+Week/Day moments with the same displayed minute share one visual dot; every
+stored record remains intact. The Month date below the drawing opens Day.
+Empty periods show quiet No moments; no counts or streaks are added. The drawing
+and shared frame geometry are unchanged. This supersedes the compact chooser.

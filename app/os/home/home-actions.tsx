@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { animateFrameHeight } from "../app-session";
 import { CreativeButton } from "../button-engine";
+import { CheckboxFace } from "../checkbox-face";
 import { useCircleState } from "../circle-os-shell";
 import { dayRecord, getDateKey, habitCompletionId, routineHabitVisible } from "../circle-os-model.js";
 import { goalById, goalStepForTask, stepsForDay, taskIsUnderDoneGoal } from "../goal-model.js";
@@ -19,21 +21,50 @@ function HomeStack({ label, items, checkStyle = "habit" }: { label: string; item
   const index = Math.max(0, items.findIndex(item => item.id === selection));
   const visible = items[index];
   const frame = useRef<HTMLDivElement>(null);
+  const currentBar = useRef<HTMLDivElement>(null);
+  const busy = useRef(false);
+  const growth = useRef<Animation | null>(null);
+  const frozenHeight = useRef(0);
   const gesture = useRef<{ x: number; y: number } | null>(null);
   const move = useRef<(offset: number) => boolean>(() => false);
 
   useEffect(() => {
     move.current = offset => {
       if (!visible || items.length < 2) return false;
-      const nextIndex = index + offset;
-      const next = items[nextIndex === items.length ? 0 : nextIndex];
+      if (busy.current) return true;
+      const next = items[(index + offset + items.length) % items.length];
       if (!next) return false;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        setSelection(next.id);
+        return true;
+      }
+      busy.current = true;
+      growth.current?.cancel();
+      if (frame.current) {
+        frozenHeight.current = frame.current.getBoundingClientRect().height;
+        frame.current.style.setProperty('height', `${frozenHeight.current}px`);
+      }
       setDirection(Math.sign(offset));
       setOutgoing(visible);
       setSelection(next.id);
       return true;
     };
   }, [index, items, visible]);
+
+  useLayoutEffect(() => {
+    const element = frame.current;
+    if (!element || outgoing || !frozenHeight.current) return;
+    element.style.removeProperty('height');
+    const next = currentBar.current?.offsetHeight || element.offsetHeight;
+    if (Math.abs(next - frozenHeight.current) > .5 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      growth.current = animateFrameHeight(element, frozenHeight.current, next, growth.current,
+        {duration:320,easing:'cubic-bezier(.22,.8,.2,1)'});
+      element.dataset.growing = 'true';
+      growth.current.onfinish = () => { delete element.dataset.growing; busy.current = false; };
+    } else busy.current = false;
+    frozenHeight.current = 0;
+  }, [outgoing, visible?.id]);
+  useEffect(() => () => { growth.current?.cancel(); }, []);
 
   useEffect(() => {
     const target = frame.current;
@@ -56,7 +87,11 @@ function HomeStack({ label, items, checkStyle = "habit" }: { label: string; item
   if (!visible) return null;
   const moving = Boolean(outgoing && outgoing.id !== visible.id);
   return <section className="os-home-category" aria-label={label}>
-    <h2>{label}</h2>
+    <div className="os-home-category-heading"><h2>{label}</h2>
+      {items.length > 1 && <button type="button" className="os-home-position" disabled={moving}
+        aria-label={`Next ${label.toLowerCase()} item, ${index + 1} of ${items.length}`}
+        onClick={() => move.current(1)}>{index + 1} of {items.length}</button>}
+    </div>
     <div ref={frame} className="os-home-stack" tabIndex={0} role="group"
       aria-label={`${label}, ${index + 1} of ${items.length}. Use up and down arrows to browse.`}
       data-direction={direction}
@@ -71,7 +106,8 @@ function HomeStack({ label, items, checkStyle = "habit" }: { label: string; item
       }}
       onTouchStart={event => {
         const touch = event.touches[0];
-        gesture.current = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+        const control = (event.target as HTMLElement).closest('button');
+        gesture.current = !control && event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
       }}
       onTouchCancel={() => { gesture.current = null; }}
       onTouchEnd={event => {
@@ -80,16 +116,17 @@ function HomeStack({ label, items, checkStyle = "habit" }: { label: string; item
         if (!start) return;
         const touch = event.changedTouches[0];
         const delta = start.y - touch.clientY;
-        if (Math.abs(delta) > Math.max(24, Math.abs(start.x - touch.clientX))) move.current(Math.sign(delta));
+        if (Math.abs(delta) > Math.max(24, Math.abs(start.x - touch.clientX) * 1.25)) move.current(Math.sign(delta));
       }}>
-      {items.length > 2 && <div key={`third-${visible.id}`} className="os-home-rim os-home-rim-third os-home-glass" aria-hidden="true" />}
-      {items.length > 1 && <div key={`second-${visible.id}`} className="os-home-rim os-home-rim-second os-home-glass" aria-hidden="true" />}
+      {items.length > 2 && <div className="os-home-rim os-home-rim-third os-home-glass" aria-hidden="true" />}
+      {items.length > 1 && <div className="os-home-rim os-home-rim-second os-home-glass" aria-hidden="true" />}
       {moving && outgoing && <div key={`leaving-${outgoing.id}`} className="os-home-bar os-home-bar-outgoing"
-        aria-hidden="true" onAnimationEnd={() => setOutgoing(undefined)}>{outgoing.text}</div>}
-      <div className="os-home-bar os-home-bar-current" key={visible.id}>
+        aria-hidden="true" onAnimationEnd={event => { if (event.target === event.currentTarget) setOutgoing(undefined); }}><span>{outgoing.text}</span><span className="os-home-checkbox-placeholder" aria-pressed={outgoing.checked}><CheckboxFace /></span></div>}
+      <div ref={currentBar} className="os-home-bar os-home-bar-current" key={visible.id}>
         <span>{visible.text}</span>
         <CreativeButton aria-label={`${visible.checked ? "Undo" : "Complete"}: ${visible.text}`}
           aria-pressed={visible.checked} className={`os-row-tick os-row-tick-${checkStyle}`} keepMountedOnSuccess
+          disabled={moving}
           onClick={() => visible.check(!visible.checked)} release="latch" role="habit" styleId="soft-clay" type="button" />
       </div>
     </div>

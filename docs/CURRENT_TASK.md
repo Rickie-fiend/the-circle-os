@@ -1,37 +1,35 @@
 # Current task
 
-## App-wide typography defaults and merged continuity — 2026-12-20
+## Device-only Letters through time — 2026-12-21
 
-**Approval:** developer approved app-wide role defaults with existing context
-exceptions and declined an Orange Note pin change. They then explicitly asked
-to merge continuity, treating this most recent chat as the current task while
-preserving the other session's Reflect work.
+**Approved cleanup implemented:** full-width composer, quieter 18px bold optional
+title, three-line empty body, Open on scheduling above Seal letter, and one-row
+overview invitation. Final Next build/TypeScript/33 pages and scoped lint pass;
+compiled-CSS Letters checks pass 4/4 in 33.37s at 390/320px. Screenshots inspected;
+short frames remain 346px with 24px anchors. See
+[cleanup evidence](USER_JOURNEY_TESTING.md#letters-writing-cleanup--2026-12-21).
+Next: developer reviews the cleaned writing page on a phone. Developer has now
+authorized committing all current tracked/untracked work and pushing main to
+Rickie-fiend/the-circle-os. Git publication is separate from deployment acceptance.
 
-**Completed:** [Design](../DESIGN.md#functional-app-typography) owns the single
-role table and established Chapter/compact Note/bottom-navigation exceptions.
-The Page standard follows it. Existing pin colors remain; opened-header Bone
-is an accepted exception. Work Plan and UX Ideas now distinguish completed
-Faster entry, approved consistency defaults and remaining unselected scope.
-The [focused workflow](DEVELOPMENT_WORKFLOW.md#choosing-checks) replaces the
-old blanket required consistency-command proposal.
-[Decision](DECISION_LOG.md#2026-12-20--app-wide-typography-defaults-and-retained-note-pin-colors).
+**Approved:** the reviewed letter screens using Circle's shared design and Reflect
+navigation, device-only storage, title-only letters, focused tests and owning
+records. No cloud, sharing, commit or deployment.
 
-**Checks:** documentation wording/scope, local links/anchors and scoped
-`git diff --check`. No product tests, lint, builds or fresh app-wide rendered
-audit belong to this task. No code, pin colors or tests changed.
+**Implemented:** Reflect entry after Gratitude; recoverable title/body/date;
+confirmation; one hidden waiting/unopened letter per account on this device;
+current-local 06:00 availability; read-only received letters and collection.
+The shared notice yields to errors/progress, opens Reflect, and supports upward
+swipe or keyboard-accessible dismissal. Failed writes/opening remain retryable.
 
-**Merged context:** the other session's saved Reflect agreements and unfinished
-Gratitude Week/Month visual work remain in the
-[shared plan](UX_IDEAS.md#agreed-reflect-direction--2026-12-19) and merged
-[handoff](SESSION_HANDOFF.md). Reflect implementation remains unapproved;
-Looking back is deferred. Stable-button evidence and the older Week preview/
-Strict Mode save gaps remain in the
-[journey ledger](USER_JOURNEY_TESTING.md#stable-today-and-week-submit-labels--2026-12-20).
-Outside-tap/plain-action, phone/live-account and release acceptance remain
-separate. The local review server was not restarted or rechecked.
+**Verification:** five model cases, scoped lint and final production
+build/TypeScript/33 pages pass. Final compiled-CSS selection passes 4/4 in
+39.63s at 390/320px, including real swipe, failed-save/open retry, date controls,
+transaction contention and cross-page notice/reader switching. Screenshots
+inspected; short frames measure 346px with 24px anchors and 36px corners.
+Detailed results belong in [Journey testing](USER_JOURNEY_TESTING.md#device-only-letters--2026-12-21).
 
-**Next:** review the remaining Global History/Trash design choices with the
-developer before any implementation proposal. Its do-not-implement boundary
-remains. Any new typography fix needs a demonstrated mismatch and reviewed
-scope. Existing modified, deleted and untracked work is preserved; no staging,
-commit or deployment.
+**Next:** developer reviews Reflect → Letters through time on a phone. Physical
+phone/Safari, enlarged text, multi-tab lived use, account deletion integration
+and cloud/device recovery remain qualified. Existing shared ResizeObserver
+notices remain open. Preserve all pre-existing modified/untracked work.

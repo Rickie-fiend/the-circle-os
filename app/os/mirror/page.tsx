@@ -1,24 +1,21 @@
 "use client";
-import { CreativeButton } from "../button-engine";
 
 import { Feedback } from "../feedback-bar";
+import { ReflectFeelings } from "../reflect-feelings";
+import { GratitudeSurface } from "../reflect-gratitude";
+import { ReflectLetters } from "../reflect-letters";
 
 import { useRouter } from "next/navigation";
 import {
-  useContext,
   useLayoutEffect,
   useRef,
   useState,
   type FormEvent,
-  type KeyboardEvent,
-  type MouseEvent,
 } from "react";
 import {
   answerSurveyQuestion,
   appSessionIndex,
 
-  declarationVersions,
-  declareLife,
   editProfileSession,
   getDateKey,
   hasReadableProfileCase,
@@ -29,7 +26,6 @@ import {
 import {
   PublishedChapterDelivery,
   useCircleState,
-  type CircleState,
 } from "../circle-os-shell";
 import {
   PageLayout,
@@ -38,15 +34,11 @@ import {
 import { sizeTextAreaToContent } from "../text-area-size";
 import { useAppBack } from "../app-back";
 import { RoutineHeaderButton } from "../routine-controls";
-import { ImprintSetupDirection } from "../imprint-setup-store";
 import { AthenaHistoryPage } from "../athena-history-page";
 import { getAccountScope } from "../account-scope";
 import { useWriting } from "../writing-provider";
 import { WritingReadingAnswer } from "../writing-pages";
-import { useStableRouteAnchor } from "../stable-route-anchor";
 import { selectPendingAppPublication } from "../chapters/chapter-publication-store";
-import { chapterAnswerText } from "../chapters/chapter-model.js";
-import type { ChapterRun } from "../chapters/chapter-types";
 import { useChapterPublications } from "../chapters/use-chapter-publications";
 import {
   buildAthenaReading,
@@ -60,12 +52,10 @@ import {
 import type { DimensionRow } from "../dimension-record";
 
 type AthenaReadingPage = "days" | "alive" | "shape";
-type ReflectDetail = "reading" | "direction" | "discovery";
+type ReflectDetail = "reading";
 
 const reflectLabels: Record<ReflectDetail, string> = {
   reading: "Athena’s readings",
-  direction: "What matters to me",
-  discovery: "What I’m learning",
 };
 
 function formatUpdated(value: string | null) {
@@ -155,21 +145,6 @@ function athenaFreshnessLabel(
   return formatUpdated(reading.contentUpdatedAt || fallbackUpdatedAt);
 }
 
-type DeclarationKind =
-  | "vision"
-  | "missionStatement"
-  | "typicalTuesday"
-  | "dreamline";
-
-type DeclarationRecord = {
-  id: string;
-  kind: DeclarationKind;
-  content: Record<string, string>;
-  declaredAt: string;
-  supersedesId: string | null;
-  targetAt?: string | null;
-};
-
 type AthenaReadingPrompt = {
   id: string;
   text: string;
@@ -233,84 +208,6 @@ function AthenaReadingReply({
   );
 }
 
-const DECLARATION_PAGES: Array<{
-  kind: DeclarationKind;
-  label: string;
-  empty: string;
-}> = [
-  { kind: "vision", label: "Vision", empty: "What life is worth wanting?" },
-  {
-    kind: "missionStatement",
-    label: "Mission Statement",
-    empty: "How do you intend to live?",
-  },
-  {
-    kind: "typicalTuesday",
-    label: "Typical Tuesday",
-    empty: "What does an ordinary day in that life look like?",
-  },
-];
-
-const DECLARATION_CHAPTERS: Record<DeclarationKind, string> = {
-  vision: "declare-vision",
-  missionStatement: "declare-mission-statement",
-  typicalTuesday: "declare-typical-tuesday",
-  dreamline: "declare-dreamline",
-};
-
-function declarationFromRun(kind: DeclarationKind, run: ChapterRun) {
-  if (kind === "vision") {
-    return {
-      life: chapterAnswerText(run, "vision-life"),
-      why: chapterAnswerText(run, "vision-why"),
-    };
-  }
-  if (kind === "missionStatement") {
-    return { statement: chapterAnswerText(run, "mission-statement") };
-  }
-  if (kind === "typicalTuesday") {
-    return {
-      wake: chapterAnswerText(run, "tuesday-wake"),
-      morning: chapterAnswerText(run, "tuesday-morning"),
-      day: chapterAnswerText(run, "tuesday-day"),
-      people: chapterAnswerText(run, "tuesday-people"),
-      evening: chapterAnswerText(run, "tuesday-evening"),
-      feeling: chapterAnswerText(run, "tuesday-feeling"),
-    };
-  }
-  return {
-    dream: chapterAnswerText(run, "dreamline-dream"),
-    now: chapterAnswerText(run, "dreamline-now"),
-    tomorrow: chapterAnswerText(run, "dreamline-tomorrow"),
-    dayAfter: chapterAnswerText(run, "dreamline-day-after"),
-  };
-}
-
-const DECLARATION_FIELDS: Record<
-  DeclarationKind,
-  Array<{ key: string; label: string }>
-> = {
-  vision: [
-    { key: "life", label: "The life" },
-    { key: "why", label: "Why it is worth wanting" },
-  ],
-  missionStatement: [{ key: "statement", label: "Mission statement" }],
-  typicalTuesday: [
-    { key: "wake", label: "Where you wake" },
-    { key: "morning", label: "Morning" },
-    { key: "day", label: "Day" },
-    { key: "people", label: "People" },
-    { key: "evening", label: "Evening" },
-    { key: "feeling", label: "How it feels" },
-  ],
-  dreamline: [
-    { key: "dream", label: "In six months" },
-    { key: "now", label: "Now" },
-    { key: "tomorrow", label: "Tomorrow" },
-    { key: "dayAfter", label: "The day after" },
-  ],
-};
-
 function declarationDate(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Undated";
@@ -319,175 +216,6 @@ function declarationDate(value: string) {
     day: "numeric",
     year: "numeric",
   });
-}
-
-function DeclarationPage({
-  kind,
-  label,
-  empty,
-  record,
-  current,
-  historyAvailable,
-  onCommit,
-  onToggleHistory,
-}: {
-  kind: DeclarationKind;
-  label: string;
-  empty: string;
-  record?: DeclarationRecord;
-  current: boolean;
-  historyAvailable: boolean;
-  onCommit: (content: Record<string, string>) => void;
-  onToggleHistory: (event: MouseEvent<HTMLButtonElement>) => void;
-}) {
-  const pageRef = useRef<HTMLDivElement | null>(null);
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState<Record<string, string>>({});
-  const fields = DECLARATION_FIELDS[kind];
-
-  useLayoutEffect(() => {
-    if (editing) pageRef.current?.querySelector("textarea")?.focus({ preventScroll: true });
-  }, [editing]);
-
-  useLayoutEffect(() => {
-    for (const editor of pageRef.current?.querySelectorAll("textarea") || []) {
-      sizeTextAreaToContent(editor);
-    }
-  }, [draft, editing]);
-
-  const clean = Object.fromEntries(
-    fields.map((field) => [field.key, String(draft[field.key] || "").trim()]),
-  );
-  const complete = fields.every((field) => clean[field.key]);
-  const changed = Boolean(
-    !record || fields.some(
-      (field) => clean[field.key] !== String(record.content[field.key] || "").trim(),
-    ),
-  );
-
-  function beginEditing() {
-    if (!current) return;
-    setDraft({ ...record?.content });
-    setEditing(true);
-  }
-
-  function beginEditingFromKeyboard(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key !== "Enter" && event.key !== " ") return;
-    event.preventDefault();
-    beginEditing();
-  }
-
-  function saveDeclaration() {
-    if (!current || !complete || !changed) return;
-    onCommit(clean);
-    setDraft(clean);
-    setEditing(false);
-  }
-
-  if (!record && !editing) {
-    return (
-      <PageLayout
-        className="vision-declaration-page is-empty"
-        heading={<h1>{label}</h1>}
-        placement="content-flow"
-        footer={
-          <CreativeButton key="setup" styleId="default" sizing="content" keepMountedOnSuccess className="os-reflect-action os-page-primary-action" onClick={beginEditing} type="button">
-            Set up
-          </CreativeButton>
-        }
-        theme="dark"
-      >
-        <div className="os-page-main">
-          <p>{empty}</p>
-        </div>
-      </PageLayout>
-    );
-  }
-
-  const fieldViews = fields.map((field, index) => {
-    const value = editing
-      ? draft[field.key] || ""
-      : record?.content[field.key] || "";
-    if (!current || !editing) {
-      return (
-        <div className="vision-declaration-field" key={field.key}>
-          {index ? <span>{field.label}</span> : null}
-          <p>{value}</p>
-        </div>
-      );
-    }
-    return (
-      <label className="vision-declaration-field" key={field.key}>
-        {index ? <span>{field.label}</span> : null}
-        <textarea
-          aria-label={`Edit ${label}: ${field.label}`}
-          maxLength={1600}
-          onChange={(event) => {
-            const nextValue = event.currentTarget.value;
-            setDraft((value) => ({
-              ...value,
-              [field.key]: nextValue,
-            }));
-          }}
-          rows={1}
-          value={value}
-        />
-      </label>
-    );
-  });
-
-  return (
-    <PageLayout
-      className={`vision-declaration-page${current ? " is-current" : " is-earlier"}`}
-      heading={<h1>{label}</h1>}
-      placement="content-flow"
-      footer={
-        current && editing ? (
-          <CreativeButton key="save" styleId="default" sizing="content" keepMountedOnSuccess
-            className="os-reflect-action os-page-primary-action"
-            disabled={!complete || !changed}
-            onClick={saveDeclaration}
-            type="button"
-          >
-            Save declaration
-          </CreativeButton>
-        ) : (
-          <span className="vision-declaration-date">
-            {current ? "Declared" : "Earlier"} {declarationDate(record?.declaredAt || "")}
-          </span>
-        )
-      }
-      footerNavigation={
-        historyAvailable || !current ? (
-          <button
-            className="os-card-label vision-history-toggle"
-            onClick={onToggleHistory}
-            aria-label={current ? `Show history for ${label}` : `Show current ${label}`}
-            type="button"
-          >
-            {current ? "History" : "Back to current"}
-          </button>
-        ) : (
-          undefined
-        )
-      }
-      theme="dark"
-    >
-      <div
-        className={`vision-declaration-copy${current && !editing ? " is-tappable" : ""}`}
-        onClick={current && !editing ? beginEditing : undefined}
-        onKeyDown={current && !editing ? beginEditingFromKeyboard : undefined}
-        ref={pageRef}
-        role={current && !editing ? "button" : undefined}
-        tabIndex={current && !editing ? 0 : undefined}
-      >
-        <div className="os-page-main">{fieldViews[0]}</div>
-        {fieldViews.length > 1 ? (
-          <div className="os-page-sub">{fieldViews.slice(1)}</div>
-        ) : null}
-      </div>
-    </PageLayout>
-  );
 }
 
 export default function CircleOSMirror() {
@@ -507,17 +235,13 @@ export default function CircleOSMirror() {
   const [sessionDraft, setSessionDraft] = useState("");
   const [recovering, setRecovering] = useState(false);
   // One part opened at a time: the deeper it goes the more it expands.
-  const visionSessionRef = useRef<HTMLElement>(null);
   const athenaSessionRef = useRef<HTMLElement>(null);
   const [draft, setDraft] = useState({
     name: "",
     age: "",
   });
-  const lifeBack = useAppBack<"current" | "history">("current");
   const readingBack = useAppBack<"current" | "history" | "edition">("current");
   const [historyEditionId, setHistoryEditionId] = useState<string | null>(null);
-  useStableRouteAnchor(visionSessionRef, athenaSessionRef);
-  const [declarationHistoryIndex, setDeclarationHistoryIndex] = useState(0);
   const summary = summarizeWeek(state);
   // The day just gone opens the Week Review rather than standing in its own App
   // Box. Sai: "Yesterday, doesnt need its own app box, it should be inside the
@@ -525,12 +249,6 @@ export default function CircleOSMirror() {
   // from the day to the week instead of asking for a second box to do it.
   const profileCase = state.profile.profileCase;
   const publicationProfileId = state.ai.profileId || "local";
-  const visionPublication = selectPendingAppPublication(
-    publications,
-    "vision",
-    publicationProfileId,
-    state.chapters.runs,
-  );
   const athenaPublication = selectPendingAppPublication(
     publications,
     "athena",
@@ -550,8 +268,8 @@ export default function CircleOSMirror() {
       ? athenaReading.updatedAt
       : profileCase.updatedAt;
   const accountEpoch = getAccountScope().epoch;
-  const direction = useContext(ImprintSetupDirection);
   const [openedDetail, setOpenedDetail] = useState<{ detail: ReflectDetail; epoch: string } | null>(null);
+  const [letterActive, setLetterActive] = useState(false);
   const detail = openedDetail?.epoch === accountEpoch ? openedDetail.detail : null;
   const overviewButtons = useRef<Partial<Record<ReflectDetail, HTMLButtonElement | null>>>({});
   const detailBack = useRef<HTMLDivElement>(null);
@@ -599,50 +317,6 @@ export default function CircleOSMirror() {
     state.evidence.acknowledgedRevision,
     profileCase.status,
   ].join("|");
-  const currentDeclarationPages = DECLARATION_PAGES.map((page) => {
-    const versions = declarationVersions(state, page.kind) as DeclarationRecord[];
-    return {
-      ...page,
-      record: versions[0],
-      current: true,
-    };
-  });
-  const declarationHistoryPages = DECLARATION_PAGES.reduce<
-    Array<
-      (typeof DECLARATION_PAGES)[number] & {
-        record?: DeclarationRecord;
-        current: boolean;
-      }
-    >
-  >((pages, page) => {
-    const versions = declarationVersions(state, page.kind) as DeclarationRecord[];
-    pages.push(
-      ...versions.slice(1).map((record) => ({
-        ...page,
-        record,
-        current: false,
-      })),
-    );
-    return pages;
-  }, []);
-  const declarationPageRecords =
-    lifeBack.side === "history"
-      ? declarationHistoryPages
-      : currentDeclarationPages;
-  const lifePageCount = declarationPageRecords.length;
-  // The current deck always has the same three kinds. Legacy Dreamline
-  // declaration records remain immutable in state, but desired lifestyle now
-  // belongs to the finite Dreamline App behind Log.
-  const lifeJourneyVersion = "declarations-current-v3";
-  const visibleLifeApp = appSessionIndex(
-    state,
-    "vision-life",
-    lifeJourneyVersion,
-    0,
-  );
-  const visibleDeclarationPage = lifeBack.side === "history"
-    ? Math.max(0, Math.min(declarationHistoryPages.length - 1, declarationHistoryIndex))
-    : visibleLifeApp;
   // Athena's reading and the gap were two sections asking the same question.
   // They are one part now: what sits between the life you want and the one you
   // are living. Its own session key, so an old saved position cannot land on a
@@ -673,10 +347,6 @@ export default function CircleOSMirror() {
 
   const readingExcerpt = latestEdition?.cover || (latestEdition && Object.values(latestEdition.pages)
     .flat().map(section => section.paragraphs[0] || section.text).find(Boolean));
-  const chosenDirection = direction?.focus
-    ? direction.details?.[direction.focus]?.trim() || direction.focus
-    : direction?.selected?.length === 1 ? direction.selected[0] : undefined;
-
   function overviewRow(row: ReflectDetail, text: string, publishedAt?: string | null) {
     const labelId = `reflect-${row}-label`;
     const previewId = `reflect-${row}-preview`;
@@ -687,7 +357,6 @@ export default function CircleOSMirror() {
         setOpenedDetail({ detail: row, epoch: accountEpoch });
       }}>
       <span className="os-reflect-row-copy">
-        <strong id={labelId}>{reflectLabels[row]}</strong>
         <span id={previewId} className="os-reflect-excerpt">{text}</span>
         {publishedAt && <time dateTime={publishedAt}>{declarationDate(publishedAt)}</time>}
       </span>
@@ -766,43 +435,6 @@ export default function CircleOSMirror() {
     );
     setEditing(null);
     setSessionDraft("");
-  }
-
-  function commitDeclaration(
-    kind: DeclarationKind,
-    content: Record<string, string>,
-  ) {
-    updateState((current) => declareLife(current, kind, content));
-  }
-
-  function toggleDeclarationHistory(
-    kind: DeclarationKind,
-    event: MouseEvent<HTMLButtonElement>,
-  ) {
-    const nextSide = lifeBack.side === "current" ? "history" : "current";
-    lifeBack.flip(
-      nextSide,
-      () => {
-        if (nextSide !== "history") return;
-        const matchingIndex = declarationHistoryPages.findIndex(
-          (page) => page.kind === kind,
-        );
-        setDeclarationHistoryIndex(Math.max(0, matchingIndex));
-      },
-      event.currentTarget,
-    );
-  }
-
-  function completeDeclaration(
-    current: CircleState,
-    run: ChapterRun,
-  ) {
-    const kind = (Object.entries(DECLARATION_CHAPTERS) as Array<
-      [DeclarationKind, string]
-    >).find(([, chapterId]) => chapterId === run.chapterId)?.[0];
-    return kind
-      ? declareLife(current, kind, declarationFromRun(kind, run))
-      : current;
   }
 
   function sendAthenaReadingReply(
@@ -963,88 +595,23 @@ export default function CircleOSMirror() {
   }
 
   return (
-      <main className={`os-mirror${detail ? " os-reflect-detail" : " os-reflect-overview"}`} aria-label="Reflect">
+      <main className={`os-mirror${detail || letterActive ? " os-reflect-detail" : " os-reflect-overview"}`} data-letter-detail={letterActive} aria-label="Reflect">
         {detail ? <div className="os-reflect-back" ref={detailBack}>
           <RoutineHeaderButton onClick={() => {
-            lifeBack.reset("current");
             readingBack.reset("current");
             setOpenedDetail(null);
           }}>Back</RoutineHeaderButton>
         </div> : <div className="os-reflect-panels">
+          <section className="os-reflect-section" aria-labelledby="reflect-reading-label">
+          <h2 id="reflect-reading-label">{reflectLabels.reading}</h2>
           <article className="os-content-glass os-content-glass-window os-reflect-panel os-reflect-reading">
             {overviewRow("reading", readingExcerpt || (latestEdition ? "Open reading" : "No readings yet."), latestEdition?.publishedAt)}
           </article>
-          <article className="os-content-glass os-content-glass-window os-reflect-panel os-reflect-personal">
-            {overviewRow("direction", chosenDirection || "No direction chosen yet.")}
-            {overviewRow("discovery", "No discoveries saved yet.")}
-          </article>
+          </section>
+          <ReflectFeelings />
+          <GratitudeSurface />
+          <ReflectLetters onActiveChange={setLetterActive}/>
         </div>}
-        {detail === "discovery" && <SwipeSession className="os-reflect-session os-reflect-panel os-reflect-empty"
-          index={0} maxIndex={0} availableIndices={[0]} label={reflectLabels.discovery} onIndexChange={() => {}}>
-          <PageLayout key="discovery" theme="dark" placement="content-flow" heading={<h2>{reflectLabels.discovery}</h2>}>
-            <p className="os-page-main">No discoveries saved yet.</p>
-          </PageLayout>
-        </SwipeSession>}
-
-        {detail === "direction" && <>
-        <section
-          className="vision-profile-case"
-          aria-label="Vision declarations"
-          ref={visionSessionRef}
-        >
-          {visionPublication ? (
-            <PublishedChapterDelivery
-              className="vision-life-apps"
-              label="Vision chapter"
-              onCompleted={completeDeclaration}
-              publication={visionPublication}
-            />
-          ) : (
-          <SwipeSession
-            attentionKey={`vision-life:${lifeJourneyVersion}`}
-            availableIndices={Array.from(
-              { length: lifePageCount },
-              (_, index) => index,
-            )}
-            className={`vision-life-apps os-reflect-session ${lifeBack.className}`}
-            index={visibleDeclarationPage}
-            label="The life you want apps"
-            maxIndex={Math.max(0, lifePageCount - 1)}
-            onIndexChange={(nextIndex) => {
-              if (lifeBack.side === "history") {
-                setDeclarationHistoryIndex(nextIndex);
-                return;
-              }
-              updateState((current) =>
-                setAppSessionIndex(
-                  current,
-                  "vision-life",
-                  lifeJourneyVersion,
-                  nextIndex,
-                ),
-              );
-            }}
-          >
-            {declarationPageRecords.map((page) => (
-              <DeclarationPage
-                current={page.current}
-                empty={page.empty}
-                historyAvailable={declarationHistoryPages.length > 0}
-                key={page.current ? `current-${page.kind}` : page.record?.id}
-                kind={page.kind}
-                label={page.label}
-                onCommit={(content) => commitDeclaration(page.kind, content)}
-                onToggleHistory={(event) =>
-                  toggleDeclarationHistory(page.kind, event)
-                }
-                record={page.record}
-              />
-            ))}
-          </SwipeSession>
-          )}
-        </section>
-        </>}
-
         {/* The Week moved into the Log.
           *
           * Sai: "can we remove the week session temporarily. Move Week app to
@@ -1097,9 +664,7 @@ export default function CircleOSMirror() {
               heading={<h1>Athena&apos;s Reading</h1>}
               theme="dark"
               placement="content-flow"
-              footerNavigation={<RoutineHeaderButton
-                onClick={event => readingBack.flip("history", undefined, event.currentTarget)}
-              >History</RoutineHeaderButton>}
+              footerNavigation={undefined}
             >
               <p className="os-page-main">{readingCoverLine}</p>
               {(profileReady || currentCover) && <div className="os-page-sub os-reflect-reading-meta">

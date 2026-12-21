@@ -1,5 +1,189 @@
 # Circle OS decision log
 
+## 2026-12-21 — Letters writing cleanup approved
+
+Developer approved the reviewed cleanup: full-width fields, quieter 18px bold
+optional composer title, three-line empty body, labelled Open on scheduling
+beside the sealing action, and a single-row overview invitation. Received title
+typography and the existing recovery, confirmation, hidden waiting and delivery
+contracts remain. Scope includes focused browser verification and owning records;
+no commit or deployment.
+
+## 2026-12-21 — Device-only Letters implementation approved
+
+Developer accepted the interactive letter preview as a baseline, requested
+alignment with DESIGN.md and Reflect/app-wide behavior, then chose device-only
+storage and explicitly allowed title-only letters. They explicitly approved
+the concrete implementation, focused verification and owning-document scope.
+The first version enforces one sealed/unopened letter per account on this device;
+cross-device enforcement and cloud recovery remain separate. Both title and
+body blank disables sealing. Draft recovery/clearing, immutable sealed writing,
+hidden waiting state, current-local 06:00 availability, opening before the next
+composition, received-letter browsing and persistent notice dismissal remain.
+Letters stay outside Athena context. Shared shell, glass, Page/button/navigation
+engines are reused. Notice priority preserves errors and progress. No deployment,
+staging or commit is authorized. The sealed UI is not a storage protection claim.
+
+## 2026-12-21 — Gratitude tap-and-slide selection approved
+
+After trying the interactive preview, developer approved implementing it in the
+app. Tap near a dot and slide horizontally through chronological dates/times;
+arrows and Home/End provide keyboard selection. Large drawing/lane controls
+replace the chooser. Week/Day records in the same displayed minute share a
+visual dot while saved records remain independent. Vertical scrolling and
+cancelled gestures restore the previous selection. Month selected date stays
+Bone with only its chevron Orange. Preserve the approved trail, equal frame
+heights, device-only ledger and shared gesture engine. Approval includes focused
+checks and owner documents; no deployment. This supersedes chooser decisions below.
+
+## 2026-12-21 — Compact Gratitude chooser approved
+
+Developer approved reducing chooser width from 180px to 140px, removing vertical
+padding, halving side padding to 8px and reducing anchor gap to 4px. They amended
+the proposal to retain a 4px gap between rows. Minimum targets stay 44px;
+selected Month date text stays Bone with Orange chevrons. This changes local
+presentation and positioning only, including focused verification and records.
+
+## 2026-12-21 — Gratitude Month/Week/Day integration approved
+
+After visual trials and clarification, developer approved integrating the final
+flowing river Month trail, Week lanes, Day circle, common frame size and crowded
+dot chooser. Month selected date text stays Bone; only its chevron is Orange.
+Your moments opens Week inside the existing App Box. The chooser floats beside
+crowded marks, uses 44px rows and outside/Escape dismissal. Month dates open Day;
+Week/Day times select one moment. Existing device-only records, safe retries and
+06:00 attribution remain. Approval includes focused tests and owner documents,
+not cloud sync or deployment.
+
+## 2026-12-21 — Quieter Feelings chart and composer approved
+
+Developer approved single-letter weekdays, muted in-chart empty text, Today's
+range format/icons, Orange arrows at 24px, one selected number beside its dot,
+centred Check in and removal of the chart detail list. They also requested
+Orange Add a note closer to the primary action and renamed Save check-in to
+Save. Notes/time and all saved moments remain stored. No new persistence or
+history UI is included. Reuse shared date artwork without changing Today behavior.
+
+## 2026-12-21 — Gratitude device recording and Reflect audit approved
+
+Developer chose device-only saving first, history visuals later, and fixes for
+confirmed design mismatches after proposal review, then explicitly approved.
+Implement timestamped immutable moments, pending recovery/exact retry, account
+separation and existing accepted-wave/pause behavior. Correct Feelings Back
+placement, navigation weight, Athena date metadata, Main/Sub spacing and the
+note border. No shared engine redesign, cloud recovery or deployment.
+
+## 2026-12-20 — Protocol hierarchy, centered creation and checked-word rule
+
+Developer approved trying the revised Today hierarchy: phase name 28px bold,
+group titles 18px bold, terms 18px regular; 40px before the first group, 24px
+below its title, no added gap beyond separate 44px rows, 40px between groups and
+24px before the footer. Replace empty-state Start a phase wording with a centered
+**+** using the existing Today creation target and accessible name. Continue/Open
+actions for existing work retain their meaning.
+
+Developer questioned the Orange wording on completion. Investigation found that
+Design and the Page standard explicitly prescribed it, and the dated November 11
+journey ledger recorded it as requested behavior. That explains its inheritance
+through ProtocolBlock; historical records are not evidence of the developer's
+current intent. The developer clarified: text must not turn Orange when checked.
+That instruction supersedes the old rule for both Today and the full Protocol
+tool. Wording stays Bone; only the checkbox indicates completion. Keep earlier
+dated evidence as history, not a competing current specification.
+
+The developer also chose the current-day behavior after a manual End: empty
+Protocol box with +, retaining ended records on past dates and in History.
+Do not re-enable ended-phase checks or delete the records. Completed sealed
+final days retain their existing read-only display. [Design](../DESIGN.md#today-protocol-and-title-cues--2026-12-20)
+owns the hierarchy; [journey evidence](USER_JOURNEY_TESTING.md#protocol-hierarchy-and-ended-preview--2026-12-20)
+owns reproduction and verification.
+
+## 2026-12-20 — Today Protocol preview, title cues and steady Home counter
+
+Developer approved the reviewed Protocol layout and selected-date behavior,
+clarified that tappable-title cues belong on Today, and approved fixing Home's
+counter flicker. Today has Protocol after Tasks & habits with phase name,
+separate term groups and day/seal footer; use 24px before groups, 12px below
+their labels, 8px between terms, 24px between groups and before the footer.
+Current unsealed active-day check/Undo reuses Protocol saves; all other dates
+and sealed days are read only. Full-tool editing/sealing retain their behavior.
+Developer then chose a short no-phase message and explicit action: “No Protocol
+for this day.” with Start a phase/Continue setup/Open Protocol according to
+existing phase state. Never begin or backdate a phase by browsing. Today titles
+receive still Bone chevrons; Home headings stay passive. Home's position control
+must not fade when navigation is guarded. Home Protocol/new-phase reminders and
+Deep Thoughts remain separate plans. [Design](../DESIGN.md#today-protocol-and-title-cues--2026-12-20)
+and [journey evidence](USER_JOURNEY_TESTING.md#today-protocol-and-counter-flicker--2026-12-20)
+own the rules and actual verification.
+
+## 2026-12-20 — Refine existing Home stacks
+
+Developer approved implementing the discussed Home stack improvements after
+the shared checkbox change. Keep Habits, Tasks & Week steps and Goals, their
+existing records, eligibility and check/Undo. Add the tappable position control,
+cleaner 24px alignment, guarded 320ms overlapping travel and smooth content-height
+settling. Preserve shared glass/brand and current Imprint placement. No new
+Protocol/Deep Thoughts previews, stack categories, persistence or Quick Add flow.
+[Home spec](PERSONAL_IMPRINT_HOME.md#glass-stacks-for-today) owns the contract;
+[journey evidence](USER_JOURNEY_TESTING.md#home-stack-refinement--2026-12-20)
+owns actual verification and remaining gaps.
+
+## 2026-12-20 — Drawn Orange completion check
+
+After comparing drawn-check, center-fill and outline/check studies, the developer
+chose the drawn check with an Orange mark and approved implementation. Replace
+shared completion faces with the study's 24px square, 7px corners, Ink face and
+Bone rim. Preserve the existing press feel; draw/reverse the SVG mark over
+300ms without background fill. Align press shading on the visible face, not
+the larger target. Shared read-only previews inherit the visual; native Admin
+inputs and Log save marks retain their appearance. Protocol kept-word animation
+and evidence rules remain. Home stack motion and new previews are separate work.
+See [Design](../DESIGN.md#frame-and-controls) and the
+[journey evidence](USER_JOURNEY_TESTING.md#drawn-orange-checkbox--2026-12-20).
+
+## 2026-12-20 — Keep Trash limited to writing
+
+Developer decided recovery is unnecessary for Routine, Protocol, Log and Week,
+then approved updating the plans and decision log. Drop their proposed Trash
+and Restore work rather than leaving it deferred or awaiting contracts.
+Existing writing Trash/Restore remains. Saved non-writing records remain
+reviewable in History under their existing visibility/archive rules, and their
+current removal/archive behavior stays unchanged. This does not remove draft,
+sync, account or device recovery requirements. Documentation only; no runtime,
+data, schema or deployment change.
+
+## 2026-12-20 — Global History implementation and consolidated entry
+
+Developer approved the bounded History/Trash implementation and specified
+Today's existing tool-shortcut menu as its entry. They requested removal of
+individual-page History/Trash interfaces after the global page worked. This
+supersedes the earlier implementation hold for this slice.
+
+The local implementation reuses current owner-scoped records, editors, Log
+corrections, previous-goal management, Protocol archive and writing recovery.
+The global view owns chronological day boxes and combined Find/Type/Sort/date
+filters. Design owns compact geometry, 24px gutters, 52px pill/44px targets,
+glass menus and Orange selection without checkmarks. Notes' primary collection
+and current-day actions remain. No new non-writing Trash, schema, migration,
+Reflect implementation, stage/commit or deployment is included.
+
+Focused model/browser evidence and remaining acceptance limits are recorded in
+[User Journey Testing](USER_JOURNEY_TESTING.md#global-history-and-trash--2026-12-20).
+The older layout-save entry below is dated history, not the current authorization.
+
+## 2026-12-20 — History and Trash layout and browsing direction
+
+Developer approved saving the agreed design in
+[the existing plan](UX_IDEAS.md#agreed-layout-and-browsing--2026-12-20): daily
+glass boxes, chronological rows, separate Routine/Log, outside titles and an
+icon pill, a growing glass filter box, two-column Type menu where it fits,
+Orange-only menu selection, combined Find/Type and single-day/date-range browsing.
+Design owns exact visual values; dimensions and recovery contracts remain open.
+Documentation only: UX Ideas, Work Plan, Current Task and Handoff are included.
+Implementation remains on hold. Reflect decisions and existing verification
+gaps are preserved. Documentation links and whitespace are checked; no product
+tests, builds, code changes or new visual examples belong to this save.
+
 ## 2026-12-20 — App-wide typography defaults and retained Note pin colors
 
 Developer approved the existing role table as the default across functional
@@ -187,9 +371,9 @@ become decisions by being saved.
 | Day One under Imprint | Imprint retires Day One entry, resume and Chapter History links. Published versions remain immutable. Removal of these links does not authorize deletion of records. | [Rollout decision](#2026-11-29---creating-your-imprint-is-the-only-onboarding) |
 | Identity | Name/nickname is enough; no required public real name or second alias field in the target. Current auth alias remains distinct from personal evidence. | [Product](PRODUCT.md#privacy-and-identity) |
 | Home | Signed-in Personal Imprint uses strand artwork and six areas of saved activity. The artwork reflects use without scoring a person's worth. | [Home brief](PERSONAL_IMPRINT_HOME.md#signed-in-home-imprint--2026-11-23) |
-| Reflect | Delivered two-panel overview remains unchanged. Agreed next direction: Athena first, personal time views, light feeling/gratitude check-ins and future-self letters; declarations archived from the main experience with records preserved. Planning only; unresolved contracts and implementation review remain. | [Reflect agreements](UX_IDEAS.md#agreed-reflect-direction--2026-12-19) |
+| Reflect | Athena, Feelings and Gratitude have outside titles. Feelings has a weekly chart and Quiet orbit check-in with device-only moments and recoverable drafts. Gratitude has device-only recording plus Month river, Week lanes, Day circle and tap-and-slide selection. Letters has device-only drafts, title-only support, sealing, local delivery and received readers. No readable declaration archive is needed; old records remain intact. Cloud recovery, cross-device Letters, explicit sharing, Feeling Month/Day and further Athena entry remain separate. | [Reflect agreements](UX_IDEAS.md#agreed-reflect-direction--2026-12-19) |
 | Tool family | Six opened tools/supporting views use Routine's shared visual/motion engines, 24px anchors, full-page floor and natural growth. Reason: measurable consistency and reusable behavior. | [Design](../DESIGN.md#shared-tool-contract---2026-11-11), [Page standard](../app/os/APP_SESSION_STANDARD.md) |
-| Checkboxes | Routine, its onboarding preview, Week, and Protocol use the shared App Box glass with neutral shadows. The press animation, Orange liquid, and immediate white Log ✓ remain. The onboarding preview stays read-only. Protocol toggles only through its checkbox and kept words fill Orange. | [Design](../DESIGN.md#frame-and-controls) |
+| Checkboxes | Home, Today, Routine, Week and Protocol share the 24px Ink square, Bone rim and drawn Orange check approved December 20. Preserve press feel and 44px targets; sinking shade stays on the face. Read-only previews inherit the face. Native Admin and Log save marks retain their appearance. Protocol words stay Bone after checking; the later December 20 clarification supersedes word fill. | [Design](../DESIGN.md#frame-and-controls) |
 | Completion timing | Shared immediate 300ms response; retire Week's checkbox-first and three-second waits. Structural change is 600ms; typing immediate. | [Page standard](../app/os/APP_SESSION_STANDARD.md#shared-tool-interaction-contract---2026-11-11) |
 | Entry/navigation | Four-root navigation. Normal entry through `/os` opens Home. Older tool links remain usable. Where Imprint onboarding is enabled, completion opens Home and replaces Day One entry. Opened tools stay selected. | [Page standard](../app/os/APP_SESSION_STANDARD.md#navigation-and-entry) |
 | Content pause | Note Line entry hidden and automatic writing Sparks paused; retain content, versions and progress. Reason: developer's explicit temporary pause while designs are reviewed. | [Product](PRODUCT.md#current-daily-tools) |
@@ -1335,3 +1519,97 @@ The [archive index](archive/2026-11-11-doc-cleanup/README.md) explains which old
 plans were retired and where useful requirements now live. Full dated decisions
 retain their reasons and original verification boundaries in the
 [decision archive](archive/2026-11-11-doc-cleanup/DECISION_LOG.md).
+
+## Reflect personal panel removal — 2026-12-20
+
+Developer approved removing the old personal panel and its declaration/discovery
+views, then confirmed no readable declaration archive is needed. Athena readings
+remain. Existing records and Chapter runs stay in their stores unchanged. No
+History addition, deletion, migration, schema, sync or other Reflect feature
+is included. This replaces the earlier proposed archive-access requirement.
+
+
+## 2026-12-21 — Feelings weekly preview approved
+
+Developer approved the next small slice: Feelings below Athena, current week
+first, Monday/06:00 boundaries, previous/next and This week, selectable Orange
+points on 0–10, honest empty/loading/error/undated states. Reuse the saved
+onboarding answer without copying or modifying storage. Month/Day, new
+check-ins and their durable saving contracts remain separate reviewed work.
+
+
+## 2026-12-21 — Reflect outside titles approved
+
+Developer approved Athena's readings and Feelings headings outside their boxes,
+28px/700, aligned to outer box edges at the 24px shell gutter with 24px before
+the boxes. This supersedes the previous Reflect inside-title scope. Reader
+navigation, compact detail headings and feeling interactions stay unchanged.
+
+
+## 2026-12-21 — Quiet orbit trial before check-in integration
+
+Developer approved the proposed device-only feeling check-in flow, then asked
+to redesign the dial first. They chose a continuous circle with an indicator,
+Quiet orbit style, breathing-ring rest animation and smooth deceleration when
+the bead settles. They requested a slightly faster calm rest rhythm; the trial
+uses 5.5 seconds. Review the study before integrating the check-in flow.
+Onboarding's approved braided default remains unchanged.
+
+
+## 2026-12-21 — Quiet orbit strength trial approved
+
+Developer requested more visible feedback as the number increases and approved
+trying a gradually larger bead and stronger ring breath. Trial scales bead
+diameter from 10 to 16 SVG units, breath opacity from .50–.60 at 0 to .65–.90
+at 10, and keeps the 5.5-second rhythm. Strength follows continuous drag/settle
+position. Unanswered remains neutral with no bead; reduced motion keeps static
+value-dependent brightness. Scope remains the development study only.
+
+
+## Brighter Quiet orbit ring approved — 2026-12-21
+
+Developer reported the ring was too faint even at ten and approved brighter
+Bone, a soft glow and a 3px core across resting and selected states. The trial
+uses .78–.90 opacity at zero/unanswered to .90–1.00 at ten, with Bone glow
+4–8px blur and .35–.70 alpha. Rhythm, bead size and settling stay unchanged.
+This remains the development dial study; onboarding retains the braid.
+
+
+## 2026-12-21 — Accepted dial integrated into feeling check-in
+
+Developer said the brighter dial looked good and requested implementation,
+resuming the previously approved device-only check-in scope. Reflect uses the
+accepted Quiet orbit in a second Page, optional notes, recoverable drafts and
+explicit Save. Several immutable moments can exist per day. Back saves no
+moment; local acceptance is atomic and retries preserve ID/time. Storage/sync,
+time and cross-tab details are recorded in the personal record contract.
+Cloud sync, Month/Day, Home prompts and onboarding replacement are excluded.
+
+
+## 2026-12-21 — Gratitude tap-and-wave trial approved
+
+Developer approved a visual-only trial before recording or time views. Reuse
+the shared App Box with Gratitude outside, the exact reminder inside, a Bone
+wave with restrained Orange warmth from the tap position and a three-second
+quiet pause. Repeated taps do not restart it. Keyboard/reduced-motion behavior
+is included. Week/Month history visuals and durable recording/failure/retry
+remain separate review; existing Day circle agreement is unchanged.
+
+
+## 2026-12-21 — Slower Gratitude wave clarified and approved
+
+Developer felt the visible travel was too fast and wanted earlier slowdown.
+They clarified that 1–2 seconds meant adding time to the existing three-second
+cycle, then approved 4.5 seconds for both animation and pause. The approved
+visual treatment is a soft Bone crest with a broad diffuse trail and restrained
+Orange warmth. Continuous travel and independent fade remove the old
+travel-to-hold kink; fade overlaps the final second. Study-only scope remains.
+
+
+## 2026-12-21 — Visual-only Gratitude integration approved
+
+Developer selected option 1 only: add the accepted Gratitude surface below
+Feelings in Reflect, keeping visual-only behavior. They explicitly reserved
+option 2, recording/recovery, for a new chat. No persistence, history, backend
+or sync work is authorized by this integration. Product, Design and Page
+standard now describe the third overview section with an outside title.

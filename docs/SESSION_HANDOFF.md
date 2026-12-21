@@ -1,59 +1,73 @@
 # Session handoff
 
-## App-wide typography defaults and merged continuity — 2026-12-20, Asia/Bangkok
+## Device-only Letters — 2026-12-21, Asia/Bangkok
 
-**Approval and Git.** Developer approved the existing role table as the
-functional app default, preserving context exceptions and declining an Orange
-Note pin change. They explicitly requested merging the concurrent Reflect
-snapshot and making this most recent chat current. Main remains at fff023d.
-Earlier source/document edits, cleanup, deletions and untracked work remain.
-No staging, commit, deployment, server restart, schema or personal-state change.
+**Publication authorization.** After the cleanup, developer requested committing
+and pushing all uncommitted work, then confirmed Rickie-fiend/the-circle-os/main
+as the destination. This includes the pre-existing tracked/untracked work,
+attachment and tracked debug log. The Git publication does not establish a
+successful deployment or physical-device acceptance.
+Before publication, fork/main matched local HEAD. The 32 focused Feeling,
+Gratitude, global History, Letters and Today day-model tests passed in 0.51s.
+Changed text had no matches in the focused private-key/token scan; the image
+attachment was inspected. Existing final build and Letters browser evidence
+above remain applicable; no new production acceptance was performed.
 
-**Completed and checked.** [Design](../DESIGN.md#functional-app-typography) owns
-the single role table, established Chapter/compact Note/bottom-navigation
-exceptions and retained pin-color contexts. The Page standard follows it.
-UX Ideas and Work Plan mark Faster entry complete and consistency defaults
-approved, with no fresh app-wide compliance claim. The
-[decision](DECISION_LOG.md#2026-12-20--app-wide-typography-defaults-and-retained-note-pin-colors)
-records approval and the continuity merge. Documentation wording/scope,
-local links/anchors and scoped `git diff --check` were checked. No product
-code, tests, pin colors or package scripts changed; no product tests, lint,
-builds or new rendered audit ran. No runtime invariant or measurement changed.
+**Approved writing cleanup.** Developer reviewed the live UI audit and explicitly
+approved implementation and records. Composer fields now use the full inner
+width; its optional title is 18px bold with a 44px target, empty body has three
+lines, and Open on scheduling sits above Seal letter. Overview uses one plain
+invitation row. Final Next build/TypeScript/33 pages and scoped lint pass;
+compiled-CSS Letters selection passes 4/4 in 33.37s at 390/320px. Screenshots
+inspected; 346px short frames, 24px anchors and 52px primary targets remain.
+Detailed [cleanup evidence](USER_JOURNEY_TESTING.md#letters-writing-cleanup--2026-12-21)
+supersedes the initial composer typography below. Design, Decision Log, UX Ideas
+and Current Task updated. Physical phone/keyboard acceptance remains next.
 
-**Reflect work preserved.** [The shared plan](UX_IDEAS.md#agreed-reflect-direction--2026-12-19)
-and its dated decision retain Athena first, light check-ins and letters, with
-Looking back deferred. Feeling dial/optional-note drafts survive departure and
-reload; saved feelings/notes have no edit or deletion action. Gratitude moments
-have no Undo/deletion action. New check-ins record the present and return the
-history to the current week after acceptance.
+**Approval and Git context.** Developer accepted the inline letter preview as a
+baseline, requested Design/Reflect/app-wide alignment, chose device-only storage
+and allowed title-only letters, then explicitly approved the concrete scope.
+Scope includes implementation, focused verification and owning records. Work
+remains on main at c76b4bc alongside the large pre-existing modified/untracked
+tree. Concurrent Gratitude tap-and-slide work and its evidence were preserved.
+No staging, commit, push or deployment. The previous snapshot is
+[archived](archive/2026-12-21-gratitude-tap-slide-handoff.md).
 
-Gratitude Day uses one Bone circle, Orange moment marks and selected time only;
-date stays above. No hour labels/ticks or redundant explanation/navigation.
-The seven-clock Week and calendar Month studies were rejected. Single-circle
-and thread suggestions remain unchosen. Visual studies use fictional data and
-do not establish runtime or geometry acceptance. Week/Month direction, remaining
-UI and durable record/sync enforcement still need review before implementation.
+**Implementation.** Reflect's compact invitation follows Gratitude. Writing,
+confirmation, collection and reading use the actual shell, PageLayout,
+SwipeSession, shared primary buttons and Back behavior. Title-only and body-only
+letters are accepted; empty content cannot seal. Title/body/date recover locally;
+clearing writes an explicit empty revision. The date defaults to tomorrow and
+month shortcuts clamp at month ends. One sealed/unopened letter blocks another
+composition on this device. Waiting contents disappear. Current-local 06:00
+availability follows travel, offline return, focus and clock reevaluation.
+Opening commits its state before allowing another letter. Received writing
+remains immutable and readable after a backwards clock move.
 
-Letters require final Seal confirmation. Clearing the unfinished title/body
-discards its draft without a separate Discard button. Sealed/received letters
-have no deletion action. Availability follows 06:00 in the current local
-timezone, including travel. Hidden waiting, one letter until opened, read-only
-receiving, scoped notice dismissal and Athena privacy agreements remain;
-existing account-level data/deletion contracts stay in force. Reflect remains
-planning only, with no implementation/migration approval from this merge.
+**Storage and feedback.** A separate account-scoped IndexedDB ledger uses
+transactional revisions and the draft ID for exact sealing retries. Scope abort
+rejects late work; tab change signals contain no writing. Letter metadata never
+enters CircleState, writing sync or Athena context. The shared feedback bar adds
+a lowest-priority letter category with local dismissal and Open routing to
+Reflect. Upward touch dismissal and a labelled keyboard-accessible button apply
+only to letter notices; errors/progress retain their behavior.
 
-**Prior evidence and gaps.** [Workflow](DEVELOPMENT_WORKFLOW.md#choosing-checks)
-owns named risks, cheapest suitable checks, valid-build reuse, failure
-classification and stopping. Its earlier documentation checks passed without
-a product benchmark; a Node inventory helper used PowerShell after a shim
-failure. [Stable-button evidence](USER_JOURNEY_TESTING.md#stable-today-and-week-submit-labels--2026-12-20)
-retains the passing build/TypeScript, lint and five non-Strict held-save checks.
-The older Week preview assertion and Strict Mode save hang remain open; the
-hang reproduced with the old label. Outside-tap/plain-action, phone/keyboard,
-Safari, live-account, two-phone and release gaps remain separate. The earlier
-localhost server was not restarted or rechecked; availability is not newly claimed.
+**Verification and gaps.** Five model cases, new-code lint, final Next Webpack
+build, TypeScript and all 33 pages pass. Final compiled-CSS selection passes
+4/4 in 39.63s at 390/320px: title-only sealing, save/open failure/retry, offline
+reading, reload, clearing, account separation, transaction contention, dates,
+long natural growth, real swipe and notice priority/cross-page reader switching.
+Short frames measure 346px with 24px anchors, 36px corners and 52px primary
+targets. Screenshots and final diff/whitespace were inspected. The old notice
+regression stops at its retired Notes launcher before exercising feedback;
+the new direct notice cases cover the changed behavior. Existing shared
+ResizeObserver notices recur. Exact final results belong in
+[Journey testing](USER_JOURNEY_TESTING.md#device-only-letters--2026-12-21).
 
-**Next action.** Review Global History/Trash's remaining choices before a
-concrete implementation proposal; its do-not-implement boundary remains.
-Further typography code needs a demonstrated mismatch and reviewed scope.
-The separate Reflect thread resumes compact Gratitude Week/Month design.
+**Records and next action.** Product, Design, Page standard, record contract,
+Architecture, Decision Log, UX Ideas and Work Plan describe the bounded local
+slice. No measured optimization is justified. Next: developer reviews
+Reflect → Letters on a phone. Physical phone/Safari,
+enlarged-text acceptance, lived multi-tab use, account deletion integration,
+cloud recovery and cross-device enforcement remain unverified/separate.
+Sealed UI hiding is not a claim of storage/access protection.

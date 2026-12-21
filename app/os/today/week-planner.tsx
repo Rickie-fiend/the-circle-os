@@ -10,7 +10,7 @@ import { CreativeButton } from '../button-engine';
 import { VisibilityIcon } from '../visibility-icon';
 export type WeekPlannerProps = { weekKey: string; onWeek: (key: string) => void; onDay: (day: string) => void; onPreviousGoals: () => void; menuOpen?: boolean; onMenuClose?: () => void; onHistory?: (event: MouseEvent<HTMLButtonElement>) => void };
 
-export function WeekPlanner({ weekKey, onWeek, onDay, onPreviousGoals, menuOpen, onMenuClose, onHistory }: WeekPlannerProps) {
+export function WeekPlanner({ weekKey, onWeek, onDay, onPreviousGoals, menuOpen, onMenuClose }: WeekPlannerProps) {
   const { state, dateKey } = useCircleState();
   const [expanded, setExpanded] = useState<string[]>([]);
   const [panel, setPanel] = useState<{ day: string; id?: string } | null>(null);
@@ -43,7 +43,6 @@ export function WeekPlanner({ weekKey, onWeek, onDay, onPreviousGoals, menuOpen,
   return <div className="os-week-planner">
     <div className="os-day-week-controls"><button type="button" aria-label="Previous planning week" onClick={() => changeWeek(shiftDay(weekKey, -7))}>‹</button><span>{dayLabel(weekKey, { month: 'short', day: 'numeric' })}–{dayLabel(days[6], { month: 'short', day: 'numeric' })}</span><button type="button" aria-label="Next planning week" onClick={() => changeWeek(shiftDay(weekKey, 7))}>›</button></div>
     {menuOpen && <div ref={menu} popover="auto" className="os-week-options os-content-glass os-content-glass-window" role="group" aria-label="Week display options" onToggle={event => { if (!event.currentTarget.matches(':popover-open')) onMenuClose?.(); }} onKeyDown={event => { if (event.key === 'Escape') { onMenuClose?.(); menuTrigger.current?.focus({ preventScroll: true }); } }}>
-      <button className="os-week-menu-action" type="button" onClick={event => { onMenuClose?.(); onHistory?.(event); }}>History</button>
       {weekKey !== weekStartKey(dateKey) && <button className="os-week-menu-action" type="button" aria-label="Return to this week" onClick={() => changeWeek(weekStartKey(dateKey))}>This week</button>}
       <hr />
       <div className="os-week-filter-group"><button className="os-week-menu-action" type="button" onClick={() => show({ tasks: true, habits: true, unfinished: true, completed: true })}>Show all</button>

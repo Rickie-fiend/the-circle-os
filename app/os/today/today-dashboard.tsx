@@ -11,14 +11,17 @@ import { DayCapture } from './day-capture';
 import { NoteActions } from './note-actions';
 import { InlineItem } from './inline-item';
 import { ToolShortcuts } from './tool-shortcuts';
+import { TodayProtocol } from './today-protocol';
+import { TodaySectionTitle } from './section-title';
 import { NOTE_PIN_KEY, useDevicePreference } from './device-preferences';
 import './today.css';
 
-export function TodayDashboard({ selected, onSelect, hidden, onOpen, onNote, onLog }: {
+export function TodayDashboard({ selected, onSelect, hidden, onOpen, onNote, onLog, onStartProtocol }: {
   selected: string; onSelect: (day: string) => void; hidden: boolean;
   onOpen: (tool: TodayTool, button: HTMLButtonElement) => void;
   onNote: (id: string, button: HTMLButtonElement) => void;
   onLog: (day: string, button: HTMLButtonElement) => void;
+  onStartProtocol: (button: HTMLButtonElement) => void;
 }) {
   const { state, dateKey, ready, toggleRoutineHabit, changeTaskCompletion } = useCircleState();
   const writing = useWriting();
@@ -73,7 +76,7 @@ export function TodayDashboard({ selected, onSelect, hidden, onOpen, onNote, onL
     <DayRail selected={selected} today={dateKey} onSelect={onSelect} onWeek={button => onOpen('week', button)} />
     {!ready ? <p role="status">Opening your day…</p> : <>
       <section className="os-day-group" aria-label="Tasks and habits">
-        <div className="os-day-section-title"><h2><button type="button" onClick={event => onOpen('routine', event.currentTarget)}>Tasks & habits</button></h2></div>
+        <TodaySectionTitle title="Tasks & habits" onOpen={button => onOpen('routine',button)} />
         <div className="os-day-section os-content-glass">
         {open.length ? (all ? open : open.slice(0, 5)).map(row) : <p className="os-day-empty">{done.length ? 'All done for this day.' : 'Nothing planned.'}</p>}
         {open.length > 5 && <button type="button" onClick={() => setAll(!all)}>{all ? 'Show less' : `Show all ${open.length}`}</button>}
@@ -82,8 +85,9 @@ export function TodayDashboard({ selected, onSelect, hidden, onOpen, onNote, onL
         {capture === 'task' && <DayCapture key={writing?.owner || 'legacy'} kind="task" day={selected} onClose={() => setCapture(value => value === 'task' ? null : value)} />}
         </div>
       </section>
+      <TodayProtocol key={selected} day={selected} onOpen={button => onOpen('protocol',button)} onStart={onStartProtocol} />
       <section className="os-day-group" aria-label="Note">
-        <div className="os-day-section-title"><h2><button type="button" onClick={event => onOpen('note', event.currentTarget)}>Note</button></h2></div>
+        <TodaySectionTitle title="Note" onOpen={button => onOpen('note',button)} />
         <div className="os-day-section os-content-glass">
         {capture === 'note' ? null : note ? <NoteActions entryId={note.id} disabled={writing?.status !== 'ready'} onOpen={button => onNote(note.id, button)}>
           <button type="button" className="os-day-note-preview" onClick={event => onNote(note.id, event.currentTarget)} disabled={writing?.status !== 'ready'}>
@@ -96,7 +100,7 @@ export function TodayDashboard({ selected, onSelect, hidden, onOpen, onNote, onL
         </div>
       </section>
       {selected <= dateKey && <section className="os-day-group" aria-label="Log">
-        <div className="os-day-section-title"><h2><button type="button" onClick={event => onLog(selected, event.currentTarget)}>Log</button></h2></div>
+        <TodaySectionTitle title="Log" onOpen={button => onLog(selected,button)} />
         <div className="os-day-section os-content-glass">
         {hours.length ? hours.map(time => {
           const block = blocks.find(item => item.start === time);

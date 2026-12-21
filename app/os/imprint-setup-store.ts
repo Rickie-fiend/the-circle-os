@@ -21,7 +21,10 @@ export type SetupDraft = {
   experienceAnswers?: { category: string; description: string; status: string }[];
   direction?: { selected: string[]; focus: string; details: Record<string, string>; wake: string; bed: string };
   feeling?: number | null;
+  feelingSaved?: boolean;
+  feelingAttribution?: { day: string; timeZone: string; at: string } | null;
 };
+export const ImprintFeeling = createContext<{ status: "loading" | "ready" | "error"; draft?: SetupDraft; retry?: () => void }>({ status: "ready" });
 export const ImprintSetupDirection = createContext<SetupDraft["direction"]>(undefined);
 type Head = { revision: number; draft: SetupDraft; habit: SetupHabit | null; completed: boolean };
 type Operation =

@@ -151,6 +151,8 @@ export function LogHistoryPage({ days, selectedDay, sourceDay, todayKey, onBack,
         </form>
       ) : selectedDay ? day ? (
         <div className="os-timeline" aria-label={`Log for ${day.dateKey}`}>
+          {onChooseCopy && conflicts.filter(pair => pair.device.dateKey === day.dateKey || pair.saved.dateKey === day.dateKey).map(pair => <LogCopyReview key={pair.id} pair={pair} onChoose={onChooseCopy} />)}
+          {savedCopies.filter(pair => pair.device.dateKey === day.dateKey || pair.saved.dateKey === day.dateKey).map(pair => <details className="os-log-sync-review" key={pair.id}><summary>Saved copies</summary><LogCopies pair={pair} /></details>)}
           {day.blocks.length ? day.blocks.map((block) => (
             <article className="filled" key={block.id}>
               <div className="os-time-range"><strong>{block.start}</strong><span>{block.end}</span></div>

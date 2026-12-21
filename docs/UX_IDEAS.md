@@ -8,6 +8,31 @@ Existing dated implementation entries below retain their recorded status.
 
 ## App-wide consistency and efficient entry — 2026-12-18
 
+Protocol review follow-up, 2026-12-20: developer approved the 40/24/0/40/24px
+Today hierarchy with 18px bold group titles and 18px regular terms, plus a
+centered + for empty creation. Developer explicitly retired Orange checked-word
+animation: keep words Bone in both preview and full Protocol. After a manual
+End, today's box becomes empty with + while past dates/History retain records.
+This supersedes earlier typography/word-fill descriptions for this scope;
+Design and the latest Decision Log entry own the current rules.
+
+Approved follow-up 2026-12-20: Today's section headings receive still Bone
+chevrons; Home stack titles remain passive. Fix the position counter's
+disabled-opacity flicker. The Today Protocol preview follows the selected date,
+with separate term groups and current-unsealed-day check/Undo. Empty dates show
+“No Protocol for this day.” with an appropriate setup/tool action. The approved
+24/12/8/24/24px group rhythm is owned by Design. Home Protocol and Deep Thoughts
+previews remain separate plans. The older suggestions below retain their
+historical status except where this approved slice explicitly supersedes them.
+
+Selected 2026-12-20 after a clickable comparison: replace shared completion
+faces with the square drawn-check option, using an Orange checkmark. Preserve
+the press feel, align its sinking shade and remove checkbox background filling.
+See [Design](../DESIGN.md#frame-and-controls). Home stack layout/motion was
+subsequently approved for implementation using existing stacks, a position
+control and 320ms guarded travel/height settling. Protocol/Deep Thoughts preview
+placement remains discussion.
+
 **Current status, 2026-12-20:** developer marked Faster entry complete and
 approved the existing typography role table as the default across functional
 app surfaces, preserving explicitly approved context exceptions. Note pins do
@@ -118,8 +143,8 @@ source attributes or desktop Chromium.
 **Remaining choices:** outside-title scope beyond existing Today/Explore rules,
 whether to add a direct Today Add habit action, and the exact files/checks for
 any further demonstrated mismatch. Broad global rollout is not implemented or
-verified by the role-default decision. History/Trash's do-not-implement boundary
-and Reflect's separate planning remain.
+verified by the role-default decision. History/Trash's approved first slice is
+recorded below; Reflect remains separate planning.
 
 **Next action:** choose the next bounded item. Do not repeat completed entry or
 type/target fixes, or add a mandatory broad suite. Any new code change still
@@ -131,10 +156,24 @@ Discussion saved: 2026-12-18, Asia/Bangkok.
 
 ### Status
 
-Unfinished design discussion. The developer explicitly requested saving the
-discussion and said: **"dont implement it yet"**. This record authorizes no
-application, schema, migration, hosted configuration or deployment changes.
-The developer has more to discuss before an implementation proposal is settled.
+On 2026-12-20 the developer approved implementation of the bounded global page,
+then specified entry from Today's shortcut menu and removal of individual-page
+History/Trash interfaces after the global flow worked. This supersedes the
+earlier **"dont implement it yet"** instruction for this slice. No deployment,
+schema, migration or new non-writing recovery is included.
+
+Implemented locally: `/os/history`, day boxes and combined filters; existing
+writing editing/recovery; Routine completions, Log corrections, Protocol records,
+Week reviews/legacy-goal management and authored Athena editions. Old per-tool
+entry interfaces are removed, preserving primary tools and backing records.
+[Design](../DESIGN.md#global-history-and-trash--2026-12-20) owns final dimensions;
+[verification](USER_JOURNEY_TESTING.md#global-history-and-trash--2026-12-20)
+owns bounded evidence and gaps. The developer subsequently dropped planned
+Trash/Restore for Routine, Protocol, Log and Week on 2026-12-20. Trash stays
+limited to writing; this work is removed, not deferred. Their saved records
+remain reviewable in History under existing visibility/archive rules, with
+current removal/archive behavior unchanged. Draft/sync/account/device recovery
+requirements remain separate.
 
 The latest direction replaces the earlier proposal to improve separate
 tool-specific History and Trash screens:
@@ -143,12 +182,63 @@ tool-specific History and Trash screens:
 > information across the app."
 
 Use one full-page History and Trash area across the app as the working direction.
-Its exact structure is open: a combined list, separate modes/tabs, navigation,
-filters and the complete set of included record types have not been decided.
+The layout and browsing decisions below were approved for saving on 2026-12-20.
+Exact dimensions and Today entry are settled. Non-writing Trash/Restore is no
+longer planned following the developer's later decision.
 Do not silently interpret "across the app" as either only the original six
 tools or every other domain already being approved for new deletion behavior.
 
 ### Priorities and confirmed preferences
+
+### Agreed layout and browsing — 2026-12-20
+
+The following direction is implemented in the approved first slice above.
+
+- Use boxes by day, with records in chronological order and Recent first as
+  the default. Each record has its own row; Routine and Log remain separate.
+  Use thin Orange dividers between rows and show each date once per day box.
+- History includes records already agreed to be reviewable across the app,
+  rather than only the original six tools. Shared records appear once. Existing
+  visibility/privacy limits remain: waiting letters stay hidden and preservation
+  alone does not restore retired Chapter/declaration navigation. Planned domains
+  remain planned. History inclusion grants no new Trash or deletion action.
+- History and Trash titles sit outside the App Boxes. Find and Trash use icons
+  in a glass pill outside the boxes, on the title row. Align the title and pill
+  with the outer App Box edges and center them vertically. Design owns the
+  52px pill, 44px targets and 20px icons; Back sits above the title row.
+- Type and Sort by sit side by side in their own filter App Box. Find reveals
+  the search field inside it. Type and Sort by controls and opened menus use
+  shared glass. The opened Type menu uses two equal columns where labels and
+  touch targets fit, falling back to one column when necessary. Sort by stays
+  one column. Selected menu options use Orange text only, without checkmarks;
+  retain accessible selected-state semantics. This is not a task-checkbox change.
+- Find and Type combine. Sort by supports Recent first, Oldest first and Date;
+  Date switches the page to date browsing. Support a single day or a start/end
+  date range. Equal endpoints display one date, not the same date twice.
+  Opening a record and returning preserves browsing choices; History and Trash
+  retain separate filter state.
+- The filter App Box expands/shrinks when search or date controls appear or
+  disappear. All boxes reuse shared App Box entry and structural resize behavior,
+  including the existing 600ms growth engine and reduced-motion endpoints.
+- History supports deliberate, calm browsing. Efficiency here means clear
+  navigation and low mental effort; writing capture retains its immediate-entry
+  priority. Do not add repeated labels, routine feedback or unnecessary controls.
+- [Design](../DESIGN.md) owns exact typography, spacing, alignment, glass and
+  motion values. This plan records the explicit History/Trash outside-title
+  direction; it does not silently broaden other surfaces' heading rules.
+
+The implementation reuses current saved dates/source helpers and the 06:00 day.
+Trash uses existing writing attribution and recovery only. Proposed non-writing
+Trash units, dates and Restore contracts are dropped; existing compatibility
+and sync requirements remain.
+No planned domain is created as a placeholder. This slice does not approve
+Reflect implementation, personal migration, release or deployment.
+
+### Earlier confirmed domain preferences
+
+Historical discussion: the non-writing Trash/Restore preferences below were
+superseded by the writing-only Trash decision on 2026-12-20. They are not
+outstanding work; unrelated Home/Today preferences retain their own status.
 
 - Efficiency means fewer taps, faster finding and editing, and clearer screens.
 - Review began with Notes, Deep Thoughts, Routine, Protocol, Log and Week,
@@ -172,6 +262,9 @@ tools or every other domain already being approved for new deletion behavior.
 
 ### Suggestions discussed, not a final specification
 
+The non-writing Trash/Restore suggestions in this list were dropped on
+2026-12-20 and do not require further recovery design.
+
 - A common full-page structure, consistent Back control, heading position,
   spacing, readable dates, previews and immediate empty states.
 - Show a short answer excerpt in Deep Thoughts history, rather than only the
@@ -179,8 +272,8 @@ tools or every other domain already being approved for new deletion behavior.
 - Keep useful excerpts in Notes Trash. Whether the new global area changes
   the existing Notes collection remains open.
 - Reduce unnecessary disclosure levels in Week and Protocol history.
-- Search may help find Notes and Deep Thoughts; date navigation may better
-  serve Log and Week. Global search/filter behavior is not yet selected.
+- The earlier search/date alternatives are superseded by the agreed Find, Type,
+  Sort by and date-range direction above; detailed domain date semantics remain open.
 - Make Home section headings open their tools and show a small stack-position
   indicator. These are suggestions, not confirmed additions.
 - Allow Protocol term completion and Undo in the Home stack, keeping editing
@@ -199,8 +292,8 @@ tools or every other domain already being approved for new deletion behavior.
   Protocol outcome. Linked legacy-goal/task recovery still needs a concrete rule.
 
 The earlier two-step suggestion (shared UI first, new recovery behavior second)
-is not an approved delivery sequence. Rework it around the global page after
-the remaining discussion.
+is superseded: the global page is locally implemented and non-writing
+Trash/Restore has been dropped.
 
 ### Current implementation and review evidence
 
@@ -227,7 +320,7 @@ histories, new Trash/Restore paths, compiled production CSS and physical-phone
 behavior were not verified. Existing ResizeObserver notices recurred in the
 fixture; no new cause or fix was established.
 
-### Constraints for the next proposal
+### Retained constraints
 
 Follow [Design](../DESIGN.md), the
 [Page standard](../app/os/APP_SESSION_STANDARD.md), the
@@ -235,19 +328,15 @@ Follow [Design](../DESIGN.md), the
 and [writing sync](ACCOUNT_WRITING_SYNC.md). A new global surface does not
 automatically change existing lifecycle or evidence contracts.
 
-New recovery requires local storage and sync support, not just new controls.
-For example, Log's current cleared state is not a recoverable Trash entry, and
-saved Week reviews currently have no Trash/Restore exchange. Preserve
-local-first writes, account ownership, immutable history and the 06:00 day.
-Define behavior for shared records, restored schedules, concurrent changes,
-existing archives, derived Imprint activity and future Athena evidence before
-dependent implementation. Do not relabel all old archives as Trash without a
-reviewed compatibility plan. Permanent deletion for additional domains remains
-separate, unresolved scope.
+Preserve local-first writes, account ownership, immutable history and the 06:00
+day. Log's cleared state and saved Week reviews do not become recoverable Trash
+entries. Existing archives keep their current meaning. The decision to drop
+non-writing Trash/Restore does not change account-level deletion, current
+removal/archive actions or sync/device recovery requirements.
 
-**Next action:** continue the design discussion. Settle the global page's
-contents, navigation and recovery semantics, then present a concrete file,
-behavior and verification scope for manual approval. Do not implement yet.
+**Next action:** review the implemented global page and its recorded navigation
+warnings/device gaps. No non-writing Trash/Restore design or implementation
+remains queued. Further changes need a concrete approved scope.
 
 ## Week add/edit panel follow-up — 2026-12-13
 
@@ -440,19 +529,20 @@ One Feelings App Box has two Pages, with the chart preview showing first:
 
 1. **Preview:** show recorded feelings across time with Month/Week/Day controls.
    Start the time view on the current week. Tapping an individual point reveals
-   its value, date, time and saved note, if any. Check in turns the same App Box
+   only its number beside that dot (December 21 simplification). Original notes
+   and timestamps remain stored. Check in turns the same App Box
    to the dial. Keep missing observations visibly missing; no fabricated points,
    automatic explanation or assumption that an unrecorded day felt bad.
 2. **Check-in:** ask How do you feel right now? with the dial as the main action.
    Allow several timestamped moments in one day. No answer is selected
-   automatically; moving the dial alone does not save a record. Add a note —
-   optional expands a text field, keeping writing secondary. Save check-in
+   automatically; moving the dial alone does not save a record. Orange Add a note
+   expands an optional text field near the primary action. Save
    accepts the value and optional note together and returns to the chart. A failed
    save retains the selection and text for retry. Back creates no saved moment.
 
 Saved answers and their notes have no edit or deletion action. An unfinished
 selection and optional note stay as a private recoverable draft across leaving
-and reloading. Only Save check-in creates the saved moment; the draft stays out
+and reloading. Only Save creates the saved moment; the draft stays out
 of the chart and Athena's context. An answer describes that moment, not the whole
 day or the person's worth. These tool UI decisions do not redefine account-level
 data/deletion rights or the remaining recovery/sync contracts.
@@ -461,8 +551,9 @@ A new feeling check-in records the present moment, even while browsing an older
 period. After an accepted check-in, return the history to the current week so the
 new record is visible. Choosing an old period never silently backdates a save.
 
-The feeling dial redesign remains open. Reconcile the new multiple-moment
-Reflect path with the initial onboarding answer and earlier planned Home entry
+Quiet orbit is accepted and the device-only multiple-moment Reflect path is
+implemented. The onboarding answer is projected once alongside new records.
+Cloud recovery and the earlier planned Home entry remain separate work
 in the [onboarding contract](ONBOARDING_SPEC.md#preview-and-feeling-behavior).
 This save does not change onboarding, enable daily popups or create a second
 independent copy of the same check-in.
@@ -571,6 +662,24 @@ Leave this area deferred until the developer explicitly resumes it.
 
 ##### Letters through time
 
+December 21 follow-up: developer approved a writing cleanup after reviewing the
+live page. Full-width fields, an 18px bold optional title, three-line empty body,
+Open on scheduling grouped above Seal letter, and a plain invitation row replace
+the initial composer layout. Existing letter lifecycle rules remain in force.
+
+**Device-only baseline approved and implemented, 2026-12-21:** the reviewed
+interactive preview supplied the baseline. The developer chose device-only
+storage and allowed title-only letters, then explicitly approved implementation
+and records. Reflect now uses the shared shell/Page/button engines, local draft
+recovery/clearing, confirmation, hidden waiting state, current-local 06:00
+delivery, received readers and the cross-page top notice. One unopened letter
+blocks another on this device. This supersedes the planning-only status below
+for that bounded local slice. Cloud/cross-device enforcement, explicit sharing,
+account deletion integration and physical-device acceptance remain separate.
+Current implementation contracts are in Product, Design, Page standard,
+Architecture and the record contract; dated verification belongs in Journey
+Testing. Saved historical discussion below retains its original context.
+
 **Agreements saved 2026-12-19 and updated 2026-12-20.** The developer requested recording the following
 letter decisions. These are future product behavior, not delivered functionality
 or authorization to implement. The letter is a quiet encounter with one's past
@@ -661,19 +770,19 @@ Do not treat the UI's sealed state as a verified storage/access protection.
 
 ##### Existing declarations
 
-**Existing declarations:** archive Vision, Mission and Typical Tuesday from the
-main Reflect experience for now. Preserve their existing records, dates,
-versions and meanings; the developer may decide later whether to bring them
-back. This is a future UI direction, not permission to move/delete generated
-personal state. The archive entry/access path remains to be specified. The empty
-What I'm learning surface is not the new main experience; direct discovery
-writing and Keep in Reflect have not been authorized as replacement features.
+**Existing declarations — approved removal, 2026-12-20:** the developer approved
+removing What matters to me and the empty What I'm learning panel and their
+opened views. They explicitly confirmed no readable declaration archive is
+needed. Stored records, dates, versions and Chapter runs remain untouched. No
+archive route or History type is added. Athena's current readings panel stays.
+Other Reflect features remain planning only.
 
 #### Choices still needed before an implementation proposal
 
-- The core letter experience is agreed above; finish its remaining validation,
-  durable draft/date/privacy, collection and failure/recovery details before proposing
-  implementation. Looking back is deferred. Do not silently adopt illustrative
+- The device-only letter baseline is implemented under the December 21 approval.
+  Remaining letter scopes are cloud recovery, cross-device enforcement, explicit
+  sharing, account deletion integration and device/operating acceptance.
+  Looking back is deferred. Do not silently adopt illustrative
   questions, examples or discarded visual alternatives.
 - Review the feeling dial; default/range handling across scales; overlapping
   points; point-note reading; empty/short/dense states; durable draft recovery
@@ -690,7 +799,7 @@ writing and Keep in Reflect have not been authorized as replacement features.
   these new records. Existing writing sync does not automatically cover them.
   Separate UI rate limiting from durable retry deduplication; neither is an
   approved implementation here. No ordinary check-in triggers AI generation.
-- Resolve final overview/detail geometry, archive navigation, return behavior,
+- Resolve final overview/detail geometry and return behavior,
   mockups, accessibility and accepted error cases. Preserve Athena/Explore's
   distinct uses and all existing records.
 - Obtain review of the file-level implementation scope and meaningful tests,
@@ -1013,3 +1122,70 @@ save/visit; confirmation before commitments; source edits/Trash/deletion;
 account isolation, reload/offline recovery, immutable histories and return paths.
 Use synthetic data and the shared mobile consistency checks when touching layout
 or interaction. No new runtime or geometry result is claimed here.
+
+
+## Feelings weekly preview implemented — 2026-12-21
+
+The developer approved a read-only weekly first slice. Athena is followed by
+Feelings with current-week navigation and selectable saved onboarding evidence.
+No new check-in action, dial, Month/Day view or multi-moment storage is included.
+The broader agreements above remain the target; remaining data/design choices
+are not implicitly settled. See the journey ledger for bounded local evidence.
+
+
+## Reflect outside titles approved — 2026-12-21
+
+The developer approved external Athena's readings and Feelings section titles.
+Design and Page standard now own their 28px/700, 24px gutter/gap treatment. This
+bounded correction settles outside titles for the current overview only.
+
+
+## Quiet orbit dial trial — 2026-12-21
+
+The developer chose Quiet orbit: continuous ring, Orange bead and a breathing
+ring at rest, slightly faster while calm. The local study trials a 5.5-second
+opacity breath and 600ms smoothly decelerating settle. The developer approved
+a further strength trial: bead grows 10–16 units and breathing brightens as
+the value increases, keeping the same calm rhythm. Review at
+/onboarding-preview/feeling-study in development. The device-only check-in flow
+was approved but explicitly sequenced after dial review; no new moment storage,
+saving or integration is implemented by this visual trial.
+
+
+## Brighter Quiet orbit ring approved — 2026-12-21
+
+Developer reported the ring was too faint even at ten and approved brighter
+Bone, a soft glow and a 3px core across resting and selected states. The trial
+uses .78–.90 opacity at zero/unanswered to .90–1.00 at ten, with Bone glow
+4–8px blur and .35–.70 alpha. Rhythm, bead size and settling stay unchanged.
+This remains the development dial study; onboarding retains the braid.
+
+
+## Feeling check-in integrated — 2026-12-21
+
+The developer accepted the dial and resumed the approved device-only flow.
+Reflect now uses Quiet orbit with an optional note, explicit Save, recoverable
+draft and retry, within the same App Box. The weekly chart includes original
+onboarding evidence once and new moments; a selected day lists all its moments.
+Saved moments have no edit/deletion action. Cloud sync/recovery, Month/Day
+designs, Home prompting, Gratitude and Letters remain separate work.
+
+
+## Gratitude visual study — 2026-12-21
+
+The developer approved a reusable tap-and-wave surface on the local development
+study page. The latest approved trial lasts 4.5s for both animation and pause,
+with slower initial travel, earlier continuous deceleration, a broad soft Bone
+crest/trail and restrained Orange warmth. Fade overlaps the final second.
+Reduced motion uses a stationary acknowledgement for the same pause.
+The developer first approved visual-only integration, then approved device-only
+recording and Reflect audit fixes on December 21 after reviewing the concrete
+proposal. Local timestamps, exact retries and pending reload recovery are now
+implemented. The developer subsequently approved history integration: the final
+flowing river with close fading companions for Month, lanes for Week and a circle
+for Day, at one shared size. The later approved tap-and-slide interaction replaces
+the floating chooser: tap nearby, then slide through dates or displayed minutes.
+Same-minute Week/Day dots share a mark without changing saved records. Month
+date labels stay Bone, with only chevrons Orange. Cloud recovery remains separate.
+See Design and the December 21 history integration decision for the current scope;
+earlier unchosen-visual discussion above is retained as historical reasoning.

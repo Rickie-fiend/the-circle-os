@@ -1,0 +1,12 @@
+import type { GratitudeMoment } from './gratitude-model.js';
+export type GratitudeScale='Month'|'Week'|'Day';
+export type GratitudeMark={id:string;day:string;label:string;x:number;y:number};
+export function periodDays(scale:GratitudeScale,day:string):string[];
+export function movePeriod(scale:GratitudeScale,day:string,direction:number):string;
+export function momentClock(moment:GratitudeMoment):{fraction:number;label:string};
+export function trailPoint(t:number,width:number):{x:number;y:number};
+export function trailContours(width:number):Array<{level:number;path:string}>;
+export function historyMarks(moments:Record<string,GratitudeMoment>,scale:GratitudeScale,anchor:string,width:number):GratitudeMark[];
+export function nearestMarkIndex(marks:GratitudeMark[],x:number,y:number):number;
+export function scrubIndex(start:number,distance:number,count:number):number;
+export {weekStartKey,shiftDateKey} from './feeling-history-model.js';

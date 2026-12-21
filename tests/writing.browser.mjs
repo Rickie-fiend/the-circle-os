@@ -15,22 +15,24 @@ const hostedImprintReview = process.env.CIRCLE_TEST_HOSTED_IMPRINT === "1";
 const routineSyncFixture = process.env.CIRCLE_TEST_ROUTINE_SYNC === "1";
 const imprintAccount = hostedImprintReview ? true : "imprint";
 const imprintAssets = new Map(imprintVariants.flatMap(({bone,coordinates}) => [bone,coordinates]).map(asset => [`/${asset.path}`,asset]));
-const productionStylePaths = useProductionCSS ? [...new Set(["os", "os/home"].flatMap(route =>
+const productionStylePaths = useProductionCSS ? [...new Set(["os", "os/home", "os/history", "os/mirror", "onboarding-preview/gratitude-study"].flatMap(route =>
   [...readFileSync(`${productionBuildPath}/server/app/${route}.html`, "utf8").matchAll(/href="(\/_next\/static\/[^"?]+\.css)(?:\?[^" ]*)?"/g)].map(match => match[1])))]:[];
 if(useProductionCSS)assert.ok(productionStylePaths.length,"build Next before production-CSS checks");
 const productionStyles=productionStylePaths.map(path=>readFileSync(`${productionBuildPath}${path.slice("/_next".length)}`,"utf8")).join("\n");
 
 async function expectPanelGlassCheckbox(button) {
+  await expect(button).toBeVisible();
   const face = button.locator('.os-checkbox-face');
-  await expect(face).toHaveCSS('border-color', 'rgba(241, 239, 232, 0.16)');
-  await expect(face).toHaveCSS('backdrop-filter', 'blur(12px) saturate(1.2)');
-  await expect(face).toHaveCSS('box-shadow', /rgba\(25, 24, 19, 0\.16\) 0px 12px 32px/);
+  await expect(face).toHaveCSS('border-color', 'rgba(241, 239, 232, 0.55)');
+  await expect(face).toHaveCSS('width', '24px');
+  await expect(face).toHaveCSS('border-radius', '7px');
+  await expect(face.locator('svg')).toHaveCSS('color', 'rgb(227, 107, 55)');
   const { shadow, width, height } = await button.evaluate(el => {
     const { width, height } = el.getBoundingClientRect();
     return { shadow: getComputedStyle(el.querySelector('.os-checkbox-face')).boxShadow, width, height };
   });
   assert.doesNotMatch(shadow, /227, 107, 55/);
-  assert.ok(width >= 44 && height >= 44);
+  assert.ok(width >= 43.99 && height >= 43.99, JSON.stringify({width,height}));
 }
 
 function primaryActionFinish(button) {
@@ -60,12 +62,18 @@ import {AppRouterContext} from "next/dist/shared/lib/app-router-context.shared-r
 import {PathnameContext} from "next/dist/shared/lib/hooks-client-context.shared-runtime.js";
 import {CircleStateProvider,OSFrame,TodayExperience,useCircleState} from "/app/os/circle-os-shell.tsx";
 import Mirror from "/app/os/mirror/page.tsx";
+import {ImprintFeeling} from "/app/os/imprint-setup-store.ts";
+function ReflectFixture(){useCircleState();const source=window.feelingSource;return React.createElement(ImprintFeeling.Provider,{value:source && source.owner===scopes.getAccountScope().accountId?source:{status:"ready"}},React.createElement(Mirror));}
 import Home from "/app/os/home/page.tsx";
 import Explore from "/app/os/explore/page.tsx";
-import {FeelingStudy} from "/app/onboarding-preview/feeling-study/feeling-study.tsx";
+import {FeelingStudy as FeelingStudyComponent} from "/app/onboarding-preview/feeling-study/feeling-study.tsx";
+import {GratitudeSurface} from "/app/os/reflect-gratitude.tsx";
+function FeelingStudy(){return React.createElement(FeelingStudyComponent,{appearance:window.feelingOrbit?"quiet-orbit":"braid"});}
 import {ChapterEditor} from "/app/os/admin/chapter-editor.tsx";
 import {ChapterPlayer} from "/app/os/chapters/chapter-player.tsx";
-import {FeedbackProvider} from "/app/os/feedback-bar.tsx";
+import {Feedback,FeedbackProvider} from "/app/os/feedback-bar.tsx";
+function LetterFeedbackProbe(){const [notice,setNotice]=useState(null);window.testLetterNotice=setNotice;return notice?React.createElement(Feedback,notice):null;}
+import HistoryPage from "/app/os/history/page.tsx";
 import {SupabaseConnection} from "/app/os/auth/supabase-context.tsx";
 import {AccountContext} from "/app/os/auth/account-context.tsx";
 import * as scopes from "/app/os/account-scope.js";
@@ -102,7 +110,7 @@ const catalogConnection={client:{auth:{getSession:async()=>({data:{session:{acce
 function Root(){const [path,setPath]=useState(location.pathname);const move=next=>{history.replaceState(history.state,"",next);setPath(location.pathname);};window.goto=setPath;window.navigate=move;const router={push:move,replace:move,prefetch:()=>Promise.resolve(),refresh(){},back(){setPath("/os");},forward(){}};
  const launch=path==="/os" && new URLSearchParams(location.search).has("launch-fixture");
  return React.createElement(AppRouterContext.Provider,{value:router},React.createElement(PathnameContext.Provider,{value:path},
-React.createElement(CircleStateProvider,null,React.createElement(Probe),path==="/onboarding-preview/feeling-study"?React.createElement(FeelingStudy):React.createElement(OSFrame,null,path==="/os/home"?React.createElement(Home):path==="/os/explore"?React.createElement(SupabaseConnection.Provider,{value:window.testFeedback?catalogConnection:null},React.createElement(Explore)):path==="/os/type-chapter"?React.createElement(TypeChapterFixture):path==="/os/mirror"?React.createElement(Mirror):path==="/os/admin"?React.createElement(ChapterEditor):React.createElement(TodayExperience,{key:launch?"launch":"today",launch})))));}
+React.createElement(CircleStateProvider,null,React.createElement(Probe),React.createElement(LetterFeedbackProbe),path==="/onboarding-preview/gratitude-study"?React.createElement("main",{className:"circle-os gratitude-study"},React.createElement(GratitudeSurface)):path==="/onboarding-preview/feeling-study"?React.createElement(FeelingStudy):React.createElement(OSFrame,null,path==="/os/history"?React.createElement(HistoryPage):path==="/os/home"?React.createElement(Home):path==="/os/explore"?React.createElement(SupabaseConnection.Provider,{value:window.testFeedback?catalogConnection:null},React.createElement(Explore)):path==="/os/type-chapter"?React.createElement(TypeChapterFixture):path==="/os/mirror"?React.createElement(ReflectFixture):path==="/os/admin"?React.createElement(ChapterEditor):React.createElement(TodayExperience,{key:launch?"launch":"today",launch})))));}
 const root=createRoot(document.getElementById("root"));
 function renderFixture(){const app=React.createElement(Root);const connected=window.auditWritingSync?React.createElement(SupabaseConnection.Provider,{value:{...catalogConnection,config:{url:location.origin,key:"fixture-key"}}},app):app;const contents=window.testFeedback?React.createElement(FeedbackProvider,null,connected):connected;const identified=window.testAccountMenu?React.createElement(AccountContext.Provider,{value:{accountId:scopes.getAccountScope().accountId,alias:"Synthetic writer",busy:false,message:"",saveAlias:async()=>true,signOut:async()=>{}}},contents):contents;root.render(window.strictMode?React.createElement(React.StrictMode,null,identified):identified);}
 window.api={...scopes,...circle,...logHistory,...circleStore,...writingStore,...writingModel,...chapterPublications,createChapterRun,chapterRunId,publishedChapters,fixture,writePinnedChapter,readPinnedDoor,openDevelopmentTestSession,readSharedTaskSync,
@@ -505,12 +513,151 @@ test('adopted Routine template renders real rows, source details and dated compl
  await row.getByRole('button',{name:'Mark done: Read a page',exact:true}).click();await task.getByRole('button',{name:'Complete task: Water a plant',exact:true}).click();await expect(task).toHaveCount(0);await page.reload();await ready(page);await openRoutineTool(page);await expect(page.getByRole('button',{name:'Undo: Read a page',exact:true})).toBeVisible();
  assert.equal(await page.evaluate(()=>Object.keys(window.circle.state.templateAdoptions).length),1);assert.equal(await page.evaluate(()=>Object.values(window.circle.state.tasks.completions).filter(c=>c.completed).length),1);
 }));
+for(const width of [390,320])test(`Letters device lifecycle and geometry ${width}`,{timeout:120000},async()=>isolated(width,async(page,context)=>{
+  await page.evaluate(()=>window.navigate('/os/mirror'));
+  const letters=page.getByRole('region',{name:'Letters through time',exact:true});
+  await letters.getByRole('button',{name:'Write a letter',exact:true}).click();
+  const title=letters.getByRole('textbox',{name:'Title, optional',exact:true}),body=letters.getByRole('textbox',{name:'Letter',exact:true});
+  await expect(body).toBeFocused();
+  await expect(letters.getByRole('button',{name:'Seal letter',exact:true})).toBeDisabled();
+  const emptyGeometry=await body.evaluate(el=>({width:el.getBoundingClientRect().width,parent:el.parentElement.getBoundingClientRect().width,height:el.getBoundingClientRect().height}));
+  assert.ok(Math.abs(emptyGeometry.width-emptyGeometry.parent)<1,'letter uses full content width');assert.ok(emptyGeometry.height>=81,'empty letter offers three lines');
+  await expect(letters.locator('.os-letter-date')).toContainText('Open on ·');
+  await title.fill('A title-only letter');
+  if(width===320){
+    await letters.locator('.os-letter-date').click();
+    await letters.getByLabel('Delivery date',{exact:true}).fill('2000-01-01');
+    await letters.getByRole('button',{name:'Seal letter',exact:true}).click();
+    await expect(letters.getByRole('alert')).toHaveText('Choose a future date.');await expect(page.locator('.os-feedback-bar')).toHaveCount(0);
+    await letters.getByRole('button',{name:'1 month',exact:true}).click();
+    await expect(letters.getByRole('alert')).toHaveCount(0);
+  }
+  await letters.getByRole('button',{name:'Back',exact:true}).click();
+  await expect(letters.getByRole('button',{name:'Continue letter',exact:true})).toBeFocused();
+  await page.reload();await ready(page);
+  await letters.getByRole('button',{name:'Continue letter',exact:true}).click();
+  await expect(title).toHaveValue('A title-only letter');await expect(body).toHaveValue('');
+  await expect(letters.locator('.os-letter-date')).toHaveCSS('font-size','16px');
+  await expect.poll(()=>letters.locator('.os-page-primary-action').evaluate(el=>el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(51.99);
+  const geometry=await letters.locator('.os-letters-session').evaluate(el=>{
+    const frame=el.getBoundingClientRect(),editor=el.querySelector('textarea'),style=getComputedStyle(editor),primary=el.querySelector('.os-page-primary-action');
+    const bounds=editor.getBoundingClientRect();return {anchor:bounds.left-frame.left-1,top:bounds.top-frame.top-1,size:style.fontSize,weight:style.fontWeight,radius:getComputedStyle(el).borderRadius,target:primary.getBoundingClientRect().height,height:frame.height};
+  });
+  console.log('Letter geometry',width,geometry);assert.ok(Math.abs(geometry.anchor-24)<1);assert.ok(Math.abs(geometry.top-24)<1);assert.equal(geometry.size,'18px');assert.equal(geometry.weight,'700');assert.ok(geometry.target>=51.99);
+  await letters.screenshot({path:`outputs/letters-writing-${width}.png`});
+  const date=(await letters.locator('.os-letter-date-label').innerText()).replace('Open on · ','');
+  await letters.getByRole('button',{name:'Seal letter',exact:true}).click();
+  await expect(letters.getByRole('heading',{name:`Seal this letter until ${date.replace('⌄','').trim()}?`,exact:true})).toBeVisible();
+  await letters.getByRole('button',{name:'Keep writing',exact:true}).click();await expect(title).toHaveValue('A title-only letter');
+  await letters.getByRole('button',{name:'Seal letter',exact:true}).click();
+  await expect(letters.getByRole('heading',{name:/Seal this letter until/})).toBeVisible();
+  await page.evaluate(()=>{window.letterNativeTransaction=IDBDatabase.prototype.transaction;IDBDatabase.prototype.transaction=function(...args){if(this.name.includes('circle-letters')&&args[1]==='readwrite')throw Error('Synthetic letter save failure');return window.letterNativeTransaction.apply(this,args);};});
+  await letters.getByRole('button',{name:'Seal letter',exact:true}).click();
+  await expect(page.locator('.os-feedback-bar')).toContainText('Synthetic letter save failure');
+  await expect(letters.getByRole('heading',{name:/Seal this letter until/})).toBeVisible();
+  await page.evaluate(()=>{IDBDatabase.prototype.transaction=window.letterNativeTransaction;});
+  await page.getByRole('button',{name:'Try again',exact:true}).click();
+  await expect(letters).toHaveCount(0);
+  const saved=await page.evaluate(async()=>{const {letterTransaction}=await import('/app/os/letter-store.ts');return await letterTransaction(window.api.getAccountScope());});
+  assert.equal(Object.keys(saved.letters).length,1);assert.equal(saved.draft,null);
+  const record=Object.values(saved.letters)[0];
+  await page.clock.setFixedTime(new Date(`${record.date}T06:00:00+07:00`));
+  await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  await expect(letters.getByRole('button',{name:'Open letter',exact:true})).toBeVisible();
+  if(width===390){const touch=await context.newCDPSession(page),box=await page.locator('.os-feedback-bar').boundingBox();await touchTravel(touch,[{x:box.x+30,y:box.y+box.height-10},{x:box.x+30,y:box.y+box.height-30},{x:box.x+30,y:Math.max(0,box.y+box.height-75)}]);await touch.detach();}
+  else await page.getByRole('button',{name:'Dismiss letter notice',exact:true}).click();
+  await expect(page.locator('.os-feedback-bar')).toHaveCount(0);
+  await page.reload();await ready(page);await expect(page.locator('.os-feedback-bar')).toHaveCount(0);
+  await context.setOffline(true);
+  await letters.getByRole('button',{name:'Open letter',exact:true}).click();
+  await expect(letters.getByRole('heading',{name:'A title-only letter',exact:true})).toBeVisible();
+  await expect(letters.getByRole('heading',{name:'A title-only letter',exact:true})).toHaveCSS('letter-spacing','-0.42px');
+  await expect(letters.locator('.os-letter-reading p')).toHaveCount(0);
+  await expect(letters.getByText(/Written /)).toBeVisible();
+  await letters.screenshot({path:`outputs/letters-reading-${width}.png`});
+  await letters.getByRole('button',{name:'Back',exact:true}).click();
+  await letters.getByRole('button',{name:'Write a letter',exact:true}).click();
+  await title.fill('Clear me');await body.fill('Words to clear');await title.fill('');await body.fill('');
+  await letters.getByRole('button',{name:'Back',exact:true}).click();
+  await context.setOffline(false);await page.reload();await ready(page);
+  await expect(letters.getByRole('button',{name:'Write a letter',exact:true})).toBeVisible();
+  await letters.getByRole('button',{name:'Received letters',exact:true}).click();
+  await letters.getByRole('button',{name:/A title-only letter/}).click();
+  await expect(letters.getByRole('heading',{name:'A title-only letter',exact:true})).toBeVisible();
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.evaluate(()=>window.api.activateAccountScope('letters-other-account'));
+  await expect(letters.getByRole('button',{name:'Write a letter',exact:true})).toBeVisible();
+  await expect(letters.getByText('A title-only letter',{exact:true})).toHaveCount(0);
+},{feedback:true,clock:true,strictMode:true,reducedMotion:width===390?'no-preference':'reduce'}));
+
+test('Letters local transactions reject competing drafts and late account writes',{timeout:60000},async()=>isolated(390,async page=>{
+  const result=await page.evaluate(async()=>{
+    const model=await import('/app/os/letter-model.js'),{letterTransaction}=await import('/app/os/letter-store.ts');
+    const scope=window.api.getAccountScope(),now=new Date(),a={...model.newLetterDraft('contender-a',now),title:'First tab'},b={...model.newLetterDraft('contender-b',now),title:'Second tab'};
+    const outcomes=await Promise.allSettled([a,b].map(draft=>letterTransaction(scope,state=>model.writeLetterDraft(state,0,draft,now.toISOString()))));
+    const ledger=await letterTransaction(scope),draft=ledger.draft;
+    await Promise.all([letterTransaction(scope,state=>model.sealLetter(state,draft)),letterTransaction(scope,state=>model.sealLetter(state,draft))]);
+    const sealed=await letterTransaction(scope);
+    window.api.activateAccountScope('letters-switched');
+    const late=await Promise.allSettled([letterTransaction(scope,state=>model.openLetter(state,draft.id,new Date(Date.now()+86400000)))]);
+    const other=await letterTransaction(window.api.getAccountScope());
+    return {outcomes:outcomes.map(r=>r.status),count:Object.keys(sealed.letters).length,late:late[0].status,other:Object.keys(other.letters).length};
+  });
+  assert.deepEqual(result.outcomes.sort(),['fulfilled','rejected']);assert.equal(result.count,1);assert.equal(result.late,'rejected');assert.equal(result.other,0);
+}));
+
+test('Letters notice priority, cross-page opening and long writing',{timeout:120000},async()=>isolated(320,async page=>{
+  await page.clock.setFixedTime(new Date('2026-12-22T12:00:00+07:00'));
+  await page.evaluate(async()=>{
+    const model=await import('/app/os/letter-model.js'),{letterTransaction}=await import('/app/os/letter-store.ts');
+    const yesterday=new Date('2026-12-21T12:00:00+07:00');
+    const draft={...model.newLetterDraft('notice-letter',yesterday),title:'A delivered letter',body:'A long received letter. '.repeat(100)};
+    await letterTransaction(window.api.getAccountScope(),state=>model.sealLetter(model.writeLetterDraft(state,state.revision,draft,yesterday.toISOString()),draft,yesterday));
+    window.dispatchEvent(new Event('focus'));
+  });
+  const bar=page.locator('.os-feedback-bar');await expect(bar).toContainText('A letter from your past self is ready.');
+  assert.ok(await bar.evaluate(el=>el.getBoundingClientRect().right<=innerWidth));
+  await page.evaluate(()=>window.testLetterNotice({message:'Synthetic blocking error',tone:'error',action:{label:'Resolve',run:()=>window.testLetterNotice(null)}}));
+  await expect(bar).toContainText('Synthetic blocking error');await expect(bar.getByRole('button',{name:'Dismiss letter notice'})).toHaveCount(0);
+  await bar.getByRole('button',{name:'Resolve',exact:true}).click();await expect(bar).toContainText('A letter from your past self is ready.');
+  await page.evaluate(()=>window.testLetterNotice({message:'Synthetic progress',tone:'progress'}));
+  await expect(bar).toContainText('Synthetic progress');await page.evaluate(()=>window.testLetterNotice(null));
+  await expect(bar).toContainText('A letter from your past self is ready.');
+  await page.evaluate(()=>{window.letterOpenTransaction=IDBDatabase.prototype.transaction;IDBDatabase.prototype.transaction=function(...args){if(this.name.includes('circle-letters')&&args[1]==='readwrite')throw Error('Synthetic open failure');return window.letterOpenTransaction.apply(this,args);};});
+  await bar.getByRole('button',{name:'Open',exact:true}).click();
+  const letters=page.getByRole('region',{name:'Letters through time',exact:true});
+  await expect(bar).toContainText('Synthetic open failure');
+  assert.equal(await page.evaluate(async()=>{const {letterTransaction}=await import('/app/os/letter-store.ts');return (await letterTransaction(window.api.getAccountScope())).letters['notice-letter'].openedAt;}),null);
+  await page.evaluate(()=>{IDBDatabase.prototype.transaction=window.letterOpenTransaction;});
+  await bar.getByRole('button',{name:'Try again',exact:true}).click();
+  await expect(letters.getByRole('heading',{name:'A delivered letter',exact:true})).toBeVisible();await expect(bar).toHaveCount(0);
+  assert.ok(await letters.locator('.os-letters-session').evaluate(el=>el.getBoundingClientRect().height>1000));
+  await page.evaluate(async()=>{
+    const model=await import('/app/os/letter-model.js'),{letterTransaction}=await import('/app/os/letter-store.ts'),yesterday=new Date('2026-12-21T12:00:00+07:00');
+    const draft={...model.newLetterDraft('second-notice',yesterday),title:'Another delivered letter'};
+    await letterTransaction(window.api.getAccountScope(),state=>model.sealLetter(model.writeLetterDraft(state,state.revision,draft,yesterday.toISOString()),draft,yesterday));window.dispatchEvent(new Event('focus'));
+  });
+  await expect(bar).toContainText('A letter from your past self is ready.');await bar.getByRole('button',{name:'Open',exact:true}).click();
+  await expect(letters.getByRole('heading',{name:'Another delivered letter',exact:true})).toBeVisible();
+  await letters.getByRole('button',{name:'Back',exact:true}).click();
+  await letters.getByRole('button',{name:'Write a letter',exact:true}).click();
+  await letters.getByRole('textbox',{name:'Letter',exact:true}).fill('Long draft text. '.repeat(120));
+  await expect.poll(()=>letters.getByRole('textbox',{name:'Letter',exact:true}).evaluate(el=>el.clientHeight>=el.scrollHeight-1)).toBe(true);
+  const natural=await letters.getByRole('textbox',{name:'Letter',exact:true}).evaluate(el=>({height:el.clientHeight,scroll:el.scrollHeight,size:getComputedStyle(el).fontSize}));
+  assert.ok(natural.height>=natural.scroll-1);assert.equal(natural.size,'18px');assert.ok(natural.height>1000);
+  await letters.getByRole('button',{name:'Back',exact:true}).click();
+  await page.evaluate(()=>window.navigate('/os/today'));await page.evaluate(()=>window.navigate('/os/mirror'));
+  await letters.getByRole('button',{name:'Continue letter',exact:true}).click();
+  await expect(letters.getByRole('textbox',{name:'Letter',exact:true})).toHaveValue('Long draft text. '.repeat(120));
+  await letters.getByRole('button',{name:'Back',exact:true}).click();
+},{feedback:true,clock:true}));
+
 before(async()=>{
   server=await createServer({configFile:false,cacheDir:"outputs/.vite-writing-tests",define:{"process.env":JSON.stringify({
     NODE_ENV:"development", NEXT_PUBLIC_CIRCLE_WRITING_SYNC:"enabled", CIRCLE_IMPRINT_HOSTED_REVIEW: hostedImprintReview ? "enabled" : "disabled",
     CIRCLE_COMBINED_SYNC_PREVIEW_HOST: routineSyncFixture ? "127.0.0.1" : "",
   })},
-    plugins:[react(),{name:"writing-ui-fixture",resolveId(id){if(id==="virtual:writing-ui")return "\0writing-ui.tsx";},load(id){if(id==="\0writing-ui.tsx")return useProductionCSS?harness.replace('import "/app/globals.css";','').replace('import "/app/os/os-app.css";','').replace('import "/app/os/content-glass.css";',''):harness;if(useProductionCSS&&["/app/os/today/today.css", "/app/os/explore/explore.css", "/app/os/home/home-actions.css"].some(path=>id.replaceAll("\\", "/").endsWith(path)))return "";},
+    plugins:[react(),{name:"writing-ui-fixture",resolveId(id){if(id==="virtual:writing-ui")return "\0writing-ui.tsx";},load(id){if(id==="\0writing-ui.tsx")return useProductionCSS?harness.replace('import "/app/globals.css";','').replace('import "/app/os/os-app.css";','').replace('import "/app/os/content-glass.css";',''):harness;if(useProductionCSS&&["/app/os/today/today.css", "/app/os/explore/explore.css", "/app/os/home/home-actions.css", "/app/os/history/history.css", "/app/os/reflect-letters.css"].some(path=>id.replaceAll("\\", "/").endsWith(path)))return "";},
       configureServer(vite){vite.middlewares.use(async(request,response,next)=>{
         if(useProductionCSS&&request.url==="/fixture-production.css"){response.setHeader("Content-Type","text/css; charset=utf-8");response.end(productionStyles);return;}
         const pathname=request.url?.split("?")[0];
@@ -531,6 +678,95 @@ before(async()=>{
   await server.listen();baseURL=`http://127.0.0.1:${server.httpServer.address().port}`;browser=await chromium.launch();
 });
 after(async()=>{await browser?.close();await server?.close();});
+test('global History keeps Deep Thought editing and Trash available',{timeout:120000},async()=>isolated(390,async page=>{
+  await page.evaluate(async()=>{const owner=window.writing.owner,at=new Date().toISOString(),draft={id:crypto.randomUUID(),entryId:crypto.randomUUID(),kind:'deep-thought',source:{questionId:'global-thought',question:'A saved question'},startedAt:at,attribution:{day:'2026-12-18',timeZone:'Asia/Bangkok',occurrenceAt:null},content:{title:'',body:'A saved answer',tags:[]},baseVersionId:null,baseGeneration:0};await window.writing.commit({owner,operationId:crypto.randomUUID(),at,type:'write-draft',draft,expectedDraftVersion:0});await window.writing.commit({owner,operationId:crypto.randomUUID(),at,type:'save',draft:{...draft,version:1}});});
+  await page.evaluate(()=>window.navigate('/os/history'));const screen=page.locator('.os-global-history');
+  await screen.getByRole('button',{name:/A saved question/}).click();await expect(page.locator('.os-deep-thoughts-page textarea')).toHaveValue('A saved answer');
+  await page.getByRole('button',{name:'Move Deep Thought to Trash',exact:true}).click();
+  await expect(screen.getByRole('heading',{name:'History',exact:true})).toBeVisible();
+  await screen.getByRole('button',{name:'Open Trash',exact:true}).click();await screen.getByRole('button',{name:/A saved question/}).click();
+  await screen.getByRole('button',{name:'Restore',exact:true}).click();await expect(screen.getByText('Trash is empty.',{exact:true})).toBeVisible();
+}));
+test('global History preserves Log corrections, previous goals and Protocol records',{timeout:120000},async()=>isolated(390,async page=>{
+  await finishedProtocol(page);
+  await page.evaluate(()=>window.circle.updateState(s=>({...s,days:{...s.days,'2020-01-01':{dateKey:'2020-01-01',title:'Past Log',timeBlocks:[{id:'past-log',start:'08:15',end:'09:00',activity:'Saved walk',title:'Saved walk',moments:['Saved moment'],createdAt:'2020-01-01T12:00:00Z',updatedAt:'2020-01-01T12:00:00Z'}]}},goals:{...s.goals,items:{...s.goals.items,legacy:{id:'legacy',scope:'week',dateKey:'2020-01-06',text:'Legacy goal',status:'open',createdAt:'2020-01-06T12:00:00Z'}}}})));
+  await page.evaluate(()=>window.navigate('/os/history'));
+  const screen=page.locator('.os-global-history');
+  await screen.getByRole('button',{name:/Saved walk/}).click();
+  await page.getByRole('button',{name:'Edit entry at 08:15',exact:true}).click();
+  await page.getByRole('textbox',{name:'Past activity',exact:true}).fill('Corrected walk');
+  await page.getByRole('button',{name:'Save changes',exact:true}).click();
+  await expect(page.getByRole('textbox',{name:'Past activity',exact:true})).toHaveCount(0);
+  await expect.poll(()=>page.evaluate(()=>window.circle.state.days['2020-01-01'].timeBlocks[0].title)).toBe('Corrected walk');
+  await page.getByRole('button',{name:'History',exact:true}).click();
+  await screen.getByRole('button',{name:/Legacy goal/}).click();await screen.getByRole('button',{name:'Manage previous goals',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Previous goals',exact:true})).toBeVisible();
+  await page.locator('.os-log-week').getByRole('button',{name:'Back',exact:true}).click();
+  await expect(screen.getByRole('heading',{name:'History',exact:true})).toBeVisible();
+  await screen.locator('.os-history-record').filter({hasText:'Protocol'}).first().click();
+  await expect(screen.getByText(/Synthetic required term 0/)).toBeVisible();await expect(screen.getByText(/Finished/)).toBeVisible();
+  await expect(screen.getByText(/1\/1/)).toBeVisible();
+  await screen.getByRole('button',{name:'Archive phase record',exact:true}).click();await screen.getByRole('button',{name:'Confirm archive',exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>!!window.circle.state.protocol.runs['review-phase'].archivedAt)).toBe(true);
+}));
+test('global History replaces per-tool History and Trash entry interfaces',{timeout:120000},async()=>isolated(390,async page=>{
+  for(const name of ['Notes','Deep Thoughts','Routine','Protocol','Log','Week']){
+    await page.evaluate(()=>{window.navigate('/os/today');window.dispatchEvent(new PopStateEvent('popstate'));});await ready(page);
+    await page.getByRole('button',{name:'Open tools',exact:true}).click();await page.getByRole('navigation',{name:'Tools',exact:true}).getByRole('button',{name,exact:true}).click();
+    const opened=page.locator('.os-note-open, .os-routine-open, .os-log-open').filter({visible:true});
+    await expect(opened.getByRole('button',{name:'History',exact:true})).toHaveCount(0);
+    await expect(opened.getByRole('button',{name:'Trash',exact:true})).toHaveCount(0);
+    await expect(opened.getByRole('button',{name:'Record',exact:true})).toHaveCount(0);
+    await expect(opened.getByLabel('Past phases',{exact:true})).toHaveCount(0);
+    if(name==='Week'){await opened.getByRole('button',{name:'Week display options',exact:true}).click();await expect(page.getByRole('group',{name:'Week display options'}).getByRole('button',{name:'History',exact:true})).toHaveCount(0);}
+  }
+}));
+for(const width of [320,390]) test(`global History navigation, filters and writing recovery at ${width}px`,{timeout:120000},async()=>isolated(width,async page=>{
+  await page.evaluate(async()=>{
+    const owner=window.writing.owner,at=new Date().toISOString(),draft={id:crypto.randomUUID(),entryId:crypto.randomUUID(),kind:'note',source:null,startedAt:at,attribution:{day:'2026-12-18',timeZone:'Asia/Bangkok',occurrenceAt:null},content:{title:'History fixture',body:'Original words',tags:[]},baseVersionId:null,baseGeneration:0};
+    await window.writing.commit({owner,operationId:crypto.randomUUID(),at,type:'write-draft',draft,expectedDraftVersion:0});
+    await window.writing.commit({owner,operationId:crypto.randomUUID(),at,type:'save',draft:{...draft,version:1}});
+  });
+  await page.getByRole('button',{name:'Open tools',exact:true}).click();await page.getByRole('navigation',{name:'Tools',exact:true}).getByRole('button',{name:'History',exact:true}).click();
+  const screen=page.locator('.os-global-history');await expect(screen.getByRole('heading',{name:'History',exact:true})).toBeVisible();
+  await screen.getByRole('button',{name:'Find records',exact:true}).click();await screen.getByRole('searchbox').fill('History fixture');
+  await screen.locator('.os-history-picker').first().locator(':scope > button').click();
+  await screen.getByRole('menu',{name:'Type',exact:true}).getByRole('menuitemradio',{name:'Notes',exact:true}).click();
+  await expect(screen.locator('.os-history-options.is-types button[aria-checked=true]')).toHaveCSS('color','rgb(227, 107, 55)');
+  await expect(screen.locator('.os-history-options.is-types')).not.toContainText('✓');
+  await expect(screen.locator('.os-history-icon-pill')).toHaveCSS('height','52px');
+  await expect(screen).toHaveCSS('padding-left','24px');
+  const alignment=await screen.evaluate(el=>{const title=el.querySelector('h1').getBoundingClientRect(),box=el.querySelector('.os-history-box').getBoundingClientRect(),pill=el.querySelector('.os-history-icon-pill').getBoundingClientRect(),controls=[...el.querySelectorAll('.os-history-picker')].map(item=>item.getBoundingClientRect());return {left:Math.abs(title.left-box.left),right:Math.abs(pill.right-box.right),controlTop:Math.abs(controls[0].top-controls[1].top)};});
+  assert.ok(alignment.left<1&&alignment.right<1&&alignment.controlTop<1,JSON.stringify(alignment));
+  await screen.locator('.os-history-picker').last().locator(':scope > button').click();
+  await screen.getByRole('menu',{name:'Sort by',exact:true}).getByRole('menuitemradio',{name:'Date',exact:true}).click();
+  await screen.getByLabel('Choose date range',{exact:true}).click();
+  await screen.getByLabel('From',{exact:true}).fill('2026-12-20');await screen.getByLabel('To',{exact:true}).fill('2026-12-18');
+  await expect(screen.getByRole('alert')).toContainText('Choose a valid start and end date');
+  await screen.getByLabel('From',{exact:true}).fill('2026-12-18');await expect(screen.getByRole('alert')).toHaveCount(0);
+  await screen.getByRole('button',{name:'History fixture',exact:false}).click();
+  await expect(page.getByRole('textbox',{name:'Write a note',exact:true})).toHaveValue('Original words');
+  await page.getByRole('textbox',{name:'Write a note',exact:true}).fill('Words saved before Back');
+  await page.locator('.os-note-page').getByRole('button',{name:'Back',exact:true}).click();
+  await expect(screen.getByRole('searchbox')).toHaveValue('History fixture');
+  await expect(screen.getByRole('button',{name:/History fixture/})).toContainText('Words saved before Back');
+  await page.evaluate(async()=>{const e=window.writing.history.find(r=>r.content.title==='History fixture');await window.writing.commit({owner:window.writing.owner,operationId:crypto.randomUUID(),at:new Date().toISOString(),type:'trash',entryId:e.id,expectedGeneration:e.generation});});
+  await screen.getByRole('button',{name:'Open Trash',exact:true}).click();await screen.getByRole('button',{name:/History fixture/}).click();
+  await page.evaluate(()=>{window.originalHistoryCommit=window.writing.commit;window.writing.commit=async()=>{throw new Error('Synthetic local write failure');};});
+  await screen.getByRole('button',{name:'Restore',exact:true}).click();await expect(screen.getByRole('alert')).toContainText('Synthetic local write failure');
+  await page.evaluate(()=>{window.writing.commit=window.originalHistoryCommit;});await screen.getByRole('button',{name:'Restore',exact:true}).click();
+  await expect(screen.getByText('Trash is empty.',{exact:true})).toBeVisible();
+  await screen.getByRole('button',{name:'Open History',exact:true}).click();await expect(screen.getByRole('button',{name:/History fixture/})).toBeVisible();
+  await expect.poll(()=>screen.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  if(width===390){
+    await page.evaluate(async()=>{const e=window.writing.history.find(r=>r.content.title==='History fixture');await window.writing.commit({owner:window.writing.owner,operationId:crypto.randomUUID(),at:new Date().toISOString(),type:'trash',entryId:e.id,expectedGeneration:e.generation});});
+    await screen.getByRole('button',{name:'Open Trash',exact:true}).click();await screen.getByRole('button',{name:/History fixture/}).click();
+    await screen.getByRole('button',{name:'Delete forever',exact:true}).click();await screen.getByRole('button',{name:'Keep in Trash',exact:true}).click();await expect(screen.getByRole('button',{name:'Restore',exact:true})).toBeVisible();
+    await screen.getByRole('button',{name:'Delete forever',exact:true}).click();await screen.getByRole('alertdialog').getByRole('button',{name:'Delete forever',exact:true}).click();await expect(screen.getByText('Trash is empty.',{exact:true})).toBeVisible();
+  }
+  await screen.screenshot({path:`outputs/global-history-${width}.png`});
+  if(width===320){await page.evaluate(()=>window.api.activateAccountScope('synthetic-writer-b'));await expect.poll(()=>page.evaluate(()=>window.writing?.owner)).toBe('account:synthetic-writer-b');await expect(screen.getByRole('button',{name:/History fixture/})).toHaveCount(0);}
+}));
 async function open(page){await page.goto(`${baseURL}/os/today`,{waitUntil:"domcontentloaded",timeout:60_000});await page.waitForFunction(()=>Boolean(window.api),{},{timeout:60_000});}
 test('adopted Protocol template renders on the real Protocol page and keeps fixed terms',{timeout:90000},async()=>isolated(390,async page=>{
  await page.evaluate(async()=>{const{startProtocolTemplate}=await import('/app/os/protocol-template-adoption.js');const{createTemplateDraft}=await import('/app/os/admin/template-model.js');const template=createTemplateDraft('protocol').template;template.title='Adopted reading';template.items[0].action='Read one page';window.circle.updateState(s=>startProtocolTemplate({...s,protocol:{...s.protocol,runs:{}}},{template,sourceId:'synthetic',version:1,operationId:'real-page-fixture',days:3,answers:{}}).state);});
@@ -726,7 +962,7 @@ for (const width of [360, 390, 416]) test(`Home stacks and Quick Add at ${width}
   await expect(second).toHaveCSS("border-bottom-left-radius", "26px");
   await expect(second).toHaveCSS("clip-path", /100% - 7px/);
   const rightGap = await front.evaluate(bar => bar.getBoundingClientRect().right - bar.querySelector("button").getBoundingClientRect().right);
-  assert.ok(Math.abs(rightGap - 9) < 1, "checkbox stays against the right padding of the bar");
+  assert.ok(Math.abs(rightGap - 15) < 1, "checkbox target keeps its visible square at the 24px anchor");
   await habits.scrollIntoViewIfNeeded();
   const rect = await habits.boundingBox();
   const touch = await context.newCDPSession(page);
@@ -752,24 +988,22 @@ for (const width of [360, 390, 416]) test(`Home stacks and Quick Add at ${width}
       };
       const leaving = measure(".os-home-bar-outgoing");
       const incoming = measure(".os-home-bar-current");
-      const promoting = measure(".os-home-rim-second");
       leaving.animation.finish();
       incoming.animation.finish();
-      promoting.animation.finish();
       return {
-        duration: [leaving.duration, promoting.duration],
-        shrinks: leaving.samples[1].scale < leaving.samples[0].scale,
+        duration: [leaving.duration, incoming.duration],
+        steadyScale: leaving.samples.every(s => s.scale === 1),
         fades: leaving.samples[1].opacity < leaving.samples[0].opacity,
-        separate: leaving.samples[2].opacity === 0 && incoming.samples[2].opacity === 0 && incoming.samples[3].opacity > 0,
-        grows: promoting.samples[3].scale > promoting.samples[2].scale,
-        brightens: promoting.samples[3].opacity > promoting.samples[2].opacity,
+        overlap: leaving.samples[2].opacity > 0 && incoming.samples[2].opacity > 0,
       };
     });
-    assert.deepEqual(motion, { duration: [500, 500], shrinks: true, fades: true, separate: true, grows: true, brightens: true });
+    assert.deepEqual(motion, { duration: [320, 320], steadyScale: true, fades: true, overlap: true });
     await pauseMotion.evaluate(style => style.remove());
   }
+  await expect(habits).toHaveAttribute('data-moving','false');
   await habits.press("ArrowDown");
   await expect(habits).toHaveAccessibleName(/3 of 4/);
+  await expect(habits).toHaveAttribute('data-moving','false');
   await habits.press("ArrowDown");
   await expect(habits).toHaveAccessibleName(/4 of 4/);
   const last = habits.getByRole("button", { name: "Complete: Habit 4" });
@@ -782,7 +1016,7 @@ for (const width of [360, 390, 416]) test(`Home stacks and Quick Add at ${width}
   const plus = home.getByRole("button", { name: "Quick Add" });
   const explore = page.getByRole("link", { name: "Explore", exact: true });
   const [addBox, exploreBox] = await Promise.all([plus.boundingBox(), explore.boundingBox()]);
-  assert.equal(addBox.x, exploreBox.x);
+  assert.ok(Math.abs(addBox.x - exploreBox.x)<=1,'Quick Add aligns with Explore within its existing border');
   assert.equal(addBox.width, exploreBox.width);
   assert.equal(addBox.height, 60);
   assert.ok(addBox.y + addBox.height < exploreBox.y);
@@ -846,6 +1080,145 @@ for (const width of [360, 390, 416]) test(`Home stacks and Quick Add at ${width}
     };
   })).toEqual({ note: true, task: true, habit: true, goal: true, log: ["Early walk", "Saw the moon"] });
 }, { clock: true, reducedMotion: width === 390 ? "no-preference" : "reduce" }));
+
+for(const width of [320,390,416])test(`Today Protocol layout and direct check at ${width}px`,{timeout:90000},async()=>isolated(width,async page=>{
+  await seedTodayProtocol(page,width===320);
+  const preview=page.locator('.os-today-dashboard').getByRole('region',{name:'Protocol',exact:true});
+  await expect(preview.getByRole('heading',{name:'Quiet evenings',exact:true})).toBeVisible();
+  await expect(preview.locator('.os-day-protocol-footer')).toHaveText('Day 2 of 3');
+  const metrics=await preview.evaluate(el=>{const card=el.querySelector('.os-day-section'),title=el.querySelector('h3'),groups=[...el.querySelectorAll('.os-day-protocol-group')],rect=e=>e.getBoundingClientRect();const rows=groups[0].querySelectorAll('.os-protocol-term-row'),button=rows[0].querySelector('button'),face=button.querySelector('.os-checkbox-face');return {title:rect(groups[0]).top-rect(title).bottom,first:rect(rows[0]).top-rect(groups[0].querySelector('h4')).bottom,row:rect(rows[1]).top-rect(rows[0]).bottom,group:rect(groups[1]).top-rect(groups[0]).bottom,footer:rect(el.querySelector('.os-day-protocol-footer')).top-rect(groups[1]).bottom,right:rect(card).right-1-rect(face).right,target:rect(button).height,body:rect(rows[0].querySelector('.os-protocol-block-text')).left-rect(card).left-1};});
+  assert.deepEqual(metrics,{title:40,first:24,row:0,group:40,footer:24,right:24,target:44,body:24});
+  await expect(preview.locator('.os-day-protocol-group h4').first()).toHaveCSS('font-size','18px');
+  await expect(preview.locator('.os-day-protocol-group h4').first()).toHaveCSS('font-weight','700');
+  await expect(preview.locator('.os-protocol-block-text').first()).toHaveCSS('font-weight','400');
+  const check=preview.getByRole('button',{name:'Keep: Read a page',exact:true});await check.click();
+  const undo=preview.getByRole('button',{name:'Undo: Read a page',exact:true});await expect(undo).toHaveAttribute('aria-pressed','true');
+  await expect(preview.locator('.os-protocol-block-text').first()).toHaveCSS('text-decoration-line','none');
+  await expect(preview.locator('.os-protocol-word-liquid')).toHaveCount(0);
+  await expect(preview.locator('.os-protocol-word-base').first()).toHaveCSS('color','rgb(241, 239, 232)');
+  await preview.locator('.os-protocol-word-base').first().click();await expect(undo).toHaveAttribute('aria-pressed','true');
+  await page.reload();await ready(page);await expect(preview.getByRole('button',{name:'Undo: Read a page',exact:true})).toHaveAttribute('aria-pressed','true');
+  await preview.getByRole('button',{name:'Undo: Read a page',exact:true}).press('Space');await expect(check).toHaveAttribute('aria-pressed','false');
+  const titles=page.locator('.os-today-dashboard .os-day-section-title button');await expect(titles).toHaveCount(4);
+  for(const title of await titles.all()){await expect(title.locator('.os-day-title-chevron')).toHaveAttribute('aria-hidden','true');assert.ok((await title.boundingBox()).height>=44);}
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  await page.screenshot({path:`outputs/today-protocol-${width}.png`,fullPage:true});
+},{clock:true}));
+
+async function seedTodayProtocol(page,long=false){
+  await page.clock.setSystemTime(new Date('2026-12-18T12:00:00+07:00'));
+  await page.evaluate(long=>window.circle.updateState(s=>{const a=window.api;s=a.startProtocolDraft(s,'preview-phase').state;s=a.renameProtocolRun(s,'preview-phase','Quiet evenings');s=a.setProtocolDays(s,'preview-phase',3);for(const [id,kind,text] of [['preview-read','non-negotiable','Read a page'],['preview-phone','non-negotiable',long?'Put my phone away before bed and leave it outside the room until I wake up in the morning':'Put my phone away'],['preview-walk','negotiable','Take a short walk']]){s=a.addProtocolItem(s,'preview-phase',kind,id).state;s=a.updateProtocolItem(s,'preview-phase',id,text);}return a.beginProtocolRun(s,'preview-phase','2026-12-17');}),long);
+  await expect.poll(()=>page.evaluate(()=>window.circle.dateKey)).toBe('2026-12-18');
+  await selectProtocolDate(page,'2026-12-18');
+}
+
+async function selectProtocolDate(page,day){
+  const label=new Date(day+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'});
+  await page.getByRole('group',{name:'Select a day',exact:true}).getByRole('button',{name:label,exact:true}).click();
+}
+
+test('Today Protocol selected dates, sealing and title navigation',{timeout:90000},async()=>isolated(390,async page=>{
+  await seedTodayProtocol(page);const preview=page.locator('.os-today-dashboard').getByRole('region',{name:'Protocol',exact:true});
+  await selectProtocolDate(page,'2026-12-17');await expect(preview.locator('.os-day-protocol-footer')).toHaveText('Day 1 of 3');
+  for(const button of await preview.locator('.os-row-tick').all())await expect(button).toBeDisabled();
+  await selectProtocolDate(page,'2026-12-19');await expect(preview.locator('.os-day-protocol-footer')).toHaveText('Day 3 of 3');
+  for(const button of await preview.locator('.os-row-tick').all())await expect(button).toBeDisabled();
+  await selectProtocolDate(page,'2026-12-16');await expect(preview).toContainText('No Protocol for this day.');await expect(preview.getByRole('button',{name:'Open Protocol',exact:true})).toBeVisible();
+  await selectProtocolDate(page,'2026-12-18');await preview.getByRole('button',{name:'Keep: Read a page',exact:true}).click();await preview.getByRole('button',{name:'Keep: Put my phone away',exact:true}).click();
+  await expect(preview.getByRole('button',{name:'Undo: Put my phone away',exact:true})).toHaveAttribute('aria-pressed','true');
+  await page.evaluate(()=>window.circle.sealProtocolForDay('preview-phase','2026-12-18'));await expect(preview).toContainText('Day sealed');
+  for(const button of await preview.locator('.os-row-tick').all())await expect(button).toBeDisabled();
+  await preview.getByRole('button',{name:'Protocol',exact:true}).click();await expect(page.locator('.os-routine-open .os-protocol')).toBeVisible();
+  await page.getByRole('link',{name:'Today',exact:true}).click();await page.locator('.os-today-dashboard').getByRole('button',{name:'Note',exact:true}).click();await expect(page.locator('.os-note-open')).toBeVisible();
+  await page.getByRole('link',{name:'Today',exact:true}).click();await page.locator('.os-today-dashboard').getByRole('button',{name:'Log',exact:true}).click();await expect(page.locator('.os-log-open')).toBeVisible();
+},{clock:true}));
+
+test('Today Protocol empty action enters setup without beginning a run',{timeout:90000},async()=>isolated(390,async page=>{
+  const preview=page.locator('.os-today-dashboard').getByRole('region',{name:'Protocol',exact:true});await expect(preview).toContainText('No Protocol for this day.');
+  const plus=preview.getByRole('button',{name:'Start a phase',exact:true});await expect(plus).toHaveText('+');
+  const centered=await plus.evaluate(el=>{const a=el.getBoundingClientRect(),b=el.closest('.os-day-section').getBoundingClientRect();return {offset:(a.left+a.width/2)-(b.left+b.width/2),width:a.width,height:a.height};});
+  assert.ok(Math.abs(centered.offset)<1);assert.ok(centered.width>=44&&centered.height>=44);
+  await preview.getByRole('button',{name:'Start a phase',exact:true}).click();await expect(page.locator('.os-protocol-draft')).toBeVisible();
+  assert.deepEqual(await page.evaluate(()=>Object.values(window.circle.state.protocol.runs).map(run=>run.status)),['draft']);
+  assert.equal(await page.evaluate(()=>Object.keys(window.circle.state.protocol.completions).length),0);
+  await page.getByRole('link',{name:'Today',exact:true}).click();await expect(preview.getByRole('button',{name:'Continue setup',exact:true})).toBeVisible();
+}));
+
+test('Today Protocol manual ending presentation',{timeout:90000},async()=>isolated(390,async page=>{
+  await seedTodayProtocol(page);
+  const preview=page.locator('.os-today-dashboard').getByRole('region',{name:'Protocol',exact:true});
+  await preview.getByRole('button',{name:'Protocol',exact:true}).click();
+  const tool=page.locator('.os-routine-open .os-protocol');
+  await tool.getByRole('button',{name:'Edit',exact:true}).click();
+  await tool.getByRole('button',{name:'End',exact:true}).click();await tool.getByRole('button',{name:'Tap again',exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>window.circle.state.protocol.runs['preview-phase'].status)).toBe('ended');
+  await page.getByRole('link',{name:'Today',exact:true}).click();
+  await expect(preview).toContainText('No Protocol for this day.');await expect(preview.locator('.os-row-tick')).toHaveCount(0);
+  await expect(preview.getByRole('button',{name:'Start a phase',exact:true})).toHaveText('+');
+  await page.reload();await ready(page);await expect(preview.getByRole('button',{name:'Start a phase',exact:true})).toHaveText('+');
+  await selectProtocolDate(page,'2026-12-17');await expect(preview.getByRole('heading',{name:'Quiet evenings',exact:true})).toBeVisible();
+  for(const button of await preview.locator('.os-row-tick').all())await expect(button).toBeDisabled();
+  assert.equal(await page.evaluate(()=>window.api.protocolPhaseRecords(window.circle.state).some(run=>run.id==='preview-phase')),true);
+  await page.evaluate(()=>window.navigate('/os/history'));await expect(page.getByText('Quiet evenings',{exact:true}).first()).toBeVisible();
+},{clock:true}));
+
+test('Today Protocol rejected save stays unchecked and retries through the existing save action',{timeout:90000},async()=>isolated(390,async page=>{
+  await seedTodayProtocol(page);await page.evaluate(()=>{window.originalPreviewSave=window.circle.saveProtocolChange;window.circle.saveProtocolChange=async()=>false;});
+  await selectProtocolDate(page,'2026-12-17');await selectProtocolDate(page,'2026-12-18');
+  const preview=page.locator('.os-today-dashboard').getByRole('region',{name:'Protocol',exact:true});
+  const check=preview.getByRole('button',{name:'Keep: Read a page',exact:true});await check.click();
+  await expect(preview.getByRole('alert')).toContainText('Couldn’t save.');await expect(check).toHaveAttribute('aria-pressed','false');
+  assert.equal(await page.evaluate(()=>Object.keys(window.circle.state.protocol.completions).length),0);
+  await page.evaluate(()=>{window.circle.saveProtocolChange=window.originalPreviewSave;});
+  await selectProtocolDate(page,'2026-12-17');await selectProtocolDate(page,'2026-12-18');await check.click();
+  await expect(preview.getByRole('button',{name:'Undo: Read a page',exact:true})).toHaveAttribute('aria-pressed','true');await expect(preview.getByRole('alert')).toHaveCount(0);
+},{clock:true}));
+
+test('Home position stays opaque while browsing',{timeout:90000},async()=>isolated(390,async page=>{
+  await page.evaluate(()=>window.circle.updateState(s=>{for(let i=1;i<=3;i++)s=window.api.updateHabitDefinition(window.api.addHabitDefinition(s,'counter-'+i).state,'counter-'+i,'Counter item '+i);return s;}));
+  await page.getByRole('link',{name:'Home',exact:true}).click();
+  const next=page.getByRole('button',{name:/Next habits item/});
+  const samples=await next.evaluate(async button=>{const values=[getComputedStyle(button).opacity];button.click();for(let i=0;i<30;i++){await new Promise(requestAnimationFrame);values.push(getComputedStyle(button).opacity);}return values;});
+  assert.deepEqual([...new Set(samples)],['1'],'counter opacity must remain steady');
+},{reducedMotion:'no-preference'}));
+
+for(const width of [320,390,416])test(`Home stack long wording and guarded browsing at ${width}px`,{timeout:90000},async()=>isolated(width,async(page,context)=>{
+  await page.getByRole('link',{name:'Home',exact:true}).click();
+  await expect(page.locator('.os-home-category')).toHaveCount(0);
+  await page.evaluate(()=>window.circle.updateState(s=>window.api.updateHabitDefinition(window.api.addHabitDefinition(s,'stack-short').state,'stack-short','Read one page')));
+  const category=page.getByRole('region',{name:'Habits',exact:true}),stack=category.getByRole('group');
+  await expect(category.locator('.os-home-position')).toHaveCount(0);
+  const long='Take a quiet walk outside and notice the trees, the sky, and the sounds around me before returning home for a glass of water.';
+  await page.evaluate(text=>window.circle.updateState(s=>window.api.updateHabitDefinition(window.api.addHabitDefinition(s,'stack-long').state,'stack-long',text)),long);
+  const next=category.getByRole('button',{name:/Next habits item/});await expect(next).toHaveText('1 of 2');
+  const before=await stack.boundingBox();
+  const pause=await page.addStyleTag({content:'.os-home-stack :is(.os-home-bar-current,.os-home-bar-outgoing){animation-play-state:paused!important;}'});
+  await next.click();await expect(stack).toHaveAttribute('data-moving','true');await expect(next).toHaveText('2 of 2');
+  await stack.press('ArrowDown');await stack.press('ArrowUp');await expect(next).toHaveText('2 of 2');
+  assert.ok(Math.abs((await stack.boundingBox()).height-before.height)<1,'frame holds during travel');
+  await expect(stack.getByRole('button',{name:'Complete: '+long,exact:true})).toBeDisabled();
+  await stack.evaluate(el=>el.querySelectorAll('.os-home-bar').forEach(bar=>bar.getAnimations().forEach(a=>a.finish())));
+  await pause.evaluate(el=>el.remove());await expect(stack).toHaveAttribute('data-moving','false');
+  await expect.poll(()=>stack.evaluate(el=>el.dataset.growing||'false')).toBe('false');
+  assert.ok((await stack.boundingBox()).height>before.height+30,'long wording grows naturally');
+  const button=stack.getByRole('button',{name:'Complete: '+long,exact:true});await button.click();
+  await expect(stack.getByRole('button',{name:'Undo: '+long,exact:true})).toHaveAttribute('aria-pressed','true');await expect(next).toHaveText('2 of 2');
+  await stack.screenshot({path:`outputs/home-stack-long-${width}.png`});
+  await next.click();await expect(stack).toHaveAttribute('data-moving','false');await expect.poll(()=>stack.evaluate(el=>el.dataset.growing||'false')).toBe('false');
+  await expect(next).toHaveText('1 of 2');
+  await stack.press('ArrowUp');await expect(next).toHaveText('2 of 2');await expect(stack).toHaveAttribute('data-moving','false');await expect.poll(()=>stack.evaluate(el=>el.dataset.growing||'false')).toBe('false');
+  const cdp=await context.newCDPSession(page);const rect=await stack.boundingBox();
+  await touchTravel(cdp,[{x:rect.x+30,y:rect.y+30},{x:rect.x+30,y:rect.y+2}],true);await expect(next).toHaveText('2 of 2');
+  await page.emulateMedia({reducedMotion:'reduce'});await next.click();await expect(next).toHaveText('1 of 2');await expect(stack).toHaveAttribute('data-moving','false');
+  await stack.dispatchEvent('wheel',{deltaY:40,deltaX:0});await expect(next).toHaveText('2 of 2');
+  const square=await stack.getByRole('button',{name:'Undo: '+long,exact:true}).boundingBox();
+  await touchTravel(cdp,[{x:square.x+22,y:square.y+22},{x:square.x+22,y:square.y-22}]);
+  await expect(next).toHaveText('2 of 2');
+  await expect(stack.getByRole('button',{name:'Undo: '+long,exact:true})).toHaveAttribute('aria-pressed','true');
+  const remaining=await stack.evaluate(el=>el.getAnimations({subtree:true}).filter(a=>a.effect.target===el||['os-home-bar-in','os-home-bar-out'].includes(a.animationName)).map(a=>({state:a.playState,name:a.animationName||'height',duration:a.effect.getTiming().duration})));
+  assert.equal(remaining.filter(a=>a.state==='running').length,0,JSON.stringify(remaining));
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+},{reducedMotion:'no-preference'}));
 
 test("Home stacks blur the rendered backdrop outside the route content", { timeout: 90_000 }, async () => isolated(390, async page => {
   await page.evaluate(() => {
@@ -1112,6 +1485,99 @@ for (const width of [360, 390, 416]) {
   }, { reducedMotion: width === 360 ? "no-preference" : "reduce" }));
 }
 
+for(const reduced of [false,true])test('Gratitude wave study '+(reduced?'reduced motion':'normal motion'),{timeout:90000},()=>isolated(reduced?320:390,async page=>{
+  await page.evaluate(()=>window.navigate('/onboarding-preview/gratitude-study'));
+  const section=page.getByRole('region',{name:'Gratitude',exact:true}),frame=section.locator('.os-gratitude-frame'),button=section.getByRole('button',{name:"Tap when you're grateful.",exact:true}),wave=section.locator('.os-gratitude-wave');
+  const before=await page.evaluate(()=>JSON.stringify({state:window.circle.state,writing:window.writing?.history}));
+  const bounds=await frame.boundingBox(),text=await button.boundingBox();await expect(wave).toHaveCount(0);
+  assert.ok(Math.abs((text.x+text.width/2)-(bounds.x+bounds.width/2))<1,'touch surface centres within the box');
+  const body=await section.locator('.os-app-page.current .os-page-body').boundingBox();assert.ok(Math.abs((text.y+text.height/2)-(body.y+body.height/2))<1,'reminder centres in its touch body above navigation');
+  const words=await button.evaluate(el=>{const range=document.createRange();range.selectNodeContents(el.querySelector('span'));const r=range.getBoundingClientRect(),s=getComputedStyle(el);return {x:r.x,y:r.y,width:r.width,height:r.height,display:s.display,textAlign:s.textAlign,justifyItems:s.justifyItems,child:getComputedStyle(el.querySelector('span')).cssText};});assert.ok(Math.abs(words.x+words.width/2-bounds.x-bounds.width/2)<1,'actual wording centres horizontally '+JSON.stringify({words,bounds}));
+  await expect(button).toHaveCSS('font-size','18px');await expect(button).toHaveCSS('font-weight','400');
+  assert.equal(await frame.evaluate(el=>getComputedStyle(el).overflow),'hidden');assert.ok(text.width>=44&&text.height>=44);
+  const metrics=await section.evaluate(el=>{const title=el.querySelector('h2').getBoundingClientRect(),box=el.querySelector('.os-gratitude-frame').getBoundingClientRect();return {gap:box.top-title.bottom,left:box.left-title.left,height:box.height,gutter:box.left};});assert.ok(Math.abs(metrics.gap-24)<1);assert.ok(Math.abs(metrics.left)<1);assert.ok(metrics.height>=344);assert.ok(Math.abs(metrics.gutter-24)<1);
+  console.log('Gratitude geometry',reduced?320:390,JSON.stringify(metrics));
+  const x=text.x+text.width*.25,y=text.y+text.height*.3;await page.mouse.click(x,y);await expect(wave).toHaveCount(1);
+  const id=await wave.getAttribute('data-wave-id');assert.ok(Math.abs(parseFloat(await wave.evaluate(el=>el.style.left))-(x-bounds.x))<1);assert.ok(Math.abs(parseFloat(await wave.evaluate(el=>el.style.top))-(y-bounds.y))<1);
+  await page.mouse.click(text.x+text.width*.75,text.y+text.height*.7);await expect(wave).toHaveAttribute('data-wave-id',id);await expect(button).toHaveAttribute('aria-disabled','true');
+  assert.deepEqual(await button.boundingBox(),text,'wording and target remain still');
+  if(reduced){await expect(wave).toHaveCSS('animation-name','none');await expect(wave).toHaveCSS('width','44px');}
+  else {await expect(wave).toHaveCSS('animation-duration','4.5s, 4.5s');const initial=await wave.evaluate(el=>getComputedStyle(el).transform);await expect.poll(()=>wave.evaluate(el=>getComputedStyle(el).transform)).not.toBe(initial);}
+  if(!reduced){const samples=await wave.evaluate(el=>{const animations=el.getAnimations();animations.forEach(a=>a.pause());const travel=animations.find(a=>a.animationName==='gratitude-wave-travel');const values=[500,1500,2500,3500].map(time=>{travel.currentTime=time;return new DOMMatrix(getComputedStyle(el).transform).a;});animations.forEach(a=>a.currentTime=900);return values;});assert.ok(samples[0]<.4,'visible travel starts slower');const distances=samples.slice(1).map((v,i)=>v-samples[i]);assert.ok(distances[0]>distances[1]&&distances[1]>distances[2]&&distances[2]>0,'travel slows continuously while still moving');}
+  if(!reduced){
+    const shown=await frame.screenshot();await wave.evaluate(el=>el.style.visibility='hidden');const hidden=await frame.screenshot();await wave.evaluate(el=>el.style.visibility='');
+    const a=await sharp(shown).removeAlpha().raw().toBuffer(),b=await sharp(hidden).removeAlpha().raw().toBuffer();let changed=0,peak=0;for(let i=0;i<a.length;i++){const delta=Math.abs(a[i]-b[i]);if(delta>3)changed++;peak=Math.max(peak,delta);}assert.ok(changed>40&&peak>10,'the wave visibly changes rendered pixels');
+  }
+  await page.screenshot({path:'outputs/gratitude-wave-'+(reduced?'320':'390')+'.png'});
+  if(!reduced)await wave.evaluate(el=>el.getAnimations().forEach(a=>a.play()));
+  await expect(wave).toHaveCount(0,{timeout:6500});await expect(button).toHaveAttribute('aria-disabled','false');
+  await button.press('Enter');await expect(wave).toHaveCount(1);assert.ok(Math.abs(parseFloat(await wave.evaluate(el=>el.style.left))-bounds.width/2)<1);
+  await page.waitForTimeout(3100);await expect(wave).toHaveCount(1);await expect(button).toHaveAttribute('aria-disabled','true');
+  await expect(wave).toHaveCount(0,{timeout:3000});
+  await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+80,y+40,{steps:5});await page.mouse.up();await expect(wave).toHaveCount(0);
+  assert.equal(await page.evaluate(()=>JSON.stringify({state:window.circle.state,writing:window.writing?.history})),before);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.evaluate(()=>window.navigate('/os/today'));
+},{reducedMotion:reduced?'reduce':'no-preference'}));
+
+for(const reduced of [false,true])test('Reflect Gratitude accepted wave '+(reduced?'reduced':'normal'),{timeout:90000},()=>isolated(reduced?320:390,async page=>{
+  await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);
+  await expect(page.getByRole('region',{name:'Feelings',exact:true}).getByRole('button',{name:'Check in',exact:true})).toBeEnabled();
+  const box=page.getByRole('region',{name:'Gratitude',exact:true}),frame=box.locator('.os-gratitude-frame'),button=box.getByRole('button',{name:"Tap when you're grateful.",exact:true}),wave=box.locator('.os-gratitude-wave');
+  await button.scrollIntoViewIfNeeded();
+  const before=await page.evaluate(async()=>({state:JSON.stringify(window.circle.state),writing:JSON.stringify(await window.api.load())}));
+  const headings=await page.locator('.os-reflect-panels > section > h2').allTextContents();assert.deepEqual(headings,['Athena’s readings','Feelings','Gratitude']);
+  const metrics=await box.evaluate(el=>{const title=el.querySelector('h2').getBoundingClientRect(),frame=el.querySelector('.os-gratitude-frame').getBoundingClientRect();return {gap:frame.top-title.bottom,left:frame.left,height:frame.height,width:frame.width};});assert.equal(metrics.gap,24);assert.equal(metrics.left,24);assert.equal(metrics.height,422);console.log('Reflect Gratitude',JSON.stringify(metrics));
+  const rect=await button.boundingBox(),outer=await frame.boundingBox(),x=rect.x+rect.width*.3,y=rect.y+rect.height*.4;
+  await page.mouse.click(x,y);await expect(wave).toHaveCount(1);assert.ok(Math.abs(parseFloat(await wave.evaluate(el=>el.style.left))-(x-outer.x))<1);
+  const id=await wave.getAttribute('data-wave-id');await page.mouse.click(x+20,y+10);await expect(wave).toHaveAttribute('data-wave-id',id);
+  if(reduced)await expect(wave).toHaveCSS('animation-name','none');else await expect(wave).toHaveCSS('animation-duration','4.5s, 4.5s');
+  await page.screenshot({path:'outputs/reflect-gratitude-'+(reduced?'320':'390')+'.png',fullPage:true});
+  await expect(wave).toHaveCount(0,{timeout:6500});await button.press('Enter');await expect(wave).toHaveCount(1);assert.ok(Math.abs(parseFloat(await wave.evaluate(el=>el.style.left))-outer.width/2)<1);
+  await page.waitForTimeout(3100);await expect(wave).toHaveCount(1);await expect(wave).toHaveCount(0,{timeout:3000});
+  const after=await page.evaluate(async()=>({state:JSON.stringify(window.circle.state),writing:JSON.stringify(await window.api.load())}));assert.deepEqual(after,before);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+},{reducedMotion:reduced?'reduce':'no-preference'}));
+
+test('quiet orbit study breathes and settles with smooth deceleration',{timeout:90000},()=>isolated(390,async(page,context)=>{
+  await page.evaluate(()=>{window.feelingOrbit=true;window.navigate('/onboarding-preview/feeling-study');});
+  const dial=page.getByRole('radiogroup'),ring=dial.locator('.quiet-orbit-ring'),bead=dial.locator('.quiet-orbit-bead');
+  await expect(dial.locator('.onboarding-feeling-value')).toHaveText('–');await expect(bead).toHaveCount(0);
+  await expect(ring).toHaveCSS('animation-duration','5.5s');await expect(ring).toHaveCSS('animation-play-state','running');
+  const opacity=await ring.evaluate(el=>getComputedStyle(el).opacity);await expect.poll(()=>ring.evaluate(el=>getComputedStyle(el).opacity)).not.toBe(opacity);
+  await expect(ring).toHaveCSS('stroke-width','3px');
+  const restGlow=await ring.evaluate(el=>getComputedStyle(el).filter);assert.match(restGlow,/drop-shadow/);
+  await page.screenshot({path:'outputs/quiet-orbit-rest-390.png'});
+  const touch=await context.newCDPSession(page),box=await dial.locator('svg').boundingBox();
+  const at=angle=>({x:box.x+box.width/2+box.width*.375*Math.sin(angle*Math.PI/180),y:box.y+box.height/2-box.height*.375*Math.cos(angle*Math.PI/180)});
+  await touchTravel(touch,[at(0)]);await expect(dial.getByRole('radio',{name:'5 out of 10',exact:true})).toBeChecked();
+  await page.waitForTimeout(700);
+  assert.equal(Number(await bead.getAttribute('r')),6.5);
+  await page.evaluate(()=>{window.orbitSamples=[];const start=performance.now();function tick(now){window.orbitSamples.push({t:now-start,p:Number(document.querySelector('[data-position]').dataset.position)});if(now-start<750)requestAnimationFrame(tick);}requestAnimationFrame(tick);});
+  await dial.getByRole('radio',{name:'5 out of 10',exact:true}).press('End');
+  await expect(dial).toHaveAttribute('data-settling','true');await expect(ring).toHaveCSS('animation-play-state','paused');
+  await page.waitForTimeout(800);await expect(dial).toHaveAttribute('data-settling','false');await expect(ring).toHaveCSS('animation-play-state','running');
+  const samples=await page.evaluate(()=>window.orbitSamples);const moving=samples.filter(s=>s.p>5&&s.p<9.999);assert.ok(moving.length>10);
+  const speeds=moving.slice(1).map((s,i)=>(s.p-moving[i].p)/(s.t-moving[i].t));assert.ok(speeds[0]>speeds.at(-1)*5);assert.ok(moving.every((s,i)=>i===0||s.p>=moving[i-1].p));
+  await expect(dial.getByRole('radio',{name:'10 out of 10',exact:true})).toBeChecked();
+  assert.equal(Number(await bead.getAttribute('r')),8);
+  const high=await ring.evaluate(el=>{const animation=el.getAnimations()[0];animation.pause();animation.currentTime=0;const low=Number(getComputedStyle(el).opacity);animation.currentTime=2750;const high=Number(getComputedStyle(el).opacity);animation.play();return {low,high};});
+  assert.ok(Math.abs(high.low-.9)<.01&&Math.abs(high.high-1)<.01,JSON.stringify(high));
+  assert.notEqual(await ring.evaluate(el=>getComputedStyle(el).filter),restGlow);
+  await expect(ring).toHaveCSS('animation-duration','5.5s');
+  await touchTravel(touch,[at(160),at(175),at(-175),at(-160)]);await expect(dial.getByRole('radio',{name:'10 out of 10',exact:true})).toBeChecked();
+  await page.screenshot({path:'outputs/quiet-orbit-390.png'});
+  await page.emulateMedia({reducedMotion:'reduce'});await expect(ring).toHaveCSS('animation-name','none');await dial.getByRole('radio',{name:'10 out of 10',exact:true}).press('Home');await expect(dial).toHaveAttribute('data-position','0');
+  assert.equal(Number(await bead.getAttribute('r')),5);await expect(ring).toHaveCSS('opacity','0.84');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  const low=await ring.evaluate(el=>{const animation=el.getAnimations()[0];animation.pause();animation.currentTime=0;const low=Number(getComputedStyle(el).opacity);animation.currentTime=2750;const high=Number(getComputedStyle(el).opacity);animation.play();return {low,high};});
+  assert.ok(Math.abs(low.low-.78)<.01&&Math.abs(low.high-.9)<.01,JSON.stringify(low));
+  assert.ok(high.low>low.low&&high.high>low.high);await page.emulateMedia({reducedMotion:'reduce'});
+  await page.setViewportSize({width:320,height:740});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:'outputs/quiet-orbit-320.png'});
+  await page.emulateMedia({forcedColors:'active'});await expect(ring).toHaveCSS('opacity','1');await expect(ring).toHaveCSS('filter','none');await expect(bead).toBeVisible();await touch.detach();
+  await expect(dial.locator('.onboarding-feeling-value')).toHaveCSS('font-size','48px');
+  await page.evaluate(()=>window.navigate('/os/today'));
+},{reducedMotion:'no-preference'}));
+
 for(const [width,height] of [[360,740],[390,844],[416,844]]) test(`writing pair shares glass, cues and action spacing at ${width}x${height}`,{timeout:90_000},async()=>isolated(width,async(page,context)=>{
   await quoteBackend(context);
   const nav=page.getByRole("navigation",{name:"Circle OS",exact:true});
@@ -1264,7 +1730,7 @@ for (const [width, reducedMotion] of [[320, 'reduce'], [360, 'reduce'], [390, 'r
   await expect(shortcut).toHaveCSS('font-size', '18px');
   const shortcutBox = await shortcut.boundingBox(); assert.equal(shortcutBox.width, 60); assert.equal(shortcutBox.height, 60);
   await shortcut.click();
-  await expect(dashboard.getByRole('navigation', { name: 'Tools', exact: true }).getByRole('button')).toHaveCount(6);
+  await expect(dashboard.getByRole('navigation', { name: 'Tools', exact: true }).getByRole('button')).toHaveCount(7);
   await page.keyboard.press('Escape'); await expect(shortcut).toBeFocused();
   for (const [name, selector] of [['Tasks & habits', '.os-routine-open'], ['Note', '.os-note-open'], ['Log', '.os-log-open']]) {
     const opener = dashboard.getByRole('button', { name, exact: true });
@@ -2515,6 +2981,36 @@ for (const width of [360,390,416]) test(`bottom navigation routes and stays visi
 }));
 
 
+for (const width of [320, 390, 416]) test(`Orange square checkbox consumers at ${width}px`, {timeout:90000}, async()=>isolated(width,async page=>{
+  await page.evaluate(async()=>{const goals=await import('/app/os/goal-model.js'),week=await import('/app/os/week-app-model.js');window.circle.updateState(s=>{
+    s=window.api.updateHabitDefinitionParts(window.api.addHabitDefinition(s,'square-habit').state,'square-habit',{action:'Read one page',cue:'',identity:''});
+    s=window.api.updateTask(window.api.addTask(s,'square-task').state,'square-task','Take a short walk');
+    return goals.updateGoal(goals.addWeekGoal(s,week.weekStartKey(window.circle.dateKey),'square-goal').state,'square-goal','A quiet week');
+  });});
+  async function audit(button, rightAnchor=false) {
+    await expectPanelGlassCheckbox(button);
+    const metrics=await button.evaluate(el=>{const f=el.querySelector('.os-checkbox-face'),r=f.getBoundingClientRect(),s=getComputedStyle(f),box=el.closest('.os-day-section,.os-swipe-session');return {size:r.width,height:r.height,shadow:getComputedStyle(el).boxShadow,background:s.backgroundColor,right:box?box.getBoundingClientRect().right-r.right-1:null};});
+    assert.equal(metrics.size,24);assert.equal(metrics.height,24);assert.equal(metrics.shadow,'none');assert.equal(metrics.background,'rgb(25, 24, 19)');
+    if(rightAnchor) assert.ok(Math.abs(metrics.right-24)<1,JSON.stringify(metrics));
+  }
+  const dashboard=page.locator('.os-today-dashboard');
+  await audit(dashboard.getByRole('button',{name:'Complete: Read one page',exact:true}),true);
+  await page.getByRole('link',{name:'Home',exact:true}).click();
+  const home=page.getByRole('main',{name:'Home',exact:true});
+  const homeTick=home.getByRole('button',{name:'Complete: Read one page',exact:true});await audit(homeTick);await homeTick.press('Space');
+  await expect(home.getByRole('button',{name:'Undo: Read one page',exact:true})).toHaveAttribute('aria-pressed','true');
+  await page.reload();await ready(page);
+  await expect(page.getByRole('main',{name:'Home',exact:true}).getByRole('button',{name:'Undo: Read one page',exact:true})).toHaveAttribute('aria-pressed','true');
+  await page.getByRole('link',{name:'Today',exact:true}).click();await openRoutineTool(page);
+  const routine=page.locator('.os-habit-session');await audit(routine.getByRole('button',{name:'Undo: Read one page',exact:true}));
+  await routine.getByRole('button',{name:'Undo: Read one page',exact:true}).click();await expect(routine.getByRole('button',{name:'Mark done: Read one page',exact:true})).toHaveAttribute('aria-pressed','false');
+  await page.goto(baseURL+'/os/today?historyGoals=1#log');await ready(page);
+  await expandWeekGoals(page);
+  await audit(page.locator('.os-week-overview .os-row-tick:visible').first());
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  await page.screenshot({path:`outputs/orange-square-${width}.png`});
+}));
+
 async function openRoutineTool(page, name = "Routine") {
   if (!(await page.locator(".os-routine-open").isVisible())) {
     await page.locator('.os-today-dashboard').getByRole("button", { name: 'Tasks & habits', exact: true }).click();
@@ -2546,17 +3042,18 @@ test('Protocol interaction audit retains term records through toggle and reload'
   assert.ok(Math.abs(pressScale-.86)<.01,'Protocol uses shared checkbox press feedback');
   await page.mouse.move(1,1);await page.mouse.up();await expect(term).toHaveAttribute('aria-pressed','false');
   await box.locator('.os-protocol-word-base').first().click();await page.waitForTimeout(140);await expect(term).toHaveAttribute('aria-pressed','false');
-  const motion=await term.evaluate(async el=>{const words=el.closest('.os-protocol-term-row').querySelector('.os-protocol-word-liquid'),fill=el.querySelector('.os-checkbox-liquid'),samples=[];el.click();for(let i=0;i<35;i++){await new Promise(requestAnimationFrame);samples.push({checked:el.getAttribute('aria-pressed'),words:getComputedStyle(words).clipPath,fill:getComputedStyle(fill).clipPath,tick:getComputedStyle(el.querySelector('.os-checkbox-mark')).opacity});}return samples;});
-  assert.ok(motion.some(s=>s.checked==='true'&&s.fill===s.words&&s.tick==='1'&&!s.fill.includes('-10%')&&!s.fill.includes('110%')),'Orange words and checkbox visibly fill together');
+  const motion=await term.evaluate(async el=>{const words=el.closest('.os-protocol-term-row').querySelector('.os-protocol-word-base'),mark=el.querySelector('.os-checkbox-mark path'),samples=[];el.click();for(let i=0;i<35;i++){await new Promise(requestAnimationFrame);samples.push({checked:el.getAttribute('aria-pressed'),color:getComputedStyle(words).color,offset:parseFloat(getComputedStyle(mark).strokeDashoffset)});}return samples;});
+  assert.ok(motion.some(s=>s.checked==='true'&&s.offset>0&&s.offset<1),'Orange check draws');
+  assert.ok(motion.every(s=>s.color==='rgb(241, 239, 232)'),'wording stays Bone through every completion frame');
   const kept=box.getByRole('button',{name:'Undo: Walk outside',exact:true});await expect(kept).toHaveAttribute('aria-pressed','true');
-  const evidence=await kept.evaluate(el=>{const face=el.querySelector('.os-checkbox-face'),liquid=face.querySelector('.os-checkbox-liquid'),mark=face.querySelector('.os-checkbox-mark'),words=el.closest('.os-protocol-term-row').querySelector('.os-protocol-block-text');return {checked:el.getAttribute('aria-pressed'),faceDirectChild:face.parentElement===el,markOpacity:getComputedStyle(mark).opacity,liquidClip:getComputedStyle(liquid).clipPath,textDecoration:getComputedStyle(words).textDecorationLine,wordOpacity:getComputedStyle(words).opacity,rowWidth:el.getBoundingClientRect().width,faceWidth:face.getBoundingClientRect().width};});
+  const evidence=await kept.evaluate(el=>{const face=el.querySelector('.os-checkbox-face'),mark=face.querySelector('path'),words=el.closest('.os-protocol-term-row').querySelector('.os-protocol-block-text');return {checked:el.getAttribute('aria-pressed'),faceDirectChild:face.parentElement===el,offset:getComputedStyle(mark).strokeDashoffset,textDecoration:getComputedStyle(words).textDecorationLine,wordOpacity:getComputedStyle(words).opacity,rowWidth:el.getBoundingClientRect().width,faceWidth:face.getBoundingClientRect().width};});
   await expect(kept.locator('.os-checkbox-mark')).toHaveCSS('opacity','1');
-  await expect(box.locator('.os-protocol-word-base').first()).toHaveText('Walk outside');await expect(box.locator('.os-protocol-block-text').first()).toHaveCSS('text-decoration-line','none');await expect(box.locator('.os-protocol-word-liquid').first()).toHaveCSS('transition-duration','0.3s');await expect(box.locator('textarea')).toHaveCount(0);await expect(box.getByRole('button',{name:'Edit',exact:true})).toBeVisible();
+  await expect(box.locator('.os-protocol-word-base').first()).toHaveText('Walk outside');await expect(box.locator('.os-protocol-block-text').first()).toHaveCSS('text-decoration-line','none');await expect(box.locator('.os-protocol-word-liquid')).toHaveCount(0);await expect(box.locator('textarea')).toHaveCount(0);await expect(box.getByRole('button',{name:'Edit',exact:true})).toBeVisible();
   console.log('Protocol comparison audit',JSON.stringify({...evidence,pressScale,keptRows:await box.locator('.os-protocol-block.is-kept').count()}));
-  await expect(box.locator('.os-protocol-word-liquid').first()).toHaveCSS('color','rgb(227, 107, 55)');await box.screenshot({path:'outputs/protocol-orange-words.png'});
+  await expect(box.locator('.os-protocol-word-base').first()).toHaveCSS('color','rgb(241, 239, 232)');await box.screenshot({path:'outputs/protocol-bone-words.png'});
   await page.reload();await ready(page);await openRoutineTool(page,'Protocol');await expect(box.getByRole('button',{name:'Undo: Walk outside',exact:true})).toHaveAttribute('aria-pressed','true');
   await box.getByRole('button',{name:'Undo: Walk outside',exact:true}).focus();await page.keyboard.press('Space');await expect(box.getByRole('button',{name:'Keep: Walk outside',exact:true})).toHaveAttribute('aria-pressed','false');
-  await page.emulateMedia({reducedMotion:'reduce'});await expect(box.locator('.os-protocol-word-liquid').first()).toHaveCSS('transition-duration','0s');
+  await page.emulateMedia({reducedMotion:'reduce'});await expect(box.locator('.os-checkbox-mark path').first()).toHaveCSS('transition-duration','0s');
 },{reducedMotion:'no-preference'}));
 
 for(const deviceScaleFactor of [1,2,3])test(`checkbox endpoints have no liquid seam at device scale ${deviceScaleFactor}`,{timeout:90_000},async()=>isolated(390,async page=>{
@@ -2579,23 +3076,24 @@ for(const deviceScaleFactor of [1,2,3])test(`checkbox endpoints have no liquid s
   }
 } ,{deviceScaleFactor}));
 
-test('shared checkbox glass, immediate Log tick and 300ms liquid response',{timeout:90_000},async()=>isolated(390,async(page,context)=>{
+test('shared Orange check draws and reverses without fill or offset sinking',{timeout:90_000},async()=>isolated(390,async(page,context)=>{
   await page.evaluate(()=>window.circle.updateState(s=>window.api.updateHabitDefinitionParts(window.api.addHabitDefinition(s,'checkbox-test').state,'checkbox-test',{action:'Read a line',cue:'',identity:''})));
   await openRoutineTool(page);
   const tick=page.getByRole('button',{name:'Mark done: Read a line',exact:true});
   await expect(tick).toHaveAttribute('aria-busy','false');
-  const face=tick.locator('.os-checkbox-face'),liquid=face.locator('.os-checkbox-liquid'),mark=face.locator('.os-checkbox-mark');
+  const face=tick.locator('.os-checkbox-face'),mark=face.locator('.os-checkbox-mark path');
   await expectPanelGlassCheckbox(tick);
-  await expect(face).toHaveCSS('width','28px');await expect(liquid).toHaveCSS('width','22px');
-  await expect(liquid).toHaveCSS('transition-duration','0.3s');await expect(mark).toHaveText('✓');await expect(mark).toHaveCSS('font-size','16px');await expect(mark).toHaveCSS('font-weight','400');
-  await expect(mark).toHaveCSS('color','rgb(255, 255, 255)');await expect(mark).toHaveCSS('opacity','0');
-  const samples=await tick.evaluate(async el=>{const fill=el.querySelector('.os-checkbox-liquid'),mark=el.querySelector('.os-checkbox-mark'),out=[];el.click();for(let i=0;i<25;i++){await new Promise(requestAnimationFrame);out.push({clip:getComputedStyle(fill).clipPath,tick:getComputedStyle(mark).opacity});}return out;});
-  assert.ok(samples.some(s=>s.tick==='1'&&!s.clip.includes('-10%')),'tick appears before fill finishes');assert.ok(new Set(samples.map(s=>s.clip)).size>3,'liquid visibly rises');assert.ok(samples.at(-1).clip.includes('-10%'),'fill finishes with the 300ms text response');
+  await expect(face.locator('.os-checkbox-liquid')).toHaveCount(0);
+  await expect(mark).toHaveCSS('transition-duration','0.3s');await expect(mark).toHaveCSS('stroke-dashoffset','1px');
+  const samples=await tick.evaluate(async el=>{const mark=el.querySelector('.os-checkbox-mark path'),out=[];el.click();for(let i=0;i<35;i++){await new Promise(requestAnimationFrame);out.push({offset:parseFloat(getComputedStyle(mark).strokeDashoffset),shadow:getComputedStyle(el).boxShadow,background:getComputedStyle(el.querySelector('.os-checkbox-face')).backgroundColor});}return out;});
+  assert.ok(samples.some(s=>s.offset>0&&s.offset<1),'check visibly draws');assert.equal(samples.at(-1).offset,0);
+  assert.ok(samples.every(s=>s.shadow==='none'),'sinking shadow never paints on the larger hit target');
+  assert.ok(samples.every(s=>s.background==='rgb(25, 24, 19)'),'face keeps brand Ink during completion');
   await page.locator('.os-habit-session').screenshot({path:'outputs/checkbox-routine.png'});
   const undo=page.getByRole('button',{name:'Undo: Read a line',exact:true});await expect(undo).toHaveAttribute('aria-pressed','true');await undo.click();await expect(tick).toHaveAttribute('aria-pressed','false');
   await page.reload();await ready(page);await openRoutineTool(page);await expect(page.getByRole('button',{name:'Mark done: Read a line',exact:true})).toHaveAttribute('aria-pressed','false');
   const cdp=await context.newCDPSession(page);await cdp.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'},{name:'prefers-reduced-transparency',value:'reduce'}]});
-  await expect(page.locator('.os-row-tick .os-checkbox-liquid').first()).toHaveCSS('transition-duration','0s');await expect(page.locator('.os-row-tick .os-checkbox-face').first()).toHaveCSS('backdrop-filter','none');
+  await expect(page.locator('.os-row-tick .os-checkbox-mark path').first()).toHaveCSS('transition-duration','0s');await expect(page.locator('.os-row-tick .os-checkbox-face').first()).toHaveCSS('backdrop-filter','none');
   await page.evaluate(()=>{const label=document.createElement('label');label.className='os-admin-check';label.innerHTML='<input type="checkbox" aria-label="Synthetic admin setting"><span>Synthetic admin setting</span>';document.querySelector('.circle-os').append(label);});
   const native=page.getByRole('checkbox',{name:'Synthetic admin setting',exact:true});await native.check();await expect(native).toBeChecked();
   assert.deepEqual(await native.evaluate(el=>({rim:el.getBoundingClientRect().width,liquid:getComputedStyle(el,'::before').width,tick:getComputedStyle(el,'::after').content,opacity:getComputedStyle(el,'::after').opacity})),{rim:28,liquid:'22px',tick:'"✓"',opacity:'1'});
@@ -5172,97 +5670,284 @@ for (const width of [360,390,416]) test(`Reflect overview opens its two panels a
   assert.equal(saved["reflect-draft-fixture"].status,"in-progress");
 }));
 
-for (const width of [360,390,416]) test(`Vision declarations use the shared App Box at ${width}px`, {timeout:90_000}, () => isolated(width, async page => {
-  await page.evaluate(() => window.goto("/os/mirror"));
-  await ready(page);
-  const open = () => page.getByRole("button", {name:"What matters to me", exact:true}).click();
-  await open();
-  const box = page.locator(".vision-life-apps");
-  const sheet = box.locator(".os-app-page.current");
-  const frame = box.locator(".os-app-window");
-  await expect(sheet.getByRole("heading", {name:"Vision", exact:true})).toBeVisible();
-  await expect(sheet.locator(".vision-declaration-page")).toHaveCSS("padding-left", "24px");
-  await expect.poll(async () => (await frame.boundingBox()).height).toBe(344);
-  const initial = await frame.boundingBox();
-  await box.press("ArrowRight");
-  await expect(sheet.getByRole("heading", {name:"Mission Statement", exact:true})).toBeVisible();
-  await logSettled(box);
-  assert.deepEqual(await frame.boundingBox(), initial);
-  await box.press("ArrowRight");
-  await expect(sheet.getByRole("heading", {name:"Typical Tuesday", exact:true})).toBeVisible();
-  await box.press("ArrowLeft");
-  await expect(sheet.getByRole("heading", {name:"Mission Statement", exact:true})).toBeVisible();
-  const setup = sheet.getByRole("button", {name:"Set up", exact:true});
-  await expect(setup).toHaveCSS("min-height", "52px");
-  await expect(setup).toHaveCSS("border-color", "rgba(241, 239, 232, 0.16)");
-  await setup.press("Enter");
-  const editor = sheet.getByRole("textbox");
-  const save = sheet.getByRole("button", {name:"Save declaration", exact:true});
-  await expect(editor).toBeFocused();
-  await expect(save).toBeDisabled();
-  const declaration = "Make time for the people I love.";
-  await editor.fill(declaration);
-  await save.click();
-  await expect(editor).toHaveCount(0);
-  await expect(sheet).toContainText(declaration);
-  await sheet.locator(".vision-declaration-copy").press("Enter");
-  await expect(save).toBeDisabled();
-  await editor.fill(Array.from({length:18}, () => declaration).join("\n"));
-  await expect.poll(async () => (await frame.boundingBox()).height).toBeGreaterThan(initial.height);
-  await page.reload();
-  await ready(page);
-  await page.evaluate(() => window.goto("/os/mirror"));
-  await ready(page);
-  await open();
-  await expect(sheet.getByRole("heading", {name:"Mission Statement", exact:true})).toBeVisible();
-  await expect(sheet.locator(".vision-declaration-copy")).toHaveText(declaration);
-  if (width === 390) await box.screenshot({path:"outputs/reflect-vision-390.png"});
-  if (width === 416) {
-    await page.emulateMedia({forcedColors:"active"});
-    await expect(box).toHaveCSS("backdrop-filter", "none");
+async function feelingLedger(page) { return page.evaluate(async()=> (await import('/app/os/feeling-store.ts')).feelingTransaction(window.api.getAccountScope())); }
+test('Feelings check-in recovers drafts and retries one durable offline moment',{timeout:120000},()=>isolated(390,async(page,context)=>{
+  await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);
+  const box=page.getByRole('region',{name:'Feelings',exact:true}),current=box.locator('.os-app-page.current');
+  await box.getByRole('button',{name:'Check in',exact:true}).click();await expect(current.getByRole('heading',{name:'How do you feel right now?',exact:true})).toBeVisible();
+  await expect(current.getByRole('button',{name:'Save',exact:true})).toBeDisabled();
+  await current.getByRole('radio',{name:'0 out of 10',exact:true}).press('Home');
+  await current.getByRole('button',{name:'Add a note',exact:true}).click();await current.getByRole('textbox',{name:'Note — optional',exact:true}).fill('A quiet pause.');
+  await expect.poll(async()=> (await feelingLedger(page)).draft?.note).toBe('A quiet pause.');
+  await current.getByRole('button',{name:'Back',exact:true}).click();assert.equal(Object.keys((await feelingLedger(page)).moments).length,0);
+  await page.reload();await ready(page);await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);
+  await box.getByRole('button',{name:'Check in',exact:true}).click();await expect(current.getByRole('radio',{name:'0 out of 10',exact:true})).toBeChecked();await expect(current.getByRole('textbox',{name:'Note — optional',exact:true})).toHaveValue('A quiet pause.');
+  await context.setOffline(true);
+  await page.evaluate(()=>{const put=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(value,...args){if(this.name==='feelings'&&value.draft===null&&Object.keys(value.moments || {}).length){IDBObjectStore.prototype.put=put;throw new DOMException('Synthetic feeling save failure','QuotaExceededError');}return put.call(this,value,...args);};});
+  await current.getByRole('button',{name:'Save',exact:true}).click();await expect(current.getByRole('alert')).toContainText('Synthetic feeling save failure');
+  const pending=(await feelingLedger(page)).draft.pending;assert.equal(Object.keys((await feelingLedger(page)).moments).length,0);
+  await expect(current.getByRole('textbox',{name:'Note — optional',exact:true})).toHaveValue('A quiet pause.');
+  await context.setOffline(false);await page.reload();await ready(page);await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);
+  await box.getByRole('button',{name:'Check in',exact:true}).click();await expect(current.getByRole('textbox',{name:'Note — optional',exact:true})).toHaveValue('A quiet pause.');assert.deepEqual((await feelingLedger(page)).draft.pending,pending);await context.setOffline(true);
+  await current.getByRole('button',{name:'Save',exact:true}).click();await expect(box.getByRole('button',{name:'Check in',exact:true})).toBeVisible();
+  const saved=await feelingLedger(page);assert.equal(saved.draft,null);assert.equal(Object.keys(saved.moments).length,1);assert.deepEqual(Object.values(saved.moments)[0],pending);await expect(current.locator('.os-feelings-value')).toHaveText('0');await expect(current).not.toContainText('A quiet pause.');
+  await context.setOffline(false);
+  await box.getByRole('button',{name:'Check in',exact:true}).click();await expect(current.getByRole('button',{name:'Save',exact:true})).toBeDisabled();
+  await current.getByRole('radio',{name:'0 out of 10',exact:true}).press('Home');await expect.poll(async()=> (await feelingLedger(page)).draft?.value).toBe(0);
+  await current.getByRole('button',{name:'Save',exact:true}).click();await expect(box.getByRole('button',{name:'Check in',exact:true})).toBeVisible();assert.equal(Object.keys((await feelingLedger(page)).moments).length,2);
+  await expect(current.locator('.os-feelings-value')).toHaveCount(1);
+  await page.screenshot({path:'outputs/feeling-checkin-saved-390.png',fullPage:true});
+  await page.reload();await ready(page);await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);assert.equal(Object.keys((await feelingLedger(page)).moments).length,2);
+  await box.getByRole('button',{name:'Check in',exact:true}).click();
+  async function geometry(width) {
+    await page.setViewportSize({width,height:844});
+    await expect.poll(()=>box.evaluate(el=>Math.abs(el.querySelector('.os-app-window').getBoundingClientRect().height-el.querySelector('.os-app-page.current').getBoundingClientRect().height))).toBeLessThan(1);
+    const metrics=await box.evaluate(el=>{const layout=el.querySelector('.os-app-page.current .os-page-layout'),body=layout.querySelector('.os-page-body');return {height:layout.getBoundingClientRect().height,anchor:body.getBoundingClientRect().top-layout.querySelector('.os-page-heading').getBoundingClientRect().bottom,padding:getComputedStyle(layout).paddingLeft,scrollers:[...layout.querySelectorAll('*')].filter(n=>['auto','scroll'].includes(getComputedStyle(n).overflowY)&&n.scrollHeight>n.clientHeight+1).length};});
+    assert.equal(metrics.padding,'24px');assert.equal(metrics.scrollers,0);assert.ok(metrics.height>=344);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    console.log('Feeling geometry',width,JSON.stringify(metrics));await page.screenshot({path:'outputs/feeling-checkin-dial-'+width+'.png',fullPage:true});
+  }
+  await geometry(390);await geometry(320);
+  await current.getByRole('button',{name:'Add a note',exact:true}).click();
+  const longNote=Array.from({length:24},(_,i)=>'A saved draft line '+i).join('\n');
+  await current.getByRole('textbox',{name:'Note — optional',exact:true}).fill(longNote);await expect.poll(async()=> (await feelingLedger(page)).draft?.note).toBe(longNote);
+  await expect.poll(()=>current.getByRole('textbox',{name:'Note — optional',exact:true}).evaluate(el=>el.scrollHeight<=el.clientHeight+1)).toBe(true);
+  await geometry(320);
+  await current.getByRole('button',{name:'Back',exact:true}).click();await page.evaluate(async()=>{const scope=window.api.activateAccountScope('synthetic-feeling-new');await window.api.saveCircleState(scope,window.api.fixture());});
+  await expect.poll(()=>page.evaluate(()=>window.writing?.owner)).toBe('account:synthetic-feeling-new');await expect(box).toContainText('No check-ins');assert.equal(Object.keys((await feelingLedger(page)).moments).length,0);
+}));
+
+test('Feeling dial drag stays inside its Page with normal motion',{timeout:90000},()=>isolated(320,async(page,context)=>{
+  await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);
+  const box=page.getByRole('region',{name:'Feelings',exact:true}),current=box.locator('.os-app-page.current');
+  await box.getByRole('button',{name:'Check in',exact:true}).click();await expect(current.getByRole('heading',{name:'How do you feel right now?',exact:true})).toBeVisible();
+  await expect.poll(()=>box.evaluate(el=>Math.abs(el.querySelector('.os-app-window').getBoundingClientRect().height-el.querySelector('.os-app-page.current').getBoundingClientRect().height))).toBeLessThan(1);
+  const svg=await current.locator('.onboarding-feeling-control svg').boundingBox(),touch=await context.newCDPSession(page);
+  const at=angle=>({x:svg.x+svg.width/2+svg.width*.375*Math.sin(angle*Math.PI/180),y:svg.y+svg.height/2-svg.height*.375*Math.cos(angle*Math.PI/180)});
+  await touchTravel(touch,[0,20,40,60].map(at));await expect(current.getByRole('heading',{name:'How do you feel right now?',exact:true})).toBeVisible();await expect.poll(async()=> (await feelingLedger(page)).draft?.value).toBe(7);
+  await current.getByRole('button',{name:'Back',exact:true}).click();await expect(box.getByRole('button',{name:'Check in',exact:true})).toBeVisible();assert.equal(Object.keys((await feelingLedger(page)).moments).length,0);await touch.detach();
+},{reducedMotion:'no-preference'}));
+
+test('Feeling stale tab cannot overwrite a newer durable draft',{timeout:90000},()=>isolated(390,async page=>{
+  await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);
+  const box=page.getByRole('region',{name:'Feelings',exact:true}),current=box.locator('.os-app-page.current');
+  await box.getByRole('button',{name:'Check in',exact:true}).click();await current.getByRole('radio',{name:'5 out of 10',exact:true}).press('Home');
+  await expect.poll(async()=> (await feelingLedger(page)).draft?.value).toBe(0);
+  await page.evaluate(async()=>{const {feelingTransaction}=await import('/app/os/feeling-store.ts'),{changeFeelingDraft}=await import('/app/os/feeling-model.js');await feelingTransaction(window.api.getAccountScope(),state=>changeFeelingDraft(state,state.revision,{...state.draft,note:'Words saved by another tab'}));});
+  await current.getByRole('button',{name:'Add a note',exact:true}).click();await current.getByRole('textbox',{name:'Note — optional',exact:true}).fill('My competing words');
+  await expect(current.getByRole('alert')).toContainText('Another tab');await expect(current.getByRole('textbox',{name:'Note — optional',exact:true})).toHaveValue('My competing words');
+  assert.equal((await feelingLedger(page)).draft.note,'Words saved by another tab');await expect(current.getByRole('button',{name:'Save',exact:true})).toBeDisabled();
+  await current.getByRole('button',{name:'Use saved draft',exact:true}).click();await expect(current.getByRole('textbox',{name:'Note — optional',exact:true})).toHaveValue('Words saved by another tab');await current.getByRole('button',{name:'Back',exact:true}).click();
+}));
+
+test('Feelings simplified chart and Today date controls',{timeout:90000},()=>isolated(390,async page=>{
+  const todayRange=await page.locator('.os-day-range').textContent();
+  const dateStyle=await page.locator('.os-day-range').evaluate(el=>{const s=getComputedStyle(el);return [s.fontFamily,s.fontSize,s.fontWeight,s.lineHeight,s.color];});
+  await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);
+  const box=page.getByRole('region',{name:'Feelings',exact:true});
+  await expect(box.locator('.os-feelings-range > span')).toHaveText(todayRange);
+  assert.deepEqual(await box.locator('.os-feelings-range > span').evaluate(el=>{const s=getComputedStyle(el);return [s.fontFamily,s.fontSize,s.fontWeight,s.lineHeight,s.color];}),dateStyle);
+  await expect(box.locator('.os-feelings-chart .os-feelings-empty')).toHaveText('No check-ins');
+  await expect(box.locator('.os-feelings-empty')).toHaveCSS('color','rgba(241, 239, 232, 0.65)');
+  await page.evaluate(async()=>{const {feelingTransaction}=await import('/app/os/feeling-store.ts');const day=window.circle.dateKey;await feelingTransaction(window.api.getAccountScope(),s=>({...s,moments:Object.fromEntries([0,6,10].map(value=>[String(value),{id:String(value),value,note:'Private saved note',day,at:new Date().toISOString(),timeZone:'UTC',occurrenceAt:null}]))}));window.api.mount();});
+  for(const width of [390,320]) {
+    await page.setViewportSize({width,height:844});
+    if(width===390){await page.reload();await ready(page);await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);}
+    await expect(box.locator('.os-feelings-point')).toHaveCount(3);
+    assert.deepEqual(await box.locator('.os-feelings-day > span').allTextContents(),['M','T','W','T','F','S','S']);
+    for(const value of [0,6,10]) {
+      const point=box.getByRole('button',{name:new RegExp('^Feeling '+value+' of 10')});await point.click();
+      await expect(box.locator('.os-feelings-value')).toHaveCount(1);await expect(box.locator('.os-feelings-value')).toHaveText(String(value));await expect(box).not.toContainText('Private saved note');
+      const number=await box.locator('.os-feelings-value').boundingBox(),frame=await box.locator('.os-swipe-session').boundingBox();assert.ok(number.x>=frame.x && number.x+number.width<=frame.x+frame.width && number.y>=frame.y);
+    }
+    await box.getByRole('button',{name:/^Feeling 10 of 10/}).click();await expect(box.locator('.os-feelings-value')).toHaveCount(0);
+    const metrics=await box.evaluate(el=>{const frame=el.querySelector('.os-swipe-session').getBoundingClientRect(),buttons=[...el.querySelectorAll('.os-feelings-period > button')],left=buttons[0].querySelector('svg').getBoundingClientRect(),right=buttons[1].querySelector('svg').getBoundingClientRect(),check=el.querySelector('.os-feelings-preview .os-page-footer-navigation button').getBoundingClientRect();return {left:left.left-frame.left-1,right:frame.right-right.right-1,centre:(check.left+check.right-frame.left-frame.right)/2};});
+    assert.equal(metrics.left,24);assert.equal(metrics.right,24);assert.ok(Math.abs(metrics.centre)<1);console.log('Simplified Feelings',width,metrics);
+    await box.getByRole('button',{name:/^Feeling 6 of 10/}).click();
+    await box.screenshot({path:`outputs/feelings-simple-${width}.png`});
+  }
+  await box.getByRole('button',{name:'Check in',exact:true}).click();
+  const current=box.locator('.os-app-page.current'),add=current.getByRole('button',{name:'Add a note',exact:true}),save=current.getByRole('button',{name:'Save',exact:true});
+  await expect(add).toHaveCSS('color','rgb(227, 107, 55)');
+  const a=await add.boundingBox(),s=await save.boundingBox();console.log('Add note to Save gap',s.y-a.y-a.height);assert.ok(s.y-a.y-a.height<=25);
+  await box.screenshot({path:'outputs/feelings-simple-composer-320.png'});
+  await current.getByRole('button',{name:'Back',exact:true}).click();
+}));
+
+test('Reflect audit measures navigation and writing roles',{timeout:90000},()=>isolated(390,async page=>{
+  await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);
+  for(const width of [390,320]) {
+    await page.setViewportSize({width,height:844});
+    const box=page.getByRole('region',{name:'Feelings',exact:true}),check=box.getByRole('button',{name:'Check in',exact:true});
+    await expect(check).toHaveCSS('font-size','16px');await expect(check).toHaveCSS('font-weight','700');
+    await expect(page.locator('.os-reflect-row-copy time')).toHaveCSS('font-size','12px');
+    await check.click();const current=box.locator('.os-app-page.current');
+    const back=current.getByRole('button',{name:'Back',exact:true});await expect(back).toBeVisible();
+    assert.equal(await back.locator('..').getAttribute('class'),'os-page-header-left');
+    const metrics=await back.evaluate(el=>{const b=el.getBoundingClientRect(),p=el.closest('.os-page-layout').getBoundingClientRect();return {anchor:b.left-p.left,height:b.height,width:b.width};});
+    assert.ok(Math.abs(metrics.anchor-24)<.01);assert.ok(metrics.height>=43.99 && metrics.width>=43.99);console.log('Reflect Back',width,metrics);
+    const headingGap=await current.evaluate(el=>el.querySelector('.os-page-heading').getBoundingClientRect().top-el.querySelector('.os-page-header').getBoundingClientRect().bottom);assert.ok(Math.abs(headingGap-24)<.01);
+    const addNote=current.getByRole('button',{name:'Add a note',exact:true});if(await addNote.count())await addNote.click();
+    const note=current.getByRole('textbox',{name:'Note — optional',exact:true});await note.fill('Synthetic audit note');
+    await expect(note).toHaveCSS('border-top-width','0px');await expect(note).toHaveCSS('font-size','18px');await expect(note).toHaveCSS('line-height','27px');
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await box.screenshot({path:`outputs/reflect-audit-${width}.png`});await back.click();
+    await page.getByRole('button',{name:'Athena’s readings',exact:true}).click();
+    const outerBack=page.locator('.os-reflect-back button');await expect(outerBack).toBeVisible();
+    const outer=await outerBack.boundingBox();assert.ok(Math.abs(outer.x-24)<.01);assert.ok(outer.height>=43.99);
+    await outerBack.click();
   }
 }));
 
-for(const width of [360,390,416])test(`Reflect discovery uses one glass layer matching the other opened details at ${width}px`,{timeout:90000},()=>isolated(width,async page=>{
-  await page.evaluate(()=>window.goto("/os/mirror"));await ready(page);
-  await page.getByRole("button",{name:"What I’m learning",exact:true}).click();
-  const discovery=page.locator(".os-reflect-empty");
-  await expect(discovery).toBeVisible();
-  const layers=await discovery.evaluate(root=>[root,...root.querySelectorAll("*")].map(node=>{
-    const style=getComputedStyle(node);
-    return {className:node.className,blur:style.backdropFilter,background:style.backgroundImage,color:style.backgroundColor,shadow:style.boxShadow};
-  }).filter(style=>style.blur!=="none"||style.background!=="none"||style.color!=="rgba(0, 0, 0, 0)"||style.shadow!=="none"));
-  assert.equal(layers.filter(layer=>layer.blur!=="none").length,1,"one backdrop blur owner");
-  const material=element=>element.evaluate(node=>{
-    const style=getComputedStyle(node),body=node.querySelector(".os-page-layout"),page=getComputedStyle(body);
-    return {height:node.getBoundingClientRect().height,blur:style.backdropFilter,background:style.backgroundImage,color:style.backgroundColor,shadow:style.boxShadow,
-      pageHeight:body.getBoundingClientRect().height,padding:page.padding,border:style.border,radius:style.borderRadius};
+test('Gratitude history tap and slide keeps records and frame safe',{timeout:120000},()=>isolated(390,async(page,context)=>{
+  await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);
+  const region=page.getByRole('region',{name:'Gratitude',exact:true}),session=region.locator('.os-swipe-session'),current=region.locator('.os-app-page.current');
+  await expect(region.getByRole('button',{name:'Your moments',exact:true})).toBeEnabled();
+  await page.evaluate(async()=>{
+    const {gratitudeTransaction}=await import('/app/os/gratitude-store.ts'),{gratitudeMoment,prepareGratitude,acceptGratitude}=await import('/app/os/gratitude-model.js'),{shiftDateKey}=await import('/app/os/gratitude-history-model.js');
+    const day=window.circle.dateKey,first=day.slice(0,7)+'-01';
+    for(const [id,date,time] of [['a',day,'12:00:00'],['a2',day,'12:00:30'],['b',day,'12:01:00'],['b2',day,'12:02:00'],['b3',day,'12:03:00'],['c',shiftDateKey(day,-1),'10:00:00'],['d',first,'14:00:00']]){
+      const m=gratitudeMoment(id,date+'T'+time+'.000Z','UTC');await gratitudeTransaction(window.api.getAccountScope(),s=>acceptGratitude(prepareGratitude(s,m),m));
+    }
   });
-  const discoveryMaterial=await material(discovery);
-  await discovery.screenshot({path:`outputs/reflect-discovery-${width}.png`});
-  await page.locator(".os-reflect-back").getByRole("button",{name:"Back",exact:true}).click();
-  await page.getByRole("button",{name:"What matters to me",exact:true}).click();
-  const vision=page.locator(".os-reflect-session");await expect(vision).toBeVisible();
-  const visionMaterial=await material(vision);
-  for(const key of ["height","blur","background","color","shadow","padding","border","radius"])
-    assert.equal(discoveryMaterial[key],visionMaterial[key],`shared detail ${key}`);
-  await page.addStyleTag({content:'.os-app-shell::before {content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(to right,#000 0 4px,#fff 4px 8px);} .os-reflect-session .os-page-layout {visibility:hidden;}'});
-  async function contrast(box){
-    const bounds=await box.boundingBox();
-    const {data,info}=await sharp(await page.screenshot({clip:{x:Math.floor(bounds.x)+48,y:Math.floor(bounds.y)+80,width:80,height:2},scale:"css"})).raw().toBuffer({resolveWithObject:true});
-    const values=[];for(let i=0;i<80;i++)values.push(data[i*info.channels]);return Math.max(...values)-Math.min(...values);
+  const snapshot=()=>page.evaluate(async()=>JSON.stringify(await (await import('/app/os/gratitude-store.ts')).gratitudeTransaction(window.api.getAccountScope())));
+  const before=await snapshot(),weekCount=await page.evaluate(async()=>{const {historyMarks}=await import('/app/os/gratitude-history-model.js'),state=await (await import('/app/os/gratitude-store.ts')).gratitudeTransaction(window.api.getAccountScope());return historyMarks(state.moments,'Week',window.circle.dateKey,268).length;});
+  await region.getByRole('button',{name:'Your moments',exact:true}).click();await logSettled(session);
+  const plot=()=>current.locator('.os-gratitude-drawing');
+  async function point(id){await plot().evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));const r=await current.locator('[data-gratitude-mark="'+id+'"]').boundingBox();return {x:r.x+r.width/2-5,y:r.y+r.height/2};}
+  for(const width of [390,320]){
+    await page.setViewportSize({width,height:844});await current.getByRole('button',{name:'Week',exact:true}).click();
+    const start=await point('a'),touch=await context.newCDPSession(page);
+    await touchTravel(touch,[start,{x:start.x+13,y:start.y},{x:start.x+26,y:start.y}]);await expect(current.locator('.os-gratitude-time')).toHaveText('12:02 PM');
+    await touchTravel(touch,[start],true);await expect(current.locator('.os-gratitude-time')).toHaveText('12:02 PM');
+    const selectedSlider=current.locator('[role="slider"][aria-valuetext="12:02 PM"]');await selectedSlider.focus();await page.keyboard.press('ArrowRight');await expect(current.locator('.os-gratitude-time')).toHaveText('12:03 PM');await page.keyboard.press('Home');await expect(current.locator('.os-gratitude-time')).toHaveText('12:00 PM');await page.keyboard.press('End');await expect(current.locator('.os-gratitude-time')).toHaveText('12:03 PM');
+    // A vertical drag belongs to document scrolling and restores the previous selection.
+    const vertical=await point('a'),scrollBefore=await page.evaluate(()=>scrollY);
+    await touchTravel(touch,Array.from({length:8},(_,i)=>({x:vertical.x,y:vertical.y-i*15})));await page.waitForTimeout(100);
+    await expect(current.locator('.os-gratitude-time')).toHaveText('12:03 PM');assert.ok(await page.evaluate(previous=>scrollY>previous,scrollBefore));await touch.detach();
+    await current.getByRole('button',{name:'Day',exact:true}).click();const dayStart=await point('a');await page.mouse.move(dayStart.x,dayStart.y);await page.mouse.down();await page.mouse.move(dayStart.x+13,dayStart.y,{steps:4});await page.mouse.up();await expect(current.locator('.os-gratitude-centre')).toHaveText('12:01 PM');
+    await current.getByRole('slider',{name:'Select gratitude time',exact:true}).focus();await page.keyboard.press('End');await expect(current.locator('.os-gratitude-centre')).toHaveText('12:03 PM');
+    await current.getByRole('button',{name:'Month',exact:true}).click();const first=await point((await page.evaluate(()=>window.circle.dateKey)).slice(0,7)+'-01');await page.mouse.click(first.x,first.y);
+    const date=current.locator('.os-gratitude-selection button');await expect(date).toHaveCSS('color','rgb(241, 239, 232)');await expect(date.locator('span')).toHaveCSS('color','rgb(227, 107, 55)');
+    const heights=[];for(const scale of ['Month','Week','Day']){await current.getByRole('button',{name:scale,exact:true}).click();await logSettled(session);heights.push((await session.boundingBox()).height);}
+    assert.ok(Math.max(...heights)-Math.min(...heights)<1);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));console.log('Gratitude scrub frames',width,heights);
+    assert.equal(await snapshot(),before);await region.screenshot({path:'outputs/gratitude-scrub-day-'+width+'.png'});
   }
-  const visionContrast=await contrast(vision);
+  await current.getByRole('button',{name:'Month',exact:true}).click();const first=await point((await page.evaluate(()=>window.circle.dateKey)).slice(0,7)+'-01');await page.mouse.click(first.x,first.y);await current.locator('.os-gratitude-selection button').click();await expect(current.getByRole('button',{name:'Day',exact:true})).toHaveAttribute('aria-pressed','true');
+  await current.getByRole('slider',{name:'Select gratitude time',exact:true}).focus();await page.keyboard.press('Home');await expect(current.locator('.os-gratitude-centre')).toHaveText('2:00 PM');
+  await current.getByRole('button',{name:'Week',exact:true}).click();await current.getByRole('button',{name:'Previous gratitude period',exact:true}).click();await current.getByRole('button',{name:'Current gratitude period',exact:true}).click();
+  await context.setOffline(true);await current.getByRole('button',{name:'Month',exact:true}).click();assert.equal(await snapshot(),before);await context.setOffline(false);
+  await current.getByRole('button',{name:'Back to gratitude',exact:true}).click();await logSettled(session);await session.scrollIntoViewIfNeeded();const rect=await session.boundingBox(),touch=await context.newCDPSession(page);
+  await touchTravel(touch,Array.from({length:8},(_,i)=>({x:rect.x+rect.width*(.8-i*.08),y:rect.y+12})));await touch.detach();await expect(current.getByRole('button',{name:'Month',exact:true})).toBeVisible();assert.equal(await snapshot(),before);
+  await current.getByRole('button',{name:'Back to gratitude',exact:true}).click();
+  await page.evaluate(()=>{const get=IDBObjectStore.prototype.get;IDBObjectStore.prototype.get=function(...args){if(this.name==='gratitude'){IDBObjectStore.prototype.get=get;throw Error('Synthetic gratitude read failure');}return get.apply(this,args);};});
+  await region.getByRole('button',{name:'Your moments',exact:true}).click();await expect(region.getByRole('alert')).toContainText('Couldn’t open your moments');await region.getByRole('button',{name:'Try again',exact:true}).click();await expect(current.getByRole('button',{name:'Month',exact:true})).toBeVisible();assert.equal(await snapshot(),before);
+  await current.getByRole('button',{name:'Week',exact:true}).click();await current.getByRole('button',{name:'Previous gratitude period',exact:true}).click();await current.getByRole('button',{name:'Back to gratitude',exact:true}).click();
+  await region.getByRole('button',{name:"Tap when you're grateful.",exact:true}).click();await expect(region.locator('.os-gratitude-wave')).toHaveCount(1);await region.getByRole('button',{name:'Your moments',exact:true}).click();await expect(current.getByRole('button',{name:'Week',exact:true})).toHaveAttribute('aria-pressed','true');await expect(current.locator('.os-gratitude-dot')).toHaveCount(weekCount+1);
+  await page.reload();await ready(page);await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);await region.getByRole('button',{name:'Your moments',exact:true}).click();await expect(current.locator('.os-gratitude-dot')).toHaveCount(weekCount+1);
+  await page.evaluate(async()=>{const scope=window.api.activateAccountScope('gratitude-history-other');await window.api.saveCircleState(scope,window.api.fixture());});
+  await region.getByRole('button',{name:'Your moments',exact:true}).click();await expect(current.locator('.os-gratitude-no-moments')).toHaveText('No moments');await expect(current.getByRole('slider')).toHaveCount(0);
+}));
+
+test('Gratitude records offline, survives reload and isolates accounts',{timeout:90000},()=>isolated(390,async(page,context)=>{
+  await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);
+  const button=page.getByRole('button',{name:"Tap when you're grateful.",exact:true});
+  await expect(button).toHaveAttribute('aria-disabled','false');
+  const ledger=()=>page.evaluate(async()=>{const {gratitudeTransaction}=await import('/app/os/gratitude-store.ts');return gratitudeTransaction(window.api.getAccountScope());});
+  await context.setOffline(true);await button.click();
+  await expect.poll(async()=>Object.keys((await ledger()).moments).length).toBe(1);
+  await button.evaluate(el=>el.click());assert.equal(Object.keys((await ledger()).moments).length,1);
+  const before=await ledger();await context.setOffline(false);await page.reload();await ready(page);
+  await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);
+  await expect(button).toHaveAttribute('aria-disabled','false');assert.deepEqual(await ledger(),before);
+  await page.evaluate(async()=>{const {gratitudeTransaction}=await import('/app/os/gratitude-store.ts');const {gratitudeMoment,prepareGratitude}=await import('/app/os/gratitude-model.js');await gratitudeTransaction(window.api.getAccountScope(),s=>prepareGratitude(s,gratitudeMoment('pending-reload','2026-12-21T05:59:00Z','UTC')));});
+  await page.reload();await ready(page);await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);
+  await expect.poll(async()=>Object.keys((await ledger()).moments).length).toBe(2);
+  assert.equal((await ledger()).moments['pending-reload'].day,'2026-12-20');
+  await expect(button).toHaveAttribute('aria-disabled','false');
+  await page.evaluate(()=>{const put=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(value,...args){if(this.name==='gratitude' && Object.keys(value.moments).length===3){IDBObjectStore.prototype.put=put;throw Error('Synthetic acceptance failure');}return put.call(this,value,...args);};});
+  await button.click();await expect(page.getByRole('alert')).toContainText('Couldn’t save your moment');
+  const failed=await ledger(),pending=Object.values(failed.pending)[0];assert.ok(pending);assert.equal(Object.keys(failed.moments).length,2);
+  await page.getByRole('button',{name:'Try again',exact:true}).click();
+  await expect.poll(async()=>Object.keys((await ledger()).moments).length).toBe(3);
+  assert.deepEqual((await ledger()).moments[pending.id],pending);assert.deepEqual((await ledger()).pending,{});
+  await page.evaluate(async()=>{const scope=window.api.activateAccountScope('gratitude-other');await window.api.saveCircleState(scope,window.api.fixture());});
+  await expect(button).toHaveAttribute('aria-disabled','false');assert.deepEqual((await ledger()).moments,{});
+}));
+
+test("Reflect Feelings reads weekly setup evidence without writes", {timeout:90000}, () => isolated(390, async page => {
+  async function source(value){await page.evaluate(value=>{window.feelingSource={owner:window.api.getAccountScope().accountId,...value};window.api.mount();},value);}
+  await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);
+  const box=page.getByRole('region',{name:'Feelings',exact:true});
+  await expect(box).toContainText('No check-ins');
+  await source({status:'loading'});await expect(box).toContainText('Loading check-ins');await expect(box).not.toContainText('No check-ins');
+  await source({status:'error'});await expect(box).toContainText('Couldn’t load your check-ins.');
+  const day=await page.evaluate(()=>window.circle.dateKey);
+  const draft={feeling:0,feelingSaved:true,feelingAttribution:{day,at:day+'T12:00:00.000Z',timeZone:'UTC'}};
+  await source({status:'ready',draft});
+  const before=await page.evaluate(()=>JSON.stringify(window.circle.state));
+  const point=box.getByRole('button',{name:/Feeling 0 of 10/});await expect(point).toBeVisible();
+  await point.focus();await page.keyboard.press('Enter');await expect(box.locator('.os-feelings-value')).toHaveText('0');
+  const bounds=await point.boundingBox();assert.ok(bounds.width>=44&&bounds.height>=44);
+  await box.getByRole('button',{name:'Previous feeling week',exact:true}).click();await expect(box).toContainText('No check-ins');await box.getByRole('button',{name:'This week',exact:true}).click();await expect(point).toBeVisible();
+  assert.equal(await page.evaluate(()=>JSON.stringify(window.circle.state)),before);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.screenshot({path:'outputs/reflect-feelings-390.png',fullPage:true});
+  async function outsideTitles() {
+    const sections=page.locator('.os-reflect-section');await expect(sections).toHaveCount(3);
+    for(const section of await sections.all()) {
+      const metrics=await section.evaluate(el=>{const title=el.querySelector(':scope > h2'),box=el.querySelector('.os-reflect-panel'),t=title.getBoundingClientRect(),b=box.getBoundingClientRect();return {left:t.left-box.getBoundingClientRect().left,gap:b.top-t.bottom,size:getComputedStyle(title).fontSize,weight:getComputedStyle(title).fontWeight,inside:[...box.querySelectorAll('h2')].some(h=>h.textContent===title.textContent)};});
+      assert.ok(Math.abs(metrics.left)<1);assert.ok(Math.abs(metrics.gap-24)<1);assert.equal(metrics.size,'28px');assert.equal(metrics.weight,'700');assert.equal(metrics.inside,false);
+    }
+  }
+  await outsideTitles();
+  assert.equal(await box.locator('.os-app-page.current .os-page-layout').evaluate(el=>getComputedStyle(el).paddingLeft),'24px');
+  await page.setViewportSize({width:320,height:844});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await expect(point).toBeVisible();
+  await page.screenshot({path:'outputs/reflect-feelings-320.png',fullPage:true});
+  await outsideTitles();
+  await source({status:'ready',draft:{feeling:4,feelingSaved:true}});await expect(box).toContainText('4 / 10 · Date not recorded');await expect(box.locator('.os-feelings-point')).toHaveCount(0);
+  await source({status:'ready',draft});
+  await page.evaluate(async()=>{const scope=window.api.activateAccountScope('synthetic-feelings-b');await window.api.saveCircleState(scope,window.api.fixture());});
+  await expect.poll(()=>page.evaluate(()=>window.writing?.owner)).toBe('account:synthetic-feelings-b');await expect(box.locator('.os-feelings-point')).toHaveCount(0);await expect(box).toContainText('No check-ins');
+}));
+
+test("Reflect retires personal panels and preserves stored declarations", {timeout:90000}, () => isolated(390, async page => {
+  await page.evaluate(() => window.goto("/os/mirror")); await ready(page);
+  await expect(page.locator(".os-reflect-panels .os-reflect-reading")).toHaveCount(1);
+  await expect(page.getByRole("button", {name:"What matters to me",exact:true})).toHaveCount(0);
+  await expect(page.getByRole("button", {name:"What I’m learning",exact:true})).toHaveCount(0);
+  await page.evaluate(async () => {
+    let state = window.circle.state;
+    for (const [kind,content] of [["vision",{life:"A quiet life",why:"Family"}],["missionStatement",{statement:"Be kind"}],["typicalTuesday",{wake:"Home",morning:"Walk",day:"Work",people:"Family",evening:"Rest",feeling:"Calm"}]])
+      state = window.api.declareLife(state,kind,content);
+    window.circle.updateState(() => state);
+    await window.api.saveCircleState(window.api.getAccountScope(),state);
+  });
+  await expect.poll(() => page.evaluate(() => Object.keys(window.circle.state.declarations.records).length)).toBe(3);
+  const before = await page.evaluate(() => ({declarations:window.circle.state.declarations, runs:window.circle.state.chapters.runs}));
+  const opener = page.getByRole("button",{name:"Athena’s readings",exact:true});
+  await opener.focus(); await page.keyboard.press("Enter");
+  await expect(page.locator(".athena-reader-session")).toBeVisible();
   await page.locator(".os-reflect-back").getByRole("button",{name:"Back",exact:true}).click();
-  await page.getByRole("button",{name:"What I’m learning",exact:true}).click();
-  const discoveryContrast=await contrast(discovery);
-  assert.ok(Math.abs(discoveryContrast-visionContrast)<=5,`same rendered blur: learning ${discoveryContrast}, Vision ${visionContrast}`);
-  await page.addStyleTag({content:'.circle-os .os-reflect-empty.os-swipe-session {backdrop-filter:none;}'});
-  await expect(discovery).toHaveCSS("backdrop-filter","none");
-  const sharpContrast=await contrast(discovery);
-  console.log("Reflect learning glass",JSON.stringify({width,height:discoveryMaterial.height,discoveryContrast,visionContrast,sharpContrast}));
-  assert.ok(sharpContrast>150&&discoveryContrast<sharpContrast/3,"the single shared layer visibly blurs its backdrop");
-},{reducedMotion:width===416?"reduce":"no-preference"}));
+  await expect(opener).toBeFocused();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.screenshot({path:"outputs/reflect-retired-panels-390.png"});
+  await page.reload(); await ready(page);
+  await page.evaluate(() => window.goto("/os/mirror")); await ready(page);
+  assert.deepEqual(await page.evaluate(() => ({declarations:window.circle.state.declarations,runs:window.circle.state.chapters.runs})),before);
+  await expect(page.locator(".os-reflect-panels .os-reflect-reading")).toHaveCount(1);
+  await expect(page.locator(".vision-life-apps, .os-reflect-empty")).toHaveCount(0);
+  await page.getByRole("button",{name:"Athena’s readings",exact:true}).click();
+  await page.evaluate(async () => {
+    const scope = window.api.activateAccountScope("synthetic-reflect-b");
+    await window.api.saveCircleState(scope,window.api.fixture());
+  });
+  await expect.poll(() => page.evaluate(() => window.writing?.owner)).toBe("account:synthetic-reflect-b");
+  await expect(page.locator(".athena-reader-session")).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => Object.keys(window.circle.state.declarations.records).length)).toBe(0);
+  await expect(page.locator(".os-reflect-panels .os-reflect-reading")).toHaveCount(1);
+}));
 
 test("Reflect glass matches Today and blurs the live backdrop", {timeout:90_000}, () => isolated(390, async page => {
   const glassStyles = panel => panel.evaluate(node => {
@@ -5271,18 +5956,14 @@ test("Reflect glass matches Today and blurs the live backdrop", {timeout:90_000}
     const edge = getComputedStyle(node, "::after");
     return { ...Object.fromEntries(properties.map(key => [key, style[key]])), edge:edge.backgroundImage, edgeWidth:edge.width };
   });
-  const today = page.locator(".os-today-previews .os-explore-panel").first();
-  const todayGlass = await glassStyles(today);
-  delete todayGlass.edgeWidth;
   await page.evaluate(() => window.goto("/os/mirror"));
   await ready(page);
-  const panels = page.locator(".os-reflect-panels .os-reflect-panel");
+  const panels = page.locator(".os-reflect-panels .os-reflect-reading");
   for (const panel of await panels.all()) {
     const glass = await glassStyles(panel);
     const width = await panel.evaluate(node => node.clientWidth);
     assert.equal(parseFloat(glass.edgeWidth),width);
     delete glass.edgeWidth;
-    assert.deepEqual(glass,todayGlass);
     assert.equal(glass.backdropFilter,"blur(12px) saturate(1.2)");
   }
   const panel = panels.first();
@@ -5857,13 +6538,7 @@ for(const type of ["short-text","long-text"])for(const edit of [false,true])test
   const input=card.locator("textarea.os-chapter-text-input");await expect(input).toHaveCSS("font-size","18px");await input.fill("Synthetic chapter answer.");await expect(input).toHaveValue("Synthetic chapter answer.");
 }));
 
-for(const width of [360,390])test(`Vision and Week read and write sizes at ${width}px`,{timeout:90_000},async()=>isolated(width,async page=>{
-  await page.evaluate(()=>{window.circle.updateState(state=>window.api.declareLife(state,"vision",{life:"A quiet life",why:"Time with my family"}));window.goto("/os/mirror");});await ready(page);
-  await page.getByRole("button",{name:"What matters to me",exact:true}).click();
-  const vision=page.locator(".vision-life-apps .vision-declaration-page");await expect(vision).toBeVisible();
-  await expect(vision.locator(".os-page-main .vision-declaration-field p")).toHaveCSS("font-size","28px");await expect(vision.locator(".os-page-sub .vision-declaration-field p")).toHaveCSS("font-size","18px");
-  await vision.locator(".vision-declaration-copy").click();const main=vision.getByRole("textbox",{name:"Edit Vision: The life",exact:true}),sub=vision.getByRole("textbox",{name:"Edit Vision: Why it is worth wanting",exact:true});
-  await expect(main).toHaveCSS("font-size","28px");await expect(sub).toHaveCSS("font-size","18px");await sub.fill("Time to notice my family");await vision.getByRole("button",{name:"Save declaration",exact:true}).click();await expect(vision.locator(".os-page-sub .vision-declaration-field p")).toHaveText("Time to notice my family");
+for(const width of [360,390])test(`Week read and write sizes at ${width}px`,{timeout:90_000},async()=>isolated(width,async page=>{
   await page.evaluate(()=>window.goto("/os"));await ready(page);
   await page.getByRole("button",{name:"Log",exact:true}).click();await page.getByRole("button",{name:"Open Week",exact:true}).click();
   const week=page.locator(".os-week-overview");

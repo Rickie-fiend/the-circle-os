@@ -26,25 +26,29 @@
   top: calc(0px - var(--os-shell-document-top, 0px));
 }
 
-.os-home-category > h2 {
+.os-home-category-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-bottom: 8px; }
+.os-home-category-heading > h2 {
   font-size: 16px;
   font-weight: 700;
-  margin: 0 0 8px;
+  margin: 0;
 }
+.circle-os .os-home-position { flex-shrink: 0; min-height: 44px; min-width: 44px; padding: 0; border: 0; background: transparent; color: var(--c-bone); font: 700 16px/1.4 var(--font-sans), sans-serif; font-variant-numeric: tabular-nums; cursor: pointer; }
+.circle-os .os-home-position:disabled { opacity: 1; cursor: default; }
 
 .os-home-stack {
   --os-home-step: 7px;
   --os-home-bar-radius: 26px;
-  --os-home-stack-duration: 500ms;
-  --os-home-in: var(--os-home-step);
-  --os-home-out: -14px;
+  --os-home-stack-duration: 320ms;
+  --os-home-in: 8px;
+  --os-home-out: -8px;
   position: relative;
   margin-bottom: 0;
   touch-action: pan-x pinch-zoom;
 }
 
 .os-home-stack[data-direction="-1"] {
-  --os-home-in: calc(-1 * var(--os-home-step));
+  --os-home-in: -8px;
+  --os-home-out: 8px;
 }
 
 .os-home-stack[data-depth="2"] { margin-bottom: var(--os-home-step); }
@@ -66,37 +70,30 @@
 .os-home-rim-third {
   transform: translateY(calc(2 * var(--os-home-step))) scale(.94);
   clip-path: inset(calc(100% - 2 * var(--os-home-step)) 0 0);
-  opacity: 0.22;
-}
-
-.os-home-stack[data-moving="true"][data-direction="1"][data-depth="2"] .os-home-rim-second {
-  animation: os-home-rim-uncover var(--os-home-stack-duration) cubic-bezier(.22,.8,.2,1) both;
-}
-
-.os-home-stack[data-moving="true"][data-direction="1"][data-depth="3"] .os-home-rim-second {
-  animation: os-home-rim-promote var(--os-home-stack-duration) cubic-bezier(.22,.8,.2,1) both;
-}
-
-.os-home-stack[data-moving="true"][data-direction="1"] .os-home-rim-third {
-  animation: os-home-rim-reveal var(--os-home-stack-duration) cubic-bezier(.22,.8,.2,1) both;
+  opacity: 0.18;
 }
 
 .circle-os .os-home-bar {
   display: flex;
   position: relative;
-  min-height: 56px;
+  box-sizing: border-box;
+  min-height: 64px;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 4px 8px 4px 16px;
+  gap: 12px;
+  padding: 8px 14px 8px 24px;
   border: 1px solid var(--os-glass-panel-border);
   border-radius: var(--os-home-bar-radius);
   background: var(--os-glass-window-background), var(--os-glass-panel-background);
   -webkit-backdrop-filter: blur(var(--os-glass-panel-blur)) saturate(1.2);
   backdrop-filter: blur(var(--os-glass-panel-blur)) saturate(1.2);
-  box-shadow: 0 4px 14px rgb(0 0 0 / .24);
+  box-shadow: inset 1px 1px 1px rgb(241 239 232 / .09), 0 4px 14px rgb(25 24 19 / .16);
   overflow-wrap: anywhere;
 }
+.os-home-bar > span:first-child { flex: 1; min-width: 0; font-size: 18px; font-weight: 700; line-height: 1.3; }
+.os-home-checkbox-placeholder { display: grid; place-items: center; flex: 0 0 44px; height: 44px; }
+.os-home-stack[data-moving="true"] .os-home-bar { height: 100%; min-height: 0; overflow: hidden; }
+.os-home-stack[data-growing="true"] .os-home-bar-current { height: 100%; min-height: 0; overflow: hidden; }
 
 .circle-os .os-home-bar > .os-creative-button-shell {
   flex: 0 0 var(--touch-min);
@@ -109,7 +106,6 @@
 .circle-os .os-home-bar-outgoing {
   position: absolute;
   inset: 0 0 auto;
-  padding-right: 60px;
   pointer-events: none;
   z-index: 1;
   transform-origin: center top;
@@ -117,35 +113,13 @@
 }
 
 @keyframes os-home-bar-in {
-  from, 50% { opacity: 0; transform: translateY(var(--os-home-in)); }
+  from { opacity: 0; transform: translateY(var(--os-home-in)); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes os-home-bar-out {
-  50%, to { opacity: 0; transform: translateY(var(--os-home-out)) scale(.6); }
-}
-
-@keyframes os-home-rim-uncover {
-  from, 49.99% { clip-path: inset(calc(100% - var(--os-home-step)) 0 0); }
-  50% { clip-path: inset(100% 0 0); }
-  to { clip-path: inset(calc(100% - var(--os-home-step)) 0 0); }
-}
-
-@keyframes os-home-rim-promote {
-  from, 49.99% {
-    opacity: .22;
-    transform: translateY(calc(2 * var(--os-home-step))) scale(.94);
-    clip-path: inset(calc(100% - 2 * var(--os-home-step)) 0 0);
-  }
-  50% {
-    opacity: .22;
-    transform: translateY(calc(2 * var(--os-home-step))) scale(.94);
-    clip-path: inset(calc(100% - var(--os-home-step)) 0 0);
-  }
-}
-
-@keyframes os-home-rim-reveal {
-  from, 50% { opacity: 0; clip-path: inset(calc(100% - var(--os-home-step)) 0 0); }
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(var(--os-home-out)); }
 }
 
 .circle-os :is(.os-home-add, .os-home-submit) {

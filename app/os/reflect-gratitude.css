@@ -1,0 +1,46 @@
+.circle-os .os-gratitude-section { display:grid; gap:24px; min-width:0; }
+.circle-os .os-gratitude-section > h2 { margin:0; font:700 28px/1.2 var(--font-sans),sans-serif; }
+.circle-os .os-gratitude-frame { position:relative; overflow:hidden; isolation:isolate; border-radius:var(--os-glass-panel-radius); }
+.circle-os .os-gratitude-session { --os-growth-ms:600; --os-growth-ease:cubic-bezier(.42,0,.28,1); }
+.circle-os .os-gratitude-session .os-page-layout { min-height:344px; }
+.circle-os .os-gratitude-session .os-page-body { display:block; width:100%; }
+.circle-os .os-gratitude-session :is(.os-page-heading:empty,.os-page-footer.is-empty) { display:none; }
+.circle-os .os-gratitude-session .os-page-main.os-gratitude-touch { display:grid; place-items:center; text-align:center; width:100%; min-height:296px; padding:0; margin:0; background:transparent; border:0; color:inherit; font:400 18px/1.5 var(--font-sans),sans-serif; cursor:pointer; }
+.circle-os .os-gratitude-touch:focus-visible { outline:2px solid var(--c-orange,#e36b37); outline-offset:4px; border-radius:12px; }
+.circle-os .os-gratitude-touch { grid-template-columns:minmax(0,1fr); justify-content:center; }
+.circle-os .os-gratitude-touch > span { grid-column:1/-1; justify-self:center; text-align:center; }
+.circle-os .os-gratitude-wave { position:absolute; z-index:1; pointer-events:none; border-radius:50%; background:radial-gradient(circle closest-side,transparent 0 58%,rgba(227,107,55,.045) 68%,rgba(241,239,232,.055) 77%,rgba(241,239,232,.16) 86%,rgba(241,239,232,.28) 91%,rgba(241,239,232,.12) 95%,transparent 100%); animation:gratitude-wave-travel 4.5s cubic-bezier(.22,.6,.36,1) both,gratitude-wave-fade 4.5s linear both; }
+@keyframes gratitude-wave-travel { from {transform:translate(-50%,-50%) scale(.01);} to {transform:translate(-50%,-50%) scale(1);} }
+@keyframes gratitude-wave-fade { 0%,77.778% {opacity:1;} 100% {opacity:0;} }
+.circle-os.gratitude-study { min-height:100dvh; width:100%; display:grid; grid-template-columns:minmax(0,1fr); align-content:center; padding:24px; }
+.circle-os.gratitude-study > section { width:100%; max-width:592px; margin:0 auto; }
+@media (prefers-reduced-motion:reduce) { .circle-os .os-gratitude-wave { animation:none; width:44px!important; height:44px!important; transform:translate(-50%,-50%); border:1px solid #f1efe8; background:rgba(241,239,232,.12); } }
+@media (forced-colors:active) { .circle-os .os-gratitude-wave { background:none; border:2px solid CanvasText; } }
+.circle-os .os-gratitude-history .os-page-main { width:100%; }
+.circle-os .os-gratitude-session .os-page-footer-navigation { justify-items:center; }
+.circle-os .os-gratitude-session .os-page-footer-navigation > button { font:700 16px/1.4 var(--font-sans),sans-serif; }
+.circle-os .os-gratitude-history button { min-width:44px; min-height:44px; border:0; background:transparent; padding:0; color:var(--c-bone); font:700 16px/1.4 var(--font-sans),sans-serif; cursor:pointer; }
+.circle-os .os-gratitude-period { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; min-height:48px; align-items:center; }
+.circle-os .os-gratitude-period > button { display:flex; align-items:center; justify-content:flex-start; color:var(--c-orange); }
+.circle-os .os-gratitude-period > button:last-child { justify-content:flex-end; }
+.circle-os .os-gratitude-period > button:disabled { opacity:.5; cursor:default; }
+.circle-os .os-gratitude-period > div { display:flex; justify-content:center; align-items:center; min-width:0; text-align:center; font:700 16px/1.4 var(--font-sans),sans-serif; }
+.circle-os .os-gratitude-period > div > button { flex:0 0 44px; color:var(--c-orange); }
+.circle-os .os-gratitude-scales { display:flex; gap:16px; justify-content:center; margin:8px 0 24px; }
+.circle-os .os-gratitude-scales [aria-pressed=true] { color:var(--c-orange); }
+.circle-os .os-gratitude-drawing { position:relative; width:100%; height:308px; }
+.circle-os .os-gratitude-drawing > svg { display:block; width:100%; height:308px; overflow:visible; }
+.circle-os .os-gratitude-dot { position:absolute; width:8px; height:8px; border-radius:50%; background:var(--c-orange); transform:translate(-50%,-50%); pointer-events:none; }
+.circle-os .os-gratitude-dot.is-selected { box-shadow:0 0 0 4px var(--c-ink),0 0 0 5px var(--c-bone); }
+.circle-os .os-gratitude-history .os-gratitude-scrub { position:absolute; z-index:1; font-size:0; touch-action:pan-y; }
+.circle-os .os-gratitude-end { position:absolute; transform:translateX(-50%); font:400 12px/1.4 var(--font-sans),sans-serif; color:rgb(241 239 232 / .55); }
+.circle-os .os-gratitude-lane { height:44px; display:flex; align-items:center; gap:0; }
+.circle-os .os-gratitude-lane > button { width:44px; flex:0 0 44px; font:400 12px/1.4 var(--font-sans),sans-serif; color:rgb(241 239 232 / .65); }
+.circle-os .os-gratitude-lane > span { height:1px; flex:1; background:rgb(241 239 232 / .18); }
+.circle-os .os-gratitude-centre { position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; font:400 18px/1.5 var(--font-sans),sans-serif; }
+.circle-os .os-gratitude-time { position:absolute; transform:translateX(-50%); pointer-events:none; background:var(--c-ink); padding:0 3px; white-space:nowrap; font:400 12px/1.4 var(--font-sans),sans-serif; }
+.circle-os .os-gratitude-selection { display:flex; justify-content:center; align-items:center; height:44px; margin-top:16px; }
+.circle-os .os-gratitude-selection button { color:var(--c-bone); }
+.circle-os .os-gratitude-selection button > span { color:var(--c-orange); }
+.circle-os .os-gratitude-no-moments { position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; font:400 16px/1.5 var(--font-sans),sans-serif; color:rgb(241 239 232 / .65); }
+@media (forced-colors:active) { .circle-os .os-gratitude-dot { background:Highlight; forced-color-adjust:none; } }

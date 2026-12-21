@@ -36,12 +36,25 @@ The developer chose these two designs for Home. The [work plan](WORK_PLAN.md#hom
   front bar. The bars use the App Box blur and a neutral shadow.
 - With stacks visible, Home keeps the route stage outside the named route
   capture so the glass can sample the artwork behind it.
-- Scroll each stack vertically to reach its items. In the 500 ms forward
-  transition, the top bar shrinks into the top and fades out first. Then the
-  second bar takes the front position and shows its text. The faint third bar grows
-  and brightens into the second rim. Advancing past the last item returns
-  to the first. Reduced motion settles the stack immediately.
-- The visible bar uses the same glass checkbox as Routine, on the right.
+- Updated with developer approval 2026-12-20: retain one-item stacks with
+  24px text/checkbox-edge insets, a 64px short-card floor and naturally wrapping
+  18px/700 actions. Heading and position control share a 44px row with an 8px
+  gap before the bar. The Bone 16px/700 **2 of 5** control advances one item;
+  a single item has no counter.
+  Updated after local review, 2026-12-20: keep the position text fully opaque
+  during the input guard to prevent flicker. Stack headings remain passive;
+  the approved title chevrons belong to Today only.
+- Vertical swipes, wheel and up/down keys browse. Both directions wrap.
+  Travel is a 320ms overlapping fade with 8px vertical movement, without
+  shrinking or a blank midpoint. Lower rims stay steady. The frame holds
+  its height during travel, then reuses the shared height helper to settle
+  over 320ms for longer/shorter wording. One transition finishes before the
+  next starts; completion is disabled during travel. Checking never advances.
+  Touches beginning on a checkbox do not browse. Cancelled/sideways gestures
+  do not browse. Reduced motion changes the item/height directly.
+- The visible bar uses the same shared checkbox as Routine, on the right.
+  Updated 2026-12-20: the approved face is a 24px rounded square with
+  a drawn Orange check, Ink background and Bone rim; no liquid background fill.
   Checking it completes the item through its existing completion action
   and keeps the person on Home. The item's text is passive.
 

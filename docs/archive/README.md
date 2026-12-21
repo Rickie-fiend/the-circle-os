@@ -1,5 +1,17 @@
 # Documentation archive
 
+- [Gratitude tap-and-slide handoff, 2026-12-21](2026-12-21-gratitude-tap-slide-handoff.md): snapshot before approved device-only Letters.
+
+- [Compact Gratitude chooser handoff, 2026-12-21](2026-12-21-compact-chooser-handoff.md): snapshot before approved tap-and-slide replacement.
+
+- [Gratitude history integration handoff, 2026-12-21](2026-12-21-gratitude-history-handoff.md): snapshot before compact chooser spacing.
+
+- [Feelings simplification handoff, 2026-12-21](2026-12-21-feelings-simplification-handoff.md): snapshot before approved Gratitude history integration.
+
+- [Gratitude records and Reflect audit handoff, 2026-12-21](2026-12-21-gratitude-records-handoff.md): snapshot before the approved Feelings simplification.
+
+- [Gratitude visual integration handoff, 2026-12-21](2026-12-21-gratitude-visual-handoff.md): snapshot before approved device recording and Reflect audit.
+
 Historical evidence only. Start with the [current map](../../README.md#project-documents).
 Snapshots retain their original scope and do not authorize restarting work.
 

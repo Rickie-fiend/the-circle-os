@@ -1,5 +1,611 @@
 # Circle OS user-journey test record
 
+## Letters writing cleanup — 2026-12-21
+
+Developer explicitly approved the reviewed UI cleanup and its tests/records.
+Before: live composer fields occupied about 192px of a 342px content area;
+the empty body was one 27px line and the optional title used heading type.
+After: full-width writing grid, 18px/700 composer title with 44px target,
+three-line (81px) empty body, labelled Open on footer disclosure and Seal action,
+and a single-row invitation. Received titles and persistence contracts remain.
+
+Bundled Node commands: `node_modules/next/dist/bin/next build --webpack`,
+`node_modules/eslint/bin/eslint.js app/os/reflect-letters.tsx`, then
+`--test --test-name-pattern='^Letters ' tests/writing.browser.mjs` with
+`CIRCLE_PRODUCTION_CSS=1` and the installed `PLAYWRIGHT_BROWSERS_PATH`.
+Final build/TypeScript/33 pages and scoped lint pass. An earlier build preceded
+the final field-error selector adjustment; only the final build supplied the
+browser CSS. Browser selection passes **4/4 in 33.37s** with synthetic isolated
+accounts and external traffic blocked. New assertions verify full body width,
+81px empty space and the date label. Existing cases cover draft/reload, clearing,
+empty/title-only validation, expired date correction, sealing confirmation,
+save/open failures and retries, account separation, contention, notices and
+long natural writing/reading. Both 390/320px frames measure 346px high, 24px
+top/left anchors, 36px corners and 52px primary targets. Updated writing
+screenshots in `outputs/letters-writing-390.png` and `outputs/letters-writing-320.png`
+were inspected. `git diff --check` passes with existing line-ending notices.
+Existing ResizeObserver notices recur. No shared geometry engine or storage
+model changed; no broad matrix/model rerun or optimization was warranted.
+Physical phone/Safari keyboard and enlarged-text acceptance remain unverified.
+
+## Device-only Letters — 2026-12-21
+
+Developer approved the reviewed Reflect screens, shared design integration,
+device-only storage and title-only letters, including tests and owning records.
+All fixtures use isolated synthetic accounts and block external backend/model
+traffic. Existing modified/untracked work is preserved.
+
+Implemented entry after Gratitude; title/body/date recovery; durable clearing;
+confirmation and immutable sealing; hidden waiting state; current-local 06:00
+delivery; received readers; and lowest-priority cross-page feedback. One unopened
+letter blocks another on this device. Opening and dismissal are separate
+committed metadata operations. Draft ID seal retries are idempotent; transaction
+revisions reject competing editors and account changes abort work.
+
+Commands used the installed bundled Node because the default shim cannot find
+its runtime. PowerShell (browser-cache value below abbreviates the local path):
+
+```powershell
+$letterNode = (Get-Command node -All)[1].Source
+& $letterNode --test tests/letter-model.test.mjs
+& $letterNode node_modules/eslint/bin/eslint.js app/os/reflect-letters.tsx app/os/letters-provider.tsx app/os/feedback-bar.tsx app/os/letter-store.ts app/os/letter-model.js tests/letter-model.test.mjs
+& $letterNode node_modules/next/dist/bin/next build --webpack
+$env:PLAYWRIGHT_BROWSERS_PATH = '<installed browser cache>'
+$env:CIRCLE_PRODUCTION_CSS = '1'
+& $letterNode --test --test-name-pattern='^Letters ' tests/writing.browser.mjs
+git diff --check
+```
+
+- Five model cases pass (final run 1.51s): title-only/body-only/empty rules,
+  immutable text/exact retry, clearing/stale snapshots, 05:59/06:00 delivery,
+  dismissal versus opening, travel, original written Circle day, backwards-clock
+  received access and date/month-end rules.
+- New-code scoped lint passes. Shell/Mirror/browser-file lint passed with the
+  existing unused underscore shell warning. Final Next Webpack production build,
+  TypeScript and all 33 pages pass.
+- Final compiled-CSS selection passes **4/4 in 39.63s**: lifecycle at 390/320px,
+  local transaction contention/late-account denial, and notice priority,
+  cross-page opening, failed-Open retry and long writing. A new notice replaces
+  an already open older reader correctly.
+- Lifecycle covers focus/scroll return, empty guard, title-only draft/reload,
+  date controls/inline expired-date correction, confirmation, injected seal
+  failure/retry, exactly one record, hidden waiting, ready notice, real upward
+  touch swipe (390px) or labelled dismissal (320px), persisted dismissal, offline
+  reading, original date, clearing/reload and account isolation.
+- Both widths measure 24px top/left anchors, 36px corners, 346px short frame
+  height (344px content floor), 28px/700 title and 52px primary target within
+  .01px animation tolerance. Date action is 16px; reader heading tracking is
+  -.015em; metadata is 12px. Long writing/reading grows past 1000px without an
+  inner editor scroller or horizontal overflow. Normal/reduced motion run.
+  Writing/reader screenshots were inspected at both widths, under
+  outputs/letters-writing-*.png and outputs/letters-reading-*.png.
+
+Initial checks caught detached focus targets, mobile title sizing, reader
+heading metrics and inherited pointer-events:none preventing notice swipe
+outside its buttons. Corrections remain local to Letters. Review added
+operation-specific Open retry and same-reader notice switching. Fixture fixes
+wait for confirmation/post-render textarea sizing and allow press-animation
+rounding. A compiled-CSS attempt before build output existed supplied no evidence.
+
+An older regression, `the notice bar waits for a slow local save…`, stops at its
+retired Notes launcher before feedback. It remains an unrepaired test gap;
+new direct cases cover priority and preserve error/progress behavior. Existing
+shared ResizeObserver notices recur. No optimization was justified. No shared
+geometry/frame/gesture engine changed, so no six-tool matrix or broad suite ran.
+
+Physical phone/Safari/native keyboard, enlarged text, lived multi-tab use,
+account deletion integration and lost-device recovery remain open. No cloud,
+cross-device enforcement, Athena sharing, email/OS delivery, staging, commit or
+deployment is claimed. Sealed UI hiding does not certify storage/access protection.
+
+## Gratitude tap-and-slide — 2026-12-21
+
+Developer approved implementing the tried preview in the app. Local history
+controls replace the chooser; the model projects same-minute Week/Day records
+as one dot without editing the ledger. Shared frame/gesture engines and the
+approved river remain unchanged. Risks checked: dense selection, captured touch
+versus document scroll/Page swipe, cancellation, keyboard access, frame sizing
+and accidental record changes.
+
+Using installed Node v24.22.1 at the previously recorded absolute path:
+
+- `node --test tests/gratitude-history-model.test.mjs tests/gratitude-model.test.mjs`:
+  7/7 pass, 289ms. Covers dense indexing/clamping, same-minute projection with
+  intact IDs, AM/PM/day separation, periods, original timezone/06:00 and retries.
+- Scoped ESLint of gratitude-scrub.tsx, gratitude-history.tsx and
+  gratitude-history-model.js: exit 0.
+- `node node_modules/next/dist/bin/next build --webpack`: production build,
+  TypeScript and all 33 pages pass.
+- Source CSS: `node --test --test-name-pattern='^Gratitude history tap'
+  tests/writing.browser.mjs`: 1/1 pass, 23.91s case / 29.35s total.
+- Final compiled CSS (CIRCLE_PRODUCTION_CSS=1, installed Playwright browsers):
+  `node --test --test-name-pattern='^Gratitude history tap|^Gratitude records offline'
+  tests/writing.browser.mjs`: 2/2 pass, 23.60s history and 6.93s saving cases,
+  55.71s total including harness setup.
+
+At 390/320px: touch steps through tightly clustered minutes; pointer cancel
+restores selection; vertical dragging actually scrolls while restoring the
+previous time. Mouse dragging and arrow/Home/End selection work. Month selected
+date is rgb(241,239,232) and only its chevron rgb(227,107,55); it opens Day.
+All modes measure 618px, with no horizontal overflow. Ledger snapshots remain
+identical after browsing, offline use, Page swipe and injected failed-read retry.
+New accepted saves reset history to Week; reload preserves them; another account
+has empty history and no slider. The separate saving journey covers local
+failure/retry and account isolation. Inspected final Day screenshots at both
+widths: outputs/gratitude-scrub-day-{320,390}.png.
+
+The initial rerun log redirection used an unavailable /tmp path on Windows;
+corrected to PowerShell's TEMP before running. No product fix was needed after
+the selected checks. No measured optimization was justified. Phone/Safari,
+cross-timezone real-account hydration and enlarged-text operating acceptance
+remain unverified. Existing shared focus suppression and ResizeObserver notices
+remain qualified; this interaction does not close them. Earlier chooser evidence
+below is historical and its interaction is superseded.
+
+## Compact Gratitude chooser — 2026-12-21
+
+Developer approved 140px width, 0/8px padding and 4px anchor gap, then explicitly
+requested 4px between rows. Retained 44px targets and the existing 280px maximum
+height. Changed only reflect-gratitude.css, the chooser position calculation in
+gratitude-history.tsx and focused measurement in the existing history case.
+
+Using installed Node v24.22.1 at the previously recorded absolute path:
+
+- Scoped ESLint of app/os/gratitude-history.tsx: exit 0.
+- `node node_modules/next/dist/bin/next build --webpack`: final production
+  build/TypeScript and 33 pages pass.
+- With CIRCLE_PRODUCTION_CSS=1 and the user-local PLAYWRIGHT_BROWSERS_PATH,
+  `node --test --test-name-pattern='^Gratitude history' tests/writing.browser.mjs`:
+  1/1 pass, 20.43s case / 22.70s total. No intermediate failure or fix was needed.
+
+Month date and Week time choosers at 390/320px measure 140x94px for two rows:
+44px targets, 4px gap, 0px vertical/8px horizontal padding. No label overflow;
+both stay within 24px viewport gutters. History modes remain 618px. Existing
+selection, keyboard/Escape, periods, offline browsing, swipe, retry, save/reset,
+reload and account separation in the same case pass. No records are changed by
+the styling slice. Inspected outputs/gratitude-chooser-{week,month}-320.png;
+390px versions were also captured. Final scoped whitespace/diff check passes.
+
+No shared tokens/engines, model rules, backend or cloud behavior changed.
+No optimization or broader test run was justified. Prior phone/Safari,
+real-account hydration, enlarged-text and shared outline/ResizeObserver gaps
+remain qualified by the integration evidence; they were not reverified here.
+
+## Gratitude history integration — 2026-12-21
+
+Developer approved all reviewed history behavior, including a floating chooser
+for crowded dots, and specified Bone selected Month dates with Orange chevrons.
+The final interactive study supplies the continuous river geometry. The app
+uses procedural SVG and local saved records, not generated sample evidence.
+
+Source: reflect-gratitude.tsx/css, new gratitude-history.tsx and
+gratitude-history-model.js/d.ts. The recorder retains its existing owner-scoped
+ledger and acceptance protocol. History reads snapshots on entry, resets to Week
+after a new accepted save, keeps other browsing state across Back and aborts on
+account changes. The client Circle-day clock uses a stable server snapshot to
+avoid server/client timezone-dependent markup. A ResizeObserver measures the
+client drawing after hydration and on resize. Shared engines/tokens unchanged.
+
+Commands use installed Node v24.22.1 at
+`C:/Users/wickie''/AppData/Local/Author Software/nvm/installs/v24.22.1/node.exe`.
+Browser runs set PLAYWRIGHT_BROWSERS_PATH to the existing user-local installation.
+
+- `node --test tests/gratitude-history-model.test.mjs tests/gratitude-model.test.mjs`:
+  6/6 pass in 969ms. Leap months/year rollover, original day/timezone and 06:00,
+  one Month mark per day, immutable records, exact retry, stable contours and
+  grouping without overlapping interactive rectangles are covered.
+- Scoped ESLint of gratitude-history.tsx, gratitude-history-model.js and
+  reflect-gratitude.tsx passes. Next Webpack production build/TypeScript/33 pages
+  passed during implementation; final run and compiled-CSS results follow below.
+- The first editable-CSS browser history run reached all interactions and failed
+  only its fixture's expected week count: previous-day evidence was outside the
+  current week. That expectation now derives the fixture's visible week count.
+  Expanded history case passed in 34.12s, including retry and account separation.
+- Initial compiled-CSS run: history passed in 9.41s and existing save/recovery in
+  7.29s. Wave geometry assertions retained an obsolete entry height. Your moments
+  deliberately grows the old 346px entry frame to 422px, not the estimated 414px;
+  assertions now reflect the measured replacement. Existing shared ResizeObserver
+  notices recurred during normal motion and remain unisolated.
+
+Measured at 390/320px: Month/Week/Day each 618px, with a 308px drawing floor and
+no horizontal overflow. The single-date button is Bone; its chevron is Orange.
+Crowded groups preserve each mark and provide native floating 44px date/time
+rows. Outside/Escape dismissal, keyboard opening, Week selection, Month-to-Day,
+Day centre time, period controls, offline browsing, history swipe, read failure
+retry, save-to-current-week reset, reload and account change are in the selected
+journey. Browsing leaves the ledger unchanged. The wave is visible only on the
+touch Page while its existing pause continues across navigation.
+
+- Final pipeline: scoped lint exit 0; `node node_modules/next/dist/bin/next build --webpack`
+  passes with TypeScript and 33 pages. Then
+  `CIRCLE_PRODUCTION_CSS=1 node --test --test-name-pattern='^Gratitude history|^Gratitude records offline|^Reflect Gratitude accepted wave' tests/writing.browser.mjs`:
+  4/4 pass in 75.80s (normal wave 33.23s, reduced 12.25s, history 10.03s,
+  recording/recovery 8.06s). No product source changed after this final build.
+  Scoped diff/whitespace checks pass. Inspected outputs/gratitude-history-month-320.png.
+  Prior Feelings/Today work was preserved. No optimization justified.
+
+No cloud migration, sync, deployment,
+shared frame modification or broad optimization was performed. Phone/Safari,
+real-account server hydration across timezones, enlarged-text operating checks,
+and existing global outline suppression remain outside this bounded evidence.
+
+## Feelings simplification — 2026-12-21
+
+Developer approved the reviewed chart proposal and added Orange Add a note
+closer to the primary action, renamed Save. Changed reflect-feelings.tsx/css,
+extracted shared week-date-controls.tsx and reused it in Today DayRail without
+changing its behavior. No persistence/schema change; original notes/time remain
+stored. Detailed chart notes are no longer rendered.
+
+Commands use installed Node v24.22.1 (absolute path in prior evidence), with
+PLAYWRIGHT_BROWSERS_PATH pointing to the existing user-local browser installation.
+
+- Scoped ESLint of reflect-feelings.tsx, week-date-controls.tsx and
+  today/day-rail.tsx: exit 0.
+- `node node_modules/next/dist/bin/next build --webpack`: final production
+  compile, TypeScript and all 33 pages pass.
+- `CIRCLE_PRODUCTION_CSS=1 node --test --test-name-pattern='^Feelings simplified|^Feelings check-in|^Reflect Feelings|^Reflect audit' tests/writing.browser.mjs`:
+  save/recovery passes (15.39s), simplified chart passes (3.24s), Feelings preview
+  passes (1.86s). Audit exposed a floating-point assertion, 24.000004 versus 24;
+  the tolerance is now .01px. The focused audit rerun is recorded below.
+
+- Final compiled-CSS `^Reflect audit` rerun: 1/1 pass, 11.19s case / 16.06s
+  total. Both local anchor and header-gap assertions use .01px tolerance;
+  the observed 320px anchor is 24.000004px. All selected guarantees now pass.
+  Final scoped diff/whitespace check passes. No source changed after the final
+  production build; later changes were tests and documentation only.
+
+At 390/320px, visible arrows are 24px inside both borders; Check in has zero
+horizontal centre offset. M T W T F S S replaces short weekday names while full
+names remain available to assistive technology. No check-ins is inside the plot
+in 65% Bone. Scores 0/6/10 each reveal only their own number, switching replaces
+the label and a second tap hides it. Labels stay inside the frame. Date text,
+family, size, weight, leading and colour match Today. Original notes remain in
+the ledger and never appear in chart selection. Orange Add a note is 24px from
+Save. Empty composer heights: 650.70/624.70px; long note at 320px: 1268.22px;
+24px anchor/padding and zero nested scrollers.
+
+Initial fixture checks needed reload after inserting synthetic ledger points.
+A local specificity fix was needed to override the shared left-aligned footer.
+The generic type audit cannot judge the already-approved 48px dial artwork;
+the chart test now exits the composer before that audit. No dial style changed.
+Screenshots outputs/feelings-simple-{390,320}.png and
+outputs/feelings-simple-composer-320.png were inspected. Existing shared outline
+suppression/ResizeObserver issues and physical-phone/Safari acceptance remain
+open. No new shared tokens or frame/gesture changes; no optimization justified.
+
+## Gratitude device records and Reflect audit — 2026-12-21
+
+Approved scope: device-only timestamped Gratitude, exact retry/pending recovery,
+and confirmed local Reflect design corrections. Synthetic isolated account
+fixtures only; no hosted writes or personal migration. Existing work preserved.
+
+Commands use installed Node v24.22.1 at
+`C:/Users/wickie''/AppData/Local/Author Software/nvm/installs/v24.22.1/node.exe`;
+browser checks set `PLAYWRIGHT_BROWSERS_PATH=C:/Users/wickie''/AppData/Local/ms-playwright`.
+
+- `node --test tests/gratitude-model.test.mjs`: 2/2 pass, 184ms. Original
+  timestamps/day, exact retry, changed-ID rejection, concurrent pending recovery
+  and the 06:00 boundary are covered. Initial fixtures lacked canonical
+  milliseconds; moment construction now canonicalizes timestamps.
+- Scoped ESLint for reflect-gratitude.tsx, gratitude-model.js,
+  gratitude-store.ts and reflect-feelings.tsx: exit 0.
+- `node node_modules/next/dist/bin/next build --webpack`: production compile,
+  TypeScript and all 33 pages pass. Initial Turbopack attempt stalled and was
+  stopped; Webpack is the existing successful target.
+- `CIRCLE_PRODUCTION_CSS=1 node --test --test-name-pattern='^Reflect Gratitude visual-only|^Reflect audit|^Gratitude records offline|^Reflect Feelings' tests/writing.browser.mjs`:
+  4/5 pass in 165.70s. Accepted-wave normal/reduced, saving and Feelings preview
+  pass. The wave cases were subsequently renamed `Reflect Gratitude accepted wave`.
+  The audit exposed the mobile 16px override on note prose; a local 18px override
+  corrects it. Normal-wave shared ResizeObserver notices remain unisolated.
+- Compiled-CSS follow-up: Feelings save/recovery passes (16.61s), Gratitude
+  offline/reload/acceptance-failure/exact retry/account isolation passes (3.23s).
+  Audit then exposed Athena detail's 16px shell gutter; it now uses 24px.
+  Feelings header also removes duplicate bottom padding so the flex gap owns
+  the 24px header-to-heading distance. Final visual verification follows below.
+
+- Final Webpack rebuild passes with TypeScript and 33 pages. Final
+  `CIRCLE_PRODUCTION_CSS=1 node --test --test-name-pattern='^Reflect audit' tests/writing.browser.mjs`:
+  visual case passes in 18.93s at 390/320px. Feelings Back is 44x44 at 24px,
+  header-to-heading gap is 24px, both Athena outer Back controls start at x=24,
+  metadata/navigation/prose metrics pass, and no horizontal overflow occurs.
+  Screenshots outputs/reflect-audit-390.png and outputs/reflect-audit-320.png
+  inspected. Final scoped diff/whitespace checks pass. No measured optimization
+  was justified. Pre-existing global outline suppression conflicts with local
+  focus-visible styles; a shared accessibility fix needs separate review.
+
+Gratitude remains 346px high, 342/272px wide at 390/320px, with 24px gutter and
+title gap. Feelings Back target measured 44x44 at its 24px anchor. Main/Sub now
+uses 24px; metadata uses 12px and navigation 16px/700. Notes use borderless
+18px/400 prose. A repeat-tap fixture originally waited through the wave before
+clicking again; direct activation during the pause now checks suppression.
+
+Storage guarantee: stage failure before commit can retry only while mounted;
+durably pending taps recover across reload with original attribution. No cloud
+recovery, history UI or deletion operation was introduced. Physical phone/Safari,
+manual visual acceptance and the existing ResizeObserver issue remain open.
+
+## Protocol hierarchy and ended preview — 2026-12-20
+
+Developer approved trying 28px bold phase name, 18px bold group titles and 18px
+regular Today terms, with 40/24/0/40/24px spacing and separate 44px touch rows.
+Replace empty-state Start a phase wording with a centered +, retaining its
+accessible name/draft action. Developer then clarified: checked text must not
+turn Orange; a manual End should leave today's preview empty with +, while past
+dates and History retain the phase.
+
+Provenance: Design's Orange word-fill rule, the Page standard and the dated
+November 11 journey record explained its inheritance through ProtocolBlock.
+That ledger recorded it as requested behavior; it is historical evidence, not
+authority against the developer's current clarification. Updated current owners
+and removed the shared text overlay/CSS. Wording stays Bone in both views;
+checkbox drawing/press behavior remains. No record/schema/sync change.
+
+Manual-End baseline used the real isolated UI: Protocol → Edit → End → Tap
+again → Today. It reproduced retained disabled terms (11032ms). The projection
+included ended runs through their ending date, while the domain correctly
+blocked checking. The fix excludes ended runs from today/future only, preserving
+all records and past-date visibility without enabling ended-phase edits.
+
+Checks use the installed Node executable, synthetic isolated profiles and
+compiled production CSS with external backend/model traffic blocked:
+
+- `node --test tests/today-day-model.test.mjs`: 9/9, 222ms. Includes manual-End
+  exclusion, past/end-day recovery after rollover, non-mutation, completed/sealed
+  preservation, phase-window/06:00 boundaries and legacy wording.
+- `node node_modules/next/dist/bin/next build --webpack`: production build and
+  tsconfig.vercel TypeScript passed (15.5s compilation/17.7s TypeScript).
+- With `CIRCLE_PRODUCTION_CSS=1` and installed `PLAYWRIGHT_BROWSERS_PATH`,
+  `node --test --test-name-pattern='^Today Protocol|^Protocol interaction audit' tests/writing.browser.mjs`
+  passed 7/8 (104864ms): layout/direct check at 320/390/416px, date/seal/title
+  navigation, centered +/draft-only setup, rejected-save/retry, and full-tool
+  Protocol check/reload/keyboard Undo. The remaining case's product assertions
+  passed, but hard navigation to /os/history timed out: the Vite fixture serves
+  that route through client navigation, not direct GET.
+- Corrected that fixture navigation. Final `node --test
+  --test-name-pattern='^Today Protocol manual ending' tests/writing.browser.mjs`
+  passed (13352ms): actual End, empty box/+ after reload, read-only past phase
+  and visible retained History title. All eight selected cases have passing
+  final evidence; unchanged successes were not repeated.
+- Measured 40px phase-to-first-group, 24px title-to-row, zero extra row gap,
+  40px between groups and 24px before footer; 24px word/checkbox edges and 44px
+  targets. Group titles are 18px/700 and terms 18px/400. Long 320px terms wrap
+  without horizontal overflow. The + is centered within one pixel, at least 44px.
+- Full-tool samples kept every word frame Bone while the Orange check drew.
+  No overlay/strikethrough remains; .86 press scale, dated records, reload,
+  keyboard Undo and reduced motion pass. Inspected
+  `outputs/today-protocol-390.png` and `outputs/protocol-bone-words.png`.
+- Scoped ESLint and `git diff --check` passed. No further optimization was
+  justified. Existing ResizeObserver notifications recurred during full-tool
+  navigation; their cause remains separately unresolved.
+
+No migration, hosted activation, commit or deployment. Shared frame/type tokens
+and other tools' geometry are unchanged. Removing an absolute overlay is covered
+by the real Protocol journey; no new six-tool matrix was selected. Phone/Safari,
+live-account and broad regression remain unverified. Earlier uncommitted/untracked
+work is preserved. The local server is refreshed at 127.0.0.1:3013; its HTTP
+availability check does not establish signed-in/device acceptance.
+
+## Today Protocol and counter flicker — 2026-12-20
+
+Approved scope: selected-day Today Protocol preview after Tasks & habits;
+24/12/8/24/24px spacing for phase/groups/rows/footer; still Bone chevrons on
+Today titles; fix the Home position-counter flicker. Home headings remain
+passive. Developer chose the short empty message “No Protocol for this day.”
+and an explicit setup/tool action. Home Protocol/new-phase reminders and Deep
+Thoughts are not implemented by this slice.
+
+Implementation reuses ProtocolBlock and saveProtocolChange. dayProtocol is a
+read-only projection over known phase windows, term versions, completions and
+seals, excluding drafts/archives and respecting early endings. It labels unknown
+earlier wording. Current unsealed active-day check/Undo is revalidated against
+the latest phase/date at execution; other dates and sealed days are read only.
+The full tool retains editing/sealing and existing sync. Empty-state Start
+creates/reuses today's draft via the existing action, not a begun/backdated run.
+Continue setup/Open Protocol protect existing drafts/runs. Rejected saves retain
+the prior state and show a checkbox retry message; acceptance remains quiet.
+No schema, transport, sync activation or personal-runtime data edit.
+
+Checks used the installed Node runtime executable, isolated synthetic profiles
+and external traffic blocking:
+
+- Counter reproduction before the fix: `CIRCLE_PRODUCTION_CSS=1 node --test
+  --test-name-pattern='^Home position stays' tests/writing.browser.mjs` failed
+  with opacity samples 1 → .65 → 1 (12329ms). Removed only the disabled fade,
+  retaining the navigation guard. The same compiled-CSS case then passed
+  (2044ms); no later Home style change invalidates that evidence.
+- `node --test tests/today-day-model.test.mjs`: final 8/8, 355ms. Covers phase
+  windows, immutable date projection, completion attribution, current/past/future
+  editability, sealed days, ended/completed phases, pre-06:00 early ending,
+  absent drafts/archives/unknown windows and labelled legacy wording.
+- Final `node node_modules/next/dist/bin/next build --webpack` passed production
+  compilation/tsconfig.vercel TypeScript (21.4s/20.4s). An initial missing
+  day-model.d.ts export was corrected; its typed return was added. The next
+  browser run caught an inherited button-label layout rule: the checkbox sat
+  44px inside the border instead of 24px. Scoped the label/face alignment to
+  Today Protocol, rebuilt, and reused that final compiled CSS.
+- With `CIRCLE_PRODUCTION_CSS=1` and installed `PLAYWRIGHT_BROWSERS_PATH`,
+  `node --test --test-name-pattern='^Today Protocol layout|^Today Protocol selected|^Today Protocol rejected' tests/writing.browser.mjs`
+  passed layout/check/Undo/reload at 320/390/416px (21115/4995/6860ms) and
+  rejected-save/retry (1717ms). Every measured gap was exactly 24/12/8/24/24px;
+  left/right visible insets were 24px and targets 44px. The 320px fixture uses
+  long terms; no horizontal overflow. Words remain passive without strikethrough
+  and retain the Orange response. All four title targets retain names and 44px
+  height with decorative chevrons hidden from accessibility names.
+- The date/seal/navigation case initially used an incorrect date-label format,
+  then tried sealing before the button engine's delayed acceptance. Corrected
+  the fixture to select the existing rail labels, wait for the real Circle day
+  and explicitly await accepted term checks. Final `node --test
+  --test-name-pattern='^Today Protocol selected' tests/writing.browser.mjs`
+  passes (14829ms): past/future disabled terms, empty dated view, current sealed
+  read-only terms, and Protocol/Note/Log title navigation.
+- Empty Start/Continue setup passes (2122ms), proving navigation creates only
+  a draft and no completions. Together with the unchanged counter case and the
+  final cases above, all seven selected browser cases have passing evidence.
+- Scoped ESLint passed for changed Today components, read model, Protocol page
+  and tests. `git diff --check` passed after removing one extra EOF blank line.
+  Inspected `outputs/today-protocol-390.png`; other captures cover 320/416px.
+  No measured optimization justified additional implementation changes.
+
+The requested local production review server was refreshed at
+http://127.0.0.1:3013/os/today and returned HTTP 200. This is local availability,
+not fresh signed-in account/device acceptance or deployment. Physical-phone,
+Safari, hosted sync and broad regression were not run. Shared frame/type/gesture
+engines and opened-tool geometry were not changed, so no new six-tool matrix was
+selected. All pre-existing uncommitted/untracked work is preserved; no staging,
+commit or deployment. Prior History/navigation and device warnings remain in
+their owning records.
+
+## Home stack refinement — 2026-12-20
+
+Approved: implement the discussed improvements to existing one-item stacks.
+HomeActions and home-actions.css retain categories, due-day selection, shared
+completion records and Quick Add. Stack wording/checkbox edges now use 24px
+insets, a 64px short minimum and natural 18px/700 wrapping. Heading/position
+share a 44px row with 8px before the bar. The 16px/700 Bone position control
+advances one item and disappears for a single item. Both browse directions
+wrap. Stable lower rims replace animated clipping. Travel crossfades with 8px
+movement over 320ms, without shrinking/blank midpoint. The frame holds during
+travel, then uses animateFrameHeight for a 320ms height settle. The outgoing
+card keeps its inert checkbox image; active completion is disabled during
+travel. Busy gestures are guarded; checkbox/cancelled/sideways touches do not
+browse. Reduced motion settles directly. Shared frame/type/gesture engines,
+Imprint placement, Quick Add and record selection were not changed.
+
+Verification with the installed Node runtime executable and isolated Chromium:
+
+- Final `node node_modules/next/dist/bin/next build --webpack` passed production
+  compilation/tsconfig.vercel TypeScript (14.1s/17.6s). Two earlier builds passed;
+  a final rebuild was needed after the position type and inert outgoing checkbox
+  adjustments. Final compiled CSS was reused for all final browser evidence.
+- With `CIRCLE_PRODUCTION_CSS=1` and the installed Playwright browser path,
+  `node --test --test-name-pattern='^Home stacks and Quick Add|^Home stack long wording|^Home stacks blur' tests/writing.browser.mjs`
+  passed the three Home/Quick Add cases at 360/390/416px and the rendered
+  backdrop case (16952/7611/5716/1942ms). The long-content tests were then
+  corrected to count active stack animations rather than retained finished
+  animations/unrelated button transitions; wheel and checkbox-swipe checks
+  were added. Final `node --test --test-name-pattern='^Home stack long wording' tests/writing.browser.mjs`
+  passed 3/3 at 320/390/416px (28855ms total). Seven selected cases have passing
+  final evidence; unchanged successes were not repeated.
+- Coverage: empty/single/two/three-plus stacks, counter visibility/advancement,
+  both keyboard directions/wrap, touch, wheel, rapid-input guarding, fixed height
+  during travel, natural long-content growth/shrink, no horizontal overflow,
+  no checkbox activation from swiping, completion/Undo without advancement,
+  reduced motion, real glass backdrop and existing Quick Add save/reload.
+  Intermediate samples verify 320ms travel, no scale collapse and overlapping
+  incoming/outgoing cards. Screenshot inspected: `outputs/home-stack-long-390.png`;
+  other long-wording captures cover 320/416px.
+- An existing exact Quick Add/Explore x-coordinate assertion exposed the
+  unchanged one-pixel border difference. The assertion now allows that pixel;
+  Quick Add source/placement was not altered. Initial long-motion assertions
+  counted unrelated or already-finished animations, corrected to active stack
+  travel/height only. No product completion failure was observed.
+- Scoped ESLint for HomeActions/tests and whitespace/diff checks passed.
+  No further measured optimization justified another implementation change.
+
+Limits: no physical-phone/Safari/live-account acceptance or broad regression.
+This local geometry change was measured within Home only; opened tool frames
+were unchanged, so no new six-tool height/forehead matrix was selected.
+No data/schema/sync change, commit or deployment. Existing uncommitted and
+untracked History/checkbox/planning work is preserved. Protocol/Deep Thoughts
+previews remain discussion and have not been added to Home or Today.
+
+## Drawn Orange checkbox — 2026-12-20
+
+Developer reviewed the isolated three-option study and approved implementing
+Draw the check with an Orange mark. Shared CheckboxFace now renders a 16px
+SVG path in a 24px/7px Ink square with a 55% Bone rim. The normalized dash
+offset draws/reverses over 300ms; no checkbox background fill remains. Existing
+150ms press/.86 scale and 400ms release remain. The larger 44px target no longer
+inherits the old sinking shadow; shading is applied to the visible face.
+Today's old material override is removed. Native Admin inputs, Log save marks,
+Protocol's kept-word fill and existing persistence are unchanged. Shared previews
+inherit the visual; no new Home stack design or preview layout was implemented.
+
+Verification using the installed Node v24.22.1 runtime executable:
+
+- `node node_modules/next/dist/bin/next build --webpack`: production build and
+  tsconfig.vercel TypeScript passed; compilation 10.1s, TypeScript 8.5s.
+- With `CIRCLE_PRODUCTION_CSS=1` and installed `PLAYWRIGHT_BROWSERS_PATH`,
+  `node --test --test-name-pattern='^Orange square checkbox|^shared Orange check|^Protocol interaction audit' tests/writing.browser.mjs` initially
+  passed the shared draw and Protocol cases (2626/5431ms) and failed three
+  consumer cases because the test assumed the current Week planner had
+  completion checkboxes. Week owns planning; completion stays in Today.
+- Corrected the consumer fixture to use the retained Previous goals route,
+  seed a synthetic goal, and explicitly open its existing disclosure before
+  measuring. Two diagnostic attempts exposed hidden retained Page controls;
+  these were fixture/locator errors, not product defects. Final
+  `node --test --test-name-pattern='^Orange square checkbox' tests/writing.browser.mjs`
+  passes 3/3 at 320/390/416px (15443ms total). The unchanged shared-draw and
+  Protocol cases retain their passing evidence: all five selected cases pass.
+- Coverage: actual Home/Today/Routine/previous-Week-goal consumers, 24px faces,
+  44px targets, Today's 24px right anchor, Orange mark/Ink background, keyboard
+  checkoff, Undo, reload, no horizontal overflow; intermediate SVG draw frames,
+  absence of large-target sinking shadows, Protocol passive words and preserved
+  .86 press scale, reduced motion/transparency, forced colors and native Admin
+  input check/Undo. Screenshots inspected: `outputs/orange-square-390.png` and
+  `outputs/checkbox-routine.png`.
+- Scoped ESLint and `git diff --check` passed. No optimization was justified.
+
+Limits: isolated Chromium and compiled CSS, no physical-phone/Safari/live-account
+acceptance. No fresh six-tool geometry matrix: frame/type/height tokens did not
+change. Older tests still asserting liquid children, round 28px faces or retired
+per-tool History entry points are not evidence for this design and need updating
+before a broader regression run. Existing ResizeObserver notifications recurred
+in the Protocol journey; their cause remains separately unresolved. No commit,
+deployment, runtime-data edit, sync or schema change. Pre-existing work preserved.
+
+## Global History and Trash — 2026-12-20
+
+Approved scope: global /os/history from Today's tool-shortcut menu, followed by
+removal of per-tool History/Trash/Record/Past phases/Athena archive entry controls.
+Existing editors/recovery remain; no new non-writing Trash or backend migration.
+Evidence is local synthetic-owner Chromium, not live-account/device acceptance.
+
+**Checks and results:**
+
+- `node --test tests/global-history-model.test.mjs`: 5/5 passed. Combined
+  query/type/inclusive range, invalid dates/ranges, unknown-date ordering,
+  original writing attribution, read-only projection, saved Routine snapshots,
+  missing-wording labels, shared dated task deduplication and named Log days.
+- Selected `global History` cases in `tests/writing.browser.mjs`: 5 cases passed
+  across the four-case run and a final focused Deep Thought run,
+  using compiled production CSS. At 320px and 390px: Today entry, Find/Type,
+  Orange selection without a checkmark, date range validation, Note edit saved
+  before Back, retained filters, failed Restore with retry, empty Trash and
+  no horizontal overflow. At 390px: permanent deletion confirmation/cancel and
+  accepted deletion; at 320px: account change removes the prior owner's record.
+  A separate 390px journey verifies past Log correction, previous-goal management
+  and return, preserved Protocol outcome/wording/counts and existing archive.
+  The final Deep Thought case verifies direct saved-answer editing, its moved
+  bin action, global-list return, Trash and Restore. Its first run found the
+  return branch navigating before closing global detail; the branch order was
+  fixed and that affected journey passed on rerun.
+  Six-tool entry inspection verifies removal of old History/Trash/Record and
+  Past phases controls, including Week's menu.
+- Rendered review: screenshots `outputs/global-history-320.png` and
+  `outputs/global-history-390.png` (ignored local artifacts). Assertions measure
+  24px outer padding, matching title/day-box left edges, pill/day-box right
+  edges, 52px pill height and equal Type/Sort control tops. Initial missing
+  gutters/stacked filters were corrected and the journeys rerun successfully.
+- Next production Webpack build, including TypeScript, passed with /os/history
+  and the named-Log-day projection adjustment. The subsequent writing-return
+  branch reorder is verified by the final affected browser journey; CSS and
+  shared types did not change after that build.
+- Scoped ESLint passed with no errors and one existing unused `_` warning in
+  circle-os-shell.tsx:2140. Whitespace/diff review found no patch errors.
+
+**Invariants and limits:** shared geometry/type tokens, frame engine, persistence
+protocol and sync activation are unchanged. Local day boxes reuse the exported
+height helper; reduced motion follows the endpoint. No cross-tool geometry
+matrix or whole suite was claimed. Two ResizeObserver loop warnings appeared
+during the six-tool entry inspection; their origin is not isolated. Assertions
+passed, but this remains an explicit runtime-warning gap. Older browser cases
+that navigate retired per-tool interfaces require adaptation before a broad
+suite can certify the consolidated flow. Real phones/Safari/native keyboard,
+offline restart/two-device conflicts, live sync and old-record compatibility
+remain separate acceptance. No deployment or review-server restart occurred.
+
 ## Stable Today and Week submit labels — 2026-12-20
 
 Developer approved the three-component label-only scope, then requested stopping
@@ -10838,3 +11444,415 @@ Final documentation verification passes 276 local file/anchor links across
 13 touched Markdown files; git diff --check passes. Browser-generated additions
 to debug.log were removed, preserving its pre-task contents. No staging or
 commit was performed.
+
+## Reflect personal panel removal — 2026-12-20
+
+Approved scope removes the personal panel and declaration/discovery views, with
+no readable archive and no data deletion. Only mirror/page.tsx changes runtime
+behavior. Existing unrelated work is preserved.
+
+Checks used the bundled Node 24.24.0 executable because the default Node shim
+could not run. Set PLAYWRIGHT_BROWSERS_PATH to the existing user-local
+ms-playwright installation and CIRCLE_PRODUCTION_CSS=1, then ran:
+node --test --test-name-pattern='^Reflect retires personal panels|^Reflect glass matches|^real Reflect reading reply' tests/writing.browser.mjs.
+All three selected cases passed (15.28s, 1.08s, 3.23s; 21.47s total).
+
+At 390px: only Athena remains, retired entries/views are absent, three stored
+declarations and Chapter runs match after reload, keyboard opening/Back restores
+focus, and there is no horizontal overflow. Existing reading reply retains its
+edition source and shared ledger. Glass contrast measured 28 blurred versus
+236 without blur; forced colors removes blur. Visually inspected
+outputs/reflect-retired-panels-390.png. No shared geometry/type/CSS change;
+existing compiled CSS was reused and no six-tool matrix was required.
+
+Initial browser launch failed because the sandbox default browser path was
+missing; the installed user-local browser resolved it. The next run exposed an
+incomplete synthetic Tuesday fixture (two accepted declarations instead of three)
+and an obsolete Today-preview locator in the glass test. Completed all required
+Tuesday fields and retained the meaningful Reflect blur checks without the
+retired Today comparison; the affected cases then passed. Replaced retired
+Vision/discovery UI tests with removal/preservation coverage and retained Week
+coverage from the combined typography case.
+
+Scoped ESLint for mirror/page.tsx passes. git diff --check passes (existing
+line-ending conversion notices only). Standalone node node_modules/typescript/bin/tsc
+--noEmit stops at db/index.ts:1 with missing cloudflare:workers declarations;
+no claim of full TypeScript/build success. Physical-phone, Safari
+and live-account acceptance are not covered by this focused run. Other older
+broad cases still target retired Today/History interfaces and need separate
+review. No optimization, commit or deployment.
+
+Added an owner-switch assertion to the removal case and reran that case only:
+passed in 13.76s (14.74s total). Switching to synthetic account B closes the
+open Athena detail and exposes none of account A's declarations. The unchanged
+glass/reply cases retain their passing evidence above.
+
+## Reflect Feelings weekly preview — 2026-12-21
+
+Approved read-only slice uses the completed onboarding feeling without copying
+storage. No new saving, migration, sync or AI request.
+
+Commands used bundled Node 24.24.0 (default shim unavailable):
+- node --test tests/feeling-history-model.test.mjs: 3/3 pass, 123ms total.
+  Zero, draft exclusion, source immutability, invalid/unknown dates, original
+  attribution, Monday/year shifts and 05:59/06:00 UTC boundary.
+- node node_modules/next/dist/bin/next build --webpack: production build,
+  TypeScript and all 32 pages pass. Final compile 7.0s, TypeScript 9.9s.
+- CIRCLE_PRODUCTION_CSS=1, PLAYWRIGHT_BROWSERS_PATH pointing at installed
+  user-local ms-playwright; node --test --test-name-pattern='^Reflect Feelings|^Reflect retires personal panels|^Reflect glass matches' tests/writing.browser.mjs:
+  final 3/3 pass in 16.93s (13.34s Feelings, 1.75s removal, .83s glass).
+- Scoped ESLint for mirror, setup store/frame and new component/model passes.
+  git diff --check passes with pre-existing line-ending notices.
+
+Feelings coverage: actual component at 390px and 320px, loading and read error
+versus empty, saved zero selected with keyboard and original time, previous-week
+empty and This week return, undated evidence outside plot, no CircleState writes
+while browsing, and owner switch removes the previous point. Measures 24px inset
+and >=44px point targets; no horizontal overflow. Screenshots inspected:
+outputs/reflect-feelings-390.png and outputs/reflect-feelings-320.png.
+Glass retains 28 blurred versus 236 sharp contrast and forced-colors behavior.
+No shared geometry/token change, so no fresh cross-tool matrix.
+
+Attempts: initial build found a non-exported date helper; replaced that import
+with a local pure calendar-day shift. Initial boundary fixture lacked canonical
+UTC milliseconds; corrected test data, all model cases passed. First browser
+selection passed Feelings/removal but type audit rejected a 14px period label.
+Changed to the existing 16px role, rebuilt compiled CSS and reran all three
+affected cases successfully. Harness now includes mirror-route compiled CSS.
+
+Browser fixtures inject the real context boundary; they do not certify hosted
+account/setup transport. Production frame wiring passed the Next build and
+source review. Physical phones, Safari, live accounts, restored hosted setup
+and broad-suite journeys remain unverified. Stored setup/schema/sync unchanged.
+No named performance problem warranted optimization. No commit or deployment.
+
+
+## Reflect outside titles — 2026-12-21
+
+Approved local change: headings outside the two current Reflect boxes.
+Changed mirror/page.tsx, reflect-feelings.tsx and local CSS, with scoped tests.
+No shared frame/type token or data behavior change.
+
+Bundled Node 24.24.0 commands:
+- node node_modules/eslint/bin/eslint.js app/os/mirror/page.tsx app/os/reflect-feelings.tsx: passes.
+- node node_modules/next/dist/bin/next build --webpack: passes including TypeScript
+  and 32 pages (compile 7.7s, TypeScript 8.3s).
+- With CIRCLE_PRODUCTION_CSS=1 and the installed user-local Playwright browser,
+  node --test --test-name-pattern='^Reflect Feelings|^Reflect retires personal panels|^Reflect glass matches' tests/writing.browser.mjs:
+  3/3 pass in 18.43s (14.70s, 1.84s, .82s).
+- git diff --check passes; pre-existing line-ending notices remain.
+
+Measured both overview headings at 390/320px: 28px/700, left aligned with box,
+24px gap from heading bottom to glass top, no duplicate inside titles. Existing
+Feelings selection, period controls, 44px points, 24px inner padding, overflow,
+empty/loading/error/undated states, no writes and owner isolation still pass.
+Athena accessible button name, keyboard open and Back focus remain valid.
+Glass contrast 28 blurred vs 238 sharp; forced colors retains its behavior.
+Visually inspected outputs/reflect-feelings-390.png and
+outputs/reflect-feelings-320.png. No shared-token matrix was needed.
+
+Local review: elevated read-only process/port inventory identified old Next
+servers at 3000/3013. Stopped both as requested and started one hidden server.
+Restarted it after the final build; PID 22508 listens at 127.0.0.1:3013 and
+/os/mirror returns HTTP 200. Port 3000 has no listener. This is local runtime
+evidence, not deployment or physical-phone acceptance.
+
+No optimization was justified. Existing source changes and debug.log preserved.
+Physical phones, Safari, hosted account and broad suite were not checked.
+
+
+## Quiet orbit dial trial — 2026-12-21
+
+Approved visual study only: complete circle, Orange bead, calm 5.5-second ring
+breath and 600ms quartic ease-out settle. Shared dial defaults to the existing
+braid; study selects the optional appearance. No check-in store/save or
+onboarding rollout.
+
+Bundled Node 24.24.0 with CIRCLE_PRODUCTION_CSS=1 and installed user-local
+PLAYWRIGHT_BROWSERS_PATH:
+- Selected '^feeling strand study' in tests/writing.browser.mjs: all 3 existing
+  cases pass at 360/390/416px (38.18s, 5.44s, 4.10s).
+- Selected '^quiet orbit study' in the same suite: final 1/1 passes,
+  33.12s case / 44.67s total. Touch selection, no unanswered bead, bounded
+  endpoint drag, keyboard End/Home, ring opacity animation, pause while
+  settling and restart afterward, monotonic sampled bead travel and falling
+  speed (initial speed >5x final), reduced-motion immediate selection,
+  forced-color visibility, and 320px overflow.
+- Scoped ESLint for feeling-dial.tsx and feeling-study.tsx passes.
+- Final-source production Next Webpack/TypeScript rebuild passes (compile
+  13.7s, TypeScript 16.9s, all 32 pages), after the RAF time-source correction.
+
+Screenshots outputs/quiet-orbit-390.png and outputs/quiet-orbit-320.png were
+inspected. The number retains the inherited 48px dial exception; the test
+asserts it directly and returns to Today before the general app type audit,
+matching the existing braid-study fixture.
+
+Attempts: lint rejected performance.now in the settling closure; the final
+version takes its start time from the first RAF callback. The first orbit
+journey passed its functional assertions but failed the fixture's final
+general app type audit because it remained on the 48px study number. Corrected
+the fixture boundary and reran that case successfully; no type-system
+exception or product typography change was added.
+
+The study is development-only: replaced the previous local Next start server
+with hidden Next dev --webpack at 127.0.0.1:3013. Study returned HTTP 200.
+Physical-phone feel, Safari and live account behavior remain unverified.
+Existing CSS/frame geometry unchanged outside the opt-in variant. No named
+performance defect warranted optimization. Nothing committed or deployed.
+
+
+## Quiet orbit value strength — 2026-12-21
+
+Developer approved a bead and breathing ring that become more visible with
+higher values, keeping the rhythm calm and constant. Changes are confined to
+the opt-in dial renderer/styles. Size and opacity use continuous visual
+position, including during settling; the shared default braid is unaffected.
+
+Bundled Node 24.24.0:
+- Scoped ESLint of feeling-dial.tsx passes.
+- node node_modules/next/dist/bin/next build --webpack passes with TypeScript
+  and all 32 pages (compile 49s, TypeScript 26s).
+- CIRCLE_PRODUCTION_CSS=1 with installed user-local PLAYWRIGHT_BROWSERS_PATH:
+  node --test --test-name-pattern='^quiet orbit study' tests/writing.browser.mjs:
+  1/1 passes in 41.33s (44.80s total).
+- git diff --check passes with existing line-ending notices only.
+
+Browser measures bead radii 5/6.5/8 at values 0/5/10 (diameters 10/13/16 SVG
+units). At matching animation phases, ring opacity is .50/.60 at zero and
+.65/.90 at ten. The 5.5-second duration is unchanged. Existing touch, keyboard,
+bounded endpoints, idle/pause/resume and sampled deceleration assertions pass.
+Reduced motion keeps a still .55-opacity ring at zero; forced colors retain
+visible ring/bead. Unanswered has no bead and a neutral breath. Screenshots
+outputs/quiet-orbit-390.png (10) and outputs/quiet-orbit-320.png (0) were visually
+inspected; 320px has no horizontal overflow. Fixed ring geometry and 44px hit
+area remain. No shared geometry or frame-engine change.
+
+The development review route at 127.0.0.1:3013/onboarding-preview/feeling-study
+returns HTTP 200 after the update. No restart was needed for this hot-reloaded
+trial. Existing braid evidence remains applicable because its renderer/styles
+are untouched. Physical-phone feel and Safari remain unverified. No optimization,
+staging, commit or deployment.
+
+
+## Brighter Quiet orbit ring — 2026-12-21
+
+Developer reported poor ring visibility even at ten and approved a brighter
+ring across resting/zero/ten, soft Bone glow and 3px core. Implementation changes
+only Quiet orbit's renderer variables/styles; bead sizing, 5.5s breath and
+600ms settling retain their previous rules. Forced colors removes the glow.
+
+Bundled Node 24.24.0:
+- Scoped ESLint of feeling-dial.tsx passes.
+- node node_modules/next/dist/bin/next build --webpack passes, including
+  TypeScript and 32 pages (compile 15.4s, TypeScript 18.5s).
+- CIRCLE_PRODUCTION_CSS=1 with installed user-local Playwright browser:
+  node --test --test-name-pattern='^quiet orbit study' tests/writing.browser.mjs
+  passes 1/1 in 38.52s (41.87s total).
+- git diff --check passes with existing line-ending notices.
+
+The compiled browser case measures a 3px stroke; actual breath opacity is
+.78/.90 at zero and .90/1.00 at ten. A Bone drop-shadow is present at rest and
+changes with higher value. Renderer blur/alpha ranges are 4px/.35 to 8px/.70.
+Reduced motion keeps static .84 opacity at zero; forced colors has no filter
+and full opacity. Existing endpoint, touch, keyboard, sampled deceleration,
+idle/pause/resume and 320px overflow assertions pass. Bead diameter remains
+10–16 units.
+
+Visually inspected outputs/quiet-orbit-rest-390.png (unanswered),
+outputs/quiet-orbit-390.png (ten), and outputs/quiet-orbit-320.png (zero):
+brighter continuous core and neutral halo remain visible, with no clipped ring
+or horizontal overflow. Ring radius/hit area unchanged; no shared-frame matrix
+was needed. The development study returned HTTP 200 after hot reload at
+127.0.0.1:3013/onboarding-preview/feeling-study. No server restart was needed.
+
+No retries or new test failures occurred in this slice. Physical-phone feel,
+Safari and personal acceptance remain unverified. Onboarding retains the
+braided default. No data/save changes, optimization, commit or deployment.
+
+
+## Feeling check-in integration — 2026-12-21
+
+Approved scope: accepted Quiet orbit, second Page, device-only saved moments and
+recoverable drafts, optional notes, exact retry, week return and chart detail.
+No new cloud integration, hosted schema, onboarding behavior or data migration.
+
+Bundled Node 24.24.0 commands:
+- node --test tests/feeling-model.test.mjs tests/feeling-history-model.test.mjs:
+  6/6 pass in 533ms. Draft/value/note clearing, immutable source, stale revision,
+  pending snapshot/time preservation across 06:00, duplicate no-op and changed-ID
+  rejection, obsolete prepared copy rejection and accumulating moments.
+- node node_modules/next/dist/bin/next build --webpack: final production build
+  and TypeScript pass, 32 pages (compile 13.0s, TypeScript 15.7s).
+- With CIRCLE_PRODUCTION_CSS=1 and installed user-local Playwright browser:
+  node --test --test-name-pattern='^Feelings check-in|^Feeling dial drag|^Feeling stale tab|^Reflect Feelings|^Reflect retires personal panels|^Reflect glass matches' tests/writing.browser.mjs:
+  6/6 pass in 49.05s. Cases: 32.01s, 2.77s, 1.93s, 3.66s, 4.14s, 1.41s.
+- Scoped ESLint of reflect-feelings.tsx, feeling-model.js, feeling-store.ts
+  and git diff --check pass; existing line-ending notices remain.
+
+Browser uses actual owner-scoped IndexedDB transactions. It verifies disabled
+unanswered Save, zero, optional note, Back without a moment, reload recovery,
+offline save, injected acceptance failure with retained note/pending snapshot,
+successful exact retry with one ID/time, a fresh empty composer after save,
+two moments with the same value, day-list detail, persistence after reload,
+and account B sees neither A's moments nor its chart points. A separate stale
+store update represents another tab: current proposal stays on screen,
+newer durable words stay unchanged, Save is disabled, and explicit Use saved
+draft adopts the latest words. Normal-motion touch drag stays on the dial Page
+and Back creates no moment. Setup projection/empty/loading/error/undated cases,
+outside titles, old declaration preservation and Athena open/Back focus pass.
+
+Geometry at 390px: short check-in 642.70px; at 320px: 616.70px. Both have
+24px body anchor/padding. A 24-line draft grows to 1300.22px at
+320px with no inner scroller. Frame and current Page heights match within 1px.
+No horizontal overflow. Screenshots inspected:
+outputs/feeling-checkin-dial-390.png, outputs/feeling-checkin-dial-320.png,
+outputs/feeling-checkin-saved-390.png. No shared geometry tokens/engine changed;
+no six-tool matrix needed.
+
+Initial checks: lint rejected rendering a ref; added matching render state.
+A forced click on the hidden native radio was an invalid fixture action;
+changed it to the dial's supported Home key. First focused flow then passed.
+The Page context initially emitted recurring ResizeObserver notices under
+reduced motion; adopting the existing 600ms shared growth tokens made that
+path direct and stable. Final run still emitted two notices in normal-motion/
+navigation cases, also seen in earlier shared-frame work. Their cause remains
+unisolated; do not claim the warning class fixed. No new shared-engine edit.
+
+Live localhost route availability is recorded in the current handoff. No
+physical-phone, Safari, actual cross-device or hosted-account acceptance is
+claimed. No global History projection for new moments. Cloud sync/recovery
+and operating account-deletion coverage for the new local domain remain
+separate reviewed work. No optimization, commit or deployment.
+
+
+Final acceptance-case extension: reloaded after injected acceptance failure,
+reopened the persisted draft, verified the exact pending snapshot, then retried
+offline. The expanded '^Feelings check-in' case passes in 31.73s (33.98s total);
+geometry matches the measurements above. Other five unchanged cases retain
+their passing compiled-CSS evidence. The integrated localhost Reflect route
+returned HTTP 200. No new runtime edits followed the passing production build.
+
+
+## Gratitude wave visual trial — 2026-12-21
+
+Approved visual-only study; no Gratitude persistence or live Reflect integration.
+New reusable GratitudeSurface and local CSS use shared SwipeSession/PageLayout.
+Development-only route /onboarding-preview/gratitude-study returns HTTP 200.
+
+Bundled Node 24.24.0:
+- Scoped ESLint for reflect-gratitude.tsx and gratitude-study/page.tsx passes.
+- node node_modules/next/dist/bin/next build --webpack: final production build
+  and TypeScript pass with 33 pages (compile 8.3s, TypeScript 9.8s).
+- CIRCLE_PRODUCTION_CSS=1 and installed user-local PLAYWRIGHT_BROWSERS_PATH:
+  node --test --test-name-pattern='^Gratitude wave study' tests/writing.browser.mjs:
+  final 2/2 pass, 20.56s normal motion and 7.78s reduced, 31.59s total.
+- git diff --check passes; existing line-ending notices remain.
+
+At 390/320px: frame height 346px, 24px outer gutter and title-to-box gap,
+matching title/frame left edges. Main target and actual text range are centred.
+Reminder uses 18px/400; title 28px/700. One wave begins at actual mouse/touch
+coordinates, remains clipped, and never moves wording or target geometry.
+Repeated taps preserve the original wave ID; target remains unavailable until
+the same three-second pause ends. Keyboard starts from frame centre. Dragging
+over the surface produces no wave. Reduced motion has no travelling animation
+and uses a 44px still acknowledgement. Evidence snapshots stay unchanged;
+there is no component storage/record action or remote traffic. No overflow.
+
+Normal wave was frozen at 450ms for visual inspection and compared with the
+same frame while hidden. Rendered pixel differences confirm a visible wave.
+Screenshots inspected: outputs/gratitude-wave-390.png and
+outputs/gratitude-wave-320.png. Shared engine and geometry tokens unchanged;
+no cross-tool matrix needed. Production-CSS fixture includes the study route's
+generated CSS. No permanent tests were deleted or broad harness refactor made.
+
+Attempts and fixes: escaped the reminder apostrophe for lint. Initial screenshots
+revealed intrinsic grid shrinkage despite passing relative alignment checks;
+set a full-width single-column study track and added absolute gutter checks.
+The radial gradient's default farthest-corner radius placed its visible edge
+outside the circular element; closest-side fixed the invisible wave. Added
+rendered-pixel checks instead of relying only on changing transforms. Empty
+Page regions and inherited tracks left the reminder off-centre; scoped single
+body/label tracks fixed it. Text-range checks failed until actual wording
+centred. Rebuilt and reran affected cases after CSS changes. Earlier passing
+visual checks did not establish these properties and are superseded.
+
+The trial saves no gratitude moments and implements no history or failure/retry
+contract. Physical phones, Safari, and developer acceptance remain unverified.
+No account records, schema, sync activation, commit or deployment changed.
+
+
+## Slower Gratitude wave — 2026-12-21
+
+Developer approved 4.5s total animation/pause after clarifying they wanted
+additional time, plus earlier deceleration, soft crest and a broad warm trail.
+Travel now runs continuously with cubic-bezier(.22,.6,.36,1); an independent
+opacity animation fades over the final second. The old mid-cycle hold is removed.
+
+Bundled Node 24.24.0:
+- Scoped ESLint for reflect-gratitude.tsx passes.
+- node node_modules/next/dist/bin/next build --webpack passes, including
+  TypeScript and 33 pages (compile 29.7s, TypeScript 25.5s).
+- CIRCLE_PRODUCTION_CSS=1 with installed user-local Playwright browser:
+  node --test --test-name-pattern='^Gratitude wave study' tests/writing.browser.mjs:
+  2/2 pass, 40.95s normal and 15.16s reduced, 62.74s total.
+- git diff --check passes, with existing line-ending notices only.
+
+The browser verifies both animation durations are 4.5s. Samples at 500, 1500,
+2500 and 3500ms show slower initial travel (under .4 scale at 500ms), then
+progressively smaller positive distances. The wave keeps moving rather than
+holding. Keyboard activation remains locked at 3.1s and releases after the new
+pause. Extra taps still preserve wave ID, dragging triggers none, and reduced
+motion uses a stationary acknowledgement for the same longer pause. Existing
+touch origin, actual text centring, rendered-pixel visibility, clipping, no
+evidence writes and overflow checks pass. Geometry remains 346px at 390/320,
+with 24px gutter/gap. Shared tokens/frame engine unchanged.
+
+The broader trail places warm Orange behind the Bone crest. Final screenshots
+outputs/gratitude-wave-390.png and outputs/gratitude-wave-320.png inspected.
+The normal screenshot samples both animations at 900ms to show the visible
+trail; this test-only sampling does not change the three-second-to-4.5-second
+gate measurement made on a fresh keyboard activation.
+
+Local development study returned HTTP 200 after the update. No new failures
+occurred in this refinement. Phone/Safari feel and developer acceptance remain
+open. The trial still saves no records; persistence/history are separate work.
+No optimization, commit or deployment.
+
+
+## Visual-only Gratitude in Reflect — 2026-12-21
+
+Approved scope is option 1 only: mount the accepted visual component below
+Feelings. Added its import/render to mirror/page.tsx and shared section/panel
+classes. Wave styles and timing remain unchanged. Recording/recovery are
+explicitly deferred to a new chat.
+
+Bundled Node 24.24.0:
+- Scoped ESLint: mirror/page.tsx and reflect-gratitude.tsx pass.
+- node node_modules/next/dist/bin/next build --webpack passes including
+  TypeScript and 33 pages (compile 8.8s, TypeScript 9.5s).
+- With CIRCLE_PRODUCTION_CSS=1 and installed user-local Playwright browser:
+  node --test --test-name-pattern='^Reflect Gratitude visual-only|^Reflect Feelings|^Reflect retires personal panels|^Reflect glass matches' tests/writing.browser.mjs:
+  5/5 pass in 44.86s: in-app normal 28.21s, reduced 10.89s, Feelings 1.76s,
+  declaration/reading navigation 2.00s, glass .82s.
+- git diff --check passes with existing line-ending notices only.
+
+At 390/320px, headings are Athena's readings, Feelings, Gratitude in that order.
+Gratitude has 24px outer gutter/title gap, 346px height and 342/272px width.
+The same 4.5s wave responds at actual touch position, ignores repeat taps,
+retains its pause past 3.1s and supports centre keyboard activation. Reduced
+motion has no travelling animation. CircleState and the full writing ledger
+match before/after activation; no Gratitude storage action exists. No horizontal
+overflow. Outside-heading checks now include all three sections.
+
+Screenshots inspected: outputs/reflect-gratitude-390.png and
+outputs/reflect-gratitude-320.png. Existing Feelings preview/data and Athena
+glass/open/Back focus pass. The detailed study motion/pixel evidence remains
+applicable because the animation code/styles were not changed. No shared frame
+or geometry/type token edit; no fresh six-tool matrix.
+
+Three ResizeObserver notices appeared in normal-motion/navigation paths; the
+known shared warning class remains unisolated, not fixed. There were no failed
+verification cases in this integration. Physical phones, Safari and manual
+acceptance are not claimed. Existing development /os/mirror returned HTTP 200.
+No new store, history controls, save claims, schema, sync, optimization, commit
+or deployment.

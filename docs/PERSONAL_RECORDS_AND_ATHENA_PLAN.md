@@ -1,5 +1,79 @@
 # Personal records and Athena evidence contract
 
+## Device-only Letters — 2026-12-21
+
+Letters use an account-scoped IndexedDB ledger. Title/body/date recover locally;
+either title or body may stand alone, while all-whitespace content is empty.
+Clearing both writes an explicit empty revision and rejects stale queued edits.
+Drafts and all letters stay outside Athena context. No separate draft save,
+discard, saved-letter edit, delete or reply action exists in this tool.
+
+Sealing atomically validates the saved snapshot and future calendar date,
+creates one immutable letter under the draft ID, and clears its recovery draft.
+Exact retry returns the existing letter; changed ID reuse is rejected. One
+unopened letter blocks further writing on this device, including after delivery.
+Dismissal records only its time and never counts as opening. Opening commits
+openedAt before unlocking writing; failed transactions retain unread access.
+Read/dismiss metadata do not change original letter wording or written dates.
+
+The written Circle day/timezone are captured when composition begins (before
+06:00 belongs to yesterday). Default delivery is tomorrow's calendar date;
+month shortcuts clamp at month ends. Delivery uses 06:00 on the chosen calendar
+date in the current local timezone, including after travel and offline return.
+Already opened writing stays readable if the clock moves backwards.
+Scope changes abort old work; optimistic draft revision checks guard tab races.
+Cloud recovery, cross-device draft/cycle enforcement, explicit Athena sharing,
+account-deletion integration and verified storage/access protection are separate
+work. The no-deletion tool UI does not change account-level deletion rights.
+
+## Device-only Gratitude records — 2026-12-21
+
+A deliberate tap creates an immutable ID, canonical UTC time, original timezone
+and Circle day (06:00 boundary). The account-scoped IndexedDB ledger durably
+stages a pending snapshot, then atomically accepts it. Exact retry is a no-op;
+changed reuse is rejected. Concurrent tabs retain independent IDs. Reload accepts
+durable pending moments once without replaying animation. Before the first
+commit, a failed tap exists only in the mounted recorder; closing it may lose
+that unsaved attempt. Errors offer retry and never claim success.
+
+Accepted records survive reload/offline use on this browser. Account changes
+abort stale transactions and reset the recorder. There is no cloud queue,
+cross-device recovery, migration, per-moment deletion, expiry or AI
+request. Account deletion/recovery procedures still need this domain included
+when reviewed. Navigation/dragging creates no evidence. Accepted saves start
+the existing 4.5-second pause; pending saves also block repeated taps.
+
+Your moments is a read-only projection of this same ledger. Month has one mark
+per original Circle day; Week and Day show one dot per displayed minute per day.
+All saved moments retain their independent IDs and original timestamps. Positions and
+displayed times use the original timezone and clock offset from 06:00, including
+pre-06:00 moments under the preceding day. Rendering, tapping and sliding through
+marks create no evidence. Minute sharing is presentation only and never merges IDs.
+An accepted new save resets history to the current week; other browsing state is
+retained while turning between history and the touch Page. Reopening reads the
+ledger again. Scope changes remove the history and its selection.
+
+## Global History projection — 2026-12-20
+
+The global page is a read projection over existing records, not another record
+store. Keep source IDs, original writing attribution/first recording, Log days,
+Routine completion days/snapshots, Protocol phase records, saved Week reviews
+and authored Athena edition dates. Existing source helpers own legacy timestamp
+fallbacks and the 06:00 day boundary; missing dates stay explicitly unknown.
+Missing Routine snapshots must not present today's wording as past wording.
+The same dated Routine/Week task completion appears once. Browsing writes no
+completion, review outcome or publication. No writing-version browser is added.
+
+Global Trash projects existing writing Trash using original writing attribution,
+not a new trash-date contract. Restore and confirmed permanent deletion retain
+existing IDs, generation checks, local-first acceptance and stale-copy suppression.
+Protocol phase archiving retains its existing separate semantics; it is not
+Trash. On 2026-12-20 the developer dropped planned Trash/Restore for Routine,
+Protocol, Log and Week. Their saved History records and current removal/archive
+rules remain; non-writing Trash is not deferred work. Draft, sync, account and
+device recovery requirements remain separate. No personal migration or planned
+Reflect record access is authorized here.
+
 ## Today save/recovery correction — 2026-12-14
 
 Approved inline editing correction: local save acknowledgement is registered once before React's updater and matches a stable prepared revision timestamp. Save still waits for local persistence; rejection only rolls back the matching item revision. Unchanged edits produce no item revision or shared queue operation. Accepted writes are independent of recovery-buffer cleanup, and already-applied recovered words do not reopen with an obsolete base. Save/Close/Escape restore focus to the tapped action/cue. Existing schedules, IDs, links and completion snapshots remain intact; no backend/schema change.
@@ -198,6 +272,19 @@ the completed Week record. Opening a copied review never triggers a next-week
 goal, step or Protocol outcome. [Pilot evidence](USER_JOURNEY_TESTING.md#completed-week-review-sync-pilot---2026-12-03)
 
 ### Local manually started Protocol phase pilot
+
+Today preview addition, 2026-12-20: selected-date browsing projects existing
+phase windows, saved term versions/checks and seals; it creates no records.
+Check/Undo uses the existing Protocol save queue only for the current unsealed
+active day, revalidated against the latest state at execution. Historical,
+future and sealed previews are read only; archived phases remain excluded.
+Earlier wording not recorded is labelled unavailable. Setup creates/reuses a
+local draft only after explicit Start, and normal Begin keeps its real Circle
+day; selecting a past/future date never backdates a new phase. Full-tool sealing,
+correction and sync contracts are unchanged.
+Later manual-End correction: omit ended phases from today's/future previews,
+keeping them readable on past dates and in global History. This is a read-model
+filter, not deletion or a change to completion/correction permissions.
 
 Explicit Begin in Protocol records the agreed terms, start Circle day and
 duration. Drafts stay local. Each accepted phase revision carries its term
@@ -526,3 +613,53 @@ other-domain sync and actual AI quality remain separate gates.
 Exact source/revision retention, DST/corrections, import ownership, memory control
 semantics, old-reading qualifications and new onboarding record contracts remain
 open. [WORK_PLAN.md](WORK_PLAN.md) schedules the reviewed next slice.
+
+## Reflect personal panel removal — 2026-12-20
+
+Developer approved removing the old personal panel and its declaration/discovery
+views, then confirmed no readable declaration archive is needed. Athena readings
+remain. Existing records and Chapter runs stay in their stores unchanged. No
+History addition, deletion, migration, schema, sync or other Reflect feature
+is included. This replaces the earlier proposed archive-access requirement.
+
+
+## Read-only Feelings preview — 2026-12-21
+
+The chart projects the saved onboarding answer once. Unsaved setup selections
+are excluded. Zero is valid; missing data is not zero. Saved Circle-day keys
+remain authoritative after travel; the point detail uses the saved timezone
+when valid. Missing dates stay outside the chart, labelled Date not recorded;
+missing/invalid timestamps or timezone remain Time not recorded. Browsing and
+selection write no evidence or drafts and request no Athena response.
+
+
+## Device-only feeling check-ins — 2026-12-21
+
+Developer accepted Quiet orbit and authorized the previously reviewed flow.
+Feelings has a weekly chart and check-in Page in the same shared App Box.
+Save accepts a whole-number 0–10 answer and optional note together. Several
+moments may exist per day; saved moments have no edit/delete controls.
+Back, navigation and reload retain the private draft without creating evidence.
+
+New moments/drafts use the owner-separated circle-feelings-v1 IndexedDB ledger.
+The existing scoped transaction wrapper aborts stale-account work and resolves
+only after commit. Draft updates use expected revisions; a competing tab cannot
+silently replace newer words. A rejected proposal remains on screen with retry
+or explicit Use saved draft. Clearing a note saves an empty draft value.
+
+Save first durably prepares an immutable ID/value/note/time/timezone/Circle-day
+snapshot. An acceptance transaction adds that moment and clears its draft
+together. Failed acceptance retains the pending snapshot for exact retry/reload.
+An existing identical ID is a no-op; changed reuse is rejected. Retry preserves
+the first Save timestamp even across 06:00 or travel. Chart returns to the current
+week and selects that moment's day/score dot when visible. The chart shows only
+its number; notes/time remain stored without a chart detail block. Repeated
+equal scores share one plotted dot without merging or deleting their records.
+New moments never use a browsed date.
+The onboarding answer stays in its original setup store and is projected once.
+
+This is device-only storage. There is no new remote API/schema, cloud queue,
+cross-device recovery, hosted backup, export or Athena request/context feed.
+Drafts remain private from Athena. Existing account-level deletion rights remain;
+operating deletion/recovery procedures must include this domain when reviewed.
+No per-moment deletion UI or automatic expiry is introduced.

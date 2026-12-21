@@ -194,8 +194,6 @@ function ProtocolHome({
   onReturnToPhase,
   onStart,
   onBack,
-  onArchiveRecord,
-  phaseRecords,
   historyImport,
   running = false,
 }: {
@@ -216,30 +214,6 @@ function ProtocolHome({
   historyImport?: ProtocolHistoryImportProps;
   running?: boolean;
 }) {
-  const [confirmingRemoval, setConfirmingRemoval] = useState<string | null>(null);
-  const removalTimer = useRef<number | null>(null);
-  useEffect(
-    () => () => {
-      if (removalTimer.current) window.clearTimeout(removalTimer.current);
-    },
-    [],
-  );
-
-  function removeRecord(runId: string) {
-    if (removalTimer.current) window.clearTimeout(removalTimer.current);
-    if (confirmingRemoval === runId) {
-      removalTimer.current = null;
-      setConfirmingRemoval(null);
-      onArchiveRecord(runId);
-      return;
-    }
-    setConfirmingRemoval(runId);
-    removalTimer.current = window.setTimeout(() => {
-      setConfirmingRemoval(null);
-      removalTimer.current = null;
-    }, 4000);
-  }
-
   return (
     <PageLayout
       className={`os-protocol os-protocol-home ${className}`.trim()}
@@ -315,70 +289,7 @@ function ProtocolHome({
       </section>
       ) : null}
 
-      {/* Folded by default. Sai: "Past phases, i dont really care, i dont read
-        * back at all so it should be just stored within reach." So the record
-        * is kept and reachable, and stops being the body of the Page. */}
-      <details className="os-protocol-home-part os-protocol-past" aria-label="Past phases">
-        <summary className="os-protocol-past-head">
-          <span className="os-record-label">Past phases</span>
-          <span className="os-protocol-past-count">{phaseRecords.length}</span>
-        </summary>
-      <div className="os-page-main os-protocol-home-records">
-        {historyImport && <ProtocolHistoryImport key={historyImport.account} {...historyImport} />}
-        {phaseRecords.length ? phaseRecords.map((record) => {
-          return (
-            <article className="os-protocol-record" key={record.id}>
-              <div className="os-protocol-record-head">
-                <h3>{record.name}</h3>
-                <span>{record.endedEarly ? "Ended early" : "Finished"}</span>
-              </div>
-              <div className="os-protocol-record-meta">
-                <p className="os-protocol-record-dates">
-                  {record.startDateKey && record.endDateKey
-                    ? `${record.startDateKey} — ${record.endDateKey}`
-                    : record.startDateKey || record.endDateKey || (record.importedHistory ? "Dates unavailable" : "Not started")}
-                </p>
-              </div>
-              {record.terms.length ? (
-                <div className="os-protocol-record-terms">
-                  {record.terms.map((term) => {
-                    const applicableDays = term.applicableDays ?? record.days;
-                    const contents = (
-                      <>
-                        <span>{term.text}</span>
-                        {(!record.importedHistory || Number.isInteger(applicableDays)) && <small>{term.keptDays}/{applicableDays}</small>}
-                        {term.wordingSource === "current" ? <small>Earlier wording unavailable</small> : null}
-                      </>
-                    );
-                    return (
-                      <div className="os-protocol-record-term" key={term.id}>
-                        {contents}
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <p className="os-protocol-record-empty">No terms were started.</p>
-              )}
-              <button
-                aria-label={`Remove phase record: ${record.name}`}
-                className={`os-protocol-record-remove${
-                  confirmingRemoval === record.id ? " is-confirming" : ""
-                }`}
-                onClick={() => removeRecord(record.id)}
-                type="button"
-              >
-                {confirmingRemoval === record.id ? "Tap again to remove" : "Remove"}
-              </button>
-            </article>
-          );
-        }) : (
-          <p className="os-protocol-invite">
-            Finished and stopped phases will stay here.
-          </p>
-        )}
-      </div>
-      </details>
+      {historyImport && <ProtocolHistoryImport key={historyImport.account} {...historyImport} />}
     </PageLayout>
   );
 }
@@ -807,8 +718,8 @@ export function ProtocolPage({
   );
 }
 
-/** Only the checkbox toggles a term; its words fill Orange in the same beat. */
-function ProtocolBlock({
+/** Only the checkbox toggles a term; wording keeps its reading color. */
+export function ProtocolBlock({
   item,
   onToggle,
   disabled = false,
@@ -823,7 +734,7 @@ function ProtocolBlock({
         item.kind === "negotiable" ? " is-negotiable" : ""
       }${item.completed ? " is-kept" : ""}`}
     >
-      <span className="os-protocol-block-text"><span className="os-protocol-word-base">{item.text}</span><span aria-hidden="true" className="os-protocol-word-liquid">{item.text}</span></span>
+      <span className="os-protocol-block-text"><span className="os-protocol-word-base">{item.text}</span></span>
       <CreativeButton disabled={disabled} aria-label={`${item.completed ? "Undo" : "Keep"}: ${item.text}`}
         aria-pressed={item.completed} className="os-row-tick os-row-tick-habit"
         keepMountedOnSuccess onClick={() => onToggle(item.id)} release="latch"

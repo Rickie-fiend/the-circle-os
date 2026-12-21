@@ -9,6 +9,16 @@ This does not merge opened-tool and compact/Chapter geometry or move titles.
 
 ## Today and Week interaction
 
+Today Protocol addition, 2026-12-20: the selected date reads its applicable
+phase and term versions without writing evidence. Only the current unsealed
+active day allows checkbox actions, using the shared Protocol save path and
+row renderer. All other date/seal states are read only; words remain passive.
+Editing and sealing stay in the full tool. Missing phases have a short empty
+state with explicit draft setup/tool access, never an automatic or backdated
+start. Today's section titles use a still Bone chevron within the existing
+target. Home titles stay passive; the position control no longer fades during
+guarded travel.
+
 Approved entry focus, 2026-12-19: Today capture opens with Task, Note Body or
 Activity focused immediately inside its existing Today box. Add/Enter accepts
 one task/activity locally and leaves entry ready for another. Close/Escape keep
@@ -113,12 +123,17 @@ pin change on 2026-12-20; opened-header Bone is an accepted exception in Design.
 
 All six tools and supporting views use Design's 24px anchors, shared full-page
 floor and natural growth. No checkbox-first or three-second goal delay remains.
-Routine, its onboarding preview, Week, and Protocol use the shared App Box
-glass on their completion faces, with neutral shadows. Interactive faces
-retain the press and release motion, Orange liquid, and immediate white Log ✓.
+Home, Today, Routine, Week and Protocol use the shared 24px Ink square with
+7px corners, Bone rim and drawn Orange SVG check. Supporting previews inherit
+the face. Interactive faces retain the press/release feel and 44px targets;
+the check draws/reverses over 300ms with no background fill. Press shading
+belongs to the visible face rather than the larger target. Reduced motion
+settles directly. Native Admin inputs and Log's save mark retain their appearance.
 The onboarding face stays unchecked and read-only.
-Protocol uses a separate checkbox; passive kept words fill Orange in the same
-300ms liquid response without striking through. Word taps perform no action.
+Protocol uses a separate checkbox; passive words stay Bone before/after checking,
+without a color animation or strikethrough. Only the Orange check indicates
+completion. This December 20 clarification supersedes the old word-fill rule.
+Word taps perform no action.
 Do not flatten Protocol editing, next-day agreement or authored day-seal behavior
 into ordinary task completion.
 
@@ -229,6 +244,13 @@ Current Day One is to be replaced through the planned onboarding, not edited in 
 
 ## Navigation and entry
 
+Home stacks retain one item at a time. The position control, vertical swipe,
+wheel and up/down keys browse; both ends wrap. Guard overlapping gestures and
+disable completion during the 320ms travel; checkbox touches never browse.
+The frame holds during travel and uses the shared height helper afterwards.
+Checking stays on the item with Undo available. Reduced motion settles directly.
+See [Home](../../docs/PERSONAL_IMPRINT_HOME.md#glass-stacks-for-today).
+
 - Four roots are `/os/home`, `/os/today`, `/os/mirror` and `/os/explore`.
   Normal entry through `/os` opens Home. Older tool links such as
   `/os#note` still open their tool. The connected four-destination bottom bar
@@ -272,6 +294,28 @@ reveal. A Line never dismisses itself on a timer.
 
 ## Writing and Lines
 
+### Global history entry — 2026-12-20
+
+Today's existing shortcut menu opens `/os/history`. Global History/Trash use
+the scoped compact day-box geometry in Design, not the supporting-tool minimum.
+Find, Type, Sort by and inclusive date range combine; History and Trash retain
+separate filters. Returning from a record restores list focus/scroll and filters.
+Account changes remount the view; its session cache is owner-separated UI state.
+Opening saved Notes/Deep Thoughts reuses existing editors. Note Back accepts
+current words before returning; Deep Thoughts retains explicit Save changes and
+its draft recovery. Past Log corrections reuse the existing correction view.
+The global Deep Thought editor retains its bin action for moving saved answers
+to Trash after accepting current words. Its ordinary tool has no history controls.
+Legacy goals retain their management view. Read-only projections write nothing.
+
+Global details replace per-tool History/Trash/Record/Past phases and Athena
+archive entry interfaces. Existing backing readers, immutable evidence and
+compatibility/import paths remain; Notes keeps its primary collection. Existing
+writing Restore/Delete confirmation and local retry semantics are reused.
+Non-writing Trash is not implemented by this consolidation. The following
+domain contracts retain their record semantics; old entry locations are
+superseded by this section.
+
 Note autosaves silently with recoverable buffers; Deep Thoughts uses
 Send/Save changes and deliberate Next question. History/Trash/Restore/Delete
 and conflict-copy review keep the same frame and shared navigation. Deep
@@ -285,7 +329,7 @@ saves locally before returning to the collection, and restores focus to the
 panel when it is available. A short save stays silent. A longer wait or failed
 save can use the shared top bar. A failed save keeps the text in the editor,
 and a successful retry completes the requested return. The footer
-plus opens a blank editor. The collection header opens Trash, and the open
+plus opens a blank editor. Global History opens Trash, and the open
 note's bin saves current text before moving the entry to Trash. Local recovery
 copies can open from the collection. Older check-in writing is kept in storage.
 [Notes geometry and typography](../../DESIGN.md#shared-page-anatomy).
@@ -310,8 +354,8 @@ Public/private publication, cache and delivery use the existing shared engines.
 
 ## Routine and Protocol
 
-Routine Record shows today with Undo and read-only older completions in one
-view. Saved name, cue and result remain distinct. Missing original wording is
+Global History shows Routine completions; current-day Undo stays in Routine.
+Saved name, cue and result remain distinct. Missing original wording is
 not reconstructed. New habit accepts fields in any order; an action is required
 to become an active visible habit. Unnamed work remains a recoverable draft;
 leaving hides it and New habit reopens it. Deliberate clear archives saved work.
@@ -332,8 +376,8 @@ draft/running phases cannot be archived. Browsing writes no completion.
 ## Log, Week and histories
 
 Log/Week share a persisted manual pair. Log grows with the natural page scroll;
-History and opened day/correction remain inside the daily slot, with outer Week
-travel locked while reading a supporting view. History includes saved titles,
+Global History opens the existing past-day correction view, with outer Week
+travel unavailable while reading it. History includes saved titles,
 activities or moments, not automatically empty days/future plans. Past views use
 their original blocks, never today's suggestions.
 
@@ -359,31 +403,46 @@ outcomes or manufactures answers. Missing links/old wording stay unavailable.
 
 ## Reflect, declarations and editions
 
-Reflect’s overview has two glass panels with the Today inset and type roles.
-Athena’s readings opens the existing reading. What matters to me opens the
-declarations, and What I’m learning opens its empty detail until a discovery
-source is approved. Detail Back restores overview focus and scroll. The two
-panels use Today’s backdrop and edge highlights. Reflect’s suggestion, Chapter
-History and Resume Day One controls are removed. Saved chapter runs retain
-their existing storage and exact-version records.
+Letters through time is device-only (2026-12-21), after Gratitude. Its invitation
+opens a dedicated Reflect detail, with shared PageLayout/SwipeSession and
+useAppBack for confirmation/collection travel. The frame stays in the compact
+context with 24px anchors and natural growth. No idle rotation or swipe-to-seal
+is enabled. Back awaits draft writes; failed writes keep the editor available.
+Overview return restores scroll and focus to the current invitation. Waiting
+content and composition disappear; opened letters remain available. Title-only
+letters are allowed and render without an empty body region. Opening commits
+the read state before another composition becomes available. Global letter
+notices open Reflect through the shared router and never initiate Athena work.
 
-Vision, Character, Mission, Typical Tuesday and Six months are distinct records.
-Character is authoritative; Routine identity then Mission are labelled fallbacks.
-Current visible Vision fronts remain Vision/Mission/Typical Tuesday.
-Only Save declaration creates a version; blur/reload/typing do not. History
-uses the shared App-back and never borrows newer wording.
+Reflect shows Athena readings, Feelings with weekly chart/check-in Pages, and
+device-only Gratitude recording below. All overview section
+titles sit outside their App Boxes, at 28px/700 with 24px title-to-box spacing,
+aligned to the outer box edge. The reading preview keeps its accessible name
+through the external heading. Opened readers retain their Page headings.
+Detail Back restores focus
+and scroll. The old personal panel and its declaration/discovery views are
+removed. The developer confirmed no readable declaration archive is needed.
+Existing records, dates, versions and Chapter runs remain stored unchanged.
+No History type is added. Athena retains its compact reading minimum, 24px
+inset and natural downward growth.
 
-Opened declarations and Athena use the shared App Box with the compact
-reading minimum, 24px inset, and content that grows downward. Each declaration
-has its own Page heading. Set up and Save declaration use the App Box
-surface and rim with the neutral button shadow.
+Gratitude acknowledges only a committed local moment. Its existing 4.5-second
+wave/pause blocks repeat taps; saving also blocks repeats. Failed writes offer
+exact retry through Feedback. Reload accepts durable pending snapshots without
+replaying a wave. Browsing and dragging save nothing. Your moments opens the
+second Page on Week; Month/Week/Day are direct modes in that Page. Back retains
+browsing state; a new accepted save returns history to the current week.
+Feelings check-in Back uses the Page header; Save remains the sole footer action.
+
+Stored Vision, Character, Mission, Typical Tuesday and Six months remain distinct
+records. Character is authoritative; Routine identity then Mission remain labelled
+fallbacks. Removing these views does not change their evidence meanings.
 
 Current Athena keeps its four-Page reading. Athena's Reading is the cover
 heading. Still learning appears when there is nothing to read. A dated
-current cover shows its publication date once. The History action opens
-the read-only archive in the cover slot. History locks outer travel,
-lists retained editions newest first and opens only that edition's prose.
-Missing parts stay missing. Back returns via History to the cover.
+current cover shows its publication date once. Global History lists retained
+authored editions and opens only that edition's prose. Missing parts stay
+missing. Back returns to the global list and retains its browsing choices.
 No reply editor or publication side effect runs in an archive.
 
 An edition is dated/immutable and identified by authored prose, not preparation
@@ -444,3 +503,35 @@ with a return to Today, while unauthorized legacy visits return directly.
 Library group order is Foundation, Short, Guided Learning, Reflection, Information;
 hide empty groups. Matching preview versions restore position; a new one starts
 at page zero. No preview metadata calls an AI provider.
+
+
+## Quiet orbit visual trial — 2026-12-21
+
+Reflect check-in and the development-only feeling study use Quiet orbit. The shared dial
+has an optional appearance; onboarding still defaults to the braid. The trial
+retains tap/drag/radio keyboard and cancellation behavior, with the bounded
+0–10 scale. Design owns its 5.5-second ring breath, 600ms decelerating settle
+and preference fallbacks. The study creates no saved feeling evidence. In Reflect,
+Check in and Back turn the same shared App Box; only Save accepts a
+moment after local persistence. Drafts recover after leaving/reload. The compact
+344px floor and 24px anchor grow downward naturally; no nested tool scroller.
+Selection is by day/score dot and shows only its number beside it. Selecting a
+different dot replaces it; selecting it again hides it. Saved notes/time stay
+stored. Week changes clear selection. Add a note sits in Sub Body near Save.
+
+
+## Gratitude study — 2026-12-21
+
+Reflect mounts GratitudeSurface below Feelings; the development-only study
+reuses that same surface. It has the shared App Box with touch and history Pages. Main touch
+activation saves locally and acknowledges acceptance with the wave.
+The compact Page uses its shared anatomy and natural frame
+height; the overlay is outside the Page flow and clips to the rounded frame.
+One 4.5-second pause guards duplicate activation. Pointer travel over 12px
+or cancellation suppresses click; native keyboard activation uses the centre.
+History never rotates. It reuses the frame/gesture engine, has a visible return
+action and local tap-and-slide selection for crowded marks. Each Week lane is
+44px; Month/Day use the drawing as one control. Vertical scrolling cancels the
+selection gesture and restores its starting value. Page swipes outside the plot
+remain available. No chooser or shared gesture-engine change. Cloud recovery remains
+separate. Equal history geometry and local controls are owned by Design.

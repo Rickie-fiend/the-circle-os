@@ -1,5 +1,48 @@
 # Circle OS bugs and verification gaps
 
+## Gratitude history integration — 2026-12-21
+
+Approved Month/Week/Day views, Bone Month dates/Orange chevrons and native
+crowded-dot chooser pass focused compiled-CSS checks at 390/320px. Existing
+recording/recovery and wave checks pass. Entry grows to 422px for the history
+cue; history modes share 618px. Existing ResizeObserver notices remain
+unisolated; no shared-engine fix is claimed.
+[Evidence](docs/USER_JOURNEY_TESTING.md#gratitude-history-integration--2026-12-21).
+
+## Feelings simplification follow-up — 2026-12-21
+
+Corrected shared footer specificity so Check in is centred. Approved date,
+single-letter chart, one-dot number and shorter composer changes pass focused
+compiled-CSS checks at 390/320px. Stored notes/time and save/retry are preserved.
+[Evidence](docs/USER_JOURNEY_TESTING.md#feelings-simplification--2026-12-21).
+
+## Reflect layout and type audit — 2026-12-21
+
+Corrected Feelings footer Back placement, navigation weight, mobile note prose
+size/border, Athena preview metadata, detail gutter and duplicate header spacing.
+Focused compiled-CSS audit passes at 390/320px. See
+[evidence](docs/USER_JOURNEY_TESTING.md#gratitude-device-records-and-reflect-audit--2026-12-21).
+Global outline suppression is a source-level conflict with local focus-visible
+styles, outside these scoped fixes; existing ResizeObserver notices also remain.
+
+## Manually ended Protocol retained in today's preview — 2026-12-20
+
+Reported during local review and reproduced with an isolated synthetic phase:
+Protocol → Edit → End → Tap again → Today. The ended phase remained visible
+with disabled checkboxes and no ended-state explanation. The domain correctly
+blocked ended-phase checks; the read projection was the presentation defect.
+
+Fixed locally after the developer chose an empty current-day box with +. The
+projection excludes ended phases from today/future without deleting records.
+After reload, Today remains empty with +; past terms are read only and global
+History retains the phase. Completed/sealed final days are unchanged. Nine
+model and eight focused browser cases have passing evidence in
+[the journey record](docs/USER_JOURNEY_TESTING.md#protocol-hierarchy-and-ended-preview--2026-12-20).
+Phone/Safari/live-account acceptance remains separate.
+
+The same review clarified that checked Protocol words must stay Bone. Current
+Design/Page-standard rules supersede the older dated Orange-word evidence below.
+
 ## Inline Note queued save rejected during display refresh — 2026-12-20
 
 Found while verifying the approved inline implementation, then fixed locally.

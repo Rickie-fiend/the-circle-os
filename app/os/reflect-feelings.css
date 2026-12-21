@@ -1,0 +1,41 @@
+.circle-os .os-feelings { padding:0; color:var(--bone, #f1efe8); }
+.circle-os .os-reflect-section { display:grid; gap:24px; min-width:0; }
+.circle-os .os-reflect-section > h2 { margin:0; font-size:28px; line-height:1.2; font-weight:700; }
+.circle-os .os-feelings p { font-size:16px; line-height:1.5; font-weight:400; }
+.circle-os .os-feelings button { min-width:44px; min-height:44px; color:inherit; cursor:pointer; }
+.circle-os .os-feelings button:focus-visible { outline:2px solid #e36b37; outline-offset:2px; }
+.circle-os .os-feelings button:disabled { opacity:.3; cursor:default; }
+.circle-os .os-feelings-period { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; text-align:center; font:700 16px/1.4 var(--font-sans),sans-serif; }
+.circle-os .os-feelings-period button { display:flex; align-items:center; justify-content:center; padding:0; color:var(--c-orange); background:transparent; border:0; }
+.circle-os .os-feelings-period > button:first-child { justify-content:flex-start; }
+.circle-os .os-feelings-period > button:last-child { justify-content:flex-end; }
+.circle-os .os-feelings-range { display:flex; align-items:center; justify-content:center; min-width:0; }
+.circle-os .os-feelings-range button { flex:0 0 44px; }
+.circle-os .os-feelings-chart { position:relative; display:flex; gap:8px; margin-top:24px; }
+.circle-os .os-feelings-axis { display:flex; flex-direction:column; justify-content:space-between; height:140px; font-size:12px; opacity:.65; }
+.circle-os .os-feelings-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); flex:1; min-width:0; }
+.circle-os .os-feelings-day { text-align:center; font-size:12px; }
+.circle-os .os-feelings-track { position:relative; height:140px; border-bottom:1px solid #f1efe840; margin-bottom:24px; }
+.circle-os .os-feelings-point { position:absolute; left:50%; transform:translate(-50%,50%); background:transparent; border:0; padding:0; }
+.circle-os .os-feelings-point span { display:block; width:10px; height:10px; margin:auto; border-radius:50%; background:#e36b37; }
+.circle-os .os-feelings-point[aria-pressed=true] span { outline:1px solid #f1efe8; outline-offset:4px; }
+.circle-os .os-feelings .os-feelings-empty { position:absolute; inset:0 0 36px 20px; display:grid; place-items:center; margin:0; color:rgb(241 239 232 / .65); pointer-events:none; }
+.circle-os .os-feelings-value { position:absolute; left:50%; bottom:calc(50% + 8px); transform:translateX(-50%); color:var(--c-bone); font:400 12px/1.4 var(--font-sans),sans-serif; pointer-events:none; }
+.circle-os .os-feelings-point[aria-pressed=true] { z-index:1; }
+.circle-os .os-feelings-session .os-feelings-preview .os-page-footer-navigation { justify-items:center; }
+@media (forced-colors:active) { .circle-os .os-feelings-point span { background:ButtonText; forced-color-adjust:none; } }
+.circle-os .os-feelings-session { --os-growth-ms:600; --os-growth-ease:cubic-bezier(0.42,0,0.28,1); }
+.circle-os .os-feelings-session .os-page-layout { min-height:344px; }
+.circle-os .os-feelings-session fieldset { border:0; margin:0; padding:0; min-width:0; }
+.circle-os .os-feelings-session .onboarding-feeling { width:100%; }
+.circle-os .os-feelings-session .onboarding-feeling-control { width:min(100%,248px); }
+.circle-os .os-feelings-note-toggle { display:block; margin:0 auto; padding:0; background:transparent; border:0; min-height:44px; color:var(--c-orange); font:700 16px/1.4 var(--font-sans),sans-serif; }
+.circle-os .os-feelings-note-field { display:grid; gap:12px; margin:0; font-size:16px; }
+.circle-os .os-feelings-note-field textarea { width:100%; min-height:96px; resize:none; overflow:hidden; background:transparent; color:inherit; font:400 18px/1.5 var(--font-sans),sans-serif; border:0; border-radius:0; padding:0; }
+.circle-os .os-feelings-note { white-space:pre-wrap; overflow-wrap:anywhere; }
+.circle-os .os-feelings .os-feelings-note { font-size:18px; }
+.circle-os .os-feelings-session button { min-height:44px; min-width:44px; }
+.circle-os .os-feelings-session .os-page-header-left > button { display:flex; align-items:flex-start; justify-content:flex-start; text-align:left; padding:0; border:0; background:transparent; font:700 16px/1.4 var(--font-sans),sans-serif; }
+.circle-os .os-feelings-session .os-page-footer-navigation > button { font:700 16px/1.4 var(--font-sans),sans-serif; }
+.circle-os .os-feelings-session .os-feelings-note-field textarea { font-size:18px !important; }
+.circle-os .os-feelings-session .os-page-layout > .os-page-header { padding-bottom:0; }
