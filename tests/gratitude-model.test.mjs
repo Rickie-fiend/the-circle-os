@@ -1,6 +1,25 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {emptyGratitude,gratitudeMoment,prepareGratitude,acceptGratitude} from '../app/os/gratitude-model.js';
+import {emptyGratitude,gratitudeMoment,prepareGratitude,acceptGratitude,changeGratitudeDraft,saveGratitudeNote} from '../app/os/gratitude-model.js';
+test('Optional notes preserve moments, recover drafts and reject stale or changed saves',()=>{
+ const moment=gratitudeMoment('a','2026-12-21T05:59:00Z','UTC');
+ const original=acceptGratitude(prepareGratitude(emptyGratitude(),moment),moment);
+ let state=changeGratitudeDraft(original,'a',0,'Thanks');
+ assert.equal(structuredClone(state).drafts.a.text,'Thanks');
+ assert.throws(()=>changeGratitudeDraft(state,'a',0,'stale'),/Another tab/);
+ state=changeGratitudeDraft(state,'a',1,'');
+ assert.equal(state.drafts.a.text,'');
+ assert.throws(()=>saveGratitudeNote(state,'a',2,' ','2026-12-22T12:00:00Z'),/Write/);
+ assert.throws(()=>changeGratitudeDraft(state,'missing',0,'wrong'),/cannot/);
+ state=changeGratitudeDraft(state,'a',2,'Thanks');
+ const saved=saveGratitudeNote(state,'a',3,'Thanks','2026-12-22T12:00:00Z');
+ assert.deepEqual(saved.moments,original.moments);
+ assert.equal(saved.notes.a.at,'2026-12-22T12:00:00.000Z');
+ assert.equal(saved.drafts.a.text,'');
+ assert.equal(saveGratitudeNote(saved,'a',3,'Thanks','2026-12-23T12:00:00Z'),saved);
+ assert.throws(()=>saveGratitudeNote(saved,'a',3,'changed','2026-12-22T12:00:00Z'),/already/);
+ assert.throws(()=>changeGratitudeDraft(saved,'a',3,'stale'),/cannot/);
+});
 test('Gratitude preserves original day and exact retry across 06:00',()=>{
  const moment=gratitudeMoment('a','2026-12-21T05:59:00Z','UTC');
  assert.equal(moment.day,'2026-12-20');

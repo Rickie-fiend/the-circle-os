@@ -1,5 +1,43 @@
 # Deferred manual review
 
+## Reflect activation candidate: two physical phones — 2026-12-26
+
+Prepared only; run after release approval. Record candidate commit/deployment,
+phone models, OS/browser versions and installed-app status. Use a dedicated test
+account, not fictional entries in a person's real history. Keep credentials and
+private text out of reports. Never clear browser storage or uninstall to test
+recovery while unsynced work exists. Temporary-account setup/cleanup belongs to
+the subsequently approved release check.
+
+1. Sign into the same test account on A and B. A fresh account has no entries.
+   On A save Feeling 0 with a short note, then a Gratitude moment with a note.
+   Foreground B and confirm both appear once with matching original dates/words.
+   Record sync delay; do not assume immediate delivery.
+2. Begin a Feeling note on A without Save. Leave/reopen and reload A; the draft
+   survives. B must not receive it. Check actual keyboard opening, date scrolling,
+   Back and long-note growth in Safari/Chrome as applicable.
+3. Disconnect A, save another Feeling and Gratitude note, close/reopen normally
+   and confirm local retention. Reconnect/foreground A and B. Each saved record
+   reaches B once; original time/Circle day stays unchanged. Errors retain words
+   and expose retry, with no duplicate tap/record.
+4. Sync a new Gratitude moment without a note to both phones. Disconnect both,
+   add different notes to that same moment, then reconnect A followed by B.
+   Review copies, choose a main note, and confirm both phones converge while both
+   saved copies remain readable. A stale review must require updated copies.
+5. Keep writing a Gratitude draft on A while B saves a note for that moment.
+   Reconnect A: its words remain editable and reachable through Continue note
+   after Back/reopen. Saving preserves both candidates for review.
+6. Sign B out and into a separate test/control account. No A records are visible.
+   Sign back into A's test account and confirm saved records recover automatically.
+   A's unfinished drafts remain device-local. No Athena reply starts on save.
+7. Report each result and gap against the exact deployed commit. After acceptance,
+   remove only the temporary accounts and confirm their remote records are gone.
+
+Rollback reference: Ready production deployment dpl_3qQrJ96PzYmNvLru5HKyYanZFb2W,
+main/336091e, the-circle-os-ashen.vercel.app. Reflect's public switch is embedded
+at build time: unset the switch and rebuild, or restore the prior deployment.
+Keep the installed schema and accepted data; never drop tables to roll back.
+
 ## Inline Today local review — 2026-12-20
 
 Outside-tap follow-up: implementation is unverified at runtime because the

@@ -414,7 +414,7 @@ letters are allowed and render without an empty body region. Opening commits
 the read state before another composition becomes available. Global letter
 notices open Reflect through the shared router and never initiate Athena work.
 
-Reflect shows Athena readings, Feelings with weekly chart/check-in Pages, and
+Reflect shows Athena readings, Feelings with day-journal/check-in Pages, and
 device-only Gratitude recording below. All overview section
 titles sit outside their App Boxes, at 28px/700 with 24px title-to-box spacing,
 aligned to the outer box edge. The reading preview keeps its accessible name
@@ -426,6 +426,23 @@ Existing records, dates, versions and Chapter runs remain stored unchanged.
 No History type is added. Athena retains its compact reading minimum, 24px
 inset and natural downward growth.
 
+Gratitude notes (2026-12-26) replace the central reminder with Add a note for
+five seconds after accepted recording. Opening writing cancels this offer;
+returning from writing restores the reminder. Expiry never removes a moment or
+draft. The same target opens writing without recording another moment, including
+during the existing wave. Notes open a contextual compact writing Page after an
+accepted tap or from a selected history moment. Activation focuses writing;
+recovery alone never opens a keyboard. Back retains drafts and history position;
+Save accepts one read-only annotation without creating another moment. Writing
+does not expose a swipe path to an untargeted editor. Long prose grows downward.
+History notes appear above the drawing, below the scale controls, in all modes.
+When account sync is enabled, competing saved notes reuse Note's tappable copy
+review, with main/other labels, stale-review protection and both copies retained.
+An existing private draft remains reachable through Continue note if a saved
+note arrives from another device; history refresh never replaces active writing.
+Month projects the selected day's saved notes; Week/Day retain per-minute
+selection and Add a note access. Extra timestamps are omitted from readback.
+
 Gratitude acknowledges only a committed local moment. Its existing 4.5-second
 wave/pause blocks repeat taps; saving also blocks repeats. Failed writes offer
 exact retry through Feedback. Reload accepts durable pending snapshots without
@@ -433,6 +450,18 @@ replaying a wave. Browsing and dragging save nothing. Your moments opens the
 second Page on Week; Month/Week/Day are direct modes in that Page. Back retains
 browsing state; a new accepted save returns history to the current week.
 Feelings check-in Back uses the Page header; Save remains the sole footer action.
+The check-in question uses the shared 28px/700 heading role. Header-to-Heading,
+Heading-to-Body, Main-to-Sub and Body-to-Footer gaps are 24px; the former local
+compact type/major-gap overrides have been removed.
+Feelings' weekly day strip opens on today; its horizontally scrollable 44px
+targets select read-only score/time/note entries. Equal scores remain distinct.
+The cells match Today's corner, fill, label and outline styles; an Orange dot
+identifies today. Add a note reveals and focuses its textarea within the tap,
+without a visible label or placeholder. Its accessible name remains available.
+The strip's drag stays inside history, while the rest of the shared Page retains
+normal travel. Back preserves the selected day; an accepted present-time save
+returns to the current week. Gratitude history Back now uses the Page header,
+retaining its accessible Back to gratitude name and existing browsing state.
 
 Stored Vision, Character, Mission, Typical Tuesday and Six months remain distinct
 records. Character is authoritative; Routine identity then Mission remain labelled
@@ -515,9 +544,9 @@ and preference fallbacks. The study creates no saved feeling evidence. In Reflec
 Check in and Back turn the same shared App Box; only Save accepts a
 moment after local persistence. Drafts recover after leaving/reload. The compact
 344px floor and 24px anchor grow downward naturally; no nested tool scroller.
-Selection is by day/score dot and shows only its number beside it. Selecting a
-different dot replaces it; selecting it again hides it. Saved notes/time stay
-stored. Week changes clear selection. Add a note sits in Sub Body near Save.
+The December 26 day journal replaces dot selection: choose a day and read each
+original score/time/note separately. Week travel keeps the chosen weekday where
+possible and current-week return selects today. Add a note stays near Save.
 
 
 ## Gratitude study — 2026-12-21

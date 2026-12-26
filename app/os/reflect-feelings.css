@@ -11,26 +11,31 @@
 .circle-os .os-feelings-period > button:last-child { justify-content:flex-end; }
 .circle-os .os-feelings-range { display:flex; align-items:center; justify-content:center; min-width:0; }
 .circle-os .os-feelings-range button { flex:0 0 44px; }
-.circle-os .os-feelings-chart { position:relative; display:flex; gap:8px; margin-top:24px; }
-.circle-os .os-feelings-axis { display:flex; flex-direction:column; justify-content:space-between; height:140px; font-size:12px; opacity:.65; }
-.circle-os .os-feelings-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); flex:1; min-width:0; }
-.circle-os .os-feelings-day { text-align:center; font-size:12px; }
-.circle-os .os-feelings-track { position:relative; height:140px; border-bottom:1px solid #f1efe840; margin-bottom:24px; }
-.circle-os .os-feelings-point { position:absolute; left:50%; transform:translate(-50%,50%); background:transparent; border:0; padding:0; }
-.circle-os .os-feelings-point span { display:block; width:10px; height:10px; margin:auto; border-radius:50%; background:#e36b37; }
-.circle-os .os-feelings-point[aria-pressed=true] span { outline:1px solid #f1efe8; outline-offset:4px; }
-.circle-os .os-feelings .os-feelings-empty { position:absolute; inset:0 0 36px 20px; display:grid; place-items:center; margin:0; color:rgb(241 239 232 / .65); pointer-events:none; }
-.circle-os .os-feelings-value { position:absolute; left:50%; bottom:calc(50% + 8px); transform:translateX(-50%); color:var(--c-bone); font:400 12px/1.4 var(--font-sans),sans-serif; pointer-events:none; }
-.circle-os .os-feelings-point[aria-pressed=true] { z-index:1; }
+.circle-os .os-feelings-days { position:relative; display:flex; gap:0; overflow-x:auto; max-width:100%; margin-top:16px; padding:4px 0; scroll-padding:4px; }
+.circle-os .os-feelings-days > button { display:grid; justify-items:center; gap:4px; flex:1 0 44px; padding:8px 0; border:0; border-radius:12px; background:transparent; color:var(--c-bone); font:700 18px/var(--os-card-label-line-height) var(--font-sans),sans-serif; }
+.circle-os .os-feelings-days > button > span:first-child { font-size:12px; }
+.circle-os .os-feelings-days > button > strong { font-size:18px; }
+.circle-os .os-feelings-days > button:disabled { opacity:.5; }
+.circle-os .os-feelings-days > button[aria-pressed=true] { background:var(--c-ink); box-shadow:inset 0 0 0 1px var(--c-orange); }
+.circle-os .os-feelings-days i { display:block; width:4px; height:4px; border-radius:50%; background:transparent; }
+.circle-os .os-feelings-days [aria-current=date] i { background:var(--c-orange); }
+.circle-os .os-feelings .os-feelings-empty { margin:24px 0 0; color:rgb(241 239 232 / .65); }
+.circle-os .os-feelings-journal { margin-top:24px; }
+.circle-os .os-feelings-moment + .os-feelings-moment { border-top:1px solid rgb(241 239 232 / .18); padding-top:16px; margin-top:16px; }
+.circle-os .os-feelings-moment-heading { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+.circle-os .os-feelings-score { font:400 18px/1.5 var(--font-sans),sans-serif; white-space:nowrap; }
+.circle-os .os-feelings-time { color:rgb(241 239 232 / .65); font:400 12px/1.4 var(--font-sans),sans-serif; text-align:right; }
+.circle-os .os-feelings-moment .os-feelings-note { margin:4px 0 0; }
+.circle-os .os-feelings-sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.circle-os .os-feelings-session .os-feelings-preview.os-page-layout > .os-page-footer { margin-top:0; }
 .circle-os .os-feelings-session .os-feelings-preview .os-page-footer-navigation { justify-items:center; }
-@media (forced-colors:active) { .circle-os .os-feelings-point span { background:ButtonText; forced-color-adjust:none; } }
 .circle-os .os-feelings-session { --os-growth-ms:600; --os-growth-ease:cubic-bezier(0.42,0,0.28,1); }
 .circle-os .os-feelings-session .os-page-layout { min-height:344px; }
 .circle-os .os-feelings-session fieldset { border:0; margin:0; padding:0; min-width:0; }
 .circle-os .os-feelings-session .onboarding-feeling { width:100%; }
-.circle-os .os-feelings-session .onboarding-feeling-control { width:min(100%,248px); }
+.circle-os .os-feelings-session .onboarding-feeling-control { width:min(100%,224px); }
 .circle-os .os-feelings-note-toggle { display:block; margin:0 auto; padding:0; background:transparent; border:0; min-height:44px; color:var(--c-orange); font:700 16px/1.4 var(--font-sans),sans-serif; }
-.circle-os .os-feelings-note-field { display:grid; gap:12px; margin:0; font-size:16px; }
+.circle-os .os-feelings-note-field { display:grid; margin:0; }
 .circle-os .os-feelings-note-field textarea { width:100%; min-height:96px; resize:none; overflow:hidden; background:transparent; color:inherit; font:400 18px/1.5 var(--font-sans),sans-serif; border:0; border-radius:0; padding:0; }
 .circle-os .os-feelings-note { white-space:pre-wrap; overflow-wrap:anywhere; }
 .circle-os .os-feelings .os-feelings-note { font-size:18px; }

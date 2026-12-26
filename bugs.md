@@ -1,5 +1,33 @@
 # Circle OS bugs and verification gaps
 
+## Feelings shared heading/spacing restoration — 2026-12-26
+
+Audit identified local question/major-gap overrides despite the shared defaults.
+Developer requested restoration. Overrides removed; final compiled-CSS cases
+pass 2/2 at 390/320px with 28px/700 question and all four major gaps measured
+24px. Draft/reload/retry and long-note growth pass. Owning rule corrected;
+physical phone/Safari and existing shared focus/ResizeObserver gaps remain open.
+[Evidence](docs/USER_JOURNEY_TESTING.md#restore-shared-feelings-heading-and-major-gaps--2026-12-26).
+
+## Feelings date styling and note focus — 2026-12-26
+
+Developer-reported date corner/colour differences and visible optional-note label
+corrected after explicit approval. Final compiled-CSS selection passes 3/3 at
+390/320px, comparing styles against actual Today and verifying focus within the
+original Add a note click, plus unchanged draft/retry/readback behavior. The
+screen-reader label remains. Actual phone keyboard/Safari acceptance is open.
+[Evidence](docs/USER_JOURNEY_TESTING.md#feelings-today-date-parity-and-immediate-note-focus--2026-12-26).
+
+## Compact Feelings journal — 2026-12-26
+
+Approved journal/composer/navigation slice passes 7/7 compiled-CSS cases at
+390/320px plus the final Save hit-test. A local CSS specificity mismatch was
+corrected so shared Reflect styles no longer override the reviewed 16px gaps
+and 24px question. The horizontal date strip stays inside its Page on real
+touch input. Physical phone keyboard/Safari, global focus-outline suppression
+and existing ResizeObserver notices remain open; no shared-engine fix claimed.
+[Evidence](docs/USER_JOURNEY_TESTING.md#compact-feelings-day-journal--2026-12-26).
+
 ## Gratitude history integration — 2026-12-21
 
 Approved Month/Week/Day views, Bone Month dates/Orange chevrons and native

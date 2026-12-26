@@ -1,5 +1,408 @@
 # Circle OS user-journey test record
 
+## Reflect activation release candidate — 2026-12-26
+
+Developer approved candidate preparation and a local commit of reviewed
+Feelings/Gratitude changes. Push, live settings and deployment await final review.
+Added validateReflectSyncBuild in the existing build helper and called it from
+next.config.ts. Reflect opt-in requires main, Vercel Production, production
+Imprint/auth and the exact CircleOS Server URL. Unset remains off; enabled is
+the only accepted opt-in value. Invalid configuration fails the build.
+
+Candidate build uses child-process-only settings: NEXT_PUBLIC_CIRCLE_REFLECT_SYNC
+and NEXT_PUBLIC_CIRCLE_WRITING_SYNC=enabled; VERCEL=1, VERCEL_ENV=production,
+VERCEL_GIT_COMMIT_REF=main, CIRCLE_IMPRINT_PRODUCTION_ONBOARDING=1 and
+CIRCLE_COMBINED_SYNC_PRODUCTION=1. Existing .env.local supplies the account
+configuration; no file or Vercel environment was changed. Initial build stopped
+because the temporary environment omitted writing sync; corrected the test
+environment, leaving existing gates intact. Final installed Node v24.22.1
+`node_modules/next/dist/bin/next build --webpack` passes TypeScript and 34 pages.
+Build ID LWOCvKB3ywhMzXDiSpkah. Compiled CSS reused for final browser checks.
+
+- Direct model/SQL selection (reflect-sync-model, reflect-sync-database,
+  gratitude-model, feeling-model and feeling-history-model): 16/16 pass in 5.70s.
+- With CIRCLE_TEST_REFLECT_PRODUCTION_BUILD=1 and
+  CIRCLE_TEST_PRODUCTION_SYNC_BUILD=1, `--env-file=.env.local --test tests/reflect-production-build.test.mjs tests/production-sync-routes.test.mjs`:
+  3/3 pass in 0.56s, no skips. Covers invalid branch/project/auth/settings,
+  compiled enabled source endpoint, signed-out 401/no upstream call, same-owner
+  request forwarding, private/no-store response and upstream-error body removal.
+  Existing compiled Chapter/Log/shared sync host/account boundaries also pass.
+- CIRCLE_PRODUCTION_CSS=1 and CIRCLE_TEST_REFLECT_SYNC=1 with installed browser:
+  `--test --test-name-pattern='^Reflect backend|^Gratitude optional notes|^Gratitude note offer|^Feelings day journal|^Feelings check-in' tests/writing.browser.mjs`:
+  5/5 pass in 60.63s. Covers drafts/retry, journal notes/date controls, recovery/
+  choices/Continue note, five-second offer and all-mode note placement. Geometry:
+  composer 626.70/624.70px at 390/320px, 24px anchor, no nested scroller; journal
+  empty 346.36/368.75px with narrow date wrapping; long textarea 1890/2376px,
+  18px prose, and 24px between notes and artwork in every time view.
+- Scoped lint of helper/config/new test passes; diff/whitespace review passes.
+  No optimization was justified; no shared geometry tokens changed.
+
+Prepared physical-phone checklist in Manual Review. No phone acceptance claimed.
+Ready production rollback reference freshly inspected: deployment
+dpl_3qQrJ96PzYmNvLru5HKyYanZFb2W, main/336091e, owns the live Ashen alias.
+Live Reflect opt-in remains absent. Release setting proposed for final approval:
+NEXT_PUBLIC_CIRCLE_REFLECT_SYNC=enabled in Production only, preserving existing
+auth/onboarding/writing/combined settings. Enabling will upload existing accepted
+signed-in records automatically; drafts remain device-local. Rollback unsets the
+switch and rebuilds, or restores the prior deployment, retaining schema/data.
+
+Reviewed source/tests/owning documents are packaged in the local candidate commit;
+debug.log stays unstaged. No push, production setting change, new hosted test
+account or deployment occurred in candidate preparation. Hosted 19-check evidence
+and installed migration remain recorded below; no migration was reapplied.
+
+## Hosted Feelings and Gratitude verification — 2026-12-26
+
+Developer approved CircleOS Server schema installation, two temporary accounts
+at a time, synthetic hosted tests/cleanup, scoped fixes and owning records.
+Preview was inactive and was not changed. No app deployment, production flag
+change, personal record upload or Athena generation occurred.
+
+Preflight confirmed the active-session helper exists and Reflect RPCs/migration
+are absent. Applied repository 20261226055340_reflect_account_sync.sql once via
+Supabase apply_migration. Hosted ledger records 20261226063924 reflect_account_sync;
+these identify the same installation. Never reapply under the repository timestamp.
+
+New scripts/check-reflect-sync-live.mjs and tests/reflect-sync-live.browser.mjs
+use ordinary confirmed Auth users, the real SDK/reflectRemote, the real runner,
+domain stores/models and hosted PostgREST. The secret stays in the Node process
+for temporary account creation/deletion only. No emails sent. The browser fixture
+enables Reflect sync only in its local Vite build; live configuration is unchanged.
+
+Command: installed Node v24.22.1 `--env-file=.env.local scripts/check-reflect-sync-live.mjs --write`,
+with installed PLAYWRIGHT_BROWSERS_PATH. Final result: passed=true, 19 checks,
+two temporary accounts removed. Tests cover empty inventory, signed-out denial,
+normal sign-in, blocked sync and reload retaining local saves/draft, lost accepted
+note response, second-browser recovery of zero Feeling and Gratitude note, no
+duplicate candidate, draft exclusion, other-account isolation, competing notes,
+queued main-note choice, exact choice replay, stale review, main-note-only Athena
+sources, original pre-06:00 Circle day and revoked-session denial. Total elapsed
+time was not captured by this runner. Report: outputs/reflect-hosted-result.json
+(synthetic IDs/counts only, no credentials).
+
+Initial fixture routing stalled before browser checks. Stopped that process;
+cleanup-only removed its two accounts after verifying their synthetic identity.
+Independent hosted SQL confirmed zero temporary users/records before retry.
+Moved middleware into Vite configureServer and added browser wait timeouts.
+The subsequent full run passed. Cleanup was then hardened for independent,
+idempotent account removal; `--write --cleanup-only` passes against the already
+removed final accounts. Final scoped ESLint of both new files passes. No product
+source fix, new CSS or build was needed; these are hosted fixture/test changes.
+
+Independent SQL after the final run confirms zero temporary auth users and zero
+rows across reflect_records, reflect_notes and reflect_choices. RLS is true for
+all three; authenticated SELECT/INSERT and anonymous SELECT are denied. Both
+public RPCs allow authenticated execute only, deny anon/service_role execute,
+and have a fixed empty search path.
+
+Security advisor comparison: RLS/no-policy info findings 17→20 (the three new
+private tables); authenticated SECURITY DEFINER warnings 13→15 (the two intended
+owner/session-checked RPCs). No new anonymous SECURITY DEFINER warning. Existing
+rls_auto_enable and leaked-password-protection warnings remain unchanged and
+were not modified. Expected notices are qualified by direct grant/access tests;
+this is not a blanket security certification.
+
+Gaps: these are two browser contexts, not physical phones. Deployed Next endpoint
+acceptance, production app activation and actual phone/Safari checks remain open.
+No shared UI invariants changed. Existing work remains uncommitted; no staging,
+commit, push, live app switch or personal records changed. No optimization was
+justified. Next is a reviewed activation/deployment candidate and phone checklist.
+
+## Feelings and Gratitude account backend — 2026-12-26
+
+Approved account sync, existing accepted signed-in records retained locally,
+Athena saved-source access and choosing the main Gratitude note using Note's
+review pattern. Locally implemented; NEXT_PUBLIC_CIRCLE_REFLECT_SYNC remains
+off. No hosted migration, deployment, personal data upload or model request.
+
+Migration 20261226055340_reflect_account_sync creates private records, immutable
+note candidates and exact choice receipts with active-session owner checks.
+The accepted-record inventory is a durable upload scan. Choices capture reviewed
+copies/revision, persist locally before sending, reject stale review and preserve
+both notes. App runner, saved-view notifications and Note-style review are wired.
+Athena source lookup is caller-scoped and returns the main note, original dates,
+source ID/revision and self-reported kind, excluding drafts and alternate bodies.
+
+Commands use installed Node v24.22.1 at
+`C:/Users/wickie''/AppData/Local/Author Software/nvm/installs/v24.22.1/node.exe`.
+
+- `--test tests/reflect-sync-model.test.mjs tests/reflect-sync-database.test.mjs tests/gratitude-model.test.mjs tests/feeling-model.test.mjs`:
+  final 12/12 pass in 10.11s. Real PGlite migration/RPC calls cover zero score,
+  invalid values/day/draft fields, exact retries, changed-ID rejection, foreign
+  owner isolation, anon/service-role/direct-table denial, RLS flags, stale choices,
+  exact choice replay, both candidates retained, selected main-note evidence,
+  revoked sessions and account deletion cascades. Models cover saved-only upload,
+  stable IDs, private drafts, protected owner/IDs and captured-review staleness.
+  Final review added the case where another device's saved note arrives during
+  an existing local draft: draft updates and Save remain possible, and history
+  offers Continue note without allowing a new draft over an existing saved note.
+- Initial SQL runs exposed ambiguous variable/column names; renamed variables
+  and receipt columns. A later failure was the fixture asserting rejection
+  inside a transaction that then attempted commit; moved rejection checking
+  outside the aborted transaction. Final results above follow those corrections.
+- `node_modules/next/dist/bin/next build --webpack`: production compile,
+  TypeScript and 34 pages pass, including /os/reflect-evidence. Later source
+  guards/copy UI use unchanged compiled CSS with final lint/TypeScript checks.
+- Scoped ESLint for changed stores, Reflect components, sync/model/runner,
+  copies and evidence code: pass. Final
+  `node_modules/typescript/bin/tsc --noEmit -p tsconfig.vercel.json`: pass.
+- Browser flags CIRCLE_PRODUCTION_CSS=1, CIRCLE_TEST_REFLECT_SYNC=1 and installed
+  PLAYWRIGHT_BROWSERS_PATH. `--test --test-name-pattern='^Reflect backend|^Gratitude optional notes|^Gratitude note offer' tests/writing.browser.mjs`:
+  3/3 pass in 112.49s. Real stores/components with synthetic remote replies cover
+  response-loss retry/no duplicate notes, retained local records, drafts excluded,
+  fresh-device recovery of zero Feeling and both tools' notes, queued main-note
+  choice/ack/readback and retained-copy access. Existing offer/focus/draft/long
+  note/save-failure/reload/isolation checks pass. All time views retain 24px gaps
+  above artwork at 390/320px; long prose remains 18px and 1890/2376px tall without
+  a nested textarea scrollbar.
+- After matching Note's actual tappable copy controls rather than separate
+  action buttons, final `--test --test-name-pattern='^Reflect backend' tests/writing.browser.mjs`:
+  1/1 pass in 29.52s. Inspected outputs/reflect-note-copies-320.png. Both copies
+  remain readable and main selection changes readback without rewriting text.
+  After the in-progress draft recovery fix, final backend browser case passes
+  1/1 in 29.66s, including Continue note, original draft words, immediate focus
+  and Back retaining draft access while remote saved copies remain present.
+
+Tooling: initial sandbox npm bootstrap failed DNS. Approved elevated npm exec
+downloaded CLI 3.8.0 into ignored outputs/reflect-tooling/npm; no dependency or
+lockfile changes. CLI .temp version change restored. CLI-scaffolded migration
+is repository-owned. `supabase db advisors --type security --fail-on error`
+could not connect to 127.0.0.1:54322 (no local Supabase daemon). RLS/grant/cascade
+  tests do not replace hosted advisors. Supabase skill/changelog/functions docs
+  were consulted.
+
+Gaps: hosted migration/advisors and actual Supabase transport/runner acceptance,
+real two-phone/offline recovery, Safari/keyboard, operating account-local
+deletion/backups and activation/release approval. Browser remote replies are
+synthetic. No shared geometry tokens changed; no measured optimization justified
+churn. Owning records and continuity updated. Existing work/debug.log preserved.
+No staging, commit, push or deployment.
+
+## Gratitude note placement and timed offer — 2026-12-26
+
+Developer approved removing repeated note timestamps, moving note readback
+between scale controls and artwork in Month/Week/Day, and replacing the central
+reminder with Add a note for five seconds. Opening writing cancels the timeout;
+Back restores the reminder. No storage/model changes or deployment.
+
+All commands use the installed Node v24.22.1 executable recorded below. Browser
+checks set CIRCLE_PRODUCTION_CSS=1 and the installed PLAYWRIGHT_BROWSERS_PATH.
+
+- Scoped ESLint for reflect-gratitude.tsx, gratitude-history.tsx and later
+  gratitude-scrub.tsx: pass. Production Webpack build, TypeScript and 33 pages:
+  pass. Final `node_modules/typescript/bin/tsc --noEmit -p tsconfig.vercel.json`:
+  pass after the gesture fix. Compiled CSS remained unchanged after that build.
+- Initial browser selection `^Gratitude note offer|^Gratitude optional notes|^Gratitude records offline|^Gratitude history tap`:
+  timed offer and offline checks pass (11.91s/3.01s). History exposed artwork
+  moving during selection when notes were inserted above it; note growth also
+  hit a test measurement before ResizeObserver delivered its resize callback.
+- Fix: GratitudeScrub retains live highlights but commits the note selection on
+  pointer release (keyboard selection commits immediately), keeping the reading
+  region stable during the gesture. A resize poll now waits for the measured
+  growth guarantee rather than measuring the previous frame.
+- Final `--test --test-name-pattern='^Gratitude optional notes|^Gratitude history tap' tests/writing.browser.mjs`:
+  2/2 pass in 57.24s (40.14s history, 6.84s note journey). Includes normal/cancelled
+  touch slides, keyboard selection, navigation without writes, account isolation,
+  initial note focus, draft clearing/reload, save failure/offline retry and
+  separate same-minute records. Every mode at 390/320px places notes below scale
+  controls and above artwork, with exactly 24px before the drawing. No repeated
+  time element exists in note readback. Switching scale clears the note region.
+- Timed offer check confirms equal touch-area height before/after recording,
+  return to the reminder within the five-second window, initiating-tap focus,
+  writing retained beyond five seconds and reminder restoration on Back.
+- `--test --test-name-pattern='^Gratitude note placement' tests/writing.browser.mjs`:
+  1/1 pass in 22.56s. Captured short notes with artwork in all three modes at
+  both widths. Inspected outputs/gratitude-reading-month-320.png,
+  outputs/gratitude-reading-week-390.png and outputs/gratitude-reading-day-320.png.
+
+Unselected Month/Week/Day frames remain 610px at 390/320px. Long writing retains
+18px prose and 1890/2376px natural textarea growth without a nested scrollbar.
+No shared geometry/type/gesture engine changed; Gratitude's local selector gained
+a commit callback. Storage, immutable moment times and saved-note contracts
+remain unchanged. No optimization justified further changes. Actual phone
+keyboard/Safari, enlarged text and prior cloud/deletion/release qualifications
+remain open. Existing unrelated source/docs/debug.log preserved; no commit.
+
+## Optional Gratitude notes — 2026-12-26
+
+Approved optional writing after the existing saved tap, recoverable drafts,
+read-only saved annotations and individual Week/Day readback. Synthetic isolated
+accounts only; no personal or hosted writes. Existing Feelings work preserved.
+
+Commands below used the installed executable
+`C:/Users/wickie''/AppData/Local/Author Software/nvm/installs/v24.22.1/node.exe`;
+the default Node launcher failed before checks ran. Browser runs set
+`CIRCLE_PRODUCTION_CSS=1` and
+`PLAYWRIGHT_BROWSERS_PATH=C:/Users/wickie''/AppData/Local/ms-playwright`.
+
+- `--test tests/gratitude-model.test.mjs tests/gratitude-history-model.test.mjs`:
+  8/8 pass in 0.31s. Includes original attribution/exact retry, old ledger
+  compatibility, draft clearing, stale revision rejection and immutable notes.
+- `node_modules/next/dist/bin/next build --webpack`: compile, TypeScript and
+  33 pages pass. Rebuilt after correcting mobile note prose to 18px.
+- `--test --test-name-pattern='^Gratitude optional notes|^Gratitude records offline|^Gratitude history tap' tests/writing.browser.mjs`:
+  existing history/offline cases pass 2/2 (22.05s and 4.70s). Notes initially
+  exposed a mobile 16px override. Subsequent note reruns exposed width-change
+  textarea clipping and Save retaining its committed button state after failure.
+  Fixed local font precedence, width-based resizing and the failed Save lifecycle.
+- Final `--test --test-name-pattern='^Gratitude optional notes' tests/writing.browser.mjs`:
+  1/1 pass in 33.02s (journey 18.15s). Immediate focus, blank Save, Back/reopen,
+  clearing, long draft reload via history, failed-save retry, offline acceptance,
+  immutable original moment, saved reload, account isolation and two separate
+  entries behind one minute dot all pass.
+- Final scoped ESLint for gratitude-note.tsx, reflect-gratitude.tsx,
+  gratitude-history.tsx and gratitude-model.js: pass. Final
+  `node_modules/typescript/bin/tsc --noEmit -p tsconfig.vercel.json`: pass.
+  Final editor source uses unchanged compiled CSS from the successful build.
+
+Long prose at 390/320px measures 18px, with textarea heights 1890/2376px and
+matching scroll/client heights; no nested textarea scrolling or horizontal
+document overflow. Existing unselected history frames remain 610px at both
+widths. Inspected outputs/gratitude-note-320.png. Shared engines/tokens unchanged;
+selected notes and writing deliberately grow downward. No broad cross-tool
+geometry claim or measured optimization is made.
+
+Physical phone keyboard/Safari and enlarged text remain unverified. Draft-write
+failure UI and live multi-tab races are implemented but not browser-certified;
+stale draft rejection is directly tested. Existing global focus suppression,
+ResizeObserver notices, account deletion integration, cloud recovery and release
+gates remain qualified. Owning documents and continuity updated. Uncommitted;
+no deployment.
+
+## Restore shared Feelings heading and major gaps — 2026-12-26
+
+Following the Design audit, developer explicitly requested restoration. Removed
+the four local CSS overrides for the 24px question, 16px layout/body gaps and
+8px footer margin. Existing shared Reflect/Page rules now supply the 28px/700
+heading and 24px major gaps. Journal/date styling, 224px dial, label-free note
+field, synchronous tap focus, persistence and account boundaries are unchanged.
+The owning Design rule and current decision records are corrected; the earlier
+compact overrides are recorded as withdrawn, not as independently approved rules.
+
+Using the same installed Node v24.22.1/direct CLI and Playwright paths below:
+
+- Source `^Reflect audit`: 1/1 pass in 89.92s total (73.48s case) at 390/320px.
+  Asserts question 28px/700 with 33.6px leading, then measures each of
+  Header-to-Heading, Heading-to-Body, Main-to-Sub and Body-to-Footer as 24px.
+  Header Back remains at the 24px anchor with a 44x44 target; writing remains
+  18px/400 with 27px leading, borderless and without document overflow.
+- Final Next Webpack build: compile/TypeScript/33 pages pass (compile 33.2s,
+  TypeScript 42s). No application source changes after that build.
+- `CIRCLE_PRODUCTION_CSS=1` with
+  `--test --test-name-pattern='^Feelings check-in|^Reflect audit' tests/writing.browser.mjs`:
+  2/2 pass in 46.12s. Every major gap measures 24px at both widths; heading,
+  Back alignment and note metrics pass. Draft/reload, offline failed-save exact
+  retry, owner separation and long-note growth remain covered. Composer layout
+  heights are 626.70/624.70px at 390/320px; long-note layout grows to 1228.70px,
+  with 24px padding/anchor and no vertical inner scroller. Inspected final
+  outputs/reflect-audit-320.png. Prior date/focus evidence remains applicable to
+  the unchanged code. No optimization is justified. Final diff/whitespace checked.
+
+Only local CSS, affected assertions and owning records change in this restoration;
+no shared token or engine is edited. Other tools are outside this local evidence.
+Physical phone keyboard/Safari, enlarged text and existing global focus-outline/
+ResizeObserver gaps remain qualified. No deployment or live-account verification.
+
+## Feelings Today date parity and immediate note focus — 2026-12-26
+
+Developer reported differing corners/colours from Today and requested no visible
+Note — optional label plus immediate keyboard opening. The reviewed scope was
+explicitly approved. Only Feelings' TSX/local CSS and focused expectations changed;
+Today, persistence and the previously uncommitted work remain intact.
+
+Cells now match Today's 12px corners, Ink selected fill, Bone labels, Orange
+inset outline/today dot, three-letter weekdays, 18px bold dates and shared
+line-height. Record-presence text remains nonvisual. The note field retains its
+accessible name but no visible label/placeholder. Add a note uses flushSync to
+mount the textarea and focus it in the original click, without timers or waiting
+for Page motion. Recovered drafts do not focus automatically on load.
+
+Using the installed Node v24.22.1/direct CLI and Playwright path below:
+
+- Scoped ESLint of app/os/reflect-feelings.tsx: exit 0.
+- Source journal case: 1/1 pass, 119.91s total (65.29s case). The initial comparison
+  caught a remaining line-height mismatch (27px versus Today's 30.96px); using the
+  existing label-line-height token corrected it before the final build.
+- `node_modules/next/dist/bin/next build --webpack`: compile/TypeScript/33 pages
+  pass (compile 34s, TypeScript 44s). No application changes after this build.
+- `CIRCLE_PRODUCTION_CSS=1` with
+  `--test --test-name-pattern='^Feelings day journal|^Feelings check-in|^Reflect audit' tests/writing.browser.mjs`:
+  3/3 pass, 64.48s total. Compares selected/unselected button, weekday and date
+  computed styles against actual Today, including background/colour, corners,
+  inset outline, type/line-height, padding and border. Checks the marker, 44px
+  targets, narrow touch scrolling and no Page turn at 390/320px. A click-bubble
+  probe confirms the textarea is already focused before the original click
+  finishes. Visible field text is empty, while its accessible name remains.
+  Draft/reload, failed-save exact retry, note readback and long growth still pass.
+
+Journal layout heights with four records are 626.58/627.36px; empty frame heights
+are 346.36/368.75px at 390/320px (narrow date text wraps). These replace the earlier
+slice's date-strip geometry below. Anchor/padding stay 24px and no vertical inner
+scroller or horizontal document overflow occurs. Long journal grows to 1123.36px;
+long composer grows to 1195.11px without its former visible-label row. Inspected
+outputs/feelings-journal-320.png and outputs/reflect-audit-320.png. Local review
+URL on port 3013 returns HTTP 200. Diff/whitespace checked. No optimization needed.
+
+Desktop Chromium focus timing is verified; physical phone keyboard opening and
+Safari remain for developer review. Existing global outline/ResizeObserver gaps
+remain. No production/deployment acceptance, storage change or new model calls.
+
+## Compact Feelings day journal — 2026-12-26
+
+Developer approved proposal items 1/3 and the compact day-journal preview,
+then chose a scrollable weekly strip with 44px day targets. Replaced the
+score-only chart with read-only individual score/time/note entries, tightened
+the composer and moved Gratitude history Back to the Page header. No new store,
+migration, sync or Gratitude notes. Fixtures use isolated synthetic accounts;
+the harness blocks external backend/model traffic.
+
+Commands use Node v24.22.1 at
+`C:/Users/wickie''/AppData/Local/Author Software/nvm/installs/v24.22.1/node.exe`
+and PLAYWRIGHT_BROWSERS_PATH at the existing user-local ms-playwright installation.
+The ordinary node shim could not find the installed runtime; the direct CLI worked.
+
+- `--test tests/feeling-history-model.test.mjs tests/feeling-model.test.mjs`:
+  7/7 pass, 4.51s. Covers original-zone time, unknown attribution, stored Circle
+  days, repeated scores, original records and draft/acceptance/retry rules.
+- Scoped ESLint of reflect-feelings.tsx, feeling-history-model.js and
+  gratitude-history.tsx: exit 0.
+- Next Webpack production build: compile, TypeScript and 33/33 pages pass
+  (compile 35s, TypeScript 37.1s). Two later TS-only safeguards constrain an old
+  selection after week rollover and preserve keyboard clicks after a drag;
+  final `tsc --project tsconfig.vercel.json --noEmit` also exits 0. CSS did not
+  change after the production build, so its output remains the visual target.
+- `CIRCLE_PRODUCTION_CSS=1` selection
+  `^Feelings day journal|^Feelings check-in|^Reflect Feelings|^Reflect audit|^Gratitude history tap|^Feeling dial drag|^Feeling stale tab`
+  in tests/writing.browser.mjs: 7/7 pass in 114.65s. Actual components with
+  compiled CSS at 390/320px cover touch, keyboard, offline/reload, failed save
+  retry, competing drafts, owner separation, loading/error and unknown setup data.
+  A long note saved while browsing an old week returns to today and reads back
+  exactly after reload. Browsing changes no ledger. A final journal-only check
+  adds hit-testing after scrolling Save clear of fixed navigation: 1/1 pass in
+  32.41s (28.16s case). No application source changed between these passing runs.
+
+Measured geometry: journal content anchor/padding 24px, arrow edges 24px inside
+the frame and Check in centred. Day targets are at least 44px; real touch dragging
+scrolls the narrow strip without changing Page. Four-moment journal layout heights
+are 610.58/611.36px at 390/320px; empty frame heights are 346/352.75px (narrow
+date text wraps). Long journal grows to 1107.36px. No inner vertical scroller or
+horizontal document overflow. Composer layouts are 593.11/591.11px, with 16px
+local section gaps replacing 24px. Frame padding and header Back's left anchor
+remain 24px. Add a note to Save remains 24px. Long-note composer grows to
+1234.63px. Gratitude's three history frames all measure 610px at both widths,
+replacing the previous 618px context; header Back has a 44x44 target.
+
+Inspected compiled-CSS journal/composer and Gratitude Day screenshots in outputs.
+The initial source run exposed a fixture ordering assumption and an outdated
+three-section count from before Letters; affected expectations were corrected.
+A local CSS specificity fix was needed to override shared Reflect spacing;
+no shared engine/token changed. Source follow-up passed 3/3 in 116.16s; final
+compiled results above supersede source geometry. No optimization is justified.
+Existing ResizeObserver notices, global focus-outline issue, physical Safari,
+enlarged text and actual phone keyboard remain qualified. No hosted/production
+acceptance is claimed. Browser activity also appended to tracked debug.log;
+it was preserved without staging.
+
 ## Letters writing cleanup — 2026-12-21
 
 Developer explicitly approved the reviewed UI cleanup and its tests/records.

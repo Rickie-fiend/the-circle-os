@@ -1,5 +1,11 @@
 # Account writing storage and transport
 
+Feelings/Gratitude have a separate, gated account backend as of 2026-12-26;
+[Architecture](PRODUCTION_ARCHITECTURE.md#feelings-and-gratitude-account-backend--2026-12-26)
+owns that implementation and its pending activation. It reuses Note's reviewed
+copy semantics and controls, not writing entry schemas or this domain's queue.
+Production writing activation below does not enable Reflect sync.
+
 Status reviewed 2026-12-18 against source and dated evidence. Production Imprint
 onboarding, writing and combined sync have recorded activation evidence. Physical
 two-phone recovery, public signup, personal migration and operating/release gates

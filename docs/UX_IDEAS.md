@@ -6,6 +6,63 @@ task. [Work plan](WORK_PLAN.md) owns delivery order; Design and the Page standar
 own approved rules. Saving an idea here does not approve its implementation.
 Existing dated implementation entries below retain their recorded status.
 
+## Compact Feelings day journal — 2026-12-26
+
+After auditing app-wide rules, developer requested restoring the shared 28px/700
+question and 24px major gaps. The implementation's local compact type/gap overrides
+are withdrawn; compactness comes from the journal and removal of redundant content.
+Date parity and immediate optional-note focus remain in scope.
+
+Local-review follow-up approved: match Today's date-cell corners/colours/type
+and today marker; remove the visible note label and focus writing during the
+Add a note tap. Accessible naming and draft recovery remain. This supersedes
+the compact preview's Orange text/16px-pill and record-dot styling.
+
+Developer approved the compact second preview and proposal items 1/3: refine
+Feelings' check-in, replace its chart with individual daily score/time/note
+entries, and align navigation including Gratitude's header Back. They chose a
+scrollable seven-day strip with 44px targets for narrow phones. The preview's
+sample text is fictional. No new storage or Gratitude-note behavior is included.
+Natural downward growth replaces blank journal space; the compact frame floor,
+24px gutters and shared Page engine remain. Model checks pass 7/7, final
+compiled-CSS selection passes 7/7 and final journal hit-testing passes 1/1.
+Build, final TypeScript and scoped lint pass. Physical-device acceptance remains
+separate. [Evidence](USER_JOURNEY_TESTING.md#compact-feelings-day-journal--2026-12-26).
+See Design for current anatomy. Month/Day expansion stays deferred below;
+its chart-based proposal will need reconciliation with the journal if resumed.
+
+## Deferred: Feelings Month/Day views — 2026-12-26
+
+**Status: discussion only; implementation not approved.** The developer asked
+to save this proposal for later and first review the Feelings and Gratitude
+pages, including whether both should offer optional notes. The review takes
+priority over adding time views. Existing implemented rules remain authoritative.
+
+The saved proposal adds Month and Day alongside the existing Week chart. Week
+remains the starting view. Month plots actual saved scores across dates with
+sparse labels; Day plots scores by recorded time within the 06:00 Circle day.
+Keep the existing Bone/Orange style and 0–10 scale, with missing data left empty.
+
+Proposed navigation: direct Month/Week/Day choices, previous/next and return to
+the current period; switching scale keeps the explored date. Crowded points
+support tap-and-slide and keyboard selection. Selection shows the score beside
+the dot and date/time in the date row. Check in uses the existing dial, records
+the present and returns to the current Week. Empty periods show No check-ins;
+loading offers retry and failed saves retain value/note. Unknown times remain
+labelled rather than receiving invented chart positions.
+
+Candidate files: reflect-feelings.tsx/css, feeling-history-model.js/d.ts,
+tests/feeling-history-model.test.mjs and focused writing.browser.mjs cases,
+plus owning product/design/record/architecture and continuity documents.
+Proposed checks cover leap days, month/year and 06:00 boundaries, travel,
+missing times, crowded points, navigation, touch/keyboard, empty/error states,
+save/retry and compiled-CSS geometry/overflow at 390px and 320px.
+
+The proposal kept saved notes without a reader. That boundary is now a question
+for the higher-priority UI/UX review, not a settled rule for future work.
+Account sync, Letters cloud recovery and cross-device enforcement remain
+separate reviewed scopes. Nothing in this entry approves application changes.
+
 ## App-wide consistency and efficient entry — 2026-12-18
 
 Protocol review follow-up, 2026-12-20: developer approved the 40/24/0/40/24px

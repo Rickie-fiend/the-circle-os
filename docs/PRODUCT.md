@@ -86,11 +86,14 @@ passed with exact cleanup. Real authored publication remains deliberate.
   completion, edits and capture. Headings/ellipsis open the six full tools.
   [Today/Week](TODAY_WEEK_REDESIGN.md) owns the detailed composition.
 - **Reflect:** shows Athena's existing readings preview/reader, followed by a
-  Feelings weekly chart and Quiet orbit check-in Page. Several device-only
+  Feelings day journal and Quiet orbit check-in Page. Several device-only
   moments may be saved per day, with recoverable drafts and optional notes.
-  Its chart uses single-letter weekdays and shows only a selected dot's number.
-  The date row shares Today's format/artwork. Check in is centred; the composer
-  offers Orange Add a note near Save. Saved notes/time remain stored.
+  A weekly date strip selects a day; each moment shows its own score, original
+  time and optional note without grouping equal scores. The strip scrolls on
+  narrow phones to preserve 44px targets. The date row shares Today's
+  format/artwork. Check in is centred; the compact composer offers Orange Add
+  a note near Save. Date cells match Today's styling and today marker. Add a note
+  opens a plain writing field and focuses it immediately. Saved moments remain read-only.
   Gratitude saves timestamped moments on this device, separated by account.
   Accepted taps play the existing wave; repeated taps during saving and the
   4.5-second pause are ignored. Your moments opens local Week lanes, a Month
@@ -98,7 +101,20 @@ passed with exact cleanup. Real authored publication remains deliberate.
   dots can be selected by tapping nearby and sliding through dates or times.
   Moments in the same displayed minute share a visual dot while all records
   remain saved. Month date text stays Bone; only its chevron is
-  Orange. Cloud recovery remains separate.
+  Orange. After a saved tap, Add a note replaces the central reminder for five
+  seconds; opening writing cancels that timeout. It opens focused writing in the
+  same compact App Box. Drafts recover on this device; one deliberately saved
+  note per moment remains read-only. Notes sit between scale controls and artwork:
+  Month selection shows that day's saved notes; Week/Day show notes or Add a note
+  for the selected minute, including separate entries for records sharing a dot.
+  Readback has no extra timestamp. Without a selection, the note area is absent.
+  Account sync/recovery and same-owner saved-source access for Athena now have a
+  backend implementation behind a disabled switch, with hosted Auth/RPC and
+  browser-runner verification on synthetic accounts. Existing accepted
+  signed-in records are included when activated; drafts stay on their device.
+  Competing Gratitude notes retain both copies and allow choosing the main note
+  through the existing Note review pattern. App activation and physical
+  two-phone acceptance remain pending; no live Athena response is generated.
   The onboarding answer remains a read-only source shown once. Their section
   titles sit outside the App Boxes. The old
   personal panel and declaration/discovery views are removed. No readable

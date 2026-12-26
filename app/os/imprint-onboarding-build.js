@@ -3,6 +3,16 @@ const protectedPreviewHost = "the-circle-os-git-paing-branch-circle-os.vercel.ap
 const productionHost = "the-circle-os-ashen.vercel.app";
 
 /** @param {Record<string, string | undefined>} env */
+export function validateReflectSyncBuild(env) {
+  if (!env.NEXT_PUBLIC_CIRCLE_REFLECT_SYNC) return false;
+  if (env.NEXT_PUBLIC_CIRCLE_REFLECT_SYNC !== 'enabled') throw new Error('Reflect sync must be unset or enabled.');
+  if (env.CIRCLE_IMPRINT_PRODUCTION_ONBOARDING !== '1' || !isHostedImprintBuildEnabled(env)) {
+    throw new Error('Reflect sync requires the reviewed main production build and CircleOS Server account configuration.');
+  }
+  return true;
+}
+
+/** @param {Record<string, string | undefined>} env */
 export function combinedSyncProductionHost(env) {
   if (env.CIRCLE_COMBINED_SYNC_PRODUCTION !== "1") return "";
   if (env.CIRCLE_IMPRINT_PRODUCTION_ONBOARDING !== "1" ||

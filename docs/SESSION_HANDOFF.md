@@ -1,73 +1,45 @@
 # Session handoff
 
-## Device-only Letters — 2026-12-21, Asia/Bangkok
+## Reflect activation candidate — 2026-12-26, Asia/Bangkok
 
-**Publication authorization.** After the cleanup, developer requested committing
-and pushing all uncommitted work, then confirmed Rickie-fiend/the-circle-os/main
-as the destination. This includes the pre-existing tracked/untracked work,
-attachment and tracked debug log. The Git publication does not establish a
-successful deployment or physical-device acceptance.
-Before publication, fork/main matched local HEAD. The 32 focused Feeling,
-Gratitude, global History, Letters and Today day-model tests passed in 0.51s.
-Changed text had no matches in the focused private-key/token scan; the image
-attachment was inspected. Existing final build and Letters browser evidence
-above remain applicable; no new production acceptance was performed.
+**Approval and scope.** Developer approved packaging the reviewed Feelings and
+Gratitude page refinements, account backend, tests and owning documents, adding
+a production configuration guard, checking the enabled release build, preparing
+a physical-phone checklist and creating a local commit. Push, Vercel settings,
+deployment and activation await final approval of the exact tested candidate.
 
-**Approved writing cleanup.** Developer reviewed the live UI audit and explicitly
-approved implementation and records. Composer fields now use the full inner
-width; its optional title is 18px bold with a 44px target, empty body has three
-lines, and Open on scheduling sits above Seal letter. Overview uses one plain
-invitation row. Final Next build/TypeScript/33 pages and scoped lint pass;
-compiled-CSS Letters selection passes 4/4 in 33.37s at 390/320px. Screenshots
-inspected; 346px short frames, 24px anchors and 52px primary targets remain.
-Detailed [cleanup evidence](USER_JOURNEY_TESTING.md#letters-writing-cleanup--2026-12-21)
-supersedes the initial composer typography below. Design, Decision Log, UX Ideas
-and Current Task updated. Physical phone/keyboard acceptance remains next.
+**Git and baseline.** Candidate is a local main commit directly after 336091e;
+its exact hash is in the final report. Reviewed files/hunks were staged explicitly;
+tracked debug.log additions remain unstaged. No unrelated work discarded. The
+freshly inspected Ready production deployment dpl_3qQrJ96PzYmNvLru5HKyYanZFb2W
+at 336091e owns the Ashen alias and is the rollback reference. No remote branch,
+production environment or live alias was changed during preparation.
 
-**Approval and Git context.** Developer accepted the inline letter preview as a
-baseline, requested Design/Reflect/app-wide alignment, chose device-only storage
-and allowed title-only letters, then explicitly approved the concrete scope.
-Scope includes implementation, focused verification and owning records. Work
-remains on main at c76b4bc alongside the large pre-existing modified/untracked
-tree. Concurrent Gratitude tap-and-slide work and its evidence were preserved.
-No staging, commit, push or deployment. The previous snapshot is
-[archived](archive/2026-12-21-gratitude-tap-slide-handoff.md).
+**Completed and verified.** Existing build helper now validates Reflect opt-in:
+main, Vercel Production, production Imprint/auth and exact CircleOS Server URL.
+Unset stays off; enabled is the only accepted opt-in value. next.config.ts invokes
+the guard. Final enabled Next Webpack build passes TypeScript and 34 pages;
+local Build ID LWOCvKB3ywhMzXDiSpkah. Sixteen direct model/SQL cases pass in 5.70s;
+three config/compiled endpoint cases pass without skips in 0.56s; five compiled-CSS
+browser journeys pass in 60.63s. Scoped lint and whitespace review pass. Initial
+build caught an omitted writing-sync setting in the temporary environment; fixed
+the test environment without relaxing existing gates. Full commands and geometry
+are in [Journey testing](USER_JOURNEY_TESTING.md#reflect-activation-release-candidate--2026-12-26).
+No measured optimization justified further work; shared geometry tokens unchanged.
 
-**Implementation.** Reflect's compact invitation follows Gratitude. Writing,
-confirmation, collection and reading use the actual shell, PageLayout,
-SwipeSession, shared primary buttons and Back behavior. Title-only and body-only
-letters are accepted; empty content cannot seal. Title/body/date recover locally;
-clearing writes an explicit empty revision. The date defaults to tomorrow and
-month shortcuts clamp at month ends. One sealed/unopened letter blocks another
-composition on this device. Waiting contents disappear. Current-local 06:00
-availability follows travel, offline return, focus and clock reevaluation.
-Opening commits its state before allowing another letter. Received writing
-remains immutable and readable after a backwards clock move.
+**Hosted foundation and boundaries.** Nineteen prior real Auth/RPC/browser checks
+passed on CircleOS Server, with temporary accounts and rows removed. Hosted
+migration 20261226063924 corresponds to repository 20261226055340; never reapply.
+Only this local build enabled Reflect. Live NEXT_PUBLIC_CIRCLE_REFLECT_SYNC remains
+off. No personal record upload or Athena generation was started. The new endpoint
+has compiled-route evidence; deployed endpoint acceptance remains a release check.
 
-**Storage and feedback.** A separate account-scoped IndexedDB ledger uses
-transactional revisions and the draft ID for exact sealing retries. Scope abort
-rejects late work; tab change signals contain no writing. Letter metadata never
-enters CircleState, writing sync or Athena context. The shared feedback bar adds
-a lowest-priority letter category with local dismissal and Open routing to
-Reflect. Upward touch dismissal and a labelled keyboard-accessible button apply
-only to letter notices; errors/progress retain their behavior.
-
-**Verification and gaps.** Five model cases, new-code lint, final Next Webpack
-build, TypeScript and all 33 pages pass. Final compiled-CSS selection passes
-4/4 in 39.63s at 390/320px: title-only sealing, save/open failure/retry, offline
-reading, reload, clearing, account separation, transaction contention, dates,
-long natural growth, real swipe and notice priority/cross-page reader switching.
-Short frames measure 346px with 24px anchors, 36px corners and 52px primary
-targets. Screenshots and final diff/whitespace were inspected. The old notice
-regression stops at its retired Notes launcher before exercising feedback;
-the new direct notice cases cover the changed behavior. Existing shared
-ResizeObserver notices recur. Exact final results belong in
-[Journey testing](USER_JOURNEY_TESTING.md#device-only-letters--2026-12-21).
-
-**Records and next action.** Product, Design, Page standard, record contract,
-Architecture, Decision Log, UX Ideas and Work Plan describe the bounded local
-slice. No measured optimization is justified. Next: developer reviews
-Reflect → Letters on a phone. Physical phone/Safari,
-enlarged-text acceptance, lived multi-tab use, account deletion integration,
-cloud recovery and cross-device enforcement remain unverified/separate.
-Sealed UI hiding is not a claim of storage/access protection.
+**Next action.** Review the exact local candidate and proposed Production-only
+NEXT_PUBLIC_CIRCLE_REFLECT_SYNC=enabled setting, preserving all existing auth,
+onboarding/writing/combined settings. Enabling automatically uploads existing
+accepted signed-in records and retains local copies; drafts remain device-local.
+After final approval, publish through fork/main and verify the Ready deployment,
+alias and endpoint, then use the prepared two-phone checklist. Physical phone/
+Safari/keyboard and wider release/operating gates remain open. Rollback restores
+the known Ready deployment or unsets the switch and rebuilds, retaining schema
+and records. No additional live action is authorized by this snapshot.

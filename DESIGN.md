@@ -534,7 +534,7 @@ uses the reviewed strand artwork and saved-activity color. A form generated from
 onboarding answers and Home stacks/Quick Add are implemented with bounded
 verification. Further changes remain proposals in UX Ideas.
 [Onboarding](docs/ONBOARDING_SPEC.md) is implemented for verified accounts; public signup and release acceptance remain separate.
-Reflect shows Athena readings, the Feelings chart/check-in App Box, then
+Reflect shows Athena readings, the Feelings journal/check-in App Box, then
 device-only Gratitude recording, using existing glass and type roles. All three use 28px/700
 headings outside the glass, aligned with the boxes' outer left edges at the
 24px shell gutter. Keep 24px from each title to its box and between groups.
@@ -561,22 +561,36 @@ natural proportions, with alternative text and optional captions. This adoption
 does not restyle historical chapters or alter completion/answer rules.
 
 
-## Feelings weekly preview — 2026-12-21
+## Feelings day journal — 2026-12-26
 
-The compact glass box follows Athena. It uses 24px padding, a 28px/700 heading,
-16px/700 period controls and 12px chart labels. Seven columns show M T W T F S S
-and the 0–10 range. Individual Orange points have 44px selectable targets; no
-interpolation fills missing evidence. The track is 140px high with natural
-content growth. Reuse Today's week-range format, SVG arrows and inline calendar
-return icon. Orange arrow edges align 24px inside the frame, retaining 44px targets.
-Future weeks are disabled. Selection reveals only the selected day/score dot's
-number beside that dot; repeated equal scores share one dot. No detail block is
-shown. No check-ins sits centred inside an empty plot in 65% Bone. Check in is
-centred. The same App Box turns to the approved check-in Page using the shared
-Page/frame engine, compact 344px floor, 24px anchor and 600ms growth. Real notes
-grow downward without an inner scroller. Month/Day views remain separate work.
-The composer uses Orange Add a note in its Sub Body, 24px before the Save action.
-Writing remains optional. Saved notes/time stay in storage without chart details.
+The approved compact journal replaces the weekly chart. Keep the outside
+28px/700 heading, 24px frame padding/anchor, 344px compact floor and shared
+600ms frame growth. Reuse Today's 16px/700 date row, arrows and current-week
+icon. Seven weekday/date controls select a day; each is at least 44px wide.
+On narrow phones the strip scrolls horizontally and keeps selection visible,
+without turning the Page. Date cells match Today: 12px corners, Bone text,
+Ink selected fill with an Orange inset outline, short weekday names and 18px
+bold dates. The Orange dot marks today rather than recorded-day presence;
+record presence remains available to assistive technology. There is no repeated
+selected-date heading.
+
+Each moment has an 18px score, 12px original-time metadata and optional 18px/400
+note at 1.5 leading. Preserve distinct equal scores and original text. Separate
+entries with a quiet line and 16px gaps, without nested cards. Empty days show
+No check-ins; unknown attribution stays explicitly unknown. Check in follows
+content with the usual 24px gap. Long notes grow naturally, without a vertical
+inner scroller. Future weeks/days are disabled. Month/Day views stay deferred.
+
+The check-in keeps Quiet orbit and its optional note, with the shared 28px/700
+heading and 24px Header-to-Heading, Heading-to-Body, Main-to-Sub and Body-to-Footer
+gaps. The local compact-heading/major-gap exceptions were withdrawn after review.
+The 224px maximum dial control remains. Header Back retains
+its 24px anchor. Add a note remains near Save. Opening it shows an unlabelled
+writing surface, with an accessible Note — optional name. Reveal and focus
+happen synchronously within the initiating tap so mobile keyboard opening is
+eligible; reloading a recovered draft does not automatically focus it.
+Shared tokens and onboarding's
+dial dimensions are unchanged. Final measured evidence belongs in Journey Testing.
 
 
 ## Quiet orbit dial trial — 2026-12-21
@@ -630,6 +644,19 @@ Athena detail uses the same 24px outer gutter as the overview. Reflect header
 spacing uses one 24px gap, without the shared header's additional bottom padding.
 
 ## Gratitude time views — 2026-12-21
+
+Optional notes (2026-12-26): accepted taps replace the central reminder with
+Add a note for five seconds, using the same touch area and typography without
+adding height. Your moments stays separate. Writing opens only on deliberate activation, focuses within
+that tap and uses the shared compact glass frame, 24px anchors/gaps, 18px/400
+borderless naturally growing prose, header Back and footer Save. Saved notes
+appear between the scale controls and artwork in every time view, with 24px
+before the drawing. Month selection shows saved notes for that day; Week/Day
+show the selected minute's records. Notes carry no repeated timestamp and
+same-minute records remain separate entries. Without a selection, no note area is reserved.
+Existing drawings and their unselected floors remain unchanged.
+During tap-and-slide the drawing's highlight stays live; note-region changes
+settle only on pointer release so content does not shift beneath the gesture.
 
 Your moments turns the same App Box to read-only history, initially Week. Month,
 Week and Day have the same 308px drawing floor, 48px period-row minimum and

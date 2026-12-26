@@ -1,4 +1,12 @@
 .circle-os .os-gratitude-section { display:grid; gap:24px; min-width:0; }
+.circle-os .os-gratitude-note-entries button { min-height:44px; border:0; background:transparent; color:var(--c-orange); font:700 16px/1.4 var(--font-sans),sans-serif; }
+.circle-os .os-gratitude-note { min-height:344px; padding:24px; }
+.circle-os .os-gratitude-note-date { font:400 12px/1.5 var(--font-sans),sans-serif; }
+.circle-os .os-gratitude-note textarea { display:block; width:100%; min-height:81px; margin-top:24px; padding:0; border:0; border-radius:0; resize:none; overflow:hidden; background:transparent; color:var(--c-bone); font:400 18px/1.5 var(--font-sans),sans-serif; }
+.circle-os .os-gratitude-note-entries { display:grid; gap:24px; margin-bottom:24px; }
+.circle-os .os-gratitude-session .os-gratitude-note textarea { font-size:18px !important; }
+.circle-os .os-gratitude-note-entries article { display:grid; gap:8px; }
+.circle-os .os-gratitude-note-entries p { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; font:400 18px/1.5 var(--font-sans),sans-serif; }
 .circle-os .os-gratitude-section > h2 { margin:0; font:700 28px/1.2 var(--font-sans),sans-serif; }
 .circle-os .os-gratitude-frame { position:relative; overflow:hidden; isolation:isolate; border-radius:var(--os-glass-panel-radius); }
 .circle-os .os-gratitude-session { --os-growth-ms:600; --os-growth-ease:cubic-bezier(.42,0,.28,1); }
@@ -42,5 +50,7 @@
 .circle-os .os-gratitude-selection { display:flex; justify-content:center; align-items:center; height:44px; margin-top:16px; }
 .circle-os .os-gratitude-selection button { color:var(--c-bone); }
 .circle-os .os-gratitude-selection button > span { color:var(--c-orange); }
+.circle-os .os-gratitude-session .os-page-header { padding-bottom:0; }
+.circle-os .os-gratitude-session .os-page-header-left > button { display:flex; align-items:flex-start; justify-content:flex-start; padding:0; border:0; background:transparent; font:700 16px/1.4 var(--font-sans),sans-serif; }
 .circle-os .os-gratitude-no-moments { position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; font:400 16px/1.5 var(--font-sans),sans-serif; color:rgb(241 239 232 / .65); }
 @media (forced-colors:active) { .circle-os .os-gratitude-dot { background:Highlight; forced-color-adjust:none; } }

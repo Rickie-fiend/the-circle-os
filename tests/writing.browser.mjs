@@ -654,7 +654,7 @@ test('Letters notice priority, cross-page opening and long writing',{timeout:120
 
 before(async()=>{
   server=await createServer({configFile:false,cacheDir:"outputs/.vite-writing-tests",define:{"process.env":JSON.stringify({
-    NODE_ENV:"development", NEXT_PUBLIC_CIRCLE_WRITING_SYNC:"enabled", CIRCLE_IMPRINT_HOSTED_REVIEW: hostedImprintReview ? "enabled" : "disabled",
+    NODE_ENV:"development", NEXT_PUBLIC_CIRCLE_WRITING_SYNC:"enabled", NEXT_PUBLIC_CIRCLE_REFLECT_SYNC:process.env.CIRCLE_TEST_REFLECT_SYNC==='1'?'enabled':'disabled', CIRCLE_IMPRINT_HOSTED_REVIEW: hostedImprintReview ? "enabled" : "disabled",
     CIRCLE_COMBINED_SYNC_PREVIEW_HOST: routineSyncFixture ? "127.0.0.1" : "",
   })},
     plugins:[react(),{name:"writing-ui-fixture",resolveId(id){if(id==="virtual:writing-ui")return "\0writing-ui.tsx";},load(id){if(id==="\0writing-ui.tsx")return useProductionCSS?harness.replace('import "/app/globals.css";','').replace('import "/app/os/os-app.css";','').replace('import "/app/os/content-glass.css";',''):harness;if(useProductionCSS&&["/app/os/today/today.css", "/app/os/explore/explore.css", "/app/os/home/home-actions.css", "/app/os/history/history.css", "/app/os/reflect-letters.css"].some(path=>id.replaceAll("\\", "/").endsWith(path)))return "";},
@@ -5690,12 +5690,12 @@ test('Feelings check-in recovers drafts and retries one durable offline moment',
   await context.setOffline(false);await page.reload();await ready(page);await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);
   await box.getByRole('button',{name:'Check in',exact:true}).click();await expect(current.getByRole('textbox',{name:'Note — optional',exact:true})).toHaveValue('A quiet pause.');assert.deepEqual((await feelingLedger(page)).draft.pending,pending);await context.setOffline(true);
   await current.getByRole('button',{name:'Save',exact:true}).click();await expect(box.getByRole('button',{name:'Check in',exact:true})).toBeVisible();
-  const saved=await feelingLedger(page);assert.equal(saved.draft,null);assert.equal(Object.keys(saved.moments).length,1);assert.deepEqual(Object.values(saved.moments)[0],pending);await expect(current.locator('.os-feelings-value')).toHaveText('0');await expect(current).not.toContainText('A quiet pause.');
+  const saved=await feelingLedger(page);assert.equal(saved.draft,null);assert.equal(Object.keys(saved.moments).length,1);assert.deepEqual(Object.values(saved.moments)[0],pending);await expect(current.locator('.os-feelings-score')).toHaveText('0 / 10');await expect(current).toContainText('A quiet pause.');
   await context.setOffline(false);
   await box.getByRole('button',{name:'Check in',exact:true}).click();await expect(current.getByRole('button',{name:'Save',exact:true})).toBeDisabled();
   await current.getByRole('radio',{name:'0 out of 10',exact:true}).press('Home');await expect.poll(async()=> (await feelingLedger(page)).draft?.value).toBe(0);
   await current.getByRole('button',{name:'Save',exact:true}).click();await expect(box.getByRole('button',{name:'Check in',exact:true})).toBeVisible();assert.equal(Object.keys((await feelingLedger(page)).moments).length,2);
-  await expect(current.locator('.os-feelings-value')).toHaveCount(1);
+  await expect(current.locator('.os-feelings-moment')).toHaveCount(2);
   await page.screenshot({path:'outputs/feeling-checkin-saved-390.png',fullPage:true});
   await page.reload();await ready(page);await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);assert.equal(Object.keys((await feelingLedger(page)).moments).length,2);
   await box.getByRole('button',{name:'Check in',exact:true}).click();
@@ -5739,38 +5739,71 @@ test('Feeling stale tab cannot overwrite a newer durable draft',{timeout:90000},
   await current.getByRole('button',{name:'Use saved draft',exact:true}).click();await expect(current.getByRole('textbox',{name:'Note — optional',exact:true})).toHaveValue('Words saved by another tab');await current.getByRole('button',{name:'Back',exact:true}).click();
 }));
 
-test('Feelings simplified chart and Today date controls',{timeout:90000},()=>isolated(390,async page=>{
+test('Feelings day journal reads distinct notes with compact Today date controls',{timeout:90000},()=>isolated(390,async(page,context)=>{
+  const cellStyle=locator=>locator.evaluate(el=>{const props=['borderRadius','backgroundColor','color','boxShadow','fontSize','fontWeight','lineHeight','paddingTop','paddingBottom','borderTopWidth'];const style=node=>Object.fromEntries(props.map(key=>[key,getComputedStyle(node)[key]]));return {button:style(el),weekday:style(el.querySelector('span')),date:style(el.querySelector('strong')),dot:getComputedStyle(el.querySelector('i')).backgroundColor};});
+  const todaySelectedStyle=await cellStyle(page.locator('.os-day-rail button[aria-pressed=true]'));
+  const todayPlainStyle=await cellStyle(page.locator('.os-day-rail button[aria-pressed=false]').first());
   const todayRange=await page.locator('.os-day-range').textContent();
   const dateStyle=await page.locator('.os-day-range').evaluate(el=>{const s=getComputedStyle(el);return [s.fontFamily,s.fontSize,s.fontWeight,s.lineHeight,s.color];});
   await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);
   const box=page.getByRole('region',{name:'Feelings',exact:true});
   await expect(box.locator('.os-feelings-range > span')).toHaveText(todayRange);
   assert.deepEqual(await box.locator('.os-feelings-range > span').evaluate(el=>{const s=getComputedStyle(el);return [s.fontFamily,s.fontSize,s.fontWeight,s.lineHeight,s.color];}),dateStyle);
-  await expect(box.locator('.os-feelings-chart .os-feelings-empty')).toHaveText('No check-ins');
+  await expect(box.locator('.os-feelings-journal .os-feelings-empty')).toHaveText('No check-ins');
   await expect(box.locator('.os-feelings-empty')).toHaveCSS('color','rgba(241, 239, 232, 0.65)');
-  await page.evaluate(async()=>{const {feelingTransaction}=await import('/app/os/feeling-store.ts');const day=window.circle.dateKey;await feelingTransaction(window.api.getAccountScope(),s=>({...s,moments:Object.fromEntries([0,6,10].map(value=>[String(value),{id:String(value),value,note:'Private saved note',day,at:new Date().toISOString(),timeZone:'UTC',occurrenceAt:null}]))}));window.api.mount();});
+  await page.evaluate(async()=>{const {feelingTransaction}=await import('/app/os/feeling-store.ts');const day=window.circle.dateKey;await feelingTransaction(window.api.getAccountScope(),s=>({...s,moments:Object.fromEntries([0,6,6,10].map((value,i)=>[String(i),{id:String(i),value,note:'Private saved note',day,at:day+'T12:00:00Z',timeZone:'UTC',occurrenceAt:null}]))}));window.api.mount();});
   for(const width of [390,320]) {
     await page.setViewportSize({width,height:844});
     if(width===390){await page.reload();await ready(page);await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);}
-    await expect(box.locator('.os-feelings-point')).toHaveCount(3);
-    assert.deepEqual(await box.locator('.os-feelings-day > span').allTextContents(),['M','T','W','T','F','S','S']);
-    for(const value of [0,6,10]) {
-      const point=box.getByRole('button',{name:new RegExp('^Feeling '+value+' of 10')});await point.click();
-      await expect(box.locator('.os-feelings-value')).toHaveCount(1);await expect(box.locator('.os-feelings-value')).toHaveText(String(value));await expect(box).not.toContainText('Private saved note');
-      const number=await box.locator('.os-feelings-value').boundingBox(),frame=await box.locator('.os-swipe-session').boundingBox();assert.ok(number.x>=frame.x && number.x+number.width<=frame.x+frame.width && number.y>=frame.y);
+    await expect(box.locator('.os-feelings-moment')).toHaveCount(4);
+    assert.deepEqual(await box.locator('.os-feelings-days button > span:first-child').allTextContents(),['Mon','Tue','Wed','Thu','Fri','Sat','Sun']);
+    assert.deepEqual(await cellStyle(box.locator('.os-feelings-days button[aria-pressed=true]')),todaySelectedStyle);
+    assert.deepEqual(await cellStyle(box.locator('.os-feelings-days button[aria-pressed=false]').first()),todayPlainStyle);
+    await expect(box.locator('.os-feelings-score')).toHaveText(['0 / 10','6 / 10','6 / 10','10 / 10']);
+    await expect(box.locator('.os-feelings-note')).toHaveText(Array(4).fill('Private saved note'));
+    const before=await feelingLedger(page);
+    const dates=box.getByRole('navigation',{name:'Feeling day',exact:true}).getByRole('button');
+    for(const date of await dates.all()){const r=await date.boundingBox();assert.ok(r.width>=43.99&&r.height>=43.99);}
+    await box.getByRole('button',{name:'Previous feeling week',exact:true}).click();await expect(box).toContainText('No check-ins');
+    await logSettled(box.locator('.os-swipe-session'));console.log('Empty journal height',width,(await box.locator('.os-swipe-session').boundingBox()).height);
+    await box.getByRole('button',{name:'This week',exact:true}).click();await expect(box.locator('.os-feelings-moment')).toHaveCount(4);
+    if(width===320){
+      const strip=box.getByRole('navigation',{name:'Feeling day',exact:true});await strip.evaluate(el=>{el.scrollLeft=0;});await strip.scrollIntoViewIfNeeded();
+      const r=await strip.boundingBox(),touch=await context.newCDPSession(page);
+      await touchTravel(touch,Array.from({length:8},(_,i)=>({x:r.x+r.width-10-i*12,y:r.y+r.height/2})));
+      await touch.detach();await expect.poll(()=>strip.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);
+      await expect(box.getByRole('button',{name:'Check in',exact:true})).toBeVisible();
+      const selected=strip.getByRole('button',{pressed:true});await selected.focus();await selected.press('Enter');
     }
-    await box.getByRole('button',{name:/^Feeling 10 of 10/}).click();await expect(box.locator('.os-feelings-value')).toHaveCount(0);
+    assert.deepEqual(await feelingLedger(page),before);
     const metrics=await box.evaluate(el=>{const frame=el.querySelector('.os-swipe-session').getBoundingClientRect(),buttons=[...el.querySelectorAll('.os-feelings-period > button')],left=buttons[0].querySelector('svg').getBoundingClientRect(),right=buttons[1].querySelector('svg').getBoundingClientRect(),check=el.querySelector('.os-feelings-preview .os-page-footer-navigation button').getBoundingClientRect();return {left:left.left-frame.left-1,right:frame.right-right.right-1,centre:(check.left+check.right-frame.left-frame.right)/2};});
     assert.equal(metrics.left,24);assert.equal(metrics.right,24);assert.ok(Math.abs(metrics.centre)<1);console.log('Simplified Feelings',width,metrics);
-    await box.getByRole('button',{name:/^Feeling 6 of 10/}).click();
-    await box.screenshot({path:`outputs/feelings-simple-${width}.png`});
+    const geometry=await box.evaluate(el=>{const p=el.querySelector('.os-app-page.current .os-page-layout'),body=p.querySelector('.os-page-body');return {height:p.getBoundingClientRect().height,anchor:body.getBoundingClientRect().top-p.getBoundingClientRect().top,padding:getComputedStyle(p).paddingLeft,scrollers:[...p.querySelectorAll('*')].filter(n=>['auto','scroll'].includes(getComputedStyle(n).overflowY)&&n.scrollHeight>n.clientHeight+1).length};});
+    assert.equal(geometry.padding,'24px');assert.equal(geometry.scrollers,0);assert.ok(Math.abs(geometry.anchor-24)<.01);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));console.log('Journal geometry',width,geometry);
+    await box.screenshot({path:`outputs/feelings-journal-${width}.png`});
   }
   await box.getByRole('button',{name:'Check in',exact:true}).click();
   const current=box.locator('.os-app-page.current'),add=current.getByRole('button',{name:'Add a note',exact:true}),save=current.getByRole('button',{name:'Save',exact:true});
   await expect(add).toHaveCSS('color','rgb(227, 107, 55)');
   const a=await add.boundingBox(),s=await save.boundingBox();console.log('Add note to Save gap',s.y-a.y-a.height);assert.ok(s.y-a.y-a.height<=25);
-  await box.screenshot({path:'outputs/feelings-simple-composer-320.png'});
+  await current.getByRole('radio',{name:'0 out of 10',exact:true}).press('Home');
+  await save.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  assert.ok(await save.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),'Save can be scrolled clear of the fixed navigation');
+  await box.screenshot({path:'outputs/feelings-journal-composer-320.png'});
   await current.getByRole('button',{name:'Back',exact:true}).click();
+  await box.getByRole('button',{name:'Previous feeling week',exact:true}).click();
+  await box.getByRole('button',{name:'Check in',exact:true}).click();
+  await current.getByRole('radio',{name:'0 out of 10',exact:true}).press('Home');
+  await page.evaluate(()=>{document.addEventListener('click',event=>{if(event.target.closest('.os-feelings-note-toggle'))window.noteFocusedDuringTap=document.activeElement?.matches('.os-feelings-note-field textarea');},{once:true});});
+  await add.click();assert.equal(await page.evaluate(()=>window.noteFocusedDuringTap),true,'note focus happens during the original tap');
+  await expect(current.getByRole('textbox',{name:'Note — optional',exact:true})).toBeFocused();await expect(current.locator('.os-feelings-note-field')).toHaveText('');
+  const longNote=Array.from({length:16},(_,i)=>'Journal line '+i).join('\n');
+  await current.getByRole('textbox',{name:'Note — optional',exact:true}).fill(longNote);await save.click();
+  await expect(current.locator('.os-feelings-moment')).toHaveCount(5);await expect(current.locator('.os-feelings-note').filter({hasText:'Journal line 0'})).toHaveText(longNote);
+  await expect(box.getByRole('button',{name:'This week',exact:true})).toHaveCount(0);
+  const longGeometry=await current.evaluate(el=>{const layout=el.querySelector('.os-page-layout');return {height:layout.getBoundingClientRect().height,scrollers:[...layout.querySelectorAll('*')].filter(n=>['auto','scroll'].includes(getComputedStyle(n).overflowY)&&n.scrollHeight>n.clientHeight+1).length};});
+  assert.equal(longGeometry.scrollers,0);console.log('Long journal geometry',longGeometry);
+  await page.reload();await ready(page);await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);await expect(box.locator('.os-feelings-note').filter({hasText:'Journal line 0'})).toHaveText(longNote);
 }));
 
 test('Reflect audit measures navigation and writing roles',{timeout:90000},()=>isolated(390,async page=>{
@@ -5785,7 +5818,10 @@ test('Reflect audit measures navigation and writing roles',{timeout:90000},()=>i
     assert.equal(await back.locator('..').getAttribute('class'),'os-page-header-left');
     const metrics=await back.evaluate(el=>{const b=el.getBoundingClientRect(),p=el.closest('.os-page-layout').getBoundingClientRect();return {anchor:b.left-p.left,height:b.height,width:b.width};});
     assert.ok(Math.abs(metrics.anchor-24)<.01);assert.ok(metrics.height>=43.99 && metrics.width>=43.99);console.log('Reflect Back',width,metrics);
-    const headingGap=await current.evaluate(el=>el.querySelector('.os-page-heading').getBoundingClientRect().top-el.querySelector('.os-page-header').getBoundingClientRect().bottom);assert.ok(Math.abs(headingGap-24)<.01);
+    const heading=current.getByRole('heading',{name:'How do you feel right now?',exact:true});
+    await expect(heading).toHaveCSS('font-size','28px');await expect(heading).toHaveCSS('font-weight','700');await expect(heading).toHaveCSS('line-height','33.6px');
+    const spacing=await current.evaluate(el=>{const box=selector=>el.querySelector(selector).getBoundingClientRect();return {headerToHeading:box('.os-page-heading').top-box('.os-page-header').bottom,headingToBody:box('.os-page-body').top-box('.os-page-heading').bottom,mainToSub:box('.os-feelings-note-area').top-box('.os-feelings-composer').bottom,bodyToFooter:box('.os-page-footer').top-box('.os-page-body').bottom};});
+    for(const gap of Object.values(spacing))assert.ok(Math.abs(gap-24)<.01);console.log('Feeling shared spacing',width,spacing);
     const addNote=current.getByRole('button',{name:'Add a note',exact:true});if(await addNote.count())await addNote.click();
     const note=current.getByRole('textbox',{name:'Note — optional',exact:true});await note.fill('Synthetic audit note');
     await expect(note).toHaveCSS('border-top-width','0px');await expect(note).toHaveCSS('font-size','18px');await expect(note).toHaveCSS('line-height','27px');
@@ -5812,6 +5848,9 @@ test('Gratitude history tap and slide keeps records and frame safe',{timeout:120
   const snapshot=()=>page.evaluate(async()=>JSON.stringify(await (await import('/app/os/gratitude-store.ts')).gratitudeTransaction(window.api.getAccountScope())));
   const before=await snapshot(),weekCount=await page.evaluate(async()=>{const {historyMarks}=await import('/app/os/gratitude-history-model.js'),state=await (await import('/app/os/gratitude-store.ts')).gratitudeTransaction(window.api.getAccountScope());return historyMarks(state.moments,'Week',window.circle.dateKey,268).length;});
   await region.getByRole('button',{name:'Your moments',exact:true}).click();await logSettled(session);
+  const back=current.getByRole('button',{name:'Back to gratitude',exact:true});await expect(back.locator('..')).toHaveClass('os-page-header-left');
+  const backMetrics=await back.evaluate(el=>{const b=el.getBoundingClientRect(),p=el.closest('.os-page-layout').getBoundingClientRect();return {anchor:b.left-p.left,width:b.width,height:b.height};});
+  assert.ok(Math.abs(backMetrics.anchor-24)<.01&&backMetrics.width>=44&&backMetrics.height>=44);
   const plot=()=>current.locator('.os-gratitude-drawing');
   async function point(id){await plot().evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));const r=await current.locator('[data-gratitude-mark="'+id+'"]').boundingBox();return {x:r.x+r.width/2-5,y:r.y+r.height/2};}
   for(const width of [390,320]){
@@ -5848,6 +5887,153 @@ test('Gratitude history tap and slide keeps records and frame safe',{timeout:120
   await region.getByRole('button',{name:'Your moments',exact:true}).click();await expect(current.locator('.os-gratitude-no-moments')).toHaveText('No moments');await expect(current.getByRole('slider')).toHaveCount(0);
 }));
 
+test('Reflect backend retries saved records and restores them on a fresh device without drafts',{timeout:120000},async()=>{
+ let remoteHeads;
+ await isolated(390,async page=>{
+  remoteHeads=await page.evaluate(async()=>{
+   const {syncReflect}=await import('/app/os/reflect-sync.ts'),{gratitudeTransaction}=await import('/app/os/gratitude-store.ts'),{feelingTransaction}=await import('/app/os/feeling-store.ts');
+   const g=await import('/app/os/gratitude-model.js'),f=await import('/app/os/feeling-model.js'),scope=window.api.getAccountScope(),at=new Date().toISOString();
+   await gratitudeTransaction(scope,s=>{const m=g.gratitudeMoment('sync-gratitude',at,'UTC');s=g.acceptGratitude(g.prepareGratitude(s,m),m);s=g.changeGratitudeDraft(s,m.id,0,'Saved thanks');return g.saveGratitudeNote(s,m.id,1,'Saved thanks',at);});
+   await feelingTransaction(scope,s=>{s=f.changeFeelingDraft(s,s.revision,{id:'sync-feeling',value:0,note:'Saved feeling'});s=f.prepareFeeling(s,s.revision,at,'UTC');s=f.acceptFeeling(s,s.draft.pending);return f.changeFeelingDraft(s,s.revision,{id:'private-draft',value:5,note:'Private draft words'});});
+   const heads={};let fail=true;
+   async function rpc(op){
+    if(op.type==='inventory')return Object.values(heads).sort((a,b)=>(a.kind+':'+a.id).localeCompare(b.kind+':'+b.id));
+    const key=op.kind+':'+op.id;
+    if(op.type==='moment')heads[key]??={owner:scope.accountId,kind:op.kind,id:op.id,moment:op.moment,notes:[],main:null,revision:0};
+    if(op.type==='note'){const h=heads[key];if(!h.notes.some(n=>n.id===op.note.id)){h.notes.push(op.note);h.main??=op.note.id;h.revision++;}if(fail){fail=false;throw Error('Synthetic lost reply');}}
+    return structuredClone(heads[key]);
+   }
+   try{await syncReflect(scope,rpc);}catch{}
+   const retained=await gratitudeTransaction(scope);if(retained.notes['sync-gratitude'].text!=='Saved thanks')throw Error('Local save lost');
+   await syncReflect(scope,rpc);
+   if((await feelingTransaction(scope)).draft.note!=='Private draft words')throw Error('Draft changed');
+   return Object.values(heads);
+  });
+  assert.equal(remoteHeads.length,2);assert.equal(remoteHeads.find(h=>h.kind==='gratitude').notes.length,1);assert.ok(!JSON.stringify(remoteHeads).includes('Private draft words'));
+ });
+ await isolated(320,async page=>{
+  const restored=await page.evaluate(async heads=>{
+   const {syncReflect}=await import('/app/os/reflect-sync.ts'),{feelingTransaction}=await import('/app/os/feeling-store.ts'),{gratitudeTransaction}=await import('/app/os/gratitude-store.ts');
+   const scope=window.api.getAccountScope();await syncReflect(scope,async op=>{if(op.type!=='inventory')throw Error('Unexpected fresh-device upload');return heads;});
+   return {f:await feelingTransaction(scope),g:await gratitudeTransaction(scope)};
+  },remoteHeads);
+  assert.equal(restored.f.moments['sync-feeling'].value,0);assert.equal(restored.f.draft,null);assert.equal(restored.g.cloud['sync-gratitude'].head.notes[0].text,'Saved thanks');
+  await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);
+  await expect(page.getByRole('region',{name:'Feelings',exact:true})).toContainText('Saved feeling');
+  const region=page.getByRole('region',{name:'Gratitude',exact:true});await region.getByRole('button',{name:'Your moments',exact:true}).click();await region.getByRole('slider').first().focus();await page.keyboard.press('Home');await expect(region.locator('.os-gratitude-note-entries p')).toHaveText('Saved thanks');
+  await page.evaluate(async()=>{
+   const {gratitudeTransaction}=await import('/app/os/gratitude-store.ts');
+   const {receiveReflectHeads}=await import('/app/os/reflect-sync-model.js');const scope=window.api.getAccountScope();
+   await gratitudeTransaction(scope,s=>{const h=structuredClone(s.cloud['sync-gratitude'].head);h.notes.push({id:'b'.repeat(64),text:'Another saved note',at:h.moment.at});h.revision++;return receiveReflectHeads(s,[h],scope.accountId,'gratitude');});
+  });
+  await region.getByRole('button',{name:'Review copies',exact:true}).click();await expect(region.locator('.os-writing-review')).toContainText('Saved thanks');
+  await region.getByRole('button',{name:'Use this note',exact:true}).click();
+  await expect(region).toContainText('Waiting to sync your choice.');
+  await page.evaluate(async()=>{
+   const {syncReflect}=await import('/app/os/reflect-sync.ts'),{gratitudeTransaction}=await import('/app/os/gratitude-store.ts'),{feelingTransaction}=await import('/app/os/feeling-store.ts');const scope=window.api.getAccountScope();
+   const f=await feelingTransaction(scope),g=await gratitudeTransaction(scope),heads=[...Object.values(f.cloud),...Object.values(g.cloud)].map(e=>structuredClone(e.head));
+   await syncReflect(scope,async op=>{if(op.type==='inventory')return heads.sort((a,b)=>(a.kind+':'+a.id).localeCompare(b.kind+':'+b.id));if(op.type==='choose'){const h=heads.find(h=>h.id===op.id);h.main=op.noteId;h.revision++;return {status:'resolved',requestId:op.requestId,head:structuredClone(h)};}throw Error('Unexpected upload');});
+  });
+  await region.getByRole('button',{name:'Close',exact:true}).click();await expect(region.locator('.os-gratitude-note-entries > article > p')).toHaveText('Another saved note');
+  await region.getByRole('button',{name:'Review copies',exact:true}).click();await expect(region.locator('.os-writing-review')).toContainText('Saved thanks');
+  await region.screenshot({path:'outputs/reflect-note-copies-320.png'});
+  await region.getByRole('button',{name:'Close',exact:true}).click();
+  await page.evaluate(async()=>{const {gratitudeTransaction}=await import('/app/os/gratitude-store.ts');await gratitudeTransaction(window.api.getAccountScope(),s=>({...s,drafts:{...s.drafts,'sync-gratitude':{text:'Private words already being written',revision:1}}}));});
+  await region.getByRole('button',{name:'Continue note',exact:true}).click();await expect(region.getByRole('textbox',{name:'Gratitude note'})).toHaveValue('Private words already being written');
+  await expect(region.getByRole('textbox',{name:'Gratitude note'})).toBeFocused();await region.getByRole('button',{name:'Back',exact:true}).click();await expect(region.getByRole('button',{name:'Continue note',exact:true})).toBeVisible();
+ });
+});
+
+test('Gratitude note offer replaces the reminder for five seconds without interrupting writing',{timeout:60000},()=>isolated(390,async page=>{
+  await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);
+  const region=page.getByRole('region',{name:'Gratitude',exact:true}),touch=region.locator('.os-gratitude-touch');
+  const before=await touch.boundingBox();await touch.click();await expect(touch).toHaveText('Add a note');
+  const after=await touch.boundingBox();assert.equal(after.height,before.height);
+  await expect(touch).toHaveText("Tap when you're grateful.",{timeout:6500});
+  await touch.click();await expect(touch).toHaveText('Add a note');await touch.click();
+  const field=region.getByRole('textbox',{name:'Gratitude note'});await expect(field).toBeFocused();await field.fill('Still writing.');
+  await page.waitForTimeout(5200);await expect(field).toHaveValue('Still writing.');
+  await region.getByRole('button',{name:'Back',exact:true}).click();await expect(touch).toHaveText("Tap when you're grateful.");
+}));
+
+test('Gratitude note placement visual review in every time view',{timeout:60000},()=>isolated(390,async page=>{
+  await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);
+  await page.evaluate(async()=>{
+    const {gratitudeTransaction}=await import('/app/os/gratitude-store.ts');
+    const {gratitudeMoment,prepareGratitude,acceptGratitude,changeGratitudeDraft,saveGratitudeNote}=await import('/app/os/gratitude-model.js');
+    const at=window.circle.dateKey+'T12:00:00Z',moment=gratitudeMoment('visual-note',at,'UTC');
+    await gratitudeTransaction(window.api.getAccountScope(),s=>{s=acceptGratitude(prepareGratitude(s,moment),moment);s=changeGratitudeDraft(s,moment.id,0,'A quiet walk with my family.');return saveGratitudeNote(s,moment.id,1,'A quiet walk with my family.',at);});
+  });
+  const region=page.getByRole('region',{name:'Gratitude',exact:true});await region.getByRole('button',{name:'Your moments',exact:true}).click();
+  for(const width of [390,320]){
+    await page.setViewportSize({width,height:844});
+    for(const scale of ['Month','Week','Day']){
+      await region.getByRole('button',{name:scale,exact:true}).click();await region.getByRole('slider').first().focus();await page.keyboard.press('Home');
+      await expect(region.locator('.os-gratitude-note-entries')).toHaveText('A quiet walk with my family.');
+      await logSettled(region.locator('.os-swipe-session'));await region.screenshot({path:`outputs/gratitude-reading-${scale.toLowerCase()}-${width}.png`});
+    }
+  }
+}));
+
+test('Gratitude optional notes focus, recover and save without changing moments',{timeout:120000},()=>isolated(390,async(page,context)=>{
+  await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);
+  const region=page.getByRole('region',{name:'Gratitude',exact:true});
+  const ledger=()=>page.evaluate(async()=>{const {gratitudeTransaction}=await import('/app/os/gratitude-store.ts');return gratitudeTransaction(window.api.getAccountScope());});
+  await region.getByRole('button',{name:"Tap when you're grateful.",exact:true}).click();
+  await region.getByRole('button',{name:'Add a note',exact:true}).click();
+  const field=region.getByRole('textbox',{name:'Gratitude note'});
+  await expect(field).toBeFocused();await expect(region.getByRole('button',{name:'Save',exact:true})).toBeDisabled();
+  const original=(await ledger()).moments,id=Object.keys(original)[0];
+  await field.fill('A quiet morning.');
+  await expect.poll(async()=>(await ledger()).drafts?.[id]?.text).toBe('A quiet morning.');
+  await region.getByRole('button',{name:'Back',exact:true}).click();
+  await region.getByRole('button',{name:'Your moments',exact:true}).click();await region.getByRole('slider').first().focus();await page.keyboard.press('Home');
+  await region.getByRole('button',{name:'Add a note',exact:true}).click();await expect(field).toHaveValue('A quiet morning.');
+  await field.fill('');await expect.poll(async()=>(await ledger()).drafts?.[id]?.text).toBe('');
+  const long='A quiet morning with friends. '.repeat(70);await field.fill(long);
+  await expect.poll(async()=>(await ledger()).drafts?.[id]?.text).toBe(long);
+  for(const width of [390,320]){
+    await page.setViewportSize({width,height:844});
+    await expect.poll(()=>field.evaluate(el=>el.scrollHeight<=el.clientHeight+1)).toBe(true);
+    const metrics=await field.evaluate(el=>{const s=getComputedStyle(el),b=el.getBoundingClientRect();return {font:s.fontSize,height:b.height,scroll:el.scrollHeight,client:el.clientHeight};});
+    assert.equal(metrics.font,'18px');assert.ok(metrics.scroll<=metrics.client+1);assert.ok(metrics.height>200);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    console.log('Gratitude note geometry',width,metrics);
+    await region.screenshot({path:`outputs/gratitude-note-${width}.png`});
+  }
+  await page.reload();await ready(page);await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);
+  await region.getByRole('button',{name:'Your moments',exact:true}).click();
+  const slider=region.getByRole('slider').first();await slider.focus();await page.keyboard.press('Home');
+  await region.getByRole('button',{name:'Add a note',exact:true}).click();await expect(field).toHaveValue(long);
+  await page.evaluate(()=>{const put=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(value,...args){if(this.name==='gratitude'&&value.notes){IDBObjectStore.prototype.put=put;throw Error('Synthetic note failure');}return put.call(this,value,...args);};});
+  await region.getByRole('button',{name:'Save',exact:true}).click();await expect(region.getByRole('alert')).toContainText('Couldn’t save your note');await expect(field).toHaveValue(long);
+  await context.setOffline(true);await region.getByRole('button',{name:'Save',exact:true}).click();
+  await expect.poll(async()=>(await ledger()).notes?.[id]?.text).toBe(long);assert.deepEqual((await ledger()).moments,original);
+  await expect(region.locator('.os-gratitude-note-entries p')).toHaveText(long);await expect(region.getByRole('textbox')).toHaveCount(0);
+  await context.setOffline(false);await page.reload();await ready(page);await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);
+  assert.equal((await ledger()).notes[id].text,long);
+  await page.evaluate(async()=>{
+    const {gratitudeTransaction}=await import('/app/os/gratitude-store.ts'),{prepareGratitude,acceptGratitude}=await import('/app/os/gratitude-model.js');
+    await gratitudeTransaction(window.api.getAccountScope(),s=>{const first=Object.values(s.moments)[0],copy={...first,id:'same-minute'};return acceptGratitude(prepareGratitude(s,copy),copy);});
+  });
+  await region.getByRole('button',{name:'Your moments',exact:true}).click();await region.getByRole('slider').first().focus();await page.keyboard.press('Home');
+  await expect(region.getByRole('article',{name:'Gratitude moment',exact:true})).toHaveCount(2);
+  await expect(region.locator('.os-gratitude-note-entries p')).toHaveText(long);await expect(region.getByRole('button',{name:'Add a note',exact:true})).toHaveCount(1);
+  for(const width of [390,320]){
+    await page.setViewportSize({width,height:844});
+    for(const scale of ['Month','Week','Day']){
+      await region.getByRole('button',{name:scale,exact:true}).click();await expect(region.locator('.os-gratitude-note-entries')).toHaveCount(0);
+      await region.getByRole('slider').first().focus();await page.keyboard.press('Home');
+      await expect(region.locator('.os-gratitude-note-entries p')).toHaveText(long);
+      await expect(region.locator('.os-gratitude-note-entries time')).toHaveCount(0);
+      const position=await region.evaluate(el=>{const notes=el.querySelector('.os-gratitude-note-entries').getBoundingClientRect(),drawing=el.querySelector('.os-gratitude-drawing').getBoundingClientRect(),scales=el.querySelector('.os-gratitude-scales').getBoundingClientRect();return {before:notes.bottom<=drawing.top,after:notes.top>=scales.bottom,gap:drawing.top-notes.bottom};});
+      assert.ok(position.before&&position.after);assert.equal(position.gap,24);console.log('Gratitude reading placement',width,scale,position);
+    }
+  }
+  await page.evaluate(async()=>{const scope=window.api.activateAccountScope('gratitude-note-other');await window.api.saveCircleState(scope,window.api.fixture());});
+  assert.deepEqual((await ledger()).moments,{});assert.equal((await ledger()).notes,undefined);
+}));
+
 test('Gratitude records offline, survives reload and isolates accounts',{timeout:90000},()=>isolated(390,async(page,context)=>{
   await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);
   const button=page.getByRole('button',{name:"Tap when you're grateful.",exact:true});
@@ -5855,7 +6041,7 @@ test('Gratitude records offline, survives reload and isolates accounts',{timeout
   const ledger=()=>page.evaluate(async()=>{const {gratitudeTransaction}=await import('/app/os/gratitude-store.ts');return gratitudeTransaction(window.api.getAccountScope());});
   await context.setOffline(true);await button.click();
   await expect.poll(async()=>Object.keys((await ledger()).moments).length).toBe(1);
-  await button.evaluate(el=>el.click());assert.equal(Object.keys((await ledger()).moments).length,1);
+  await page.locator('.os-gratitude-touch').evaluate(el=>el.click());assert.equal(Object.keys((await ledger()).moments).length,1);
   const before=await ledger();await context.setOffline(false);await page.reload();await ready(page);
   await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);
   await expect(button).toHaveAttribute('aria-disabled','false');assert.deepEqual(await ledger(),before);
@@ -5885,15 +6071,15 @@ test("Reflect Feelings reads weekly setup evidence without writes", {timeout:900
   const draft={feeling:0,feelingSaved:true,feelingAttribution:{day,at:day+'T12:00:00.000Z',timeZone:'UTC'}};
   await source({status:'ready',draft});
   const before=await page.evaluate(()=>JSON.stringify(window.circle.state));
-  const point=box.getByRole('button',{name:/Feeling 0 of 10/});await expect(point).toBeVisible();
-  await point.focus();await page.keyboard.press('Enter');await expect(box.locator('.os-feelings-value')).toHaveText('0');
+  const point=box.getByRole('navigation',{name:'Feeling day',exact:true}).getByRole('button',{pressed:true});await expect(point).toBeVisible();
+  await point.focus();await page.keyboard.press('Enter');await expect(box.locator('.os-feelings-score')).toHaveText('0 / 10');
   const bounds=await point.boundingBox();assert.ok(bounds.width>=44&&bounds.height>=44);
   await box.getByRole('button',{name:'Previous feeling week',exact:true}).click();await expect(box).toContainText('No check-ins');await box.getByRole('button',{name:'This week',exact:true}).click();await expect(point).toBeVisible();
   assert.equal(await page.evaluate(()=>JSON.stringify(window.circle.state)),before);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.screenshot({path:'outputs/reflect-feelings-390.png',fullPage:true});
   async function outsideTitles() {
-    const sections=page.locator('.os-reflect-section');await expect(sections).toHaveCount(3);
+    const sections=page.locator('.os-reflect-section').filter({has:page.locator('.os-reflect-panel')});await expect(sections).toHaveCount(3);
     for(const section of await sections.all()) {
       const metrics=await section.evaluate(el=>{const title=el.querySelector(':scope > h2'),box=el.querySelector('.os-reflect-panel'),t=title.getBoundingClientRect(),b=box.getBoundingClientRect();return {left:t.left-box.getBoundingClientRect().left,gap:b.top-t.bottom,size:getComputedStyle(title).fontSize,weight:getComputedStyle(title).fontWeight,inside:[...box.querySelectorAll('h2')].some(h=>h.textContent===title.textContent)};});
       assert.ok(Math.abs(metrics.left)<1);assert.ok(Math.abs(metrics.gap-24)<1);assert.equal(metrics.size,'28px');assert.equal(metrics.weight,'700');assert.equal(metrics.inside,false);
@@ -5906,10 +6092,10 @@ test("Reflect Feelings reads weekly setup evidence without writes", {timeout:900
   await expect(point).toBeVisible();
   await page.screenshot({path:'outputs/reflect-feelings-320.png',fullPage:true});
   await outsideTitles();
-  await source({status:'ready',draft:{feeling:4,feelingSaved:true}});await expect(box).toContainText('4 / 10 · Date not recorded');await expect(box.locator('.os-feelings-point')).toHaveCount(0);
+  await source({status:'ready',draft:{feeling:4,feelingSaved:true}});await expect(box.locator('.os-feelings-score')).toHaveText('4 / 10');await expect(box).toContainText('Date not recorded');await expect(box).toContainText('Time not recorded');
   await source({status:'ready',draft});
   await page.evaluate(async()=>{const scope=window.api.activateAccountScope('synthetic-feelings-b');await window.api.saveCircleState(scope,window.api.fixture());});
-  await expect.poll(()=>page.evaluate(()=>window.writing?.owner)).toBe('account:synthetic-feelings-b');await expect(box.locator('.os-feelings-point')).toHaveCount(0);await expect(box).toContainText('No check-ins');
+  await expect.poll(()=>page.evaluate(()=>window.writing?.owner)).toBe('account:synthetic-feelings-b');await expect(box.locator('.os-feelings-moment')).toHaveCount(0);await expect(box).toContainText('No check-ins');
 }));
 
 test("Reflect retires personal panels and preserves stored declarations", {timeout:90000}, () => isolated(390, async page => {

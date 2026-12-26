@@ -1,12 +1,13 @@
 import type { NextConfig } from "next";
 import imprintVariants from "./app/os/home/imprint-art-variants.json";
-import { combinedSyncPreviewHost, combinedSyncProductionHost, isHostedImprintBuildEnabled } from "./app/os/imprint-onboarding-build.js";
+import { combinedSyncPreviewHost, combinedSyncProductionHost, isHostedImprintBuildEnabled, validateReflectSyncBuild } from "./app/os/imprint-onboarding-build.js";
 
 const deployment = process.env.VERCEL_ENV;
 const branch = process.env.VERCEL_GIT_COMMIT_REF;
 const hostedImprintReview = (deployment === "production" && branch === "main") ||
   (deployment === "preview" && branch === "paing-branch");
 const hostedImprintOnboarding = isHostedImprintBuildEnabled(process.env);
+validateReflectSyncBuild(process.env);
 
 const nextConfig: NextConfig = {
   env: {

@@ -1,5 +1,89 @@
 # Circle OS decision log
 
+## 2026-12-26 — Reflect activation candidate preparation approved
+
+Developer approved packaging reviewed Feelings/Gratitude source, tests and
+documents; adding production configuration validation; checking the enabled
+release build and preparing the two-phone checklist. Approval explicitly includes
+a local commit of reviewed changes. No push, live environment setting, deployment
+or production activation is authorized until the tested commit/settings receive
+final review. debug.log remains unstaged; unrelated work must remain separate.
+
+## 2026-12-26 — Hosted Reflect migration and verification approved
+
+Developer approved installing the additive Reflect migration on CircleOS Server,
+two temporary synthetic test accounts with cleanup, hosted access/retry/recovery/
+Athena-source checks and scoped test/document fixes. Preview was inactive; it was
+not restored or changed. Installed migration is 20261226063924 reflect_account_sync
+(repository source 20261226055340). Nineteen real Auth/RPC/browser checks passed;
+temporary account and new-table absence verified independently. Live app sync
+remains off; no activation, deployment or personal record upload was authorized.
+
+## 2026-12-26 — Feelings and Gratitude account backend approved
+
+Developer approved sync/recovery for both tools, upload of existing signed-in
+saved records without removing local copies, and saved-source availability for
+Athena. They chose main-note selection for competing Gratitude notes and directed
+reuse of Note's existing conflict flow. Preserve both candidates, capture reviewed
+copies/revision, reject changed review and retry the same durable choice safely.
+Drafts stay private/local. Scope includes backend, app wiring, focused checks and
+owning documents. Live generation, deployment and hosted activation were not
+requested; implementation remains gated off pending hosted verification.
+
+## 2026-12-26 — Optional Gratitude notes approved
+
+Approved placement follow-up: replace the central reminder with Add a note for
+five seconds after a saved tap, then restore it. Opening writing cancels the
+timeout. Keep notes above the artwork and below scale controls in all time
+views: selected-day saved notes for Month, selected-minute records for Week/Day.
+Remove extra note timestamps while retaining recorded attribution and existing
+artwork time selection. No selection means no note region. Approval includes
+focused checks and owning documents; storage and sync contracts remain.
+
+Developer approved writing after the existing saved tap, optional Add a note,
+focused compact writing, recoverable drafts, one read-only saved note per
+moment, and Week/Day readback with separate same-minute records. Original
+moment attribution stays immutable; annotation time is separate. Approval
+includes focused checks and owning records. Existing Feelings work is preserved.
+Device-only storage remains; no commit, deployment or cloud activation requested.
+
+## 2026-12-26 — Restore shared Feelings heading and major spacing
+
+Developer requested restoring the shared rules after the agent's audit identified
+its 24px question and 16px major-gap overrides. Those compact exceptions had
+been written into Design during implementation; that was not independent proof
+of explicit approval to depart from the shared rules. Remove the overrides so
+the shared 28px/700 heading and 24px major gaps apply. Keep the journal, date-cell
+parity, dial size and immediate optional-note focus. Verify actual computed
+heading metrics and each major gap at 390/320px, plus the affected journey.
+Owning-rule corrections and evidence are included; no deployment is requested.
+
+## 2026-12-26 — Match Today dates and focus optional Feelings writing
+
+After local review, developer explicitly approved matching Today's date-cell
+corners, colours, typography and Orange today marker, removing the visible
+Note — optional label and focusing writing during the Add a note tap. Keep
+the accessible label, 44px scrolling targets and existing persistence. Focus
+must not wait for an animation/timer or automatically reopen a recovered draft's
+keyboard. Scope includes focused verification and owning records; Today itself,
+Gratitude notes, sync and deployment remain outside this follow-up.
+
+## 2026-12-26 — Compact Feelings journal and navigation approved
+
+Developer approved proposal items 1 and 3 and the revised compact day-journal
+preview. The chart becomes a weekly day selector plus read-only individual
+score/time/note entries, without a repeated date heading or grouped equal scores.
+Initial implementation used local 16px major gaps and a 24px question alongside
+the 224px maximum dial. The later audit found those overrides were not established
+by the general compact-preview approval; they are superseded by the explicit
+shared-heading/spacing restoration above.
+Gratitude history Back moves into its Page header; established recording and
+time-view behavior remain. Developer explicitly chose a horizontally scrollable
+seven-day strip with 44px targets for narrow phones. Storage/retry/attribution
+contracts remain unchanged. Approval includes focused verification and owning
+records. Gratitude notes and Feelings Month/Day views remain separate; no commit
+or deployment was requested. The preview's sample entries are fictional.
+
 ## 2026-12-21 — Letters writing cleanup approved
 
 Developer approved the reviewed cleanup: full-width fields, quieter 18px bold
@@ -371,7 +455,7 @@ become decisions by being saved.
 | Day One under Imprint | Imprint retires Day One entry, resume and Chapter History links. Published versions remain immutable. Removal of these links does not authorize deletion of records. | [Rollout decision](#2026-11-29---creating-your-imprint-is-the-only-onboarding) |
 | Identity | Name/nickname is enough; no required public real name or second alias field in the target. Current auth alias remains distinct from personal evidence. | [Product](PRODUCT.md#privacy-and-identity) |
 | Home | Signed-in Personal Imprint uses strand artwork and six areas of saved activity. The artwork reflects use without scoring a person's worth. | [Home brief](PERSONAL_IMPRINT_HOME.md#signed-in-home-imprint--2026-11-23) |
-| Reflect | Athena, Feelings and Gratitude have outside titles. Feelings has a weekly chart and Quiet orbit check-in with device-only moments and recoverable drafts. Gratitude has device-only recording plus Month river, Week lanes, Day circle and tap-and-slide selection. Letters has device-only drafts, title-only support, sealing, local delivery and received readers. No readable declaration archive is needed; old records remain intact. Cloud recovery, cross-device Letters, explicit sharing, Feeling Month/Day and further Athena entry remain separate. | [Reflect agreements](UX_IDEAS.md#agreed-reflect-direction--2026-12-19) |
+| Reflect | Outside titles remain. Feelings uses a compact day journal with separate score/time/note entries, a scrollable 44px weekly date strip and Quiet orbit check-in. Gratitude retains device-only recording, Month river/Week lanes/Day circle and tap-and-slide; its history Back is in the header. Letters remains device-only. Optional Gratitude notes now have a device-only implementation and focused evidence; phone review remains open. Cloud recovery, cross-device Letters, explicit sharing, Feeling Month/Day and further Athena entry remain separate. | [Reflect agreements](UX_IDEAS.md#agreed-reflect-direction--2026-12-19) |
 | Tool family | Six opened tools/supporting views use Routine's shared visual/motion engines, 24px anchors, full-page floor and natural growth. Reason: measurable consistency and reusable behavior. | [Design](../DESIGN.md#shared-tool-contract---2026-11-11), [Page standard](../app/os/APP_SESSION_STANDARD.md) |
 | Checkboxes | Home, Today, Routine, Week and Protocol share the 24px Ink square, Bone rim and drawn Orange check approved December 20. Preserve press feel and 44px targets; sinking shade stays on the face. Read-only previews inherit the face. Native Admin and Log save marks retain their appearance. Protocol words stay Bone after checking; the later December 20 clarification supersedes word fill. | [Design](../DESIGN.md#frame-and-controls) |
 | Completion timing | Shared immediate 300ms response; retire Week's checkbox-first and three-second waits. Structural change is 600ms; typing immediate. | [Page standard](../app/os/APP_SESSION_STANDARD.md#shared-tool-interaction-contract---2026-11-11) |

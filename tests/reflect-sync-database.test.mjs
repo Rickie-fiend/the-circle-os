@@ -1,0 +1,45 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {database,asAccount,A,B} from './helpers/writing-cloud.mjs';
+test('Reflection backend isolates accounts, accepts exact retries and preserves reviewed note choices',async()=>{
+ const db=await database();
+ try {
+  await db.exec(await readFile(new URL('../supabase/migrations/20261226055340_reflect_account_sync.sql',import.meta.url),'utf8'));
+  const tables=await db.query("select relrowsecurity from pg_class where relname in ('reflect_records','reflect_notes','reflect_choices')");
+  assert.equal(tables.rows.length,3);assert.ok(tables.rows.every(row=>row.relrowsecurity));
+  const rpc=(request=null,account=A,role='authenticated')=>asAccount(db,account,async tx=>(await tx.query('select public.circle_reflect_sync($1) as result',[request])).rows[0].result,role);
+  const moment={id:'one',at:'2026-12-26T05:59:00.000Z',timeZone:'UTC',day:'2026-12-25',occurrenceAt:null};
+  const op={type:'moment',kind:'gratitude',id:'one',moment};
+  const first=await rpc(op);assert.deepEqual(await rpc(op),first);
+  await assert.rejects(rpc({...op,moment:{...moment,at:'2026-12-26T05:58:00.000Z'}}),/cannot change/);
+  assert.deepEqual(await rpc(null,B),[]);
+  const feeling={...moment,id:'feeling',value:0,note:'Saved feeling'};
+  assert.equal((await rpc({type:'moment',kind:'feeling',id:'feeling',moment:feeling})).moment.value,0);
+  await assert.rejects(rpc({type:'moment',kind:'feeling',id:'invalid-feeling',moment:{...feeling,id:'invalid-feeling',value:11}}),/value/);
+  await assert.rejects(rpc({type:'moment',kind:'feeling',id:'draft-field',moment:{...feeling,id:'draft-field',draft:'Private'}}),/Unexpected/);
+  await assert.rejects(rpc(null,A,'anon'),/permission/);
+  await assert.rejects(rpc(null,A,'service_role'),/permission/);
+  await assert.rejects(rpc({...op,id:'wrong-day',moment:{...moment,id:'wrong-day',day:'2026-12-26'}}),/attribution/);
+  const note={type:'note',kind:'gratitude',id:'one',note:{id:'a'.repeat(64),text:'Cloud words',at:moment.at}};
+  const saved=await rpc(note);assert.deepEqual(await rpc(note),saved);
+  const other=await rpc({...note,note:{...note.note,id:'b'.repeat(64),text:'Device words'}});
+  assert.equal(other.notes.length,2);assert.equal(other.revision,2);
+  await assert.rejects(rpc({...note,note:{...note.note,text:'changed'}}),/reused/);
+  const choice={type:'choose',owner:A,kind:'gratitude',id:'one',requestId:'c'.repeat(64),revision:2,notes:other.notes,noteId:'b'.repeat(64),at:moment.at};
+  assert.equal((await rpc({...choice,revision:1})).status,'changed');
+  const chosen=await rpc(choice);assert.equal(chosen.status,'resolved');assert.equal(chosen.head.main,'b'.repeat(64));assert.equal(chosen.head.notes.length,2);
+  await assert.rejects(rpc({...choice,requestId:'d'.repeat(64),draft:'Private draft'}),/Invalid/);
+  assert.deepEqual(await rpc(choice),chosen);
+  const evidence=(owner)=>asAccount(db,owner,async tx=>(await tx.query('select public.circle_reflect_evidence($1) as result',[[{kind:'gratitude',id:'one'}]])).rows[0].result);
+  assert.equal((await evidence(A))[0].note,'Device words');assert.equal((await evidence(A))[0].day,'2026-12-25');
+  assert.equal((await evidence(A))[0].sourceId,'gratitude:one');assert.equal((await evidence(A))[0].evidenceKind,'self-reported');
+  assert.ok(!JSON.stringify(await evidence(A)).includes('Cloud words'));assert.deepEqual(await evidence(B),[]);
+  await assert.rejects(rpc({...choice,noteId:'a'.repeat(64)}),/reused/);
+  await assert.rejects(rpc(choice,B),/Invalid/);
+  await assert.rejects(asAccount(db,A,tx=>tx.query('select * from circle_private.reflect_records')),/permission/);
+  await db.query('delete from auth.sessions where user_id=$1',[A]);await assert.rejects(rpc(),/authenticated account/);
+  await db.query('delete from auth.users where id=$1',[A]);
+  for(const name of ['reflect_records','reflect_notes','reflect_choices'])assert.equal((await db.query(`select count(*)::int as n from circle_private.${name}`)).rows[0].n,0);
+ }finally{await db.close();}
+});

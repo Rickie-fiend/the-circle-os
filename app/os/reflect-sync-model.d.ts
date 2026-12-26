@@ -1,0 +1,12 @@
+export type ReflectKind='feeling'|'gratitude';
+export type SavedNote={id:string;text:string;at:string};
+export type ReflectHead={owner:string;kind:ReflectKind;id:string;moment:import('./gratitude-model.js').GratitudeMoment|import('./feeling-model.js').FeelingMoment;revision:number;main:string|null;notes:SavedNote[]};
+export type ReflectChoice={id:string;owner:string;kind:ReflectKind;revision:number;noteId:string;at:string;notes:SavedNote[];requestId:string};
+export type ReflectCloud=Record<string,{revision:number;head:ReflectHead;choice?:ReflectChoice}>;
+type Ledger={moments:Record<string,ReflectHead['moment']>;cloud?:ReflectCloud;notes?:Record<string,{text:string;at:string}>};
+export function reflectUploads(kind:ReflectKind,ledger:Ledger):Promise<Array<{kind:ReflectKind;id:string;type:'moment';moment:ReflectHead['moment']}|{kind:ReflectKind;id:string;type:'note';note:SavedNote}>>;
+export function receiveReflectHeads<T extends Ledger>(ledger:T,heads:ReflectHead[],owner:string,kind:ReflectKind):T;
+export function prepareReflectChoice(ledger:Ledger,id:string,noteId:string,at:string):Promise<ReflectChoice>;
+export function queueReflectChoice<T extends Ledger>(ledger:T,request:ReflectChoice):T;
+export function receiveReflectChoice<T extends Ledger>(ledger:T,request:ReflectChoice,reply:{status:'resolved'|'changed';requestId:string;head:ReflectHead}):T;
+export function reflectEvidence(heads:ReflectHead[],owner:string):Array<{sourceId:string;kind:ReflectKind;evidenceKind:'self-reported';at:string;day:string;timeZone:string;value?:number;note:string;revision:number}>;

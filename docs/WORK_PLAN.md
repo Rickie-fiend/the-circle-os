@@ -40,6 +40,11 @@ a subsequent recorded push is not new deployment verification.
 Reflect Letters has an approved device-only implementation slice (2026-12-21).
 Cloud recovery and cross-device one-letter enforcement remain separate; local
 verification and phone acceptance are recorded in Current Task/Journey Testing.
+The December 26 approved slice replaces Feelings' chart with a compact day
+journal, refines its composer and aligns navigation including Gratitude's header
+Back. Its 44px day strip scrolls on narrow phones by explicit developer choice.
+Gratitude optional notes are implemented locally with focused evidence (2026-12-26);
+phone review remains open. Feelings Month/Day expansion remains a separate future scope.
 
 | Work | Next action and limit |
 | --- | --- |
@@ -51,6 +56,15 @@ verification and phone acceptance are recorded in Current Task/Journey Testing.
 | Later work | Membership, live Athena, Burmese UI, upgraded hosted backups and native apps retain Roadmap's dependencies. |
 
 ## Friends-and-family sync scope
+
+Feelings/Gratitude account backend is implemented with hosted verification (2026-12-26), including
+approved existing-account saved records, retained note copies/main selection and
+Athena saved-source access. NEXT_PUBLIC_CIRCLE_REFLECT_SYNC remains off.
+Hosted schema/access/recovery/advisor checks now pass on CircleOS Server with
+temporary accounts and confirmed cleanup. Next: separately review activation,
+deployment and physical-phone acceptance. No live app sync was enabled.
+The guarded release candidate and phone checklist are now prepared locally;
+final commit/settings review is required before push/activation/deployment.
 
 Production writing and combined sync are enabled in recorded deliveries.
 Drafts remain on their device; offline accepted records remain local until exact

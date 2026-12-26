@@ -1,5 +1,9 @@
 # Documentation archive
 
+- [Gratitude notes before account backend, 2026-12-26](2026-12-26-gratitude-notes-before-backend.md): note placement, five-second offer and verification snapshot.
+
+- [Feelings snapshot before Gratitude notes, 2026-12-26](2026-12-26-before-gratitude-notes.md): prior Current Task and Handoff, preserving phone-review gaps.
+
 - [Gratitude tap-and-slide handoff, 2026-12-21](2026-12-21-gratitude-tap-slide-handoff.md): snapshot before approved device-only Letters.
 
 - [Compact Gratitude chooser handoff, 2026-12-21](2026-12-21-compact-chooser-handoff.md): snapshot before approved tap-and-slide replacement.

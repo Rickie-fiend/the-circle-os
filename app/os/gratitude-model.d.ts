@@ -1,5 +1,8 @@
 export type GratitudeMoment={id:string;at:string;day:string;timeZone:string;occurrenceAt:null};
-export type GratitudeLedger={pending:Record<string,GratitudeMoment>;moments:Record<string,GratitudeMoment>};
+export type GratitudeLedger={pending:Record<string,GratitudeMoment>;moments:Record<string,GratitudeMoment>;drafts?:Record<string,{text:string;revision:number}>;notes?:Record<string,{text:string;at:string}>;cloud?:import('./reflect-sync-model.js').ReflectCloud};
+export function changeGratitudeDraft(state:GratitudeLedger,id:string,expected:number,text:string):GratitudeLedger;
+export function gratitudeSavedNote(state:GratitudeLedger,id:string):{text:string;at:string}|null;
+export function saveGratitudeNote(state:GratitudeLedger,id:string,expected:number,text:string,at:string):GratitudeLedger;
 export function emptyGratitude():GratitudeLedger;
 export function gratitudeMoment(id:string,at:string,timeZone:string):GratitudeMoment;
 export function prepareGratitude(state:GratitudeLedger,moment:GratitudeMoment):GratitudeLedger;

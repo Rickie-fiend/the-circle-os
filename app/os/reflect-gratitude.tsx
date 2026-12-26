@@ -8,6 +8,9 @@ import { gratitudeTransaction } from './gratitude-store';
 import { Feedback } from './feedback-bar';
 import { PageLayout, SwipeSession } from './app-session';
 import './reflect-gratitude.css';
+import {flushSync} from 'react-dom';
+import {GratitudeNote} from './gratitude-note';
+import {watchReflect} from './reflect-sync-events';
 const WAVE_MS=4500;
 
 export function GratitudeSurface() {
@@ -18,10 +21,16 @@ function GratitudeRecorder() {
   const scope=getAccountScope(),alive=useRef(true),saving=useRef(false),pending=useRef<GratitudeMoment|null>(null),historyFailed=useRef(false);
   const [ready,setReady]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
   const [ledger,setLedger]=useState<GratitudeLedger|null>(null),[page,setPage]=useState(0),[edition,setEdition]=useState(0);
+  const [latest,setLatest]=useState<string|null>(null),[noteId,setNoteId]=useState<string|null>(null);
+  const noteHost=useRef<HTMLDivElement>(null);
+  useEffect(()=>watchReflect(scope,()=>{void gratitudeTransaction(scope).then(next=>{if(alive.current)setLedger(next);}).catch(()=>{});}),[scope]);
+  const offerTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+  function openNote(id:string){if(offerTimer.current)clearTimeout(offerTimer.current);flushSync(()=>{setLatest(null);setNoteId(id);});noteHost.current?.querySelector('textarea')?.focus();}
+  async function closeNote(){try{const next=await gratitudeTransaction(scope);if(alive.current){setLedger(next);setNoteId(null);}}catch{setError('Couldn’t open your moments. Try again.');}}
   const frame=useRef<HTMLDivElement>(null),until=useRef(0),sequence=useRef(0),timer=useRef<ReturnType<typeof setTimeout>|null>(null);
   const pointer=useRef<{x:number;y:number;moved:boolean}|null>(null);
   const [wave,setWave]=useState<{id:number;x:number;y:number;diameter:number}|null>(null);
-  useEffect(()=>()=>{if(timer.current)clearTimeout(timer.current);},[]);
+  useEffect(()=>()=>{if(timer.current)clearTimeout(timer.current);if(offerTimer.current)clearTimeout(offerTimer.current);},[]);
   useEffect(()=>{
     alive.current=true;
     void recover();
@@ -45,7 +54,7 @@ function GratitudeRecorder() {
     try {
       await gratitudeTransaction(scope,state=>prepareGratitude(state,moment));
       const next=await gratitudeTransaction(scope,state=>acceptGratitude(state,moment));
-      if(alive.current){setLedger(next);setEdition(v=>v+1);}
+      if(alive.current){setLedger(next);setEdition(v=>v+1);setLatest(moment.id);}
       pending.current=null;
       return alive.current && !scope.signal.aborted;
     } catch {if(alive.current)setError('Couldn’t save your moment. Try again.');return false;}
@@ -69,6 +78,8 @@ function GratitudeRecorder() {
     if(timer.current)clearTimeout(timer.current);
     setWave({id:++sequence.current,x,y,diameter:Math.hypot(Math.max(x,box.width-x),Math.max(y,box.height-y))*2.2});
     timer.current=setTimeout(()=>setWave(null),WAVE_MS);
+    if(offerTimer.current)clearTimeout(offerTimer.current);
+    offerTimer.current=setTimeout(()=>setLatest(null),5000);
   }
   async function openHistory() {
     if(saving.current || !ready)return;
@@ -80,18 +91,21 @@ function GratitudeRecorder() {
   return <section className="os-reflect-section os-gratitude-section" aria-label="Gratitude">
     <h2>Gratitude</h2>
     <div className="os-gratitude-frame" ref={frame}>
+      {noteId&&ledger&&<div ref={noteHost}><SwipeSession className="os-reflect-session os-reflect-panel os-gratitude-session" label="Gratitude note" index={0} maxIndex={0} availableIndices={[0]} onIndexChange={()=>{}}><GratitudeNote key={noteId} id={noteId} ledger={ledger} onBack={()=>void closeNote()} onSaved={next=>{setLedger(next);setNoteId(null);}}/></SwipeSession></div>}
+      <div hidden={!!noteId}>
       <SwipeSession className="os-reflect-session os-reflect-panel os-gratitude-session" label="Gratitude" index={page} maxIndex={1} availableIndices={[0,1]} onIndexChange={index=>{if(index===1)void openHistory();else setPage(0);}}>
         <PageLayout key="touch" theme="dark" placement="content-flow" footerNavigation={<RoutineHeaderButton disabled={!ready||busy} onClick={()=>void openHistory()}>Your moments</RoutineHeaderButton>}>
-          <button className="os-page-main os-gratitude-touch" type="button" aria-disabled={!!wave || busy || !ready || !!error} onClick={tap}
+          <button className="os-page-main os-gratitude-touch" type="button" aria-disabled={(!latest&&!!wave) || busy || !ready || !!error} onClick={event=>{if(event.detail>0&&pointer.current?.moved){pointer.current=null;return;}if(latest){openNote(latest);return;}void tap(event);}}
             onPointerDown={event=>{pointer.current={x:event.clientX,y:event.clientY,moved:false};}}
             onPointerMove={event=>{if(pointer.current && Math.hypot(event.clientX-pointer.current.x,event.clientY-pointer.current.y)>12)pointer.current.moved=true;}}
             onPointerCancel={()=>{if(pointer.current)pointer.current.moved=true;}}>
-            <span>Tap when you&apos;re grateful.</span>
+            <span>{latest?'Add a note':"Tap when you're grateful."}</span>
           </button>
         </PageLayout>
-        <GratitudeHistory key={`history-${edition}`} ledger={ledger} active={page===1} onBack={()=>setPage(0)}/>
+        <GratitudeHistory key={`history-${edition}`} ledger={ledger} active={page===1&&!noteId} onBack={()=>setPage(0)} onAddNote={openNote}/>
       </SwipeSession>
-      {wave && <span key={wave.id} data-wave-id={wave.id} className="os-gratitude-wave" aria-hidden="true" style={{left:wave.x,top:wave.y,width:wave.diameter,height:wave.diameter,visibility:page===0?'visible':'hidden'}}/>}
+      </div>
+      {wave && <span key={wave.id} data-wave-id={wave.id} className="os-gratitude-wave" aria-hidden="true" style={{left:wave.x,top:wave.y,width:wave.diameter,height:wave.diameter,visibility:page===0&&!noteId?'visible':'hidden'}}/>}
     </div>
     <Feedback message={error || (busy?'Opening your moments…':'')} tone={error?'error':'progress'} action={error?{label:'Try again',run:()=>{void (async()=>{if(pending.current){if(await persist()){const box=frame.current?.getBoundingClientRect();if(box)acknowledge(box.width/2,box.height/2);}}else if(historyFailed.current)await openHistory();else await recover();})();}}:undefined}/>
   </section>;

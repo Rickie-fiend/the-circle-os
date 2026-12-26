@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BottomNavigation, rootDestinations } from "./bottom-navigation";
 import { Feedback, FeedbackSlot } from "./feedback-bar";
 import { LettersProvider } from "./letters-provider";
+import { ReflectSyncRunner } from "./reflect-sync-runner";
 import { ImprintBackground } from "./home/imprint-background";
 import type { TodayTool } from "./today/today-previews";
 import { TodayDashboard } from "./today/today-dashboard";
@@ -2621,6 +2622,7 @@ export function OSFrame({
 
   return (
     <LettersProvider><div className={`circle-os${imprintHome ? " os-imprint-home" : ""}`} data-os-root={rootView}>
+      <ReflectSyncRunner />
       <div className="os-future-room-background" aria-hidden="true" />
       <div ref={shellRef} className="os-app-shell"
         onTouchStart={startRootTouch} onTouchMove={trackRootTouch}

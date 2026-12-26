@@ -1,5 +1,40 @@
 # Personal records and Athena evidence contract
 
+## Feelings and Gratitude sync contract — 2026-12-26
+
+Approved account sync includes existing accepted signed-in records, retained on
+their device, and saved-source availability for Athena. Implemented behind a
+disabled activation switch. Hosted schema, Auth/RPC and browser-runner checks
+passed on CircleOS Server with synthetic accounts; deployment/activation and
+physical two-phone acceptance remain pending. Temporary accounts/data removed.
+Accepted moments form the durable upload inventory. Drafts, staged unaccepted
+moments and legacy/other-account stores never upload. Exact retries cannot
+duplicate or rewrite saved moments. UTC time, original timezone, Circle day and
+Feeling's 0–10 answer (including zero) stay immutable across recovery.
+
+Gratitude notes are immutable candidates linked to the original moment. The
+first server-accepted note is initially main. Competing notes remain preserved;
+the developer approved choosing the main note using Note's reviewed-copy flow.
+A choice captures both the saved candidate set and server revision, is retained
+locally before sending, and requires renewed review if copies changed. Exact
+accepted choice retries replay receipts; all candidates remain readable after
+choosing. A main-note change never rewrites either note or its saved time.
+
+Cloud downloads merge saved records without replacing drafts or losing local
+accepted copies. Account switches abort in-flight work. Server account deletion
+cascades records, candidates and choice receipts; revoked/deleted sessions cannot
+recreate them. Existing operating/local-device deletion and backup qualifications
+remain separate. No per-moment deletion/expiry UI is added.
+An already-started Gratitude draft can finish when another device's note arrives;
+its words remain private until Save, and Continue note keeps it reachable after
+Back/reload. This does not open a new draft over an already saved remote note.
+
+Athena's constrained source lookup requires the caller's confirmed active
+account, accepts at most 50 named sources, and returns saved data, source identity,
+original attribution, revision and self-reported kind. Gratitude uses only the
+main note; drafts and alternate copies never enter this projection. Eligibility
+does not generate an interpretation, diagnosis, memory or edition on save.
+
 ## Device-only Letters — 2026-12-21
 
 Letters use an account-scoped IndexedDB ledger. Title/body/date recover locally;
@@ -27,6 +62,15 @@ account-deletion integration and verified storage/access protection are separate
 work. The no-deletion tool UI does not change account-level deletion rights.
 
 ## Device-only Gratitude records — 2026-12-21
+
+Optional notes (2026-12-26) are separate annotations keyed by immutable moment
+ID. Adding a note never changes original time, timezone or Circle day. Notes
+record their own saved UTC time and become read-only. Per-moment drafts carry
+revision checks; clearing retains an explicit empty revision, stale tab writes
+reject, and exact saved-note retries are no-ops. Draft writes serialize before
+Back/Save; a failed draft blocks Back until retry or explicit Use saved draft.
+Failed saves retain words. Old ledgers without notes/drafts remain valid.
+Notes share account/device isolation and remain outside cloud sync and Athena.
 
 A deliberate tap creates an immutable ID, canonical UTC time, original timezone
 and Circle day (06:00 boundary). The account-scoped IndexedDB ledger durably
@@ -636,7 +680,7 @@ selection write no evidence or drafts and request no Athena response.
 ## Device-only feeling check-ins — 2026-12-21
 
 Developer accepted Quiet orbit and authorized the previously reviewed flow.
-Feelings has a weekly chart and check-in Page in the same shared App Box.
+Feelings has a day journal and check-in Page in the same shared App Box.
 Save accepts a whole-number 0–10 answer and optional note together. Several
 moments may exist per day; saved moments have no edit/delete controls.
 Back, navigation and reload retain the private draft without creating evidence.
@@ -651,10 +695,11 @@ Save first durably prepares an immutable ID/value/note/time/timezone/Circle-day
 snapshot. An acceptance transaction adds that moment and clears its draft
 together. Failed acceptance retains the pending snapshot for exact retry/reload.
 An existing identical ID is a no-op; changed reuse is rejected. Retry preserves
-the first Save timestamp even across 06:00 or travel. Chart returns to the current
-week and selects that moment's day/score dot when visible. The chart shows only
-its number; notes/time remain stored without a chart detail block. Repeated
-equal scores share one plotted dot without merging or deleting their records.
+the first Save timestamp even across 06:00 or travel. Journal returns to the current
+week and selects that moment's day when in the current week. The journal shows
+each original score, note and time separately, including repeated equal scores.
+Unknown days remain labelled outside the dated list; missing/invalid time or
+timezone shows Time not recorded. Browsing and reading never rewrite attribution.
 New moments never use a browsed date.
 The onboarding answer stays in its original setup store and is projected once.
 

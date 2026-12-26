@@ -120,6 +120,13 @@ Myanglish. Test language and cultural behavior with developer-reviewed examples.
 
 ## Memory and record access
 
+December 26 backend implementation: Feelings and Gratitude have a gated,
+same-owner saved-source lookup with source IDs, original dates, revisions and
+self-reported evidence kind. It excludes drafts and alternate Gratitude note
+bodies, returning the chosen main note. This is a locally verified data-access
+foundation. Its hosted source RPC now has synthetic-account evidence; app
+activation, conversational memory and model execution remain separate.
+
 Agreed: remember useful details by default; retain reviewable conversation history
 separately from long-term memory; allow all eligible saved app areas by default
 with controls to exclude areas. Drafts, Trash, deleted/invalid material and

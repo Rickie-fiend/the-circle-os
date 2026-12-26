@@ -1,5 +1,61 @@
 # Circle OS architecture
 
+## Feelings and Gratitude account backend — 2026-12-26
+
+Activation candidate prepared locally: next.config.ts validates Reflect opt-in
+against the existing main/Vercel Production/production Imprint/Supabase account
+checks. The flag must be unset or enabled; invalid configuration fails the build.
+Candidate checks use NEXT_PUBLIC_CIRCLE_REFLECT_SYNC=enabled only in the local
+build environment. Vercel settings and aliases remain unchanged. Release needs
+final approval of the local candidate commit and Production switch. Rollback
+unsets the switch and rebuilds, or restores dpl_3qQrJ96PzYmNvLru5HKyYanZFb2W
+(336091e); retain schema/records. The [phone checklist](MANUAL_REVIEW_QUEUE.md#reflect-activation-candidate-two-physical-phones--2026-12-26)
+remains unrun. Prepared candidate evidence is in
+[Journey testing](USER_JOURNEY_TESTING.md#reflect-activation-release-candidate--2026-12-26).
+
+Hosted schema installed and exercised on CircleOS Server; app sync remains off.
+Hosted migration `20261226063924 reflect_account_sync` installs repository migration
+`20261226055340_reflect_account_sync.sql` once. Do not reapply it under the local
+timestamp. Nineteen real Auth/RPC/browser-runner checks passed using temporary
+accounts; independent SQL confirmed zero temporary users and zero rows in all
+three new tables after cleanup. No personal records uploaded or app deployed.
+The private-table RLS/no-policy notices and two authenticated SECURITY DEFINER
+notices match the intended owner/session-checked RPC-only design; no new anonymous
+function grant appeared. Physical phones and deployed Next endpoint/activation
+acceptance remain pending. Detailed hosted evidence is in
+[Journey testing](USER_JOURNEY_TESTING.md#hosted-feelings-and-gratitude-verification--2026-12-26).
+
+Migration
+20261226055340_reflect_account_sync creates private account-owned records,
+immutable note candidates and exact choice receipts. Account deletion cascades
+through all three. RLS plus revoked direct access protects tables; caller-scoped
+RPCs use the existing verified, active-session writing_account guard. Values,
+known fields, original timezone and 06:00 Circle-day attribution are validated.
+
+reflect-sync.ts scans accepted records as the durable outbox, including approved
+existing signed-in records; it never imports legacy stores or drafts. Cloud
+snapshots are stored alongside each domain ledger. Inventory is paged at 50;
+uploads and exact retries retain original IDs/words/times. Main-note choices
+persist before sending, bind the exact reviewed candidates/revision, preserve
+all notes, and reject stale review. Existing local notes/drafts remain retained.
+This follows Note's capture/compare/choose/retry pattern, with domain-specific
+immutable moments rather than copying Note's editable entry schema.
+
+OSFrame mounts ReflectSyncRunner, gated by NEXT_PUBLIC_CIRCLE_REFLECT_SYNC=enabled
+(default off). Entry, saved-store notifications, reconnect, focus and a 30-second
+poll schedule serialized runs. Scope abort prevents late account writes.
+Existing Feelings/Gratitude surfaces refresh saved views without replacing active
+drafts. Errors preserve local data and offer retry. Gratitude history reuses Note
+review styles/buttons for main-note selection and retained-copy reading.
+
+POST /os/reflect-evidence and its server helper provide selected same-owner saved
+sources through circle_reflect_evidence (maximum 50 IDs). Only the main note,
+original attribution, source ID, revision and self-reported kind are returned;
+drafts and alternate bodies are excluded. No provider/model, generation,
+automatic interpretation or new Athena edition is invoked. Hosted migration and
+advisor/access checks passed; activation and actual two-phone acceptance remain pending. Current
+delivered device-only summaries below remain qualified by this disabled gate.
+
 ## Device-only Letters — 2026-12-21
 
 OSFrame mounts the account-epoch-keyed LettersProvider. letter-store.ts uses
@@ -23,6 +79,16 @@ text in the UI is not proof of storage/access protection. Account deletion and
 lost-device recovery need the later domain/operating scope.
 
 ## Local Gratitude recording — 2026-12-21
+
+Optional notes (2026-12-26) use additive notes/drafts maps in the existing
+ledger/store, with per-moment optimistic draft revisions and immutable saved
+annotations. GratitudeNote reuses SwipeSession/PageLayout and existing writing
+growth/button helpers. The original history stays mounted while writing;
+Week/Day selection projects every underlying record in the selected minute;
+Month projects saved notes for the selected day. The note region precedes the
+drawing. A cleaned-up five-second recorder timer clears only the central note
+offer, never evidence or drafts; editor activation cancels it.
+No database migration, sync endpoint or AI request is introduced.
 
 GratitudeSurface subscribes to account scope and keys its recorder by epoch.
 gratitude-store.ts uses scopedTransaction with circle-gratitude-v1 / gratitude,
@@ -780,12 +846,14 @@ prepared snapshots and idempotent acceptance. The store reuses scopedTransaction
 with circle-feelings-v1 / feelings, separate from CircleState and writing sync.
 No existing records are migrated or edited. The component serializes draft
 writes, preserves pending submissions on retry, and ignores callbacks after
-unmount/account change. Shared SwipeSession/PageLayout supply chart/check-in
+unmount/account change. Shared SwipeSession/PageLayout supply journal/check-in
 travel and natural frame growth; no shared engine changes.
 
-Saved moments are immutable in this interface; the weekly chart projects one
-dot per day/score. Only its selected number is shown; all original moments,
-notes and times stay stored. Shared week-date-controls.tsx supplies Today's
+Saved moments are immutable in this interface. The approved day journal projects
+each moment separately by its stored Circle day, sorted by known timestamp/id;
+unknown timestamps sort last. It displays notes and original-zone times without
+aggregating equal scores or writing evidence. The 44px day strip scrolls locally;
+its drag is isolated from Page travel. Shared week-date-controls.tsx supplies Today's
 existing formatting/icons to both date rows. Cloud feeling sync
 and cross-device recovery remain unimplemented. Account credentials are never
 stored in this ledger. See the record contract for time, retry and deletion scope.

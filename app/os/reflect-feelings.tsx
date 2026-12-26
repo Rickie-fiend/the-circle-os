@@ -1,12 +1,14 @@
 "use client";
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { ImprintFeeling } from './imprint-setup-store';
 import { getAccountScope } from './account-scope';
 import { useCircleState } from './circle-os-shell';
-import { savedSetupFeeling, weekStartKey, shiftDateKey } from './feeling-history-model.js';
+import { savedSetupFeeling, weekStartKey, shiftDateKey, feelingDayMoments, feelingTimeLabel, type FeelingJournalMoment } from './feeling-history-model.js';
 import { changeFeelingDraft, prepareFeeling, acceptFeeling, type FeelingLedger, type FeelingDraft } from './feeling-model.js';
 import { sizeTextAreaToContent } from './text-area-size';
 import { feelingTransaction } from './feeling-store';
+import {watchReflect} from './reflect-sync-events';
 import { PageLayout, SwipeSession } from './app-session';
 import { RoutineHeaderButton } from './routine-controls';
 import { CreativeButton } from './button-engine';
@@ -17,6 +19,13 @@ import { weekRangeLabel, WeekArrow, CurrentWeekIcon } from './week-date-controls
 
 const dateLabel = (day: string) => new Date(day+'T12:00:00').toLocaleDateString('en',{day:'numeric',month:'short',year:'numeric'});
 const blank = ():FeelingDraft => ({id:crypto.randomUUID(),value:null,note:''});
+function JournalMoment({moment}:{moment:FeelingJournalMoment}) {
+  return <article className="os-feelings-moment" aria-label={`Feeling ${moment.value} of 10, ${moment.day ? dateLabel(moment.day) : 'Date not recorded'}`}>
+    <div className="os-feelings-moment-heading"><span className="os-feelings-score"><strong>{moment.value}</strong> / 10</span><span className="os-feelings-time">{feelingTimeLabel(moment)}</span></div>
+    {moment.note && <p className="os-feelings-note">{moment.note}</p>}
+    {!moment.day && <p className="os-feelings-undated">Date not recorded</p>}
+  </article>;
+}
 export function ReflectFeelings() {
   const {dateKey}=useCircleState();
   return <FeelingWeek key={getAccountScope().epoch} today={dateKey}/>;
@@ -29,6 +38,16 @@ function FeelingWeek({today}:{today:string}) {
   const [draftFailed,setDraftFailed]=useState(false);
   const base=useRef<FeelingLedger|null>(null),queue=useRef<Promise<void>>(Promise.resolve()),blocked=useRef(false),saving=useRef(false),alive=useRef(true);
   const noteEditor=useRef<HTMLTextAreaElement>(null);
+  const dayStrip=useRef<HTMLElement>(null);
+  useEffect(()=>watchReflect(scope,()=>{void feelingTransaction(scope).then(next=>{if(alive.current)setLedger(next);}).catch(()=>{});}),[scope]);
+  const dayDrag=useRef<{x:number;left:number;moved:boolean}|null>(null);
+  useEffect(()=>{
+    const strip=dayStrip.current;
+    if(!strip)return;
+    const reveal=()=>{const button=strip.querySelector<HTMLButtonElement>('[aria-pressed="true"]');if(button)strip.scrollLeft=button.offsetLeft-(strip.clientWidth-button.offsetWidth)/2;};
+    reveal();const observer=new ResizeObserver(reveal);observer.observe(strip);
+    return()=>observer.disconnect();
+  },[selected,browsed,today,ledger,page,source.status]);
   useLayoutEffect(()=>{if(noteEditor.current)sizeTextAreaToContent(noteEditor.current);},[draft?.note,noteOpen,page]);
   useEffect(()=>{
     alive.current=true;
@@ -68,7 +87,7 @@ function FeelingWeek({today}:{today:string}) {
       const moment=prepared.draft!.pending!;
       const accepted=await feelingTransaction(scope,state=>acceptFeeling(state,moment));
       base.current=accepted;
-      if(alive.current){setLedger(accepted);setDraft(blank());setNoteOpen(false);setBrowsed(null);setSelected(`${moment.day}:${moment.value}`);setPage(0);}
+      if(alive.current){setLedger(accepted);setDraft(blank());setNoteOpen(false);setBrowsed(null);setSelected(moment.day>=current && moment.day<=shiftDateKey(current,6)?moment.day:null);setPage(0);}
     } catch(problem) {if(alive.current)setError(problem instanceof Error?problem.message:'Couldn’t save check-in. Try again.');}
     finally {saving.current=false;if(alive.current)setBusy(false);}
   }
@@ -76,8 +95,8 @@ function FeelingWeek({today}:{today:string}) {
   const points:Array<{id:string;value:number;note:string;day:string|null;at:string|null;timeZone:string|null}>=[
     ...(setup?[{...setup,id:'onboarding',note:''}]:[]),...Object.values(ledger?.moments || {})
   ];
-  const visible=points.filter(point=>point.day && point.day>=week && point.day<=end);
-  function move(day:string|null){setBrowsed(day);setSelected(null);}
+  const selectedDay=selected && selected>=week && selected<=end ? selected : (browsed?week:today),dayMoments=feelingDayMoments(points,selectedDay);
+  function move(day:string|null){const next=day?shiftDateKey(selectedDay,day<week?-7:7):null;setBrowsed(day);setSelected(next && next>today?today:next);}
   const readError=!ledger && !!error;
   return <section className="os-reflect-section" aria-label="Feelings">
     <h2>Feelings</h2>
@@ -91,15 +110,24 @@ function FeelingWeek({today}:{today:string}) {
             <button type="button" aria-label="Next feeling week" disabled={week>=current} onClick={()=>move(shiftDateKey(week,7))}><WeekArrow next/></button>
           </nav>
           {readError || source.status==='error' ? <div role="alert"><p>Couldn’t load your check-ins.</p><button type="button" onClick={()=>{void reload();source.retry?.();}}>Try again</button></div> : !ledger || source.status==='loading' ? <p role="status">Loading check-ins…</p> : <>
-            <div className="os-feelings-chart" aria-label="Feelings from 0 to 10">
-              <div className="os-feelings-axis" aria-hidden="true"><span>10</span><span>5</span><span>0</span></div>
-              {!visible.length && <p className="os-feelings-empty">No check-ins</p>}
-                <div className="os-feelings-days">{Array.from({length:7},(_,i)=>{
-                const day=shiftDateKey(week,i),dayPoints=visible.filter(p=>p.day===day),values=[...new Set(dayPoints.map(p=>p.value))];
-                return <div className="os-feelings-day" key={day}><div className="os-feelings-track">{values.map(value=><button key={value} type="button" className="os-feelings-point" style={{bottom:value*10+'%'}} aria-label={'Feeling '+value+' of 10, '+dateLabel(day)} aria-pressed={selected===`${day}:${value}`} onClick={()=>setSelected(selected===`${day}:${value}`?null:`${day}:${value}`)}><span/>{selected===`${day}:${value}` && <output className="os-feelings-value" aria-live="polite">{value}</output>}</button>)}</div><span><span aria-label={new Date(day+'T12:00:00').toLocaleDateString('en',{weekday:'long'})}>{['M','T','W','T','F','S','S'][i]}</span></span></div>;
-              })}</div>
+            <nav ref={dayStrip} className="os-feelings-days" aria-label="Feeling day"
+              onPointerDown={event=>{event.stopPropagation();if(event.button===0)dayDrag.current={x:event.clientX,left:event.currentTarget.scrollLeft,moved:false};}}
+              onPointerMove={event=>{event.stopPropagation();const drag=dayDrag.current;if(drag&&event.buttons){const dx=event.clientX-drag.x;if(Math.abs(dx)>6){drag.moved=true;event.currentTarget.setPointerCapture(event.pointerId);event.currentTarget.scrollLeft=drag.left-dx;}}}}
+              onPointerUp={event=>{event.stopPropagation();if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);}}
+              onPointerCancel={event=>{event.stopPropagation();dayDrag.current=null;}}
+              onClickCapture={event=>{if(event.detail>0 && dayDrag.current?.moved){event.preventDefault();event.stopPropagation();}dayDrag.current=null;}}>
+              {Array.from({length:7},(_,i)=>{
+                const day=shiftDateKey(week,i),hasMoments=points.some(point=>point.day===day);
+                return <button type="button" key={day} disabled={day>today} aria-label={dateLabel(day)} aria-pressed={selectedDay===day} aria-current={day===today?'date':undefined} onClick={()=>setSelected(day)}>
+                  <span aria-hidden="true">{new Date(day+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',timeZone:'UTC'})}</span><strong aria-hidden="true">{Number(day.slice(-2))}</strong><i aria-hidden="true"/>
+                  {hasMoments && <span className="os-feelings-sr-only">Has check-ins</span>}
+                </button>;
+              })}
+            </nav>
+            <div className="os-feelings-journal" role="region" aria-label={`Check-ins for ${dateLabel(selectedDay)}`}>
+              {dayMoments.length?dayMoments.map(moment=><JournalMoment key={moment.id} moment={moment}/>):<p className="os-feelings-empty">No check-ins</p>}
             </div>
-            {points.filter(point=>!point.day).map(point=><p key={point.id}>{point.value} / 10 · Date not recorded</p>)}
+            {feelingDayMoments(points,null).map(moment=><JournalMoment key={moment.id} moment={moment}/>)}
           </>}
         </div>
       </PageLayout>
@@ -109,7 +137,7 @@ function FeelingWeek({today}:{today:string}) {
           <fieldset disabled={busy || !draft}><FeelingDial value={draft?.value ?? null} onChange={value=>edit(value,draft?.note || '')} active={page===1} appearance="quiet-orbit"/></fieldset>
           </div>
           <div className="os-page-sub os-feelings-note-area">
-            {!noteOpen ? <button type="button" disabled={busy || !draft} className="os-feelings-note-toggle" onClick={()=>setNoteOpen(true)}>Add a note</button> : <label className="os-feelings-note-field">Note — optional<textarea disabled={busy || !draft} ref={noteEditor} value={draft?.note || ''} onChange={event=>edit(draft?.value ?? null,event.target.value)}/></label>}
+            {!noteOpen ? <button type="button" disabled={busy || !draft} className="os-feelings-note-toggle" onClick={()=>{flushSync(()=>setNoteOpen(true));noteEditor.current?.focus();}}>Add a note</button> : <div className="os-feelings-note-field"><textarea aria-label="Note — optional" disabled={busy || !draft} ref={noteEditor} value={draft?.note || ''} onChange={event=>edit(draft?.value ?? null,event.target.value)}/></div>}
           {error && <div role="alert"><p>{error}</p>{draftFailed && <><button type="button" onClick={()=>void retryDraft()}>Try again</button><button type="button" onClick={()=>void reload()}>Use saved draft</button></>}</div>}
         </div>
       </PageLayout>
