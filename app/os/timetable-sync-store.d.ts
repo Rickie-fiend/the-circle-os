@@ -1,0 +1,12 @@
+import type { AccountScope } from './account-scope';
+import type { RoutinePlan } from './timetable-model';
+export type TimetableRecord = { routinePlan: RoutinePlan; creation?: { id: string; baseRevision: number; record: unknown } };
+export type TimetableOperation = { id: string; baseRevision: number; timeZone: string; record: TimetableRecord };
+export type TimetableHead = { record: Pick<TimetableRecord,'routinePlan'>; revision: number };
+export type TimetableLedger = Record<string,{ head?: TimetableHead; pending?: TimetableOperation[]; competing?: TimetableRecord[] }>;
+export function readTimetableSync(scope: AccountScope): Promise<TimetableLedger>;
+export function reviewedTimetablePlan(saved: RoutinePlan, chosen: RoutinePlan, today: string): RoutinePlan;
+export function chooseTimetableCopy(scope: AccountScope, key: string, expected: TimetableLedger[string], chosen: TimetableRecord | null): Promise<TimetableLedger>;
+export function timetablePlans(ledger: TimetableLedger): RoutinePlan[];
+export function queueTimetablePlan(scope: AccountScope, plan: RoutinePlan, expectedRevision: number, creation?: TimetableRecord['creation'] | null): Promise<TimetableLedger>;
+export function syncTimetablePlans(scope: AccountScope, request: (input: string, init: RequestInit) => Promise<Response>): Promise<void>;

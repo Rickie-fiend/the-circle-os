@@ -8,6 +8,11 @@ import { useCircleState } from "../circle-os-shell";
 import { dayRecord, getDateKey, habitCompletionId, routineHabitVisible } from "../circle-os-model.js";
 import { goalById, goalStepForTask, stepsForDay, taskIsUnderDoneGoal } from "../goal-model.js";
 import { scheduleActive } from "../routine-schedule.js";
+import { plannedDayItems } from '../timetable-completion';
+import {RoutineDayView} from '../routine-day-view';
+import {useRoutineClock} from '../use-routine-clock';
+import {circleClock,planDayRows,todayTimetable} from '../timetable-model';
+import {shiftDay} from '../today/day-model';
 import { useWriting } from "../writing-provider";
 import { HomeQuickAdd } from "./home-quick-add";
 import "./home-actions.css";
@@ -134,16 +139,20 @@ function HomeStack({ label, items, checkStyle = "habit" }: { label: string; item
 }
 
 export function HomeActions() {
-  const { state, ready, dateKey, toggleRoutineHabit, changeTaskCompletion, saveWeekGoalCompletion } = useCircleState();
+  const { state, ready, dateKey, toggleRoutineHabit, changeTaskCompletion, saveWeekGoalCompletion, timetableError,timetableEnabled } = useCircleState();
+  const clock=useRoutineClock();
   const writing = useWriting();
   if (!ready) return null;
   const completedTasks = new Set(dayRecord(state, dateKey).tasks.map(task => task.id));
+  const managed=state.routinePlans || [], planned=plannedDayItems(state,dateKey,dateKey);
   const habits: Item[] = Object.values(state.habits.definitions)
+    .filter(habit=>!managed.some(p=>p.kind==='habit'&&p.itemId===habit.id))
     .filter(habit => habit.status === "active" && habit.text.trim() && routineHabitVisible(state, habit, dateKey))
     .map(habit => ({ id: habit.id, text: habit.action || habit.text,
       checked: Boolean(state.habits.completions[habitCompletionId(habit.id, dateKey)]?.completed),
       check: checked => toggleRoutineHabit(habit.id, checked) }));
   const tasks: Item[] = Object.values(state.tasks.items).flatMap(task => {
+    if(managed.some(p=>p.kind==='task'&&p.itemId===task.id))return [];
     const step = goalStepForTask(state, task.id);
     const checked = completedTasks.has(task.id);
     const due = scheduleActive(task.schedule, dateKey) && (task.schedule?.mode !== "once" || task.schedule.start === dateKey);
@@ -151,6 +160,7 @@ export function HomeActions() {
       (!checked && (task.status !== "open" || !due || taskIsUnderDoneGoal(state, task.id)))) return [];
     return [{ id: task.id, text: task.text, checked, check: value => changeTaskCompletion(task.id, value, step ? "week" : "routine") }];
   });
+  for(const row of planned.filter(r=>!timetableEnabled||r.plannedStart==null)) (row.kind==='habit'?habits:tasks).push({id:row.id,text:row.text,checked:row.checked,check:checked=>row.kind==='habit'?toggleRoutineHabit(row.id,checked):changeTaskCompletion(row.id,checked,row.linked?'week':'routine')});
   const todayGoalIds = new Set(stepsForDay(state, dateKey).filter(step => step.text.trim()).map(step => step.goalId));
   for (const goal of Object.values(state.goals.items)) {
     if (goal.scope === "week" && goal.createdAt && getDateKey(new Date(goal.createdAt)) === dateKey) todayGoalIds.add(goal.id);
@@ -161,7 +171,11 @@ export function HomeActions() {
       (goal.done && (!goal.completedAt || getDateKey(new Date(goal.completedAt)) !== dateKey))) return [];
     return [{ id, text: goal.text, checked: goal.done, check: checked => saveWeekGoalCompletion(id, checked) }];
   });
+  const availablePlans=managed.filter(p=>p.kind==='habit'?state.habits.definitions[p.itemId]?.status==='active':state.tasks.items[p.itemId]&&state.tasks.items[p.itemId].status!=='archived'&&!taskIsUnderDoneGoal(state,p.itemId));
+  const currentItems=todayTimetable(planDayRows(availablePlans,dateKey),circleClock(clock).minute,planDayRows(availablePlans,shiftDay(dateKey,-1))).now;
   return <>
+    {timetableEnabled&&currentItems.length>0&&<section className="os-home-category"><div className="os-home-category-heading"><h2>Now</h2></div><div className="os-day-section os-content-glass"><RoutineDayView day={dateKey} mode="now"/></div></section>}
+    {timetableError && <p role="alert">{timetableError}</p>}
     {Boolean(habits.length || tasks.length || goals.length) && <div className="os-home-stacks">
       {habits.length > 0 && <HomeStack label="Habits" items={habits} />}
       {tasks.length > 0 && <HomeStack label="Tasks & Week steps" items={tasks} checkStyle="task" />}

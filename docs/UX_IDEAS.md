@@ -1,5 +1,236 @@
 # Circle OS UX ideas
 
+## Timetable day agenda and Routine restoration — 2026-12-27
+
+Approved replacement of the earlier mixed Routine/Timetable layout: Today restores its original inline Add task flow, first-five/Show all list and checked-only Done disclosure. A separate compact Timetable card follows Routine. Timetable contains timed tasks only, in a full-width selected-day agenda; no habits, untimed tasks or empty hour grid. One entry wraps naturally; multiple entries starting in one hour expand together. Start is required, end optional, and actions read Add/Save. The complete Today seven-day selector is shared with Timetable, including selected styling and horizontal scrolling with a hidden scrollbar. Its week range opens a month calendar; selecting a date highlights it in that full week, including month/year boundaries. Timetable/Week titles remain outside the shared glass frame. Task rows sit directly on glass. The Timetable editor uses 24px anchors/major gaps, a centred 216px wheel group and an approved 32px number-row exception; other time wheels retain 44px rows. Neighbouring numbers are 16px/400, selected numbers 18px/700. Repeat adds All as the eighth cell below Wed and beside Sat; last-date editing is removed while saved cutoffs are preserved. The close cross and week arrows use brand Orange. The centred plus and shared CreationPanel/TimePicker/completion lifecycle apply. This supersedes the earlier split Add task/Add habit and combined Earlier & done design. Local review remains gated; no deployment or hosted activation is authorized. Verification and limits are in docs/USER_JOURNEY_TESTING.md.
+
+## Circle OS usability and consistency plan — saved for later, 2026-12-27
+
+**Status: saved proposal; implementation is not approved.** The developer
+approved saving this discussion on 2026-12-27. This section preserves the agreed
+direction and proposed implementation defaults. It does not replace current
+Design/Page rules, authorize product edits, change the work queue, or authorize
+publication or activation. Resume with a bounded, concrete proposal for manual
+review under AGENTS.md. Existing uncommitted Timetable work must be preserved.
+
+### Goal and order
+
+Make everyday actions easier, remove clutter, and bring screens into alignment
+with Circle's design. Redesign where it improves usability. Work in separately
+reviewed slices: Feelings dates and keyboard; outside page/tool headings; full
+Notes, Routine and Protocol; Home Protocol stack; opened Explore content; final
+affected-surface consistency review. Optimize only a named, measured problem.
+
+Keep Explore's overall discovery layout, Notes navigation and Today's quick
+writing. Notes/Routine/Protocol redesign means their full opened tools, not their
+Today previews, except for explicitly discussed shared behavior and headings.
+
+### Feelings dates and mobile keyboard
+
+- Hide Feelings' scrollbar while preserving horizontal scrolling.
+- Use Today's date-control sizing at 1:1, including typography, padding,
+  corners and selection styling. The narrower Feelings container scrolls rather
+  than shrinking the controls. Keep 44px targets and the selected date visible,
+  without turning the Page. Share sizing rules rather than duplicate local CSS.
+- Reproduce keyboard obstruction starting with the Notes footer + near the
+  bottom of the screen. The reported device is an installed Android app with
+  a 2400 x 1080 display; model/browser remain unspecified. Measure its actual
+  CSS viewport rather than treating display pixels as CSS pixels.
+- New-note entry targets Body, with Title optional. Focus during the initiating
+  creation action rather than after a transition. Preserve intent-based focus.
+- Position the active writing area near the middle of the visible space above
+  the keyboard. For long writing, keep the caret visible without repeatedly
+  overriding deliberate scrolling. Recheck placement as the keyboard changes.
+- Reuse handling across affected writing paths while respecting existing
+  dialog fitting, natural page growth, draft recovery, dismissal and return focus.
+
+### Page and tool titles outside App Boxes
+
+Move page/tool names outside using the established Today/Explore heading
+treatment. Keep individual note titles, Protocol phase names, Chapter/Article
+titles and questions inside with their content. Preserve existing title actions;
+moving a label does not automatically make it a button. Remove duplicate internal
+headings and their reserved space. Record this broader rule in the design owners
+only when its implementation scope is reviewed and approved.
+
+### Full Notes collection
+
+- Replace two columns with one full-width column showing enough body text to
+  make previews useful, plus authored title and date/time. Full notes still open
+  for reading/editing; the collection need not show everything.
+- Proposed baseline from the final plan: retain existing 2/4/6-line excerpt
+  limits at the wider width before proposing a new height budget. The developer
+  agreed to more readable excerpts but did not select a new numeric line limit.
+- Keep the current collection-to-note navigation, Back behavior, pins and
+  shared adding flow. The earlier proposed Back-to-origin change for Notes was
+  withdrawn at the developer's request. Do not move its + to the header based
+  on the rejected earlier draft.
+- Today retains quick inline writing rather than opening the full editor for
+  every new note. The keyboard correction remains applicable.
+
+### Full Routine page
+
+- Proposed layout: separate Habits and Tasks App Boxes with headings outside,
+  content-sized boxes, and no additional glass frame around both. This is a
+  deliberate replacement of Routine's single-frame geometry, requiring a scoped
+  Design/Page rule and measurements. Other tool sizing contexts remain intact.
+- Keep one shared + below both boxes. The adding panel stays shared with its
+  Habit/Task choice; do not introduce separate forms or duplicate + controls.
+- Remove repeated x/clear and Schedule controls from resting rows. The developer
+  agreed that tapping wording should open one editor containing relevant wording,
+  schedule and remove action. Keep completion directly available on the row.
+- Preserve cues, identity, Week links, source restrictions, selected dates and
+  complete drafts. Combined edits must save every changed field, including the
+  relevant Timetable fields; reuse existing domain actions and editor lifecycle.
+
+### Full Protocol page
+
+Target flow: **Open Protocol -> write terms -> choose duration if needed -> Start.**
+The goal is cleaner presentation and fewer steps, not additional controls.
+
+- With no running phase, show setup directly instead of a separate Start-a-phase
+  entry screen. Opening setup alone creates no saved phase. Reuse unfinished work.
+- Show the first required non-negotiable row without an Add tap. As a row receives
+  text, reveal another empty row below it without moving focus. Empty rows never
+  become saved terms. Remove the two large term-group Add buttons.
+- Keep Negotiable collapsed until requested, then use the same writing-row
+  behavior. Keep the optional phase name and existing seven-day default.
+- Show all five duration choices (1/3/7/14/21 days), using the app's rounded
+  rectangular selection treatment without the glowing Orange oval. No dropdown.
+- Use one final Start action. Save the latest name, duration and all authored
+  terms together, preserve entered work on failure, and prevent duplicate starts.
+- Preserve unfinished setup and existing running-phase behavior, next-day wording
+  changes, original dated terms/checks and deliberate sealing. Do not apply manual
+  term-entry behavior to protected fixed-template terms.
+
+### Protocol on Home
+
+- Put a Protocol stack after Tasks and before Goals, reusing existing Home stack
+  appearance, position control, gestures and motion.
+- Show one dated term per card, non-negotiable first, preserving existing order.
+  Check/Undo uses the same records as Today/full Protocol and stays on the card.
+- Hide it when no phase applies. Keep sealed-day terms visible and read-only.
+  Preserve Bone wording, existing completion rules and concise failure/retry UI.
+
+### Opened Chapters, templates and Articles
+
+**Explore's overall browsing UI stays unchanged.** The earlier suggestions to
+shrink discovery cards, remove blank panels or change its rows are not this scope.
+
+- Repair the opened readers' consistency. Source inspection found an Admin-styled
+  reader wrapper, loose Back to Today/Explore links, and a separate Chapter complete
+  paragraph beneath the player. These are source findings, not fresh browser proof.
+- Use appropriate shared Page structure, typography, gutters, controls and action
+  placement. Replace loose links with the standard Back control.
+- Back returns to the opening screen, with Explore as fallback, preserving relevant
+  return position. This reader decision does not change the retained Notes behavior.
+- Remove the separate Chapter complete paragraph. After the final answer saves,
+  keep automatic return to Explore instead of adding another Done step.
+- Give Articles a consistent reading layout with natural scrolling. Align template
+  questions, previews and adoption controls without removing authored questions or
+  changing fixed terms. Preserve approved Chapter context exceptions.
+- Preserve exact published versions, saved progress, explicit adoption, duplicate
+  protection and retry behavior. No authored content or immutable version rewrite.
+
+### Shared implementation contract
+
+Before each implementation slice, inspect reference source and rendered behavior,
+trace winning CSS including mobile overrides, and submit its exact files, expected
+normal/empty/failure outcomes and checks for manual review. Include this contract map:
+
+| Concern | Reference and owner |
+| --- | --- |
+| Outside headings | Today/Explore; outer heading wrapper owns alignment and title-to-box spacing. |
+| Forms and lifecycle | Shared CreationPanel and corrected Timetable editor; panel owns padding, fitting, focus and closing. |
+| Frames and movement | Existing Page/session engines own geometry/transitions; document Routine's two-box exception. |
+| Actions and records | Shared buttons, checkboxes and domain actions own pending states, completion and durable saves. |
+
+Preserve Geist, brand colors, approved context exceptions, 44px targets, account
+separation, local-first saving and the 06:00 day boundary. Give each layout concern
+one owner; avoid doubled padding and prose rules overriding action fields. Reusing
+a wrapper includes its focus, draft, dismissal and navigation lifecycle. Performance
+changes require a named measurement and before/after comparison.
+
+### Verification and resumption
+
+- Compare Feelings with Today at matching widths: computed sizing/style, scrolling,
+  selected-date visibility and gesture isolation.
+- Check keyboard entry from a scrolled-down page, long typing, field changes,
+  dismissal/reopening and recovery in the installed Android app.
+- Check Notes short/long content, existing navigation and failed saving.
+- Check Routine empty/populated boxes, combined edits, complete draft recovery,
+  non-default-date handoffs and retained paired-tool navigation.
+- Check Protocol extra rows, optional terms, duration changes, reload, failed Start
+  and duplicate prevention; Home check/Undo must agree with Today/full Protocol,
+  including sealed and ended phases and day rollover.
+- Check all reader types, Back/return position, Chapter resume/completion and
+  template adoption/retry. Keep loading, failure and empty states distinct.
+- Use compiled production CSS; measure typography, visible insets, targets and
+  affected geometry. Shared-engine changes need their affected-consumer matrix.
+  Choose the smallest useful checks and stop when their guarantees are established.
+- Update owning design/behavior, bugs, journey evidence and continuity documents
+  after each approved implementation slice. Report functional, design/interaction,
+  installed-device and release evidence separately, with unmeasured states explicit.
+
+**Next when resumed:** review the bounded Feelings scrollbar/date-sizing and
+Android keyboard proposal against the current source and current work queue.
+Phone-accessible candidate activation, publication and deployment require separate
+authorization where needed. Saving this plan provides no implementation acceptance.
+
+## Timetable consistency correction — approved 2026-12-27
+
+Developer approved the audited local UI/UX correction scope. Before product edits,
+the requested root-cause investigation and AGENTS prevention gate were completed;
+see User Journey Testing's Timetable consistency root cause section.
+
+Approved and implemented locally: save words/time/destination together for one occurrence;
+retain complete move drafts; preserve selected-day/week context through Timetable
+and Week; restore the shared 24px editor inset and 18px/700 action role; give date
+entry a 44px target and the existing return-to-today treatment; remove locked type
+choices and irrelevant one-time scope controls; put repeat scope beside relevant
+settings; reveal required time and summarize chosen optional end/last dates;
+compare relevant conflict fields including cues/identity/moves; connect dialog
+names and the shared closing lifecycle. Preserve original-date receipts, past/
+completed safeguards, source IDs, Week links and local-first saving.
+
+Verification: focused combined-save and complete draft recovery checks, non-default
+date handoffs, repeat/required/error/conflict states, and compiled-CSS measurement
+of affected editor/control roles at 390/320px. Physical Safari/keyboard acceptance
+and hosted activation remain separate. Local checks now pass; detailed results
+are in [User Journey Testing](USER_JOURNEY_TESTING.md#timetable-uiux-consistency-corrections--2026-12-27).
+
+## Timetable replacement — approved implementation, 2026-12-26
+
+Completion follow-up approved and implemented locally on 2026-12-27: shared managed Routine/Week editing, explicit forward date moves with original receipts, exact-copy conflict choices and dated History details. Current verification and remaining phone/hosted gates are owned by Current Task and User Journey Testing. Earlier progress paragraphs below describe the foundation before these follow-ups.
+
+Developer approved the clean first-version plan and requested implementation.
+Replace active Log with Timetable while retaining old Log History/corrections.
+Today combines current timed items, the next two, expandable later items and
+all unfinished untimed habits/tasks in one Any time list. Earlier and done share
+one collapsed disclosure. One plus opens action-first shared creation; time and
+repeat settings expand only when used. Optional end/last dates and habit details
+stay hidden until needed. Rows use shared glass/type/checkboxes without repeated
+type labels, edit icons, individual cards, progress bars or explanatory copy.
+Home gets a small Now section above existing untimed stacks. Timed habits appear
+once. Overlaps show all current items; the clock changes current independently of
+check-off. Repeats support selected weekdays and changes for This date or This
+date onward. Unchecked plans stay on their original date, with deliberate moves.
+Existing time cues remain unchanged until explicitly scheduled. Preserve Week
+links, source snapshots, local-first/account separation, past plans and 06:00 days.
+
+Progress: scheduling model and saving/sync foundation implemented. Isolated
+Chromium covers offline reload, lost-response retry, second-browser restore,
+conflict retention and account changes; SQL checks cover atomic creation and
+ownership. Dated check actions/source projections now have a local-only gated
+integration with model/shared-action fixture evidence. Mounted app integration,
+the new screens, history and product browser acceptance remain unverified/pending.
+See User Journey Testing for commands and limits.
+Layout approval: developer chose Time above and explicitly removed the "Any time"
+heading. Local-review Timetable/Today/Home and the shared editor are implemented;
+mounted compiled-CSS creation/check/reload/Home/Timetable entry passes. Remaining
+move/history/conflict and legacy editor paths stay qualified in Current Task.
+No release/hosted activation authorized.
+
 This is the shared backlog for unfinished UX discussions and proposed changes.
 Keep related plans as sections here rather than creating a file for each planned
 task. [Work plan](WORK_PLAN.md) owns delivery order; Design and the Page standard

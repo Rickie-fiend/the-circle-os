@@ -1,5 +1,9 @@
 # Circle OS App Box and Page Standard
 
+## Timetable day agenda and Routine restoration — 2026-12-27
+
+Approved replacement of the earlier mixed Routine/Timetable layout: Today restores its original inline Add task flow, first-five/Show all list and checked-only Done disclosure. A separate compact Timetable card follows Routine. Timetable contains timed tasks only, in a full-width selected-day agenda; no habits, untimed tasks or empty hour grid. One entry wraps naturally; multiple entries starting in one hour expand together. Start is required, end optional, and actions read Add/Save. The complete Today seven-day selector is shared with Timetable, including selected styling and horizontal scrolling with a hidden scrollbar. Its week range opens a month calendar; selecting a date highlights it in that full week, including month/year boundaries. Timetable/Week titles remain outside the shared glass frame. Task rows sit directly on glass. The Timetable editor uses 24px anchors/major gaps, a centred 216px wheel group and an approved 32px number-row exception; other time wheels retain 44px rows. Neighbouring numbers are 16px/400, selected numbers 18px/700. Repeat adds All as the eighth cell below Wed and beside Sat; last-date editing is removed while saved cutoffs are preserved. The close cross and week arrows use brand Orange. The centred plus and shared CreationPanel/TimePicker/completion lifecycle apply. This supersedes the earlier split Add task/Add habit and combined Earlier & done design. Local review remains gated; no deployment or hosted activation is authorized. Verification and limits are in docs/USER_JOURNEY_TESTING.md.
+
 Reviewed 2026-12-19. This owns structure, gestures, navigation and motion.
 Design owns visual values; Product owns meaning. Historical updates are
 [preserved](../../docs/archive/2026-12-18-doc-cleanup/APP_SESSION_STANDARD.md).
@@ -374,6 +378,34 @@ term dates. Remove archives only finished/early-ended runs with a newer timestam
 draft/running phases cannot be archived. Browsing writes no completion.
 
 ## Log, Week and histories
+
+Timetable consistency correction (2026-12-27): managed Routine/Week items open
+the same labelled CreationPanel with its existing closing lifecycle and focus
+return. Close/Escape retain words, times, repeat settings and the selected move
+date. One Save accepts the destination's words/time and its move together while
+retaining the original-date expectation. Repeat edits apply onward and cannot
+be silently combined with a single-occurrence move. Earlier rows stay read only
+except explicit forward moves; checked rows cannot move. Required time is visible
+and validation focuses its picker without accepting the untouched hint. Timetable
+and Week carry the selected day/week through both footer directions; an accepted
+Week move selects its destination after dismissal. Return to today reuses the
+existing calendar control. Conflict review shows relevant differences, keeps
+explicit saved/device choices and rejects stale comparisons. Existing clear/source
+controls, IDs/links, global History and default/hosted gates remain intact.
+
+Timetable local review (2026-12-26): when the explicit localhost review gate is
+enabled, Timetable occupies Log's retained internal slot and pairs with Week.
+Back preserves Today selection/focus. The shared week range opens a month
+calendar; choosing a date selects that day in the shared seven-day strip.
+The strip scrolls horizontally without a visible scrollbar when needed; its
+pointer drag stays inside the date control rather than turning the App Page.
+Previous/next week keep the same weekday. Today has separate Routine and
+Timetable previews. Timetable entries stay in chronological position after
+completion, with Undo separate from editing. Same-hour groups expand inline;
+task title height follows content rather than minute position. Add and Save use
+the existing local-first editor. Calendar/editor dismissal returns focus, and
+accepted moves select their destination. Old Log records/corrections remain in
+global History. This is local review, not hosted replacement activation.
 
 Log/Week share a persisted manual pair. Log grows with the natural page scroll;
 Global History opens the existing past-day correction view, with outer Week

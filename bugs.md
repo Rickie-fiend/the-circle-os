@@ -1,5 +1,23 @@
 # Circle OS bugs and verification gaps
 
+## Timetable day agenda and Routine restoration — 2026-12-27
+
+Replaced the cramped/mixed view with a timed-task-only day agenda, optional end time, stable shared week range and month calendar. Today Routine has its original task entry and Done list, plus a separate Timetable preview. Removed the old narrow-header wrapping rule that created a second empty header row. Required-time, draft/retry, combined move/edit and shared-glass/type measurements are covered in [journey evidence](docs/USER_JOURNEY_TESTING.md#timetable-day-agenda-and-routine-restoration--2026-12-27). Physical phone and developer visual acceptance remain open.
+
+Approved follow-up: the whole Today seven-day selector is now shared, task rows have transparent backgrounds, and the editor uses compact time wheels and corrected semantic typography/24px major gaps. All selects every weekday; last-date editing is removed without clearing saved cutoffs. Close/week arrows are Orange. Date dragging and horizontal wheel scrolling stay inside the strip. [Polish evidence](docs/USER_JOURNEY_TESTING.md#timetable-week-selector-and-editor-polish--2026-12-27) records checks and remaining device limits.
+
+## Timetable UI/UX consistency — 2026-12-27
+
+Verified locally: doubled editor inset, overridden action typography, undersized
+date input, dropped words on combined edit/move, lost move drafts and incorrect
+Timetable/Week date handoffs. Corrections also remove locked/irrelevant choices,
+expose required time, preserve full drafts, connect dialog naming/closing, and
+show relevant conflict fields. Combined-save, recovery, repeat/error, completion
+protection and normal/reduced-motion checks pass, with compiled-CSS geometry at
+390/320px. Default Week and opt-out cases pass. Physical Safari/keyboard and hosted
+acceptance remain open; existing ResizeObserver warnings are not marked fixed.
+[Evidence](docs/USER_JOURNEY_TESTING.md#timetable-uiux-consistency-corrections--2026-12-27).
+
 ## Feelings shared heading/spacing restoration — 2026-12-26
 
 Audit identified local question/major-gap overrides despite the shared defaults.

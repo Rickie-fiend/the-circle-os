@@ -22,6 +22,13 @@ The developer chose these two designs for Home. The [work plan](WORK_PLAN.md#hom
 
 ### Glass stacks for today
 
+Local Timetable review (approved 2026-12-26) adds Now below the Imprint and above
+these stacks. It shows every active timed occurrence, including an active
+overnight slot attributed to its original day. Timed items leave the ordinary
+stacks; untimed habits/tasks and Goals retain their existing stack behavior.
+The shared checkbox keeps the same dated item across Home and Today. The
+localhost opt-in remains required; the default/hosted Home is unchanged.
+
 - Home has separate stacks for **Habits**, **Tasks & Week steps**, and **Goals**.
   The scope is today. A later scheduled task or Week step, or a habit that is
   not due today, is outside the stack. A Week step uses its existing shared

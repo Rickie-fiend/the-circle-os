@@ -1,0 +1,22 @@
+export type PlanVersion = {
+  from: string; action: string; cue?: string; identity?: string;
+  repeat: 'once' | 'weekly'; weekdays?: number[]; until?: string | null;
+  start?: string | null; end?: string | null;
+};
+export type PlanException = Partial<PlanVersion> & { removed?: boolean; added?: boolean; movedTo?: string; movedFrom?: string };
+export type RoutinePlan = { id: string; kind: 'habit' | 'task'; itemId: string; createdAt: string; versions: PlanVersion[]; exceptions: Record<string, PlanException> };
+export type RoutineOccurrence = Omit<PlanVersion, 'from' | 'repeat'> & Partial<Pick<PlanVersion, 'from' | 'repeat'>> & { id: string; planId: string; kind: 'habit' | 'task'; itemId: string; day: string; movedFrom?: string };
+export type PlanRow = RoutineOccurrence & { checked: boolean; checkedAt: string | null };
+export function validPlanDay(day: unknown): boolean;
+export function planMinute(time: string): number;
+export function createRoutinePlan(input: { id: string; kind: 'habit' | 'task'; itemId: string; version: PlanVersion; at: string }): RoutinePlan;
+export function planVersionForDay(plan: RoutinePlan, day: string): PlanVersion | null;
+export function planForDay(plan: RoutinePlan, day: string): RoutineOccurrence | null;
+export function routineOccurrence(plan: RoutinePlan, day: string): RoutineOccurrence | null;
+export function changeRoutinePlan(plan: RoutinePlan, input: { day: string; scope: 'date' | 'onward'; changes: Partial<Omit<PlanVersion, 'from'>>; today: string }): RoutinePlan;
+export function moveRoutineOccurrence(plan: RoutinePlan, input: { from: string; to: string; today: string }): RoutinePlan;
+export function editRoutineOccurrence(plan: RoutinePlan, input: {day: string; today: string; scope: 'date'|'onward'; changes: Partial<Omit<PlanVersion,'from'>>; moveTo?: string}): RoutinePlan;
+export function planDayRows(plans: RoutinePlan[], day: string, checks?: Record<string, { completed: boolean; completedAt: string | null }>): PlanRow[];
+export function timetableWindow(row: RoutineOccurrence, rows: RoutineOccurrence[]): { start: number; end: number } | null;
+export function todayTimetable(rows: PlanRow[], minute: number, previousRows?: PlanRow[]): { now: PlanRow[]; next: PlanRow[]; later: PlanRow[]; anytime: PlanRow[]; earlier: PlanRow[]; done: PlanRow[] };
+export function circleClock(date?: Date): { day: string; minute: number };

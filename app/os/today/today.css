@@ -1,6 +1,5 @@
 .circle-os .os-today-dashboard { padding: 0 24px 120px; margin: 0 auto; display: grid; gap: 24px; width: 100%; box-sizing: border-box; }
 .circle-os .os-today-dashboard > .os-day-group { max-width: 592px; width: 100%; box-sizing: border-box; margin-inline: auto; display: grid; gap: 24px; }
-.circle-os .os-today-dashboard .os-day-rail { max-width: 592px; margin-inline: auto; }
 .circle-os .os-today-dashboard[hidden] { display: none; }
 .circle-os .os-day-top, .circle-os .os-day-heading, .circle-os .os-day-section-title, .circle-os .os-day-week-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .circle-os .os-today .os-today-dashboard h1 { font: 700 28px/1.2 var(--font-sans), sans-serif; margin: 0; }
@@ -8,13 +7,6 @@
 .circle-os .os-today .os-today-dashboard .os-day-group h2 { font: 700 28px/1.2 var(--font-sans), sans-serif; letter-spacing: -0.015em; }
 .circle-os :is(.os-today-dashboard, .os-week-planner) button:not(.os-row-tick), .circle-os .os-note-actions > .os-note-actions-trigger { color: var(--c-orange); background: transparent; border: 0; min-height: 44px; cursor: pointer; font: inherit; text-align: left; padding: 8px; border-radius: 12px; }
 .circle-os :is(.os-today-dashboard, .os-week-planner) button:disabled { opacity: .5; cursor: default; }
-.circle-os .os-day-rail { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; }
-.circle-os .os-today-dashboard .os-day-rail button { padding: 8px 0; display: grid; justify-items: center; gap: 4px; color: var(--c-bone); min-width: 0; }
-.circle-os .os-day-rail span { font-size: 12px; }
-.circle-os .os-day-rail strong { font-size: 18px; }
-.circle-os .os-day-rail button[aria-pressed=true] { background: var(--c-ink); box-shadow: inset 0 0 0 1px var(--c-orange); }
-.circle-os .os-day-rail i { width: 4px; height: 4px; border-radius: 50%; }
-.circle-os .os-day-rail [aria-current=date] i { background: var(--c-orange); }
 .circle-os .os-day-week-controls { font-size: 12px; }
 .circle-os .os-day-week-controls button { font-size: 24px; min-width: 44px; text-align: center; }
 .circle-os .os-day-section { padding: 16px; border-radius: 24px; min-width: 0; }
@@ -146,11 +138,9 @@
 .circle-os .os-day-item > .os-creative-button-shell { flex: 0 0 44px; width: 44px; }
 .circle-os .os-day-item > div:not(.os-creative-button-shell) { flex: 1; }
 .circle-os .os-day-item button.os-day-item-text { font-weight: 700; line-height: 1.3; }
-.circle-os .os-today-dashboard .os-day-rail { grid-template-columns: repeat(7, minmax(44px, 1fr)); overflow-x: auto; }
-.circle-os .os-day-navigation { min-width: 0; }
 .circle-os .os-day-note-preview span { font-size: 18px; line-height: 1.5; }
 .circle-os :is(.os-today-dashboard, .os-week-planner) button:not(.os-row-tick) { padding-inline: 0; }
-.circle-os :is(.os-today-dashboard, .os-week-planner) .os-day-week-controls button { font-size: 16px; font-weight: 700; }
+.circle-os .os-week-planner .os-day-week-controls button { font-size: 16px; font-weight: 700; }
 .circle-os .os-week-planner { gap: 24px; }
 .circle-os .os-week-overview .os-week-goals-disclosure > summary,
 .circle-os .os-week-overview .os-week-record > summary { font: 700 18px/1.4 var(--font-sans), sans-serif; min-height: 44px; display: flex; align-items: center; list-style: none; }
@@ -159,21 +149,18 @@
 .circle-os :is(.os-day-section, .os-week-goals-disclosure, .os-week-planner) summary::after { content: '›'; color: var(--c-orange); display: inline-block; margin-left: 4px; rotate: 90deg; }
 .circle-os .os-day-capture .os-creative-button { font-size: 18px; font-weight: 700; }
 .circle-os :is(.os-today-dashboard, .os-week-planner) button:not(.os-row-tick):not(.os-day-note-preview):not(.os-week-planner-day) { font-size: 18px; font-weight: 700; }
-.circle-os :is(.os-today-dashboard, .os-week-planner) .os-day-week-controls button { font-size: 16px; }
+.circle-os .os-week-planner .os-day-week-controls button { font-size: 16px; }
 .circle-os .os-day-note-preview span { font-weight: 400; }
 .circle-os .os-day-item small { font-size: 16px; line-height: 1.5; }
 .circle-os .os-day-capture textarea { border: 0; background: transparent; padding: 0; font: 400 18px/1.5 var(--font-sans), sans-serif; }
 .circle-os .os-week-planner :is(input, select) { font-size: 18px; }
 .circle-os .os-log-open .os-week-overview .os-week-record > summary { font: 700 18px/1.4 var(--font-sans), sans-serif; letter-spacing: 0; }
 .circle-os .os-log-open .os-week-planner .os-day-week-controls button { font-size: 16px; }
-@media (forced-colors: active) { .circle-os .os-day-rail button[aria-pressed=true], .circle-os .os-day-section { border: 1px solid CanvasText; } }
+@media (forced-colors: active) { .circle-os .os-day-section { border: 1px solid CanvasText; } }
 @media (prefers-reduced-transparency: reduce) { .circle-os .os-today-dashboard .os-day-section { background: var(--c-ink); backdrop-filter: none; } }
 @media (forced-colors: active) { .circle-os .os-today-dashboard .os-day-section { background: Canvas; color: CanvasText; backdrop-filter: none; } }
-.circle-os .os-today-dashboard .os-day-week-controls { gap: 0; }
-.circle-os .os-today-dashboard .os-day-week-controls > button { display: flex; align-items: center; flex: 0 0 44px; padding: 0; }
 .circle-os .os-day-week-controls > button:first-child { justify-content: flex-start; }
 .circle-os .os-day-week-controls > button:last-child { justify-content: flex-end; }
-.circle-os .os-today .os-today-dashboard .os-day-navigation .os-day-week-controls .os-day-range { flex: 1 1 auto; justify-content: center; text-align: center; font: 400 16px/1.4 var(--font-sans), sans-serif; color: var(--c-bone); }
 .circle-os .os-day-return { display: flex; justify-content: flex-end; }
 .circle-os .os-day-return button { display: grid; place-items: center; width: 44px; height: 44px; }
 .circle-os .os-day-note-preview small, .circle-os .os-notes-panel time { color: var(--c-bone); -webkit-text-fill-color: var(--c-bone); }
@@ -238,9 +225,6 @@
 .circle-os .os-today .os-today-dashboard .os-day-hour button { color: var(--c-bone); }
 .circle-os .os-today .os-today-dashboard .os-today-shortcuts nav { padding-block: 8px; }
 .circle-os .os-today .os-today-dashboard .os-today-shortcuts nav[aria-label="Tools"] button { color: var(--c-bone); font: 700 16px/1.4 var(--font-sans), sans-serif; min-height: 44px; padding-block: 0; }
-.circle-os .os-today-dashboard .os-day-range-group { display: flex; align-items: center; justify-content: center; flex: 1; min-width: 0; }
-.circle-os .os-today .os-today-dashboard .os-day-navigation .os-day-week-controls .os-day-range { font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
-.circle-os .os-today-dashboard .os-day-range-group .os-day-return-inline { display: grid; place-items: center; flex: 0 0 44px; min-width: 44px; min-height: 44px; padding: 0; }
 .circle-os .os-log-open .os-week-planner .os-day-week-controls > span { font-weight: 700; }
 .circle-os .os-week-overview .os-week-options.os-content-glass { position: absolute; width: 200px; padding: 8px 16px; background: var(--os-glass-window-background), var(--os-glass-panel-background); border: 1px solid var(--os-glass-panel-border); border-radius: var(--os-glass-panel-radius); box-shadow: var(--os-glass-panel-shadow); -webkit-backdrop-filter: blur(var(--os-glass-panel-blur)) saturate(1.2); backdrop-filter: blur(var(--os-glass-panel-blur)) saturate(1.2); }
 @media (prefers-reduced-transparency: reduce) { .circle-os .os-week-overview .os-week-options.os-content-glass { background: var(--c-ink); backdrop-filter: none; -webkit-backdrop-filter: none; } }

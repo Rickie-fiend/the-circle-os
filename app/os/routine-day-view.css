@@ -1,0 +1,73 @@
+.circle-os .os-routine-day-view{min-width:0}
+.circle-os .os-timetable-outer-title{margin:0 0 24px;font:700 28px/1.2 var(--font-sans);letter-spacing:-.015em}
+.circle-os .os-log-section.os-log-open:has(.os-timetable-outer-title){--os-app-box-min-height:max(344px,calc(var(--os-focused-box-min-height) - 58px))}
+.circle-os .os-log-open .os-page-layout.os-timetable-page{background:transparent;box-shadow:none}
+.circle-os .os-timetable-page .os-page-heading:empty{display:none}
+.circle-os .os-plan-editor{display:grid;gap:16px;position:relative}
+.circle-os .os-plan-editor:has(.os-plan-kinds)>header{position:absolute;right:0;top:0}
+.circle-os .os-plan-editor>.os-plan-kinds{padding-right:44px;min-height:44px}
+.circle-os .os-plan-inline>header{justify-content:flex-end}
+.circle-os .os-plan-editor fieldset{display:grid;gap:8px}
+.circle-os .os-plan-quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;scroll-margin-bottom:120px}
+.circle-os .os-plan-quick-actions .os-creative-button-shell{min-width:0;width:100%}
+.circle-os .os-today-dashboard .os-plan-editor .os-plan-quick-actions button{width:100%;min-height:52px;height:52px;white-space:nowrap;padding-inline:0!important}
+.circle-os .os-content-glass .os-plan-editor textarea{background:var(--c-ink)!important;font:700 18px/1.3 var(--font-sans);font-size:18px!important}
+.circle-os .os-today-dashboard .os-plan-editor button:not(.os-creative-button){color:var(--c-bone);font:700 16px/1.4 var(--font-sans);padding:0;min-height:44px}
+.circle-os .os-today-dashboard .os-plan-editor button[aria-pressed=true]{color:var(--c-orange)}
+.circle-os .os-plan-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center;padding:8px 0;min-height:60px}
+.circle-os .os-routine-day-view .os-creative-button-shell.role-habit .os-row-tick.os-creative-button:has(.os-checkbox-face){justify-content:flex-end}
+.circle-os .os-plan-copy{display:block;min-width:0;min-height:44px;padding:0;border:0;background:transparent;color:var(--c-bone);text-align:left;font:700 18px/1.3 var(--font-sans);overflow-wrap:anywhere}
+.circle-os .os-plan-copy:disabled{opacity:1}
+.circle-os .os-plan-copy time{display:block;margin-bottom:4px;font:400 16px/1.4 var(--font-sans);font-variant-numeric:tabular-nums}
+.circle-os .os-plan-copy time.is-current{color:var(--c-orange)}
+.circle-os .os-plan-untimed.has-timed{margin-top:24px}
+.circle-os .os-today-dashboard .os-routine-day-view button.os-plan-copy{padding:0;color:var(--c-bone);font:700 18px/1.3 var(--font-sans)}
+.circle-os .os-today-dashboard .os-routine-day-view button.os-plan-disclosure{padding:0;color:var(--c-bone);font:700 16px/1.4 var(--font-sans)}
+.circle-os .os-today-dashboard .os-routine-day-view button.os-plan-add{padding:0;color:var(--c-orange);font-size:28px;text-align:center}
+.circle-os .os-plan-disclosure{min-height:44px;display:block;padding:0;border:0;background:none;color:var(--c-bone);font:700 16px/1.4 var(--font-sans);margin-top:8px}
+.circle-os .os-plan-add{display:block;margin:12px auto 0;min-width:44px;min-height:44px;background:none;border:0;color:var(--c-orange);font-size:28px}
+.circle-os .os-plan-empty{font:400 16px/1.5 var(--font-sans)}
+.circle-os .os-timetable-page>.os-page-heading{font:700 28px/1.2 var(--font-sans);letter-spacing:-.015em}
+.circle-os .os-timetable-page>.os-page-heading h2{font:inherit;margin:0}
+.circle-os .os-plan-editor{padding:0;color:var(--c-bone)}
+.circle-os .os-plan-editor header{display:flex;align-items:center;justify-content:space-between;margin:0}
+.circle-os .os-plan-editor h2{font:700 28px/1.2 var(--font-sans);margin:0}
+.circle-os .os-plan-editor button,.circle-os .os-plan-editor summary{min-height:44px;min-width:44px;background:none;border:0;color:var(--c-bone);font:700 16px/1.4 var(--font-sans)}
+.circle-os .os-plan-editor textarea{width:100%;padding:12px;border:0;background:var(--c-ink);color:var(--c-bone);font:700 18px/1.3 var(--font-sans);border-radius:12px;resize:none}
+.circle-os .os-plan-editor fieldset{border:0;padding:0;margin:0;min-width:0}
+.circle-os .os-plan-editor summary{display:flex;align-items:center;list-style:none}
+.circle-os .os-plan-editor summary::after{display:none}
+.circle-os .os-plan-editor summary::-webkit-details-marker{display:none}
+.circle-os .os-plan-editor label{display:grid;gap:8px;margin-block:12px;font:400 16px/1.4 var(--font-sans)}
+.circle-os .os-plan-editor input,.circle-os .os-plan-editor select{min-height:44px;max-width:100%;background:var(--c-ink);color:var(--c-bone);border:0;padding:8px;font:400 16px/1.4 var(--font-sans)}
+.circle-os .os-plan-kinds{display:flex;gap:16px;margin:0}
+.circle-os .os-plan-editor [aria-pressed=true]{color:var(--c-orange)}
+.circle-os .os-plan-weekdays{display:grid;grid-template-columns:repeat(4,minmax(44px,1fr))}
+/* The shared sheet owns the inset; action fields retain their semantic role
+   under both the glass prose rule and the mobile input-size rule. */
+.circle-os .os-routine-create-panel.os-content-glass .os-plan-editor textarea{font:700 var(--os-type-body)/1.3 var(--font-sans);font-size:var(--os-type-body)!important;overflow:hidden}
+.circle-os .os-routine-create-panel.os-content-glass .os-plan-editor textarea::placeholder{font:inherit}
+.circle-os .os-routine-create-panel:has(.os-plan-editor){--os-growth-ms:600;--os-growth-ease:cubic-bezier(0.42,0,0.28,1)}
+.circle-os .os-plan-copy-review{display:grid;gap:var(--space-4)}
+.circle-os .os-plan-copy-review section{min-width:0}
+.circle-os .os-plan-copy-review dl{margin:0;display:grid;gap:var(--space-2)}
+.circle-os .os-plan-copy-review dt{font:700 16px/1.4 var(--font-sans)}
+.circle-os .os-plan-copy-review dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:400 18px/1.5 var(--font-sans)}
+/* Timetable's shared sheet owns its sole inset. These semantic role rules also
+   outrank Today/Week's broad button typography, including in portalled dialogs. */
+.circle-os .os-routine-create-panel.os-content-glass .os-plan-editor.os-timetable-editor{gap:24px}
+.circle-os .os-routine-create-panel.os-content-glass .os-timetable-editor h2{font:700 28px/1.2 var(--font-sans),sans-serif;letter-spacing:-.015em}
+.circle-os .os-routine-create-panel.os-content-glass .os-timetable-editor fieldset{gap:16px}
+.circle-os .os-routine-create-panel.os-content-glass .os-timetable-editor summary::after{display:none}
+.circle-os .os-routine-create-panel.os-content-glass .os-timetable-editor>header>button{display:grid;place-items:center;padding:0;color:var(--c-orange)}
+.circle-os .os-routine-create-panel.os-content-glass .os-timetable-editor>.os-creative-button-shell{width:100%}
+.circle-os .os-routine-create-panel.os-content-glass .os-timetable-editor .os-creative-button{font:700 18px/1.3 var(--font-sans),sans-serif;min-height:52px}
+.circle-os .os-routine-create-panel.os-content-glass .os-timetable-editor .os-plan-weekdays button{font:700 16px/1.4 var(--font-sans),sans-serif;text-align:center;padding:0;color:var(--c-bone)}
+.circle-os .os-routine-create-panel.os-content-glass .os-timetable-editor .os-plan-weekdays button[aria-pressed=true]{color:var(--c-orange)}
+/* Approved Timetable-only exception: three 32px number rows replace 44px rows.
+   Keep scroll geometry and Wheel's rowHeight in step; other pickers stay 44px. */
+.circle-os .os-routine-create-panel.os-content-glass .os-timetable-editor .os-time-picker-compact .os-time-wheels{width:min(100%,216px);margin-inline:auto;gap:8px}
+.circle-os .os-routine-create-panel.os-content-glass .os-timetable-editor .os-time-picker-compact [role=listbox]{height:96px;padding-block:32px}
+.circle-os .os-routine-create-panel.os-content-glass .os-timetable-editor .os-time-picker-compact [role=option]{height:32px;min-height:32px;padding:0;font:400 16px/1.4 var(--font-sans),sans-serif;text-align:center;color:var(--c-bone);font-variant-numeric:tabular-nums}
+.circle-os .os-routine-create-panel.os-content-glass .os-timetable-editor .os-time-picker-compact .is-centred{font-size:18px;font-weight:700}
+.circle-os .os-routine-create-panel.os-content-glass .os-timetable-editor .os-time-picker-compact [aria-selected=true]{color:var(--c-orange)}

@@ -6,9 +6,17 @@ import { useCircleState } from '../circle-os-shell';
 import { useDevicePreference } from './device-preferences';
 import { dayLabel } from './day-rail';
 import { sizeTextAreaToContent } from '../text-area-size';
+import { RoutinePlanEditor } from '../routine-day-view';
+import { dayItems } from './day-model';
 
 type Draft = { id: string; text: string; day: string; baseText?: string; baseDay?: string };
 export function WeekTaskPanel({ initialDay, taskId, onClose, onSaved }: { initialDay: string; taskId?: string; onClose: () => void; onSaved: (day: string) => void }) {
+  const {state,dateKey,timetableEnabled}=useCircleState();
+  const [item]=useState(()=>taskId&&timetableEnabled?dayItems(state,initialDay,dateKey).find(row=>row.kind==='task'&&row.id===taskId&&row.planId):undefined);
+  if(item)return <RoutinePlanEditor day={initialDay} item={{...item,day:initialDay,start:item.plannedStart??null,end:item.plannedEnd??null}} requireTime={false} onClose={onClose} onSaved={onSaved}/>;
+  return <LegacyWeekTaskPanel initialDay={initialDay} taskId={taskId} onClose={onClose} onSaved={onSaved}/>;
+}
+function LegacyWeekTaskPanel({ initialDay, taskId, onClose, onSaved }: { initialDay: string; taskId?: string; onClose: () => void; onSaved: (day: string) => void }) {
   const { state, dateKey, saveRoutineItem, editPlannedTask } = useCircleState();
   const task = taskId ? state.tasks.items[taskId] : undefined;
   const [raw, persist] = useDevicePreference(taskId ? `circle-os-week-edit-${taskId}` : 'circle-os-week-drafts-v1');

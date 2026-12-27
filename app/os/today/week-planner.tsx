@@ -8,9 +8,9 @@ import { useDevicePreference } from './device-preferences';
 import { WeekTaskPanel } from './week-task-panel';
 import { CreativeButton } from '../button-engine';
 import { VisibilityIcon } from '../visibility-icon';
-export type WeekPlannerProps = { weekKey: string; onWeek: (key: string) => void; onDay: (day: string) => void; onPreviousGoals: () => void; menuOpen?: boolean; onMenuClose?: () => void; onHistory?: (event: MouseEvent<HTMLButtonElement>) => void };
+export type WeekPlannerProps = { weekKey: string; onWeek: (key: string) => void; onDay: (day: string) => void; onPlannedDay?: (day: string) => void; onPreviousGoals: () => void; menuOpen?: boolean; onMenuClose?: () => void; onHistory?: (event: MouseEvent<HTMLButtonElement>) => void };
 
-export function WeekPlanner({ weekKey, onWeek, onDay, onPreviousGoals, menuOpen, onMenuClose }: WeekPlannerProps) {
+export function WeekPlanner({ weekKey, onWeek, onDay, onPlannedDay, onPreviousGoals, menuOpen, onMenuClose }: WeekPlannerProps) {
   const { state, dateKey } = useCircleState();
   const [expanded, setExpanded] = useState<string[]>([]);
   const [panel, setPanel] = useState<{ day: string; id?: string } | null>(null);
@@ -64,7 +64,7 @@ export function WeekPlanner({ weekKey, onWeek, onDay, onPreviousGoals, menuOpen,
       </section>;
     })}</div>
     <CreativeButton className="os-week-create" styleId="default" sizing="content" keepMountedOnSuccess type="button" onClick={() => setPanel({ day: dateKey >= weekKey && dateKey <= days[6] ? dateKey : weekKey < dateKey ? dateKey : weekKey })}>+ Add task</CreativeButton>
-    {panel && <WeekTaskPanel key={panel.id || 'new'} initialDay={panel.day} taskId={panel.id} onClose={() => setPanel(null)} onSaved={day => { show({ ...filters, tasks: true, unfinished: true }); onWeek(weekStartKey(day)); setExpanded(current => [...new Set([...current, day])]); }} />}
+    {panel && <WeekTaskPanel key={panel.id || 'new'} initialDay={panel.day} taskId={panel.id} onClose={() => setPanel(null)} onSaved={day => { show({ ...filters, tasks: true, unfinished: true }); onWeek(weekStartKey(day)); onPlannedDay?.(day); setExpanded(current => [...new Set([...current, day])]); }} />}
     {error && <p role="alert">{error}</p>}
   </div>;
 }

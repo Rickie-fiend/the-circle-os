@@ -1,5 +1,7 @@
 # Documentation archive
 
+- [Reflect release snapshot before Timetable implementation, 2026-12-26](2026-12-26-pre-timetable-handoff.md): previous Current Task and Handoff, retaining release evidence and deferred physical-phone acceptance.
+
 - [Gratitude notes before account backend, 2026-12-26](2026-12-26-gratitude-notes-before-backend.md): note placement, five-second offer and verification snapshot.
 
 - [Feelings snapshot before Gratitude notes, 2026-12-26](2026-12-26-before-gratitude-notes.md): prior Current Task and Handoff, preserving phone-review gaps.

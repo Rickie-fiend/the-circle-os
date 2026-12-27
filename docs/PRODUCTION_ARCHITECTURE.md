@@ -1,28 +1,87 @@
 # Circle OS architecture
 
+## Timetable saving foundation — 2026-12-26, local verification only
+
+Consistency follow-up (2026-12-27): `editRoutineOccurrence` composes the existing
+move/date-edit transforms before `saveRoutinePlan` queues one accepted plan.
+CreationPanel continues to own padding, keyboard fitting and closing motion;
+the local editor now supplies its labelled heading, closing state and complete
+move draft. Week retains its opening item through dismissal and receives the
+actual saved destination through `onPlannedDay`. Selected-day/week state is
+carried through both footer directions. No provider/RPC/migration or hosted
+configuration changes are introduced by this slice.
+
+Local completion follow-up (2026-12-27): the provider exposes owner-scoped competing copies and a Promise-returning resolution action. Resolution compares the exact reviewed ledger entry in one IndexedDB transaction, retains reviewed copies, and queues a chosen device copy against the accepted revision. Accepted past versions/exceptions remain authoritative; chosen terms apply from the actual Circle day onward. Managed Routine/Week editors reuse the compact editor. Editor bases are captured on opening; moves recheck recorded completion before local acceptance. No hosted schema or runtime configuration changed.
+
+`timetable-sync-store.js` reuses account-scope IndexedDB transactions in a separate
+owner-scoped ledger. One local transaction keeps each plan and its operation,
+including a new-item creation operation when supplied. Uploads reuse
+`/os/shared-task-sync` authentication/host gates with `timetableInventory: true`;
+the route dispatches to the additive `circle_timetable_sync` RPC. Existing shared
+task inventories and clients retain their existing RPC path.
+
+Repository migration `20261226090000_timetable_sync.sql` adds private plan heads,
+immutable accepted snapshots and exact operation receipts. The RPC authenticates
+the owner/session, checks source ownership, creates a new source item within the
+same transaction when supplied and rejects stale revisions. Manual, adopted and
+Imprint source definitions remain owned by their current stores. Past versions
+are protected using the supplied valid timezone's 06:00 Circle day. Competing
+device copies stay local beside the accepted head. Queued work survives reload;
+only exact operation/revision acknowledgements remove pending operations.
+
+Local PGlite/Chromium verification passed; evidence is in User Journey Testing.
+The migration has not been installed on a hosted database. The subsequent dated
+check-off integration invokes this store only with shared-task sync configured,
+`NEXT_PUBLIC_CIRCLE_TIMETABLE_REVIEW=enabled`, and localhost/127.0.0.1. The provider
+reads plans into view-only context metadata; canonical source definitions stay in
+their existing stores. Pending source creations can be projected locally until
+the shared source inventory is restored. A shared Promise-returning occurrence
+action validates the scheduled day, queues the existing dated Habit/Task check,
+then applies the durable ledger. Background upload retains failures for retry.
+Existing Routine/Today/Home wrappers route managed items through this action;
+Week reads the shared daily projection. Default and hosted behavior is unchanged.
+
+Mounted provider/layout evidence now covers the local review branch with compiled
+production CSS: creation, check/Undo, reload, Home Now and Timetable entry. The
+shared RoutineDayView/CreationPanel save through the provider's Promise-returning
+plan action, including atomic pending source creation. One useRoutineClock timer
+updates all visible views at minute boundaries and on focus/resume. The gate
+still requires shared sync, the explicit opt-in and localhost. The dated
+completion follow-up above adds conflict review, managed editor paths, move
+controls and completion History locally. Hosted operation and physical-phone
+acceptance remain pending. This is not the finished hosted replacement.
+
 ## Feelings and Gratitude account backend — 2026-12-26
 
-Activation candidate prepared locally: next.config.ts validates Reflect opt-in
+Released with explicit final approval: commit efbfcd3 is pushed to fork/main;
+Vercel Production NEXT_PUBLIC_CIRCLE_REFLECT_SYNC=enabled is saved/read back.
+Ready deployment dpl_59pZKWLPe1MKUWhAqxdDs4A3ttkH owns the Ashen alias and
+reports that exact commit. /os and /os/mirror return 200; the live source endpoint
+returns signed-out 401, invalid-token empty-body 503, and authenticated 200 with
+private/no-store empty sources for a temporary ordinary confirmed account. That
+account was removed; independent SQL confirms no account or owned Reflect rows.
+Physical phone acceptance remains open. Full release evidence is in
+[Journey testing](USER_JOURNEY_TESTING.md#reflect-production-activation--2026-12-26).
+
+next.config.ts validates Reflect opt-in
 against the existing main/Vercel Production/production Imprint/Supabase account
 checks. The flag must be unset or enabled; invalid configuration fails the build.
-Candidate checks use NEXT_PUBLIC_CIRCLE_REFLECT_SYNC=enabled only in the local
-build environment. Vercel settings and aliases remain unchanged. Release needs
-final approval of the local candidate commit and Production switch. Rollback
+The tested candidate is now active with the reviewed Production switch. Rollback
 unsets the switch and rebuilds, or restores dpl_3qQrJ96PzYmNvLru5HKyYanZFb2W
 (336091e); retain schema/records. The [phone checklist](MANUAL_REVIEW_QUEUE.md#reflect-activation-candidate-two-physical-phones--2026-12-26)
 remains unrun. Prepared candidate evidence is in
 [Journey testing](USER_JOURNEY_TESTING.md#reflect-activation-release-candidate--2026-12-26).
 
-Hosted schema installed and exercised on CircleOS Server; app sync remains off.
+Hosted schema installed and exercised on CircleOS Server; app sync is enabled.
 Hosted migration `20261226063924 reflect_account_sync` installs repository migration
 `20261226055340_reflect_account_sync.sql` once. Do not reapply it under the local
 timestamp. Nineteen real Auth/RPC/browser-runner checks passed using temporary
 accounts; independent SQL confirmed zero temporary users and zero rows in all
-three new tables after cleanup. No personal records uploaded or app deployed.
+three new tables after cleanup in the pre-activation rehearsal.
 The private-table RLS/no-policy notices and two authenticated SECURITY DEFINER
 notices match the intended owner/session-checked RPC-only design; no new anonymous
-function grant appeared. Physical phones and deployed Next endpoint/activation
-acceptance remain pending. Detailed hosted evidence is in
+function grant appeared. Physical phones remain pending; deployed endpoint and
+activation checks now pass. Detailed pre-activation hosted evidence is in
 [Journey testing](USER_JOURNEY_TESTING.md#hosted-feelings-and-gratitude-verification--2026-12-26).
 
 Migration
@@ -53,8 +112,9 @@ sources through circle_reflect_evidence (maximum 50 IDs). Only the main note,
 original attribution, source ID, revision and self-reported kind are returned;
 drafts and alternate bodies are excluded. No provider/model, generation,
 automatic interpretation or new Athena edition is invoked. Hosted migration and
-advisor/access checks passed; activation and actual two-phone acceptance remain pending. Current
-delivered device-only summaries below remain qualified by this disabled gate.
+advisor/access/activation checks passed; actual two-phone acceptance remains pending.
+Older dated device-only summaries below are historical for Feelings/Gratitude;
+Letters retains its separate device-only boundary.
 
 ## Device-only Letters — 2026-12-21
 

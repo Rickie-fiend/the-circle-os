@@ -1,6 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { readTimetableSync, syncTimetablePlans, timetablePlans, queueTimetablePlan, chooseTimetableCopy, type TimetableRecord, type TimetableLedger } from './timetable-sync-store';
+import { changeRoutinePlan, moveRoutineOccurrence, routineOccurrence, circleClock } from './timetable-model';
+import { RoutineDayView } from './routine-day-view';
+import { TimetablePage } from './timetable-page';
+import { setOccurrenceCompletion as completeOccurrence, plannedDayItems, type OccurrenceTarget } from './timetable-completion';
+import { queueOccurrenceCheck } from './shared-task-sync-store';
+import type { RoutinePlan } from './timetable-model';
 import { BottomNavigation, rootDestinations } from "./bottom-navigation";
 import { Feedback, FeedbackSlot } from "./feedback-bar";
 import { LettersProvider } from "./letters-provider";
@@ -885,6 +892,7 @@ function latestPublishedChapters(publications: ChapterPublication[]) {
 }
 
 export type CircleState = {
+  routinePlans?: import('./timetable-model').RoutinePlan[];
   version: number;
   ai: {
     baseUrl: string;
@@ -1157,6 +1165,12 @@ export type CircleState = {
 };
 
 type CircleStateContextValue = {
+  timetableEnabled: boolean;
+  saveRoutinePlan: (plan: RoutinePlan, creation?: TimetableRecord['creation'], expected?: RoutinePlan) => Promise<void>;
+  setOccurrenceCompletion: (target: OccurrenceTarget, completed: boolean, origin?: 'routine' | 'week') => Promise<void>;
+  timetableError: string;
+  timetableCopies: TimetableLedger;
+  resolveTimetableCopy: (key: string, expected: TimetableLedger[string], chosen: TimetableRecord | null) => Promise<void>;
   state: CircleState;
   today: CircleDay;
   ready: boolean;
@@ -1320,6 +1334,10 @@ function ScopedCircleStateProvider({ children, scope }: { children: ReactNode; s
   const stateRef = useRef(state);
   const sharedTaskSaves = useRef(Promise.resolve());
   const sharedTaskPilot = scope.kind === "account" && typeof window !== "undefined" && isSharedTaskSyncPilot(window.location.hostname);
+  const timetableReview = sharedTaskPilot && process.env.NEXT_PUBLIC_CIRCLE_TIMETABLE_REVIEW === 'enabled' && ['localhost','127.0.0.1'].includes(window.location.hostname);
+  const [routinePlans,setRoutinePlans] = useState<RoutinePlan[]>([]);
+  const [timetableError,setTimetableError] = useState('');
+  const [timetableCopies,setTimetableCopies] = useState<TimetableLedger>({});
   const historyImportPilot = sharedTaskPilot && isProtocolHistoryImportPilot(window.location.hostname);
   const [historySyncStatus, setHistorySyncStatus] = useState(() => protocolHistoryImportStatus({}));
   const chapterSaves = useRef(new Map<string, { run: ChapterRun; settle: (saved: boolean) => void }>());
@@ -1492,6 +1510,19 @@ function ScopedCircleStateProvider({ children, scope }: { children: ReactNode; s
     if (!ready || !sharedTaskPilot) return;
     let active = true;
     const refresh = async () => {
+      if(timetableReview) {
+        const plans=await readTimetableSync(scope);
+        if(active && isAccountScopeCurrent(scope)) { setRoutinePlans(timetablePlans(plans)); setTimetableCopies(plans); }
+        if(active && isAccountScopeCurrent(scope)) {
+          const sources:Parameters<typeof projectSharedTasks>[1]={};
+          for(const entry of Object.values(plans))for(const pending of entry.pending || []) {
+            const record=pending.record.creation?.record as {task?:{id:string};habit?:{id:string}} | undefined;
+            if(record?.task && !stateRef.current.tasks.items[record.task.id]) sources[record.task.id]={head:{record:record as never,revision:0}};
+            if(record?.habit && !stateRef.current.habits.definitions[record.habit.id]) sources[`routine-habit:${record.habit.id}`]={head:{record:record as never,revision:0}};
+          }
+          if(Object.keys(sources).length) {stateRef.current=projectSharedTasks(stateRef.current,sources);setState(stateRef.current);}
+        }
+      }
       const { weeks, protocol } = stateRef.current;
       const ledger = await (historyImportPilot || Object.keys(weeks).length
         ? readSharedTasksWithWeekCopies(scope, weeks, historyImportPilot ? protocol : undefined) : readSharedTaskSync(scope));
@@ -1502,7 +1533,7 @@ function ScopedCircleStateProvider({ children, scope }: { children: ReactNode; s
     };
     const sync = () => {
       if (!navigator.onLine || !isAccountScopeCurrent(scope)) return;
-      void syncSharedTasks(scope, chapterSyncRequest, historyImportPilot).then(refresh, refresh).catch(() => {});
+      void (timetableReview ? syncTimetablePlans(scope,chapterSyncRequest).then(()=>syncSharedTasks(scope,chapterSyncRequest,historyImportPilot)) : syncSharedTasks(scope, chapterSyncRequest, historyImportPilot)).then(refresh, refresh).catch(() => {});
     };
     const unsubscribe = watchSharedTaskSync(scope, () => { void refresh().catch(() => {}); });
     window.addEventListener("online", sync);
@@ -1517,7 +1548,7 @@ function ScopedCircleStateProvider({ children, scope }: { children: ReactNode; s
       window.removeEventListener("focus", sync);
       window.clearInterval(timer);
     };
-  }, [ready, sharedTaskPilot, scope, chapterSyncRequest, historyImportPilot]);
+  }, [ready, sharedTaskPilot, scope, chapterSyncRequest, historyImportPilot, timetableReview]);
 
   useEffect(() => {
     let active = true;
@@ -2019,6 +2050,12 @@ function ScopedCircleStateProvider({ children, scope }: { children: ReactNode; s
 
   async function editTodayItem(kind: 'habit' | 'task', id: string, text: string, cue: string, baseText: string, baseCue: string) {
     assertAccountScope(scope);
+    const plan=timetableReview?routinePlans.find(p=>p.kind===kind&&p.itemId===id):undefined;
+    if(plan) {
+      const day=circleClock().day,occurrence=routineOccurrence(plan,day);
+      if(!occurrence||occurrence.action!==baseText||(occurrence.cue||'')!==baseCue)throw Error('This plan changed. Reopen it to continue.');
+      return saveRoutinePlan(changeRoutinePlan(plan,{day,today:day,scope:'date',changes:{action:text.trim(),cue:cue.trim()}}),undefined,plan);
+    }
     const select = (current: CircleState) => kind === 'habit' ? current.habits.definitions[id] : current.tasks.items[id];
     const edit = (current: CircleState) => {
       const item = select(current);
@@ -2072,6 +2109,15 @@ function ScopedCircleStateProvider({ children, scope }: { children: ReactNode; s
 
   async function editPlannedTask(id: string, text: string, day?: string, expected?: { text: string; day: string }) {
     assertAccountScope(scope);
+    const plan=timetableReview?routinePlans.find(p=>p.kind==='task'&&p.itemId===id):undefined;
+    if(plan) {
+      const today=circleClock().day,from=expected?.day||today,occurrence=routineOccurrence(plan,from);
+      if(!occurrence || (expected&&occurrence.action!==expected.text))throw Error('This plan changed. Reopen it to continue.');
+      if(stateRef.current.tasks.completions?.[`${from}:${id}`]?.completed)throw Error('Completed items cannot move or change.');
+      let next=changeRoutinePlan(plan,{day:from,today,scope:'date',changes:{action:text.trim()}});
+      if(day&&day!==from)next=moveRoutineOccurrence(next,{from,to:day,today});
+      return saveRoutinePlan(next,undefined,plan);
+    }
     const edit = (current: CircleState) => {
       if (!text.trim() || current.tasks.items[id]?.status !== 'open' || goalStepForTask(current, id)) throw new Error('This task cannot be edited here.');
       const task = current.tasks.items[id];
@@ -2240,6 +2286,10 @@ function ScopedCircleStateProvider({ children, scope }: { children: ReactNode; s
   }
 
   function toggleRoutineHabit(id: string, completed?: boolean) {
+    if(timetableReview && routinePlans.some(p=>p.kind==='habit'&&p.itemId===id)) {
+      const day=getDateKey(),checked=Boolean(stateRef.current.habits.completions[`${day}:${id}`]?.completed);
+      return void setOccurrenceCompletion({kind:'habit',itemId:id,day},completed??!checked).catch(error=>setTimetableError(error.message));
+    }
     if (!isAccountScopeCurrent(scope)) return;
     const alreadySet = (current: CircleState, day: string) => completed !== undefined &&
       completed === Boolean(current.habits.completions[habitCompletionId(id, day)]?.completed);
@@ -2265,6 +2315,7 @@ function ScopedCircleStateProvider({ children, scope }: { children: ReactNode; s
   }
 
   function changeTaskCompletion(id: string, completed: boolean, origin?: TaskOrigin) {
+    if(timetableReview && routinePlans.some(p=>p.kind==='task'&&p.itemId===id)) return void setOccurrenceCompletion({kind:'task',itemId:id,day:getDateKey()},completed,origin).catch(error=>setTimetableError(error.message));
     if (!isAccountScopeCurrent(scope)) return;
     const change = completed ? completeTask : reopenTask;
     if (!reviewImprint) {
@@ -2405,8 +2456,68 @@ function ScopedCircleStateProvider({ children, scope }: { children: ReactNode; s
     await saveCircleState(scope, next);
   }
 
+  async function setOccurrenceCompletion(target:OccurrenceTarget,completed:boolean,origin:'routine'|'week'='routine') {
+    if(!timetableReview) throw Error('Timetable review is not enabled here.');
+    const saved = sharedTaskSaves.current.then(async()=>{
+      assertAccountScope(scope);
+      const fresh=timetablePlans(await readTimetableSync(scope));
+      if(JSON.stringify(fresh.find(p=>p.kind===target.kind&&p.itemId===target.itemId))!==JSON.stringify(routinePlans.find(p=>p.kind===target.kind&&p.itemId===target.itemId))) throw Error('This plan changed. Reopen it to continue.');
+      const at=new Date().toISOString(),action={id:crypto.randomUUID(),at,timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,origin};
+      const next=completeOccurrence(stateRef.current,fresh,target,completed,action);
+      if(next===stateRef.current)return;
+      const ledger=await queueOccurrenceCheck(scope,next,target.kind,target.itemId,target.day);
+      if(!ledger)throw Error('Could not keep this check-off on your phone.');
+      assertAccountScope(scope);
+      const key=`${target.day}:${target.itemId}`;
+      const source=target.kind==='habit'?routineImprintSource(key):taskImprintSource(key,true);
+      activityActions.current.set(source,{operation:action.id,group:target.kind==='habit'?'routine':taskImprintGroup(origin),read:latest=>{
+        const check=target.kind==='habit'?latest.habits.completions[key]:latest.tasks.completions?.[key];
+        return check && {operation:target.kind==='habit'?'imprintOperation' in check?check.imprintOperation:undefined:'imprint' in check?check.imprint?.operation:undefined,completed:check.completed};
+      }});
+      const apply=(current:CircleState)=>projectSharedTasks(current,ledger);
+      stateRef.current=apply(stateRef.current);updateState(apply);setTimetableError('');
+      if(navigator.onLine)void syncTimetablePlans(scope,chapterSyncRequest).then(()=>syncSharedTasks(scope,chapterSyncRequest)).catch(()=>{});
+    });
+    sharedTaskSaves.current=saved.catch(()=>{});
+    return saved;
+  }
+  async function saveRoutinePlan(plan:RoutinePlan,creation?:TimetableRecord['creation'],expected?:RoutinePlan) {
+    if(!timetableReview)throw Error('Timetable review is not enabled here.');
+    assertAccountScope(scope);
+    const saved=await readTimetableSync(scope),key=`${plan.kind}:${plan.itemId}`,entry=saved[key];
+    const current=entry?.pending?.at(-1)?.record.routinePlan??entry?.head?.record.routinePlan;
+    if(current&&!expected)throw Error('This plan changed. Reopen it to continue.');
+    if(expected&&JSON.stringify(current)!==JSON.stringify(expected))throw Error('This plan changed. Reopen it to continue.');
+    for(const [day,exception] of Object.entries(plan.exceptions)) {
+      if(exception.movedTo&&exception.movedTo!==current?.exceptions[day]?.movedTo) {
+        const checks=plan.kind==='habit'?stateRef.current.habits.completions:stateRef.current.tasks.completions;
+        if(checks?.[`${day}:${plan.itemId}`]?.completed)throw Error('Completed items cannot move.');
+        if(checks?.[`${exception.movedTo}:${plan.itemId}`]?.completed)throw Error('That date already has a completed occurrence.');
+      }
+    }
+    const ledger=await queueTimetablePlan(scope,plan,(entry?.head?.revision??0)+(entry?.pending?.length??0),creation);
+    assertAccountScope(scope);
+    if(creation) {
+      const record=creation.record as {task?:{id:string};habit?:{id:string}};
+      const id=record.task?.id??record.habit?.id;
+      if(id){const sourceKey=record.habit?`routine-habit:${id}`:id;stateRef.current=projectSharedTasks(stateRef.current,{[sourceKey]:{head:{record:creation.record as never,revision:0}}});setState(stateRef.current);}
+    }
+    setRoutinePlans(timetablePlans(ledger));
+    setTimetableCopies(ledger);
+    if(navigator.onLine)void syncTimetablePlans(scope,chapterSyncRequest).then(()=>syncSharedTasks(scope,chapterSyncRequest)).catch(()=>{});
+  }
   const value = {
-    state,
+    timetableCopies,
+    resolveTimetableCopy: async (key:string,expected:TimetableLedger[string],chosen:TimetableRecord|null) => {
+      const ledger=await chooseTimetableCopy(scope,key,expected,chosen);
+      assertAccountScope(scope);setTimetableCopies(ledger);setRoutinePlans(timetablePlans(ledger));
+      if(navigator.onLine)void syncTimetablePlans(scope,chapterSyncRequest).catch(()=>{});
+    },
+    timetableEnabled:timetableReview,
+    saveRoutinePlan,
+    state: timetableReview ? {...state,routinePlans} : state,
+    setOccurrenceCompletion,
+    timetableError,
     today,
     ready,
     dateKey,
@@ -2668,6 +2779,7 @@ function hourFromTime(value: string, fallback: number) {
 }
 
 export function TodayExperience({ launch = false }: { launch?: boolean }) {
+  const {timetableEnabled}=useCircleState();
   const saveSetupHabit = useContext(SetupHabitSave);
   const { state, today, ready, dateKey, updateState, saveRoutineItem, updateToday, updateChapterState, saveChapterState, stageWeekReview, toggleRoutineHabit, changeTaskCompletion, sharedTaskPilot, protocolHistorySync, importProtocolHistory, saveSharedTaskChange, saveWeekGoalCompletion, saveSharedHabitChange, saveProtocolChange, sealProtocolForDay, trackLogImprint, saveLogChange, logConflicts, savedLogCopies, resolveLogCopy } =
     useCircleState();
@@ -3413,7 +3525,14 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
   // One transient completed frame reuses the shared player without claiming
   // that Habit Building was answered. Saved setup runs remain separate.
   const { definition: activeHabitChapter, run: activeHabitRun } = useMemo(routineFrame, []);
+  const managedRows=plannedDayItems(state,dateKey,dateKey);
+  const managedPlans=state.routinePlans || [];
   const habits = Object.values(state.habits.definitions)
+    .flatMap(habit=>{
+      if(!managedPlans.some(p=>p.kind==='habit'&&p.itemId===habit.id))return [habit];
+      const row=managedRows.find(r=>r.kind==='habit'&&r.id===habit.id);
+      return row?[{...habit,action:row.text,text:row.text,cue:row.cue,schedule:{mode:'ongoing',start:dateKey,end:null,days:null}}]:[];
+    })
     .filter((habit) =>
       clearingRoutineRows.includes(`habit:${habit.id}`) ||
       (habit.status === "active" && Boolean(habit.text.trim()) && routineHabitVisible(state, habit, dateKey)),
@@ -3465,6 +3584,11 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
   const habitCompletion = (habitId: string, key = dateKey) =>
     state.habits.completions[`${key}:${habitId}`];
   const oneTimeTasks = Object.values(state.tasks.items)
+    .flatMap(task=>{
+      if(!managedPlans.some(p=>p.kind==='task'&&p.itemId===task.id))return [task];
+      const row=managedRows.find(r=>r.kind==='task'&&r.id===task.id);
+      return row?[{...task,text:row.text,cue:row.cue,schedule:{mode:'ongoing',start:dateKey,end:null,days:null}}]:[];
+    })
     .map(task => task.schedule && task.schedule.mode !== 'once' && state.tasks.completions?.[`${dateKey}:${task.id}`]?.completed
       ? { ...task, status: 'completed' as const } : task)
     .filter(task => scheduleActive(task.schedule, dateKey))
@@ -5412,6 +5536,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
                     <h2 className="os-record-label" id="habit-session-title">Habits</h2>
                     <div className="os-repeated-habits">
                       {habits.map((habit) => {
+                        if(timetableEnabled&&state.routinePlans?.some(p=>p.kind==='habit'&&p.itemId===habit.id))return <article key={habit.id} className="os-extra-mission os-repeated-habit"><button type="button" className="os-routine-clear" aria-label={`Clear habit: ${habit.text}`} onClick={()=>clearHabit(habit.id)}><span aria-hidden="true" className="os-routine-clear-cross"/></button><div style={{gridColumn:'2 / -1',minWidth:0}}><RoutineDayView day={dateKey} mode="full" itemKey={`habit:${habit.id}`}/></div><TemplateSource source={habit.templateAdoptionId?state.templateAdoptions[habit.templateAdoptionId]:undefined}/></article>;
                         const completed = Boolean(habitCompletion(habit.id)?.completed);
                         const action = Object.hasOwn(habit, "action")
                           ? habit.action
@@ -5560,7 +5685,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
                   <section className="os-task-body-session" aria-labelledby="task-session-title">
                     <h2 className="os-task-session-label" id="task-session-title">Tasks</h2>
                     <div className="os-one-time-tasks">
-                      {oneTimeTasks.map((task) => (
+                      {oneTimeTasks.map((task) => timetableEnabled&&state.routinePlans?.some(p=>p.kind==='task'&&p.itemId===task.id)?<article key={task.id} className="os-extra-mission os-task-row"><button type="button" className="os-routine-clear" aria-label={`Clear task: ${task.text}`} onClick={()=>clearTask(task.id)}><span aria-hidden="true" className="os-routine-clear-cross"/></button><div style={{gridColumn:'2 / -1',minWidth:0}}><RoutineDayView day={dateKey} mode="full" itemKey={`task:${task.id}`}/></div><TemplateSource source={task.templateAdoptionId?state.templateAdoptions[task.templateAdoptionId]:undefined}/></article>:(
                         <article
                           className={`os-extra-mission os-task-row${createdRoutineId === task.id ? " is-new" : ""}${task.status === "completed" ? " completed" : ""}${fadingMissionIds.includes(task.id) ? " leaving" : ""}${goalStepForTask(state, task.id) ? " from-week" : ""}`}
                           key={task.id}
@@ -5862,8 +5987,9 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
           </section>
         ) : (
         <section className={`os-log-section${logToolOpen ? " os-log-open" : ""}`} aria-label="Daily Log">
-          {!logToolOpen && !showTodayPreviews ? <button className="os-log-entry os-routine-create" type="button" onClick={() => openLogTool(0)}>Log</button> : null}
+          {!logToolOpen && !showTodayPreviews ? <button className="os-log-entry os-routine-create" type="button" onClick={() => openLogTool(0)}>{timetableEnabled?'Timetable':'Log'}</button> : null}
           <div className="os-log-tool-content" inert={!logToolOpen} aria-hidden={!logToolOpen}>
+          {timetableEnabled&&<h2 className="os-timetable-outer-title">{logAppIndex===0?'Timetable':'Week'}</h2>}
           <SwipeSession
             attentionKey={`today-log:${logAppVersion}`}
             availableIndices={weekBack.side !== "current" ? [1] : Array.from(
@@ -5876,7 +6002,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
             maxIndex={logAppMaxIndex}
             onIndexChange={saveLogAppIndex}
           >
-            {logBack.side !== "today" ? (
+            {timetableEnabled ? <TimetablePage day={selectedTodayDay} onDay={setSelectedTodayDay} onBack={closeLogTool} onWeek={()=>{const day=selectedTodayDay||dateKey;setPlanningWeek(weekStartKey(day));setLogChosenDayKey(day);saveLogAppIndex(1);}}/> : logBack.side !== "today" ? (
               <LogHistoryPage
                 days={recordedLogDays}
                 conflicts={logConflicts}
@@ -6098,9 +6224,10 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
               onSelect={(key, source) => weekBack.flip("week", () => setHistoryWeek(key), source)}
             /> :
             <WeekPage
+              logLabel={timetableEnabled?'Timetable':'Log'}
               previousGoals={previousGoals}
               previousGoalNavigation={<label>Week<select aria-label="Previous goals week" value={logWeekKey} onChange={event => { setPlanningWeek(event.target.value); setLogChosenDayKey(event.target.value); }}>{[...new Set([logWeekKey, ...Object.values(state.goals.items).filter(goal => goal.scope === 'week').map(goal => goal.dateKey)])].sort().reverse().map(key => <option key={key} value={key}>{key}</option>)}</select></label>}
-              planner={<WeekPlanner weekKey={logWeekKey} onWeek={key => { setPlanningWeek(key); setLogChosenDayKey(key); }} onDay={day => { setSelectedTodayDay(day); closeLogTool(); }} onPreviousGoals={() => setPreviousGoals(true)} />}
+              planner={<WeekPlanner weekKey={logWeekKey} onWeek={key => { setPlanningWeek(key); setLogChosenDayKey(key); }} onPlannedDay={timetableEnabled?day=>{setSelectedTodayDay(day);setLogChosenDayKey(day);}:undefined} onDay={day => { setSelectedTodayDay(day); closeLogTool(); }} onPreviousGoals={() => setPreviousGoals(true)} />}
               weekKey={logWeekKey}
               goals={logWeekGoals}
               days={logWeekDays}
@@ -6116,7 +6243,7 @@ export function TodayExperience({ launch = false }: { launch?: boolean }) {
               onSelectDay={setLogChosenDayKey}
               onHistory={event => weekBack.flip("history", undefined, event.currentTarget)}
               onBack={previousGoals ? () => { if(new URLSearchParams(window.location.search).has('historyGoals'))router.push('/os/history');else setPreviousGoals(false); } : closeLogTool}
-              onLog={() => saveLogAppIndex(0)}
+              onLog={() => {if(timetableEnabled)setSelectedTodayDay(logChosenDayKey||dateKey);saveLogAppIndex(0);}}
               onAddGoal={() => addGoalToWeek(logWeekKey)}
               onAddStep={addStepToGoal}
               onGoalText={(id, text) => updateState(current => updateGoal(current, id, text))}

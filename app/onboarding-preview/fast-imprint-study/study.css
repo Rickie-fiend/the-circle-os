@@ -1,0 +1,12 @@
+.fast-study { min-height:100dvh; padding:24px; background:#191813; color:#f1efe8; font-family:Arial,sans-serif; }
+.fast-study h1 { font-size:24px; margin:0 0 8px; }
+.fast-study p { line-height:1.5; margin:0 0 8px; }
+.fast-study-choices { display:flex; gap:8px; flex-wrap:wrap; }
+.fast-study-choices button { min-height:44px; padding:8px 14px; border:1px solid #77746c; border-radius:12px; background:transparent; color:#f1efe8; font:inherit; cursor:pointer; }
+.fast-study-choices button[aria-pressed=true] { border-color:#e36b37; color:#e36b37; }
+.fast-study .fast-study-label { margin-top:16px; font-weight:700; }
+.fast-study .fast-study-note { margin-top:8px; color:#cbc7be; font-size:14px; }
+.fast-study-art { display:grid; place-items:center; min-height:320px; }
+.fast-study canvas { display:block; width:min(100%,360px); height:auto; }
+.fast-study-fallback { width:180px; height:280px; border-radius:49% 51% 57% 43%; background:linear-gradient(135deg,#f1efe8,#403e35 50%,#b6b0a3); }
+.fast-study-metrics { font-size:14px; color:#cbc7be; }

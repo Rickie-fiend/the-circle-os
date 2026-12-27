@@ -1,5 +1,69 @@
 # Circle OS decision log
 
+## Timetable day agenda and Routine restoration — 2026-12-27
+
+Approved replacement of the earlier mixed Routine/Timetable layout: Today restores its original inline Add task flow, first-five/Show all list and checked-only Done disclosure. A separate compact Timetable card follows Routine. Timetable contains timed tasks only, in a full-width selected-day agenda; no habits, untimed tasks or empty hour grid. One entry wraps naturally; multiple entries starting in one hour expand together. Start is required, end optional, and actions read Add/Save. The complete Today seven-day selector is shared with Timetable, including selected styling and horizontal scrolling with a hidden scrollbar. Its week range opens a month calendar; selecting a date highlights it in that full week, including month/year boundaries. Timetable/Week titles remain outside the shared glass frame. Task rows sit directly on glass. The Timetable editor uses 24px anchors/major gaps, a centred 216px wheel group and an approved 32px number-row exception; other time wheels retain 44px rows. Neighbouring numbers are 16px/400, selected numbers 18px/700. Repeat adds All as the eighth cell below Wed and beside Sat; last-date editing is removed while saved cutoffs are preserved. The close cross and week arrows use brand Orange. The centred plus and shared CreationPanel/TimePicker/completion lifecycle apply. This supersedes the earlier split Add task/Add habit and combined Earlier & done design. Local review remains gated; no deployment or hosted activation is authorized. Verification and limits are in docs/USER_JOURNEY_TESTING.md.
+
+## 2026-12-27 — Consistency gate before approved Timetable corrections
+
+Developer approved the focused Timetable UI/UX proposal and explicitly required
+investigating recurring design drift and updating AGENTS.md before implementation.
+The verified root causes and coverage gaps are recorded in User Journey Testing.
+AGENTS now requires a reviewed contract map, single layout owners, CSS-cascade
+tracing and focused rendered/combined-action/handoff evidence before readiness.
+Existing Design/Page authority, bounded check selection and release gates remain.
+
+Developer subsequently explicitly requested implementing the approved corrections
+under that gate. Local implementation now has measured compiled-CSS editor/date
+parity, combined-save and complete draft recovery, selected-week handoffs, usable
+repeat/error controls, relevant conflict details and shared labelled dismissal.
+Evidence and remaining device/hosted limits are owned by User Journey Testing's
+Timetable UI/UX consistency corrections section. No new shared visual token,
+hosted migration, activation, commit or deployment is authorized by this work.
+
+## 2026-12-27 — Local Timetable completion approved
+
+Developer explicitly approved shared existing edit paths, deliberate unfinished-occurrence moves (including overdue to today/future), exact-copy conflict review, original-date History integration, focused checks and owning-document updates. Managed items reuse personal-plan actions; accepted earlier records, canonical sources, IDs and Week links remain intact. This scope is local implementation and review. Hosted migration/activation, physical-device acceptance, staging, commit and deployment remain separate.
+
+## 2026-12-26 — Time-above layouts approved without untimed heading
+
+Developer approved the Timetable/Today/Home layout proposal, selecting Time above
+and explicitly removing the "Any time" text. Use spacing for untimed rows and
+keep optional settings collapsed in the shared editor. Local mounted controls
+and compiled-CSS evidence pass; default/hosted behavior stays gated. This grants
+no hosted migration, production activation or deployment permission.
+
+## 2026-12-26 — Timetable dated check-off integration approved
+
+Developer approved loading personal plans and routing shared dated check/Undo
+actions behind a local review gate. Existing source IDs, Week links, protected
+habit sources and historical completion snapshots remain intact. Use the planned
+occurrence day rather than automatically today's date, including active overnight
+slots. Repeating timetable tasks use dated records even when the legacy source
+was one-time. Model/shared-action fixtures pass; mounted app integration remains
+unverified. Default and hosted behavior stay unchanged; release remains separate.
+
+## 2026-12-26 — Timetable saving/recovery foundation approved
+
+Developer approved the bounded safe-saving proposal under the larger Timetable
+replacement. Reuse account-scope durable transactions and the shared-task route;
+store personal plans separately from existing source records. New source creation
+and initial plan acceptance are one transaction. Exact acknowledgements retire
+pending operations; stale revisions retain both copies. Accepted snapshots remain
+dated evidence. Local SQL and isolated-browser checks pass; migration installation,
+activation and deployment were not authorized or performed. Product UI, check-off
+integration and conflict-review controls remain separate unfinished implementation.
+
+## 2026-12-26 — Reflect production activation approved and released
+
+Developer explicitly approved pushing efbfcd3 to fork/main and enabling
+NEXT_PUBLIC_CIRCLE_REFLECT_SYNC=enabled in Vercel Production. Existing signed-in
+saved Feelings/Gratitude records now upload automatically; drafts stay local.
+Other production settings were preserved. Exact commit is Ready on the live
+Ashen alias; deployed route/access checks pass with temporary-account cleanup.
+Physical two-phone acceptance remains open. Release records are updated locally
+after publishing the approved commit; no additional commit/push is implied.
+
 ## 2026-12-26 — Reflect activation candidate preparation approved
 
 Developer approved packaging reviewed Feelings/Gratitude source, tests and

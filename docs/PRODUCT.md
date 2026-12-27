@@ -1,5 +1,9 @@
 # Circle OS product
 
+## Timetable day agenda and Routine restoration — 2026-12-27
+
+Approved replacement of the earlier mixed Routine/Timetable layout: Today restores its original inline Add task flow, first-five/Show all list and checked-only Done disclosure. A separate compact Timetable card follows Routine. Timetable contains timed tasks only, in a full-width selected-day agenda; no habits, untimed tasks or empty hour grid. One entry wraps naturally; multiple entries starting in one hour expand together. Start is required, end optional, and actions read Add/Save. The complete Today seven-day selector is shared with Timetable, including selected styling and horizontal scrolling with a hidden scrollbar. Its week range opens a month calendar; selecting a date highlights it in that full week, including month/year boundaries. Timetable/Week titles remain outside the shared glass frame. Task rows sit directly on glass. The Timetable editor uses 24px anchors/major gaps, a centred 216px wheel group and an approved 32px number-row exception; other time wheels retain 44px rows. Neighbouring numbers are 16px/400, selected numbers 18px/700. Repeat adds All as the eighth cell below Wed and beside Sat; last-date editing is removed while saved cutoffs are preserved. The close cross and week arrows use brand Orange. The centred plus and shared CreationPanel/TimePicker/completion lifecycle apply. This supersedes the earlier split Add task/Add habit and combined Earlier & done design. Local review remains gated; no deployment or hosted activation is authorized. Verification and limits are in docs/USER_JOURNEY_TESTING.md.
+
 Status reviewed 2026-12-18 against source and dated evidence. Production Imprint
 onboarding, writing and combined sync have recorded activation evidence. Physical
 two-phone recovery, public signup, personal migration and operating/release gates
@@ -86,7 +90,7 @@ passed with exact cleanup. Real authored publication remains deliberate.
   completion, edits and capture. Headings/ellipsis open the six full tools.
   [Today/Week](TODAY_WEEK_REDESIGN.md) owns the detailed composition.
 - **Reflect:** shows Athena's existing readings preview/reader, followed by a
-  Feelings day journal and Quiet orbit check-in Page. Several device-only
+  Feelings day journal and Quiet orbit check-in Page. Several account-separated
   moments may be saved per day, with recoverable drafts and optional notes.
   A weekly date strip selects a day; each moment shows its own score, original
   time and optional note without grouping equal scores. The strip scrolls on
@@ -109,12 +113,13 @@ passed with exact cleanup. Real authored publication remains deliberate.
   for the selected minute, including separate entries for records sharing a dot.
   Readback has no extra timestamp. Without a selection, the note area is absent.
   Account sync/recovery and same-owner saved-source access for Athena now have a
-  backend implementation behind a disabled switch, with hosted Auth/RPC and
+  production-enabled backend, with hosted Auth/RPC and
   browser-runner verification on synthetic accounts. Existing accepted
-  signed-in records are included when activated; drafts stay on their device.
+  signed-in records upload automatically; drafts stay on their device.
   Competing Gratitude notes retain both copies and allow choosing the main note
-  through the existing Note review pattern. App activation and physical
-  two-phone acceptance remain pending; no live Athena response is generated.
+  through the existing Note review pattern. Production activation and endpoint
+  checks pass at efbfcd3; physical two-phone acceptance remains pending.
+  No live Athena response is generated.
   The onboarding answer remains a read-only source shown once. Their section
   titles sit outside the App Boxes. The old
   personal panel and declaration/discovery views are removed. No readable
@@ -163,6 +168,26 @@ links. Published chapter versions remain immutable. Public signup and public
 rollout are separate future decisions.
 
 ### Current daily tools
+
+Local completion and consistency follow-up (2026-12-27): managed Routine/Week
+rows open the compact personal-plan editor. One save can move an unfinished
+occurrence and revise its words/time together, retaining its original-date
+expectation. Complete drafts survive Close/reopen. Repeating items offer date or
+onward edits; irrelevant one-time/locked type controls are omitted. Required time
+is exposed, optional settings summarize their values, and navigation retains
+the chosen day/week with return to today. Competing plans show relevant field
+differences and require a choice; earlier accepted records stay protected. Global
+History reads dated words/planned time once, including archived sources. Hosted/
+phone acceptance and activation remain separate gates.
+
+Timetable replacement has a mounted day agenda as of 2026-12-27. It contains
+timed tasks; Today Routine retains ordinary tasks/habits and original task
+capture, followed by a separate compact Timetable preview. Exact times stay
+above wrapping titles, multiple starts in one hour expand together, and end
+time is optional. The shared week range opens a month calendar. Home Now and
+local-first schedules remain. The localhost review gate is still required;
+no hosted migration/activation or deployment occurred. Existing default Log
+behavior and old records remain preserved. User Journey Testing owns evidence.
 
 Approved 2026-12-20: Today adds a selected-day Protocol preview after Tasks &
 habits. It shows phase name, dated term groups and day/seal status; only the

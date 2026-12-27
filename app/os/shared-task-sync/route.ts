@@ -16,12 +16,13 @@ export async function POST(request: Request) {
     const payload = JSON.parse(body);
     const record = payload?.operation?.record;
     const historyPlan = payload?.protocolHistoryPlan === true;
+    if (payload?.timetableInventory === true && (historyPlan || payload?.weekGoalInventory === true)) return new Response(null, { status: 400 });
     if ((record?.protocolHistory || historyPlan) && !isProtocolHistoryImportPilot(hostname)) return new Response(null, { status: 404 });
     if (bytes > 65536 && !record?.group && !record?.protocolPhase && !record?.protocolChanges && !record?.protocolHistory) {
       return new Response(null, { status: 413 });
     }
     const weekGoals = payload?.weekGoalInventory === true || Boolean(record?.weekGoalCompletion);
-    const rpc = weekGoals ? "circle_week_goal_sync" : historyPlan ? "circle_protocol_history_plan" : "circle_shared_task_sync";
+    const rpc = payload?.timetableInventory === true ? "circle_timetable_sync" : weekGoals ? "circle_week_goal_sync" : historyPlan ? "circle_protocol_history_plan" : "circle_shared_task_sync";
     const rpcBody = historyPlan || payload?.weekGoalInventory === true ? JSON.stringify({ owner: payload.owner }) : body;
     const response = await fetch(`${url}/rest/v1/rpc/${rpc}`, {
       method: "POST", headers, body: rpcBody,

@@ -1,5 +1,598 @@
 # Circle OS user-journey test record
 
+## Timetable week selector and editor polish — 2026-12-27
+
+Push preparation follow-up: the developer accepted the visual result and asked
+to commit/push all outstanding work to Rickie-fiend/the-circle-os main. A fresh
+run of timetable-model, timetable-completion, timetable-review and timetable-sync
+passes all 18 tests, including the atomic SQL save/retry/owner-isolation check.
+The prior production build and browser evidence below remains the relevant
+rendered verification. This request does not activate the hosted feature or
+close physical-device gates.
+
+Developer clarified and approved copying Today's complete seven-day selector,
+scrolling it without a scrollbar when needed, removing Ink task backgrounds,
+improving the panel, narrowing and tightening both time wheels, adding All,
+removing last-date editing and using Orange close/week arrows. The approved
+32px wheel number rows are a Timetable-only exception to the default 44px rows.
+Existing saved repeat cutoffs must remain intact.
+
+Contract/ownership: DayRail and its new day-rail.css own both Today and Timetable
+dates; retired duplicate Today/Timetable date declarations were removed. Both
+use the existing date-label line-height token and week formatting, including
+selected appearance and 44px date targets. The rail owns pointer/wheel scrolling
+so it cannot turn the outer Page. CreationPanel retains its one 24px inset and
+closing/focus lifecycle. Timetable editor role selectors outrank broad Today/Week
+button/prose rules. TimePicker opts into 32px geometry only for Timetable; its
+shared Wheel uses the same row size for visual spacing, scroll snapping and
+selection. Record IDs, sync and schedule model contracts are unchanged.
+
+Observed with compiled production CSS at 390px and 320px:
+
+- Seven date choices, matching Today selected/plain backgrounds, rims, colours,
+  font stack, type, leading and padding. Week range matches Today/Feelings at
+  16px/700 and 22.4px leading. Both week arrows are brand Orange. Overflow stays
+  horizontal; scrollbar-width is none and WebKit scrollbar display is none.
+  At 320px a touch drag scrolls the rail; horizontal wheel input scrolls it
+  after the touch drag without opening Week.
+- Task rows in Today preview and full Timetable compute transparent backgrounds.
+  No extra rounded task frame remains; long wording/completion anchors still
+  measure 24px from the App Box. Agenda grouping/navigation/save checks pass.
+- Panel gap is 24px and heading 28px; close is Orange with an 8px cross and 44px
+  target. Each compact wheel group is 216px wide with 8px column gaps; listboxes
+  are 96px tall, number rows 32px, neighbours 16px/400 and centred numbers
+  18px/700. Keyboard and 32px scroll selection work for start; end uses the same
+  compact geometry. A visibility observer restores the compact wheel's centring
+  when an initially closed end disclosure opens; all six start/end columns are
+  measured at the viewport centre. Untouched hints remain unanswered.
+  Ancestor-generated disclosure chevrons are suppressed.
+- All sits beside Sat and under Wed. A tap selects all seven weekdays; another
+  tap keeps them selected. Deselecting a weekday clears All's selected state.
+  Targets stay at least 44px and selected labels use Orange. Draft reopening
+  preserves words/weekdays. Last date has no control in Timetable; editing an
+  existing fixture with a saved cutoff retains that cutoff after acceptance.
+- Required-start validation, failed-save retry, complete drafts, optional ends,
+  same-hour expansion, repeat/move guards, combined edits, selected-date Week
+  return, completion reload/History and normal-motion dismissal remain covered.
+  The existing Feelings journal/type parity journey passes at both widths.
+
+Verification: production build/TypeScript pass; scoped ESLint has zero errors
+or warnings. Eight affected feature journeys were selected with
+`CIRCLE_TEST_TIMETABLE=1 CIRCLE_PRODUCTION_CSS=1` and pattern
+`Timetable approved visual polish|Timetable day agenda|Timetable repeat settings|
+Timetable preserves combined|Timetable editor uses shared closing|Feelings day
+journal reads distinct` in `tests/writing.browser.mjs`. Seven initially passed;
+320px horizontal wheel input after a touch drag failed. A local non-passive
+wheel listener corrected it; both polish widths then passed against the same
+compiled CSS. The other six journeys did not require rerunning for this local
+wheel change. With review off, the two separate production-CSS journeys
+`Routine task timing aligns|Timetable review remains off without its opt-in`
+pass; they measure the original 132px viewport/44px Habit wheel rows and exercise
+Task time entry. No foundation model or transport changes were made.
+
+Earlier editable-CSS failures exposed generic Today selectors overriding the
+shared dates' font/colour, the need to preserve the existing date-label leading,
+and the default Routine fixture's different heading when review is enabled.
+These were corrected/scoped and rechecked. One initial 320px retry/dismissal
+assertion failed without a surfaced save error; the focused rerun and final
+compiled-CSS journey pass. The existing ResizeObserver loop warning appeared
+in the default Routine run and is not claimed fixed.
+
+Actual localhost review at http://127.0.0.1:3000/os/today also confirms seven
+Timetable dates, 24px editor gap, 96px wheel viewport/32px numbers and Orange
+close in an isolated browser. Artifacts are
+`outputs/timetable-polish-{editor,wheels,week}-{390,320}.png`.
+Physical phone/Safari/keyboard and developer visual acceptance remain open.
+Existing personal data, unrelated Imprint work and other working changes are
+preserved. Nothing staged, committed, pushed or deployed.
+
+## Timetable day agenda and Routine restoration — 2026-12-27
+
+Developer explicitly approved the day-agenda preview and then requested Add/Save,
+the shared Today/Feelings week label, tap-to-month calendar and shared glass.
+This replaces the earlier mixed Today Routine and split Add task/Add habit work.
+Existing Imprint study work and all other uncommitted work were preserved.
+
+Contract: SwipeSession owns glass/frame geometry; PageLayout owns the focused
+floor, 24px anchors and natural downward growth. Today/Feelings and DayRail own
+date-navigation wording/type. Routine completion faces/button engine remain
+shared. CreationPanel alone owns sheet padding, fitting and dismissal; the plan
+editor owns its recoverable fields and existing durable save action. Timetable
+owns selected-day projection and same-hour expansion. No persistence migration,
+shared geometry/type token, activation or deployment changed.
+
+Final production build and its TypeScript pass. Scoped ESLint has zero errors
+and one existing shell unused-variable warning. Seventeen direct timetable
+model/completion/review checks pass. Six focused Chromium journeys pass using
+the final compiled Next CSS, with feature review enabled:
+
+- Day agenda and restored Routine at 390px and 320px: ordinary tasks and an
+  existing timed habit remain in Routine, excluded from Timetable; original
+  inline Add and checked-only Done work. Timetable empty state, required-start
+  validation, start/end draft recovery, failed local-save retry, wrapping
+  9:50 PM title, two-task hour expansion and dated check/Undo pass.
+- Measured 24px from Back's target to date navigation and 24px from frame to
+  task wording/completion rim. Outside title-to-frame gap is 24px. Text field
+  and placeholder are 18px/700, action 18px with 52px height, supporting times
+  16px/400, completion targets at least 44px. Calendar dates are at least
+  44px square, including at 320px. No task-title clipping or horizontal overflow.
+- Dec 31 calendar selection produces Dec 30/Dec 31/Jan 1 choices, restores
+  focus to the range and keeps a full-week label. Return-to-today leaves the
+  navigation row's top stable. Month traversal to January also passes.
+- Repeat changes select onward scope; combining them with a move reports an
+  error, retains the whole proposal on close/reopen and saves after resolving it.
+  A subsequent move from Today's preview selects its destination day and
+  restores focus to that preview's plus; this follow-up passes with compiled CSS.
+- Combined title/start/end/move saves select the destination. Week editing and
+  return preserve that date; removing end time persists. Accepted completion
+  survives reload and appears once in History. Normal-motion dismissal keeps
+  panel height stable during departure and recovers the unsaved long title.
+- Rendered comparison with Today and Feelings confirms identical week label,
+  Geist fallback stack, 16px/700, 22.4px leading and Bone colour. The existing
+  Feelings journal journey also passes at 390/320px with no nested scroller.
+
+Checks used `CIRCLE_TEST_TIMETABLE=1 CIRCLE_PRODUCTION_CSS=1 node --test
+--test-name-pattern='Timetable day agenda|Timetable repeat settings|Timetable
+preserves combined|Timetable editor uses shared closing|Feelings day journal
+reads distinct' tests/writing.browser.mjs`. Direct checks used
+`node --test tests/timetable-model.test.mjs tests/timetable-completion.test.mjs
+tests/timetable-review.test.mjs`. Node was the installed v24.22.1 executable;
+Playwright used the existing local browser cache.
+
+Test-driven corrections: calendar targets initially measured 43.14px and now
+retain a 308px seven-column target grid; the narrow sheet permits invisible
+targets into its side gutters. An obsolete mobile header rule created a second
+empty header row; removing it restored the 24px forehead. The rendered comparison
+also caught a missing sans-serif fallback, now matched. Earlier setup failures
+included unsupported Home/End wheel test keys, a reload before the completion
+receipt, and an unscoped selector matching hidden Timetable dates. Updated
+journeys use supported wheel controls, await acceptance and scope Today.
+
+Screenshots: `outputs/timetable-day-agenda-{390,320}.png` and
+`outputs/timetable-day-long-title-{390,320}.png`. Screenshots supplement the
+assertions and measurements above. The existing host review server responds
+HTTP 200 at http://127.0.0.1:3000/os/today; a sandbox loopback probe timed out.
+An isolated Chromium host check against that actual server also finds one
+Timetable preview and the restored Routine heading after the app opens.
+
+Limits: physical phone/Safari/keyboard, developer visual acceptance, fresh
+two-phone transport/conflict journeys and hosted activation remain unverified.
+Earlier transport/conflict evidence remains dated evidence, not a fresh claim.
+One intermediate editable-CSS Feelings run logged the existing ResizeObserver
+loop warning; the final compiled-CSS run passed. Nothing staged, committed,
+pushed or deployed.
+
+The production-CSS opt-out journey also passes separately with
+`CIRCLE_TEST_TIMETABLE=0`: Timetable remains off without its explicit gate.
+
+## Fast Imprint study — 2026-12-27
+
+Sample progress follow-up: developer reported 296ms and 60fps on phone for
+the earlier study and chose Soft stone and Warm glow for review. Added fictional
+before/one-area/several-areas controls; positions do not yet represent named
+tools or personal evidence. Scoped ESLint passes. Chromium at 390px with reduced
+motion exercised both forms and all three states, confirming selected controls,
+distinct rendered canvases and no page errors. Phone visual, speed and sustained
+animation acceptance for these new states remain open.
+
+Three-variation follow-up: developer reported the first single-form version at
+366ms and 60fps on Android, 100ms after refresh. The approved follow-up adds
+Soft stone, Fine lines and Warm glow, with the same slow motion. Scoped ESLint
+passes. Isolated Chromium at 390px exercised all three and reduced motion with
+distinct canvas captures and no page errors. Development-server navigation to
+first frame measured 3,377ms (normal) and 218ms (reduced); these are separate
+local samples, not a controlled speed comparison. Phone timings and visual
+review of the variations remain pending. The first-frame number is from page
+navigation, not the moment a variation is selected; fps resets on selection.
+
+Synthetic recipe run on this computer using the real `build(recipe, true)`
+worker: 32,753ms total, geometry 7,480ms (including 5,102ms checks), lighting
+and material 25,268ms, output 960 x 1440. This excludes network, account save,
+browser rendering and phone hardware; it is not the full onboarding journey.
+Default Node shim failed; bundled Node v24 ran the worker. Development-only
+`/onboarding-preview/fast-imprint-study` adds a synthetic 2D Canvas form with
+slow movement, a reduced-motion still, fallback and client timing display.
+Scoped ESLint passes. Browser verification is blocked: the existing Next dev
+lock reports a running server, but localhost:3000 did not respond. No live
+phone measurement, visual acceptance or under-two-second claim is established.
+The prototype uses one fixed form, not a personal recipe or production artwork.
+
+## Timetable inline entry and visual cleanup — 2026-12-27
+
+Final follow-up: failed local-save injection retains words, retry creates exactly one task, fresh Enter creates a task, and reload restores the inline draft at both widths. Screenshot inspection found the fixed navigation overlapping the save row after consecutive entries. Inline creation now scrolls that row into view with navigation clearance. The final production build, scoped lint and both compiled-CSS quick-entry cases pass after this correction. The cases assert the save row stays above the bottom navigation. Final browser duration was 20.03s. Other measured behaviors remained unchanged by this scoped visibility correction.
+
+Approved updated plan implemented locally on 2026-12-27. Today Routine uses inline immediate-focus entry, with Add task/Add habit in one 52px row. Fresh Enter adds a task. Plan details reuses the same draft and save path; configured drafts return with a summary and Continue plan so quick entry cannot silently drop settings. Timetable/Week titles share the outside row, aligned at x=24 with 24px title-to-frame spacing. Final compiled-CSS frame height is 602px at 390/320 rather than the old 660px plus an extra title. Selected weekdays are Orange, others Bone, with plain text controls. Timetable Page is transparent inside shared glass; its required start picker opens on demand or validation.
+
+Verification uses Node v24.22.1 and PLAYWRIGHT_BROWSERS_PATH pointing to the installed local cache. Next Webpack production build and app TypeScript pass. Scoped lint has zero errors and the existing shell unused-variable warning. Eleven direct timetable model/completion checks pass. Compiled-CSS quick-entry/design cases pass at 390/320, including consecutive task/habit creation, Plan details draft handoff, weekday state, reload recovery, required-time validation, title alignment, stable frame top and focused-height budget. Shared closing-motion case passes. Existing repeat protection and combined words/time/move plus selected-date Week handoff pass at both widths. Review-gate opt-out passes. Final screenshots are outputs/timetable-cleanup-320.png and outputs/timetable-cleanup-390.png. Earlier runs exposed an animated-layout sampling problem and a mobile button-height conflict, both corrected. A CSS browser run started before build completion and failed at fixture setup, then ran successfully against the completed build.
+
+Physical phone/Safari and real account/two-phone transport remain unverified. Default activation is unchanged. No staging, commit, push or deployment. All pre-existing uncommitted work is preserved.
+
+## Timetable UI/UX consistency corrections — 2026-12-27
+
+Approved implementation follows the root-cause prerequisite and the new AGENTS
+gate. Existing uncommitted work is retained. All data below is synthetic,
+account-isolated fixture data; no hosted migration, activation or deployment ran.
+
+Contract map used before editing: CreationPanel owns the sole 24px sheet inset,
+keyboard fitting, focus and 220ms departure. Design owns 28px headings, 18px/700
+action wording (including editing/placeholder), 44px targets and 52px primary
+actions. Shared TimePicker owns unanswered hints and wheel interaction. The
+personal-plan model composes words/time/move before one local acceptance; the
+shell/Week planner own selected-day/week state. Reference sources were the shared
+sheet, Routine/Week editors and existing calendar controls. Reference defects
+(including Week's older 16px writing) were not copied as design authority.
+
+The editor no longer adds padding inside the sheet. A scoped semantic-role rule
+beats the traced glass prose/mobile input cascade; no global font rule is changed.
+Date input is 44px high with the existing calendar return-to-today icon. Narrow/
+off-today header controls wrap rather than shrinking the native date value.
+Edit omits locked type buttons and irrelevant one-time scope. Repetition controls
+remain usable and explicitly select onward scope; repeat/move combinations that
+would ignore settings are rejected while retaining the proposal. Required time is
+open on entry; validation focuses its picker. Optional end/last dates summarize
+saved values. Dialog headings are labelled and existing close motion is wired.
+
+`editRoutineOccurrence` moves the original expectation first, then changes only
+the destination's words/time. Source receipts and other repeats remain intact.
+Past source edits, occupied destinations and recorded completions are protected.
+The full device draft includes its move date. Week keeps the opening item through
+dismissal so source removal does not unmount the editor before the destination
+callback runs. Both footer directions retain the selected day/week. Conflict
+review shows differing current/future fields, including cue/identity/moves;
+earlier version prose remains disclosed and exact-copy selection is unchanged.
+
+Commands used the installed Node executable at
+`C:/Users/wickie''/AppData/Local/Author Software/nvm/installs/v24.22.1/node.exe`;
+the default shim remains unavailable. Browser commands set PLAYWRIGHT_BROWSERS_PATH
+to the installed user ms-playwright cache. `node` below abbreviates that executable.
+
+```
+node --test tests/timetable-review.test.mjs tests/timetable-model.test.mjs tests/timetable-completion.test.mjs tests/today-day-model.test.mjs tests/global-history-model.test.mjs
+node node_modules/next/dist/bin/next build --webpack
+node node_modules/typescript/bin/tsc --project tsconfig.vercel.json --noEmit
+# CIRCLE_TEST_TIMETABLE=1; CIRCLE_PRODUCTION_CSS=1
+node --test --test-name-pattern='^Timetable consistency|^Timetable editor uses shared closing|^Timetable mounted layouts' tests/writing.browser.mjs
+node --test --test-name-pattern='^Timetable repeat controls' tests/writing.browser.mjs
+# CIRCLE_TEST_TIMETABLE=0; CIRCLE_PRODUCTION_CSS=1
+node --test --test-name-pattern='^Timetable review remains off|^Week panel planning' tests/writing.browser.mjs
+```
+
+Results: 31/31 direct checks pass in 0.91s, including combined destination words,
+cue/identity/time, immutable source expectation, unchanged repeats, occupied-date
+rejection and overdue protection. Next Webpack build passes 34 pages. The final
+completed-while-open guard and exact cue/identity whitespace retention were then
+checked by app-target TypeScript and the repeat case; compiled CSS was unchanged
+and reused. Scoped lint reports no errors and the existing shell unused-variable
+warning. A final scoped editor lint also checks the final source. Diff/whitespace
+review covers the owning-document updates.
+
+One source-CSS diagnostic case at 390px passed in 97.27s (114.01s total). Final
+compiled-CSS selection passes 4/4 in 102.32s total: normal-motion close while the
+draft grows (23.63s), complete combined-save/recovery/handoff journeys at 390px
+(20.06s) and 320px (19.11s), and the retained mounted creation/check/Undo/Home/
+reload/History journey (24.11s). The repeat/error/stale-completion case first
+passed in 31.15s; its final whitespace-preserving rerun passed in 45.20s
+(68.10s total). Opt-out plus legacy Week planning/atomic/stale-edit/filter cases
+pass 2/2 in 41.97s total. Seven distinct selected browser cases ran; no skip or
+zero-match result is counted. Existing ResizeObserver notification warnings were
+observed and remain qualified.
+
+Measured assertions at both phone widths: heading, textarea box and primary
+button begin 25px from the outside dialog edge, i.e. 24px inside its 1px rim;
+the existing field itself keeps 12px internal padding. Action text is 18px/700,
+primary action is 52px/18px, date target is at least 44px, and the editor/Page
+has no narrow overflow. Escape returns focus to the tapped row. Full drafts
+recover through reload; accepted moves also survive reload. December-style
+non-default dates open their correct Monday week and return with the chosen day;
+an accepted Week move selects its actual destination. Both copies' differing
+cue/identity fields are visible without repeating identical time fields.
+
+Normal-motion samples show intermediate downward travel with frozen panel height;
+reduced-motion journeys cover direct dismissal. Editor and conflict screenshots
+under `outputs/timetable-consistency-*.png`, plus
+`outputs/timetable-editor-review.png`, were inspected. The collapsed 320px editor
+retains action-first reading and the expanded time/move controls use the shared
+sheet's keyboard-fitting scroll, not another field/tool scroller.
+
+No global geometry/type/gesture/frame engine changed. The selected Week consumer
+regression is sufficient for the local callback extension; no six-tool matrix or
+broad optimization was justified. Current gates remain localhost-only. Physical
+Safari/keyboard, real account transport and physical two-phone recovery are not
+verified by these emulated fixtures. The existing local review server remains
+available; publishing and hosted acceptance require separate authorization.
+
+
+## Timetable consistency root cause — 2026-12-27
+
+Developer approved the UI/UX correction proposal, then explicitly requested this
+investigation and AGENTS.md prevention rules before product implementation.
+This prerequisite changes instructions/records only; the approved UI fixes remain
+pending. Prior passing acceptance below covers its named journeys, not parity of
+every editor/control or combined interaction.
+
+Verified causes:
+
+- `os-app.css` gives `.os-routine-sheet-scroll` 24px padding, while
+  `routine-day-view.css` gives its `.os-plan-editor` child another 24px. The audit
+  measured a 48px editor inset against the shared 24px reference. Container reuse
+  was mistaken for reuse of the full layout contract.
+- A Chrome DevTools Protocol matched-style trace on an isolated local 390px
+  session confirmed two competing font rules: the shared
+  `.os-content-glass :is(p, textarea, .os-chapter-inline-copy.sub)` applies prose
+  weight 400, while a mobile `(max-width: 520px)` rule for
+  `.circle-os input, .circle-os textarea, .circle-os select` supplies secondary
+  font size with `!important`. The local 18px/700 action declaration therefore
+  rendered as 16px/400. Reading-row assertions did not check the editor role.
+- The date field has no 44px height rule; prior geometry assertions measured
+  checkbox targets and page overflow, not the date control's roughly 22px height.
+- The editor's move branch calls `moveRoutineOccurrence` without applying draft
+  words/time; `moveTo` lives outside the persisted draft. Separate rename and move
+  tests never exercised editing words and moving before one Save, or recovering
+  the selected move date after Close. Both failures were reproduced in isolated
+  UI audit sessions.
+- Timetable's Week footer calls only the page-index switch; the existing Today
+  Week entry also supplies `weekStartKey(selectedDay)`. From December 30 the
+  footer opened December 21–27. Entry-only checks missed the date handoff.
+- The new editor omits CreationPanel's labelled heading/closing-state wiring;
+  conflict presentation enumerates stored versions but omits cue/identity fields.
+  These source findings require the approved focused UI correction/verification.
+
+The process failure was incomplete enforcement of existing rules, not missing
+brand values: implementation copied pieces, added feature-local controls, and
+accepted narrow positive-path/type/build evidence as sufficient. Existing Week
+writing also measured 16px/400, showing why a live reference must be checked
+against Design rather than treated as authority on its own. The new AGENTS gate
+requires an explicit contract map, single layout owners, actual CSS tracing,
+rendered state measurements and relevant combined-save/date-handoff checks.
+
+Investigation used source/test review and an ephemeral Playwright/CDP browser
+against the already running local test-mode server. No real account data or
+hosted services were used. Source edits, new runtime tests and product builds are
+not part of this documentation prerequisite; verification is diff/whitespace
+and owner-link review. No code fix or fresh device acceptance is claimed.
+
+
+## Timetable local completion — 2026-12-27
+
+Approved scope: managed existing Routine/Week edit paths, explicit occurrence
+moves, exact-copy conflict choices, dated completion History, checks and docs.
+All fixtures use synthetic account data; no hosted migration or activation ran.
+
+Commands use Node at `C:/Users/wickie''/AppData/Local/Author Software/nvm/installs/v24.22.1/node.exe`
+because the default Node shim cannot find its runtime. Browser runs set
+`PLAYWRIGHT_BROWSERS_PATH` to the installed user ms-playwright cache.
+
+```
+node node_modules/next/dist/bin/next build --webpack
+node node_modules/typescript/bin/tsc --project tsconfig.vercel.json --noEmit
+node --test tests/timetable-review.test.mjs tests/timetable-model.test.mjs tests/timetable-completion.test.mjs tests/today-day-model.test.mjs tests/global-history-model.test.mjs
+node --test tests/timetable-sync.browser.mjs
+# CIRCLE_TEST_TIMETABLE=1; CIRCLE_PRODUCTION_CSS=1
+node --test --test-name-pattern='^Timetable mounted layouts' tests/writing.browser.mjs
+# CIRCLE_TEST_TIMETABLE=0; CIRCLE_PRODUCTION_CSS=1
+node --test --test-name-pattern='^Timetable review remains off' tests/writing.browser.mjs
+node --test --test-name-pattern='^Week panel planning' tests/writing.browser.mjs
+```
+
+Build passed (34 pages); final source is additionally checked by app-target
+TypeScript. The build's unchanged compiled CSS is reused for browser checks.
+The final focused model set passes 29/29 in 0.67 seconds. It covers date/onward
+edits, unchanged-save identity, overdue moves/occupied dates, repeat preservation,
+06:00/overnight rules, conflict rebasing with accepted history intact, and original
+completion History after source archive. Browsing leaves input state untouched.
+
+The isolated store/SQL browser passes in 194.01 seconds (201.04 total), including
+offline reload, lost response, bad acknowledgement, second-context restore,
+stale-review rejection, both conflict choices, chosen-plan upload, reload and
+account switch. Reviewed copies remain retained in the owner-scoped ledger.
+
+Mounted compiled-CSS acceptance covers creation, check/Undo, Home Now, managed
+Routine and Week editor entry, date-specific rename, move out/back with retained
+receipt, check and durable reload, one global History entry with planned time,
+populated past-day disabled controls and the mounted conflict choice. At 390/320px
+it checks 18px actions/28px heading, 44px checkbox targets, 24px painted inset,
+Page overflow and editor fit. Screenshots `outputs/timetable-editor-review.png`
+and `outputs/timetable-past-review.png` were visually inspected. The opt-out
+case passes in 1.67 seconds and retains Tasks & habits/Log. Final mounted
+acceptance passes in 37.34 seconds (39.43 total), including unchanged untimed
+Routine Save; final app-target TypeScript also passes.
+
+Legacy Week planning/atomic edit/stale draft/filters passes in 24.88 seconds after
+replacing its obsolete per-tool History assertion with the current global-History
+contract. Measured Back/more/arrows/menu outer edges are 24px; task pitch is 44px.
+Scoped lint reports zero errors and the existing shell unused-variable warning.
+Existing ResizeObserver notification warnings were observed during browser runs.
+
+Initial attempts found an incomplete test completion-map fixture, ambiguous copy
+versus checkbox selectors, and an obsolete Tasks & habits helper under opt-in.
+Those fixtures were corrected. The journey exposed a real moved-receipt label
+using old series wording rather than the date override; that display is fixed.
+Explicit local-acceptance polling now precedes reload. An HMR-invalidated run is
+not counted; passing acceptance ran with source held stable. Final review also
+keeps unchanged saves revision-free, captures editor bases on opening, validates
+against the actual Circle day, and allows existing untimed items to save without
+requiring a new time. These corrections are within the approved behavior.
+
+Final conflict review added a direct boundary check: choosing an earlier one-time
+copy does not create a new occurrence today. Expired chosen terms are rejected
+with the saved-copy option retained rather than queued for endless server retry.
+All 29 direct checks pass after that correction. Prior store/browser guarantees
+for unchanged transaction/UI paths remain applicable; no hosted behavior changed.
+
+No global geometry/type/gesture/motion engine changed; the cross-tool matrix is
+not required. No broad measured optimization was justified. Hosted installation,
+real account transport, physical Safari/keyboard and physical two-phone recovery
+remain unverified. Phone acceptance needs a separately reviewed accessible
+candidate because the existing gate still restricts review to localhost.
+
+
+## Timetable layouts without untimed heading — 2026-12-26
+
+Developer approved Time above for Timetable/Today/Home and explicitly removed the
+"Any time" heading. Code remains gated by shared sync plus the explicit local
+review opt-in. Existing hosted/default behavior and old Log records stay intact.
+
+Using bundled Node v24.24.0 and installed Chromium cache:
+
+```
+node node_modules/next/dist/bin/next build --webpack
+```
+
+Final Next build passes, including its existing tsconfig.vercel.json check and
+34 pages. Earlier iterations exposed a source-builder type assertion, empty
+selected-date startup, and narrow date/header typography defects. Those were
+fixed before acceptance. The first browser fixture also had a test-parenthesis
+typo, corrected before it ran. No production config or schema was changed.
+
+```
+# PLAYWRIGHT_BROWSERS_PATH points to the installed user cache.
+# CIRCLE_TEST_TIMETABLE=1 and CIRCLE_PRODUCTION_CSS=1
+node --test --test-name-pattern='^Timetable mounted layouts' tests/writing.browser.mjs
+# CIRCLE_TEST_TIMETABLE=0 and CIRCLE_PRODUCTION_CSS=1
+node --test --test-name-pattern='^Timetable review remains off' tests/writing.browser.mjs
+```
+
+Both named cases execute and pass individually. The opt-in journey mounts the
+actual provider/components with synthetic account storage: add a timed task,
+check it, reload and retain Undo; show Home Now; Undo through Today; create an
+untimed Habit; open the full Timetable and resize to 320px. It verifies no untimed
+heading, 18px action text, 28px Timetable heading, 44px checkbox targets, a 24px
+painted-checkbox inset (within 2px), and no narrow Page overflow. The source-CSS
+journey also passed after the header corrections. A synthetic screenshot at
+outputs/timetable-local-review.png was visually inspected. Compiled CSS is loaded
+from the Next build; the fixture suppresses source copies of the relevant styles.
+The opt-out journey confirms Tasks & habits and Log remain, with no new day view.
+
+Model regression command (20/20 passed in 0.57 seconds):
+
+```
+node --test tests/timetable-model.test.mjs tests/timetable-completion.test.mjs tests/today-day-model.test.mjs
+```
+
+Scoped lint has no errors; one unchanged unused-variable warning remains in the
+shell. No shared geometry/gesture engine changed, so no six-tool matrix was run.
+Only affected local contexts were measured; physical Safari/keyboard, real
+two-phone recovery, nonempty past-day interactions, all legacy Routine/Week edit
+paths, explicit manual-move UI, conflict review and complete History integration
+remain outside this acceptance. A single shared boundary clock avoids per-row
+timers; no broader measured optimization was justified. No staging/commit,
+hosted SQL application, activation or deployment occurred.
+
+## Timetable dated check-offs — 2026-12-26
+
+Developer approved connecting saved plans to existing dated check/Undo actions
+behind a local review gate. Default/hosted behavior stays off. Tests use synthetic
+PGlite and Chromium with the installed browser cache, bundled Node v24.24.0.
+
+```
+node --test tests/timetable-completion.test.mjs tests/timetable-completion.browser.mjs tests/timetable-model.test.mjs tests/today-day-model.test.mjs tests/routine-imprint.test.mjs
+```
+
+23/23 passed in 25.8 seconds. The browser fixture imports the actual completion
+model, daily projection, shared-task queue/restore and timetable stores. It creates
+and syncs a plan, checks offline through the shared actions, reloads, reads the
+same completion, saves Undo, reloads again and confirms an injected save failure
+does not produce a check. It exercises the shared actions, not mounted app screens.
+
+Model cases cover dated repeats retaining future occurrences, one-time Week link
+preservation, unchanged habit source wording/first-use age, duplicate checks,
+historical wording after edits, Undo after a weekday is removed, untouched untimed
+items, and early/late/current/overnight versus past/future/archived rejection. An
+initial overnight test incorrectly used UTC instants with the process's local
+clock; setting the test process timezone to UTC made its intended wall-clock
+assumption explicit. This was a fixture mismatch, not a runtime fix.
+
+After preserving pre-plan legacy completions, reran affected completion/day-model
+cases: 13/13 passed in 0.21 seconds. Scoped ESLint: no errors, one unchanged `_`
+unused-variable warning in circle-os-shell.tsx. Whitespace check passes. TypeScript
+still reports only missing cloudflare:workers in unchanged db/index.ts; no clean
+baseline was run. No production build or geometry/motion change. No optimization
+was justified. Vite appended diagnostics to the pre-existing debug.log.
+
+Gaps: the real provider lifecycle, view callbacks and gated Routine/Today/Home/Week
+controls have not been exercised in a mounted browser. UI integration is therefore
+explicitly unverified. The clean Timetable layouts, conflict review, History,
+hosted migration and physical devices remain pending. Review gate requires shared
+task sync plus NEXT_PUBLIC_CIRCLE_TIMETABLE_REVIEW=enabled on localhost/127.0.0.1.
+
+## Timetable saving foundation — 2026-12-26
+
+Developer approved safe Timetable saving/recovery. Tests use synthetic A/B
+accounts in disposable PGlite and two isolated Chromium contexts through a Vite
+fixture. No hosted database or personal records were accessed. The UI/runner
+does not invoke this store yet. SQL migration is repository-only.
+
+Using bundled Node v24.24.0 (the default Node shim is unavailable), ran:
+
+```
+node --test tests/timetable-sync.test.mjs tests/timetable-sync.browser.mjs tests/routine-schedule.test.mjs tests/today-day-model.test.mjs tests/account-scope.test.mjs
+```
+
+23/23 cases passed in 24.2 seconds. Chromium required
+`PLAYWRIGHT_BROWSERS_PATH=$env:USERPROFILE/AppData/Local/ms-playwright` because
+its initial sandbox-default cache path had no executable. The earlier combined
+new-domain run also passed seven Timetable model cases. After adding direct-table
+and sessionless denial checks and a plan-identity unique index, reran the affected
+SQL case: passed in 3.2 seconds. No browser source changed after its passing run.
+Final malformed-action/creation-time validation changes were checked by the same
+SQL case in 2.5 seconds; valid creation and retry still pass.
+
+Observed: offline plan plus creation operation survives reload; a server-accepted
+lost response leaves the operation pending and retries exactly; wrong receipt IDs
+leave it pending; another context restores the same item ID; stale concurrent edits
+retain both copies. Account switches expose an empty separate ledger, logout blocks
+old scopes. SQL verifies source/plan atomic rollback, exact receipt replay, changed
+ID reuse rejection, owner/anonymous/sessionless/direct-table denial, inclusive
+schedule validation, stale bases, retained accepted snapshots, past-version rewrite
+rejection and unchanged protected Imprint source wording.
+
+Scoped ESLint and `git diff --check` pass. TypeScript `--noEmit --incremental false`
+reports only `db/index.ts:1` missing `cloudflare:workers`; the file is unchanged,
+but a clean-checkout baseline was not run. No build, compiled CSS, physical-phone,
+hosted transport or product UI claim follows from these foundation tests.
+Existing Log, Week, onboarding/template records and geometry remain unchanged.
+No optimization was justified by the observed results.
+
+## Reflect production activation — 2026-12-26
+
+Developer explicitly approved publishing efbfcd3 and Production-only
+NEXT_PUBLIC_CIRCLE_REFLECT_SYNC=enabled. Read-only preflight confirmed the target
+CircleOS project/team, previous Ready deployment and absent Reflect switch.
+Saved/read back the plain flag in Production only, preserving other settings.
+Remote fork/main was 336091e; exact approved commit push fast-forwarded it to
+efbfcd3e6fb929689654c94c4df2666f59542834. No extra code commit or force push.
+
+Vercel Git deployment dpl_59pZKWLPe1MKUWhAqxdDs4A3ttkH reports main/efbfcd3,
+Rickie-fiend/the-circle-os, target production and READY. Its aliases include
+the-circle-os-ashen.vercel.app, the-circle-os-circle-os.vercel.app and
+the-circle-os-git-main-circle-os.vercel.app. Live Ashen verification:
+
+- GET /os and /os/mirror: 200.
+- POST /os/reflect-evidence without auth: 401.
+- Invalid synthetic token: 503 with empty body, no upstream details.
+- Ordinary confirmed temporary-account token with sources=[]: 200, empty array,
+  private/no-store. Real Auth and the deployed Next helper/RPC path were used.
+
+The smoke script created one synthetic account without sending email, read no
+personal records, then deleted it and verified admin GET=404. Independent SQL
+confirmed zero matching auth users, records, notes and choice rows. Report at
+outputs/reflect-production-smoke.json contains only synthetic ID/check statuses.
+Credentials/tokens were not printed or persisted. The verification did not upload
+personal records; production devices now upload eligible saved records when used.
+
+Initial default-network Git read failed DNS; approved elevated read/push succeeded.
+Prior candidate checks remain valid;
+no product source changed and no rebuild/test repetition was needed locally.
+The cloud build and live checks verify release/route access, not physical-device
+recovery. Actual two-phone/Safari/keyboard acceptance remains open under Manual
+Review. No Athena generation/model request was invoked.
+
+Rollback reference remains dpl_3qQrJ96PzYmNvLru5HKyYanZFb2W / 336091e. Unset the
+Reflect switch and rebuild or restore that deployment; retain schema and records.
+Release records are updated locally after the approved commit was published.
+They and existing debug.log additions remain uncommitted; no additional source
+commit or push is authorized by this evidence update.
+
 ## Reflect activation release candidate — 2026-12-26
 
 Developer approved candidate preparation and a local commit of reviewed

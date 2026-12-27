@@ -1,8 +1,23 @@
 # Deferred manual review
 
+## Timetable phone acceptance — 2026-12-27
+
+Local completion remains behind the localhost-only opt-in. A phone-accessible
+candidate needs a separate reviewed activation scope. On an isolated test account,
+review keyboard/focus and 44px controls; edit one date and a repeat onward; move
+an overdue occurrence forward while retaining its old-date receipt; confirm a
+completed occurrence cannot move; review both device-copy choices; reload offline
+and reconnect; inspect dated History and old Log corrections. Record device,
+browser, candidate and results. These are pending steps, not recorded acceptance.
+
 ## Reflect activation candidate: two physical phones — 2026-12-26
 
-Prepared only; run after release approval. Record candidate commit/deployment,
+**Deferred by the developer on 2026-12-26.** Keep this checklist for later;
+resume when the developer asks. Physical-device acceptance remains unverified.
+This deferral does not change the live release or close its wider release gates.
+
+Release approved and live: efbfcd3 / dpl_59pZKWLPe1MKUWhAqxdDs4A3ttkH. Physical
+steps below remain unrun. Record candidate commit/deployment,
 phone models, OS/browser versions and installed-app status. Use a dedicated test
 account, not fictional entries in a person's real history. Keep credentials and
 private text out of reports. Never clear browser storage or uninstall to test

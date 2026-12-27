@@ -1,12 +1,65 @@
 # Personal records and Athena evidence contract
 
+## Timetable implementation in progress — 2026-12-26
+
+Local completion follow-up (2026-12-27): unfinished dated occurrences may move to today/future, including from an earlier date. Keep the original expectation and moved-to receipt; moving a repeat does not shift its series. A checked source or destination blocks a move. Earlier dates otherwise remain read only. Managed Routine/Week edits save personal plans without changing canonical Imprint/template definitions. Conflict choices retain both reviewed copies and preserve accepted earlier terms. History projects original dated completion words/time once, including archived sources. Browsing still creates no evidence.
+
+The developer approved replacing active Log with Timetable, including the clean
+Today preview and Home Now section described in UX Ideas. The scheduling model,
+local saving/sync foundation and local-review product screens exist. Athena is
+not connected. Default hosted behavior and Log records are unchanged.
+
+The consistency follow-up composes a move and destination-only words/time edit
+before one durable plan acceptance. The source-date receipt keeps its original
+expectation; other repeats remain unchanged. Past source terms cannot be revised
+while moving overdue work. Repeat changes must be saved separately from a move
+and use onward scope. Complete device-local drafts include the move date; the
+accepted destination is handed back to Week only after the shared editor closes.
+No source identity, hosted schema or acknowledgement contract changes.
+
+Conflict resolution never revives an earlier one-time occurrence on today's date.
+An expired chosen series cannot replace accepted history; review keeps the saved
+copy option available and queues no invalid replacement.
+
+The foundation references existing habit/task IDs. Dated versions retain past
+wording and schedule; single-date exceptions and explicit move receipts preserve
+the original expectation. A stable occurrence key combines kind, item ID and
+Circle day. Weekdays use JavaScript Sunday=0 through Saturday=6; optional end
+dates are inclusive. Start-only slots end at the next distinct start or 06:00.
+Explicit overnight slots keep their scheduled day. Checks are supplied separately;
+reading an unopened day creates no evidence. Unchecked means not checked off.
+
+The subsequent approved saving foundation adds account-scoped IndexedDB retention,
+atomic source/plan creation, exact receipts, accepted snapshot history and conflict
+copy retention. An additive locally tested SQL migration verifies source ownership
+and leaves onboarding/template sources intact. Existing clients cannot overwrite
+the separately stored timetable plans. These changes are not hosted or activated.
+See Architecture and User Journey Testing for the transport contract and evidence.
+
+Shared occurrence actions and source/day projection are now integrated behind a
+local-only review gate. Checks retain scheduled action/cue/identity/time and actual
+check-off timestamp/timezone, using existing dated completion keys. Undo preserves
+the plan snapshot; checking a repeat does not complete its source permanently.
+An active overnight slot can target the prior Circle day. Past/future checks are
+otherwise rejected. Completed occurrences remain readable/undoable on their day
+if the repeat schedule subsequently excludes that date. Earlier legacy completions
+before a plan begins remain visible through the legacy projection.
+
+The redesigned screens and compact editor now have mounted local-review evidence
+for new task/habit creation and dated check/Undo through reload. New row edits
+retain expected plan copies; a changed saved plan rejects stale editor saves.
+Drafts stay account-scoped and survive Close, while successful local acceptance
+does not become a failure when draft cleanup fails. The dated completion
+follow-up above connects managed editing, manual moves, conflict review and
+completion History locally. Local evidence is not hosted or device acceptance.
+
 ## Feelings and Gratitude sync contract — 2026-12-26
 
 Approved account sync includes existing accepted signed-in records, retained on
-their device, and saved-source availability for Athena. Implemented behind a
-disabled activation switch. Hosted schema, Auth/RPC and browser-runner checks
-passed on CircleOS Server with synthetic accounts; deployment/activation and
-physical two-phone acceptance remain pending. Temporary accounts/data removed.
+their device, and saved-source availability for Athena. Activated in Production
+at efbfcd3 after explicit final approval. Hosted schema, Auth/RPC, browser-runner
+and deployed endpoint checks passed with temporary accounts and verified cleanup.
+Physical two-phone acceptance remains pending.
 Accepted moments form the durable upload inventory. Drafts, staged unaccepted
 moments and legacy/other-account stores never upload. Exact retries cannot
 duplicate or rewrite saved moments. UTC time, original timezone, Circle day and

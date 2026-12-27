@@ -1,6 +1,7 @@
 import { habitHistoryRecord, habitCompletionId, routineHabitVisible, protocolDay, protocolTermsForDate, protocolCompletionId, protocolSealId, getDateKey } from '../circle-os-model.js';
 import { goalStepForTask, taskIsUnderDoneGoal } from '../goal-model.js';
 import { scheduleActive } from '../routine-schedule.js';
+import { plannedDayItems } from '../timetable-completion.js';
 
 export function shiftDay(day, offset) {
   const date = new Date(`${day}T12:00:00Z`);
@@ -33,16 +34,19 @@ export function dayProtocol(state, day, today) {
 }
 
 export function dayItems(state, day, today) {
+  const managed = new Set((state.routinePlans || []).filter(p=>(p.versions.some(v=>v.from<=day)||p.exceptions[day]?.added)).map(p=>`${p.kind}:${p.itemId}`));
   const record = habitHistoryRecord(state, day);
   const checkedTasks = new Map(record.tasks.map(task => [task.id, task]));
   const recordedHabits = new Map(record.habits.map(habit => [habit.id, habit]));
   const habits = Object.values(state.habits.definitions).flatMap(habit => {
+    if(managed.has(`habit:${habit.id}`))return [];
     const checked = Boolean(state.habits.completions[habitCompletionId(habit.id, day)]?.completed);
     if (!habit.text.trim() || (!recordedHabits.has(habit.id) && (habit.status !== 'active' || !routineHabitVisible(state, habit, day) || (day < today && (!habit.schedule || habit.createdAt.slice(0, 10) > day))))) return [];
     const historical = recordedHabits.get(habit.id);
     return [{ id: habit.id, kind: 'habit', text: historical?.parts?.action || historical?.text || habit.action || habit.text, cue: historical?.parts?.cue ?? habit.cue ?? '', checked, overdue: false }];
   });
   const tasks = Object.values(state.tasks.items).flatMap(task => {
+    if(managed.has(`task:${task.id}`))return [];
     const recorded = checkedTasks.get(task.id);
     const step = goalStepForTask(state, task.id);
     const planned = step?.dateKey || task.schedule?.start;
@@ -53,9 +57,9 @@ export function dayItems(state, day, today) {
     return [{ id: task.id, kind: 'task', text: recorded?.text || task.text, cue: task.cue || '', checked: Boolean(recorded), overdue: Boolean(overdue && !recorded), plannedDay: planned, linked: Boolean(step) }];
   });
   for (const historical of record.habits) {
-    if (!habits.some(item => item.id === historical.id)) habits.push({ id: historical.id, kind: 'habit', text: historical.parts?.action || historical.text, cue: historical.parts?.cue || '', checked: true, overdue: false });
+    if (!managed.has(`habit:${historical.id}`) && !habits.some(item => item.id === historical.id)) habits.push({ id: historical.id, kind: 'habit', text: historical.parts?.action || historical.text, cue: historical.parts?.cue || '', checked: true, overdue: false });
   }
-  return [...habits, ...tasks];
+  return [...habits, ...tasks, ...plannedDayItems(state,day,today)];
 }
 
 export function selectDayNote(history, day, pinnedId) {

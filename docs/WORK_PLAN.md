@@ -6,6 +6,11 @@ Completed-task narratives are [archived](archive/2026-12-18-doc-cleanup/WORK_PLA
 
 ## Start here
 
+Timetable local completion and UI/UX consistency follow-up (2026-12-27): shared managed Routine/Week
+editing, explicit date moves, conflict choices and completion History are
+implemented and locally checked behind the existing localhost opt-in. Current Task and User Journey
+Testing own acceptance results. Phone/hosted/release gates remain separate.
+
 ### Reviewed categories and slices — 2026-12-19
 
 Developer agreed to the categorized sequence with Reflect-related work excluded.
@@ -59,12 +64,13 @@ phone review remains open. Feelings Month/Day expansion remains a separate futur
 
 Feelings/Gratitude account backend is implemented with hosted verification (2026-12-26), including
 approved existing-account saved records, retained note copies/main selection and
-Athena saved-source access. NEXT_PUBLIC_CIRCLE_REFLECT_SYNC remains off.
+Athena saved-source access. NEXT_PUBLIC_CIRCLE_REFLECT_SYNC is enabled in Production.
 Hosted schema/access/recovery/advisor checks now pass on CircleOS Server with
-temporary accounts and confirmed cleanup. Next: separately review activation,
-deployment and physical-phone acceptance. No live app sync was enabled.
-The guarded release candidate and phone checklist are now prepared locally;
-final commit/settings review is required before push/activation/deployment.
+temporary accounts and confirmed cleanup. Final approval released efbfcd3 through
+fork/main; Ready deployment and live endpoint checks pass. The developer deferred
+physical two-phone testing on 2026-12-26. Its full checklist is saved in
+[Manual Review](MANUAL_REVIEW_QUEUE.md#reflect-activation-candidate-two-physical-phones--2026-12-26)
+for resumption when requested; wider operating/release qualifications remain.
 
 Production writing and combined sync are enabled in recorded deliveries.
 Drafts remain on their device; offline accepted records remain local until exact

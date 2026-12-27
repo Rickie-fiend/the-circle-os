@@ -1,5 +1,9 @@
 # Circle Design Guide
 
+## Timetable day agenda and Routine restoration — 2026-12-27
+
+Approved replacement of the earlier mixed Routine/Timetable layout: Today restores its original inline Add task flow, first-five/Show all list and checked-only Done disclosure. A separate compact Timetable card follows Routine. Timetable contains timed tasks only, in a full-width selected-day agenda; no habits, untimed tasks or empty hour grid. One entry wraps naturally; multiple entries starting in one hour expand together. Start is required, end optional, and actions read Add/Save. The complete Today seven-day selector is shared with Timetable, including selected styling and horizontal scrolling with a hidden scrollbar. Its week range opens a month calendar; selecting a date highlights it in that full week, including month/year boundaries. Timetable/Week titles remain outside the shared glass frame. Task rows sit directly on glass. The Timetable editor uses 24px anchors/major gaps, a centred 216px wheel group and an approved 32px number-row exception; other time wheels retain 44px rows. Neighbouring numbers are 16px/400, selected numbers 18px/700. Repeat adds All as the eighth cell below Wed and beside Sat; last-date editing is removed while saved cutoffs are preserved. The close cross and week arrows use brand Orange. The centred plus and shared CreationPanel/TimePicker/completion lifecycle apply. This supersedes the earlier split Add task/Add habit and combined Earlier & done design. Local review remains gated; no deployment or hosted activation is authorized. Verification and limits are in docs/USER_JOURNEY_TESTING.md.
+
 Reviewed 2026-12-20. Approved visual contract; Product owns meaning and the Page
 standard owns interaction. Today's four outside section headings are approved;
 History/Trash and Reflect overview also use the scoped outside-title contract below. Broader title
@@ -62,6 +66,31 @@ All these boxes use the shared height animation helper for structural growth,
 directly. Local rules do not change shared tool geometry or Note pin colors.
 
 ## Today and Week
+
+Timetable consistency correction (2026-12-27): CreationPanel alone owns the 24px
+editor inset. Action fields use 18px/700 and 1.3 leading while reading, editing
+and showing placeholders, including under mobile input rules; their existing
+Ink field retains its 12px interior padding. Primary actions retain 52px/18px.
+Date entry and return-to-today controls have 44px effective targets. Timetable's
+week navigation occupies its own stable row, including off-today views. Its
+month calendar has seven 44px date targets; on narrow sheets those targets may
+enter the side gutters while heading/month arrows keep their 24px anchors.
+Editing omits locked type choices. One-time items omit irrelevant scope choices;
+repeat scope sits with the editable settings. Required time is exposed on entry;
+optional end/last dates stay collapsed and summarize chosen values. Move this
+occurrence stays a deliberate disclosure. Conflict review shows relevant current/
+future differences, including cues, identity and moves; earlier plans remain
+disclosed. Routine retains its clear/source-detail controls. Shared frame, type,
+colour, gesture and motion tokens are unchanged.
+
+Timetable local review, revised 2026-12-27: Today Routine and Timetable have
+separate shared-glass cards. Routine retains its original quick task capture.
+The Timetable preview shows three chronological timed tasks with inline More;
+completed entries retain their scheduled position. Full Timetable uses a day
+agenda with content-sized entries directly on glass and same-hour expansion. Times are
+16px/400 above 18px/700 wrapping actions. Start time is visible on entry;
+optional end/repeat/last-date settings disclose on demand. Home Now remains
+below Imprint. Existing default/hosted composition stays unchanged while gated off.
 
 Approved centered capture actions, 2026-12-19: each Today section's existing
 Add task, New note or Add activity action displays only +, centered horizontally
@@ -384,7 +413,9 @@ Onboarding birthday wheels use equal-width Day, Month and Year columns with
 equal center spacing. Center the 216px group with 12px gaps where it fits;
 leave room around all four year digits at the selected 18px/700 role. Use
 tabular numerals. This layout is specific to birthday; time wheels retain
-their existing layout and shared 44px interaction rows.
+their existing layout and shared 44px interaction rows. Timetable's approved
+2026-12-27 compact wheel is the scoped exception: 32px number rows in a 96px
+scroll viewport, centred within 216px. Every other control keeps its 44px target.
 
 | Control | Current visual rule |
 | --- | --- |

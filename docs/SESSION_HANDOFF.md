@@ -1,45 +1,30 @@
 # Session handoff
 
-## Reflect activation candidate — 2026-12-26, Asia/Bangkok
+**Imprint sample progress:** Both selected study forms now offer fictional
+before/one/several-area states. Focused browser and lint checks pass; phone
+review and timing remain pending. See the fast Imprint journey evidence.
 
-**Approval and scope.** Developer approved packaging the reviewed Feelings and
-Gratitude page refinements, account backend, tests and owning documents, adding
-a production configuration guard, checking the enabled release build, preparing
-a physical-phone checklist and creating a local commit. Push, Vercel settings,
-deployment and activation await final approval of the exact tested candidate.
+**Imprint variations:** Three synthetic Canvas variations are available for
+phone review on the separate Wi-Fi study server. Scoped lint and isolated
+390px Chromium selection/reduced-motion checks pass; Android measurements and
+visual choice remain open. See the fast Imprint journey evidence below.
 
-**Git and baseline.** Candidate is a local main commit directly after 336091e;
-its exact hash is in the final report. Reviewed files/hunks were staged explicitly;
-tracked debug.log additions remain unstaged. No unrelated work discarded. The
-freshly inspected Ready production deployment dpl_3qQrJ96PzYmNvLru5HKyYanZFb2W
-at 336091e owns the Ashen alias and is the rollback reference. No remote branch,
-production environment or live alias was changed during preparation.
+**Fast Imprint study follow-up, 2026-12-27.** Developer approved a local
+baseline, isolated prototype, verification and records. A synthetic real-worker
+baseline took 32,753ms; detailed breakdown and limits are in
+[journey evidence](USER_JOURNEY_TESTING.md#fast-imprint-study--2026-12-27).
+The development-only Canvas study has scoped ESLint success but no browser or
+phone acceptance: Next reports an existing dev lock while localhost:3000 did not
+respond. Next action: restore an authorized local review server, inspect the
+study and test timing/reduced motion, then measure on Android. No product Imprint,
+personal data, deployment or activation changed. Existing uncommitted work remains.
 
-**Completed and verified.** Existing build helper now validates Reflect opt-in:
-main, Vercel Production, production Imprint/auth and exact CircleOS Server URL.
-Unset stays off; enabled is the only accepted opt-in value. next.config.ts invokes
-the guard. Final enabled Next Webpack build passes TypeScript and 34 pages;
-local Build ID LWOCvKB3ywhMzXDiSpkah. Sixteen direct model/SQL cases pass in 5.70s;
-three config/compiled endpoint cases pass without skips in 0.56s; five compiled-CSS
-browser journeys pass in 60.63s. Scoped lint and whitespace review pass. Initial
-build caught an omitted writing-sync setting in the temporary environment; fixed
-the test environment without relaxing existing gates. Full commands and geometry
-are in [Journey testing](USER_JOURNEY_TESTING.md#reflect-activation-release-candidate--2026-12-26).
-No measured optimization justified further work; shared geometry tokens unchanged.
+## Timetable day agenda and Routine restoration — 2026-12-27
 
-**Hosted foundation and boundaries.** Nineteen prior real Auth/RPC/browser checks
-passed on CircleOS Server, with temporary accounts and rows removed. Hosted
-migration 20261226063924 corresponds to repository 20261226055340; never reapply.
-Only this local build enabled Reflect. Live NEXT_PUBLIC_CIRCLE_REFLECT_SYNC remains
-off. No personal record upload or Athena generation was started. The new endpoint
-has compiled-route evidence; deployed endpoint acceptance remains a release check.
+The developer approved implementation after the day-agenda preview, then specified Add/Save labels and Today/Feelings' full-week date range with tap-to-calendar. This supersedes the previous mixed Routine and split task/habit capture design.
 
-**Next action.** Review the exact local candidate and proposed Production-only
-NEXT_PUBLIC_CIRCLE_REFLECT_SYNC=enabled setting, preserving all existing auth,
-onboarding/writing/combined settings. Enabling automatically uploads existing
-accepted signed-in records and retains local copies; drafts remain device-local.
-After final approval, publish through fork/main and verify the Ready deployment,
-alias and endpoint, then use the prepared two-phone checklist. Physical phone/
-Safari/keyboard and wider release/operating gates remain open. Rollback restores
-the known Ready deployment or unsets the switch and rebuilds, retaining schema
-and records. No additional live action is authorized by this snapshot.
+Timetable uses the existing glass App Box with an outside title and full-width timed-task entries directly on glass. The approved follow-up replaces the three-day strip with Today's complete seven-day selector, including selected styling, hidden-scrollbar overflow and calendar access. Touch/wheel scrolling stays within the rail. The editor has 24px major gaps, compact 216px/32px-row time wheels, Orange close/week arrows, All weekdays and no last-date control. Existing saved cutoffs remain. Start is required; end is optional. Same-hour groups expand inline, and Week/moves retain dates. Today keeps original Add task/Done and a separate three-entry Timetable preview. IDs, records and local-first storage are unchanged.
+
+Production build/TypeScript and focused browser journeys at 390/320px pass, including failed-save retry, complete draft recovery, combined move/edit, Week return, completion reload/History and normal-motion dismissal. Seventeen direct model/completion/review checks pass. Scoped ESLint has zero errors and the existing shell unused-variable warning. Detailed invariants, compiled-CSS measurements, setup failures and limits are in [journey evidence](USER_JOURNEY_TESTING.md#timetable-day-agenda-and-routine-restoration--2026-12-27).
+
+The developer accepted the visuals and explicitly requested committing/pushing every outstanding non-ignored change to Rickie-fiend/the-circle-os main. Pre-push fetch found local HEAD and fork/main equal at efbfcd3; a fresh 18-test model/completion/review/SQL sync run passes. The commit includes Timetable, the separate Imprint study, current documents, reference attachments and tracked debug output. Credential-pattern scanning found no matches in changed text files. Existing ignored build/test output stays local. Confirm the resulting commit and remote equality from Git; no force push or activation change is authorized. Physical phone/Safari, live transport and hosted activation remain separate. The existing review server at http://127.0.0.1:3000/os/today responds with the revised Timetable. No server restart or direct deployment was performed.

@@ -182,6 +182,51 @@ if verification is blocked, record the gap and remind the developer.
 
 ## Implementation rules
 
+### Prevent design and interaction drift
+
+The Timetable audit on 2026-12-27 found that shared-component reuse alone did
+not establish consistency: nested padding doubled the inset, broad prose/mobile
+CSS overrode action typography, and independent edit/navigation paths lost draft
+fields or selected dates. Passing narrow journeys missed these combinations.
+See the dated root-cause record in `docs/USER_JOURNEY_TESTING.md`.
+
+- Before implementing a new or changed surface, include a short contract map in
+  the reviewed proposal: the applicable Design/Page rules, an existing reference
+  surface for each relevant role, the shared components/actions to reuse, and
+  who owns padding, typography, targets, focus, dismissal and navigation state.
+  Inspect the reference's source and rendered behavior; do not rely on resemblance.
+- Give each layout concern one owner. A shared panel's padding must not be added
+  again by its child. Use existing role tokens and controls before writing local
+  replacements. Reusing a wrapper without its focus, closing, draft and action
+  lifecycle is incomplete reuse. Explain any necessary local departure before
+  implementation and obtain approval for a changed design rule.
+- Trace the winning CSS, including ancestor selectors, mobile media queries,
+  import order and `!important` declarations. A correct local declaration is not
+  proof of the rendered result. Verify reading, editing and placeholder metrics
+  by their semantic role; a task action must not inherit a prose-field rule.
+  Existing screens may also contain defects: Design remains the authority, and
+  copying a mismatch or rewriting Design to match accidental CSS is not a fix.
+- Check efficiency before adding controls: expose required input when needed,
+  keep optional settings collapsed, and omit irrelevant/locked choices. A Save
+  must account for every editable field, including combined edits; never silently
+  ignore proposed words, times or dates. Close/reopen must recover all promised
+  draft fields. Carry selected item/day/week and return focus across tool handoffs.
+- Before calling the changed surface ready, compare it with its reference in
+  the browser and measure the affected computed type, visible inset and effective
+  targets using compiled production CSS. Cover its relevant editor, empty/error,
+  selected/disabled and dismissal states; add the narrow width when wrapping or
+  mobile rules differ. Include a focused combined-field save/recovery check and
+  a non-default-date handoff when those paths exist. Name each invariant and the
+  observation/assertion that demonstrates it; overflow-only checks, screenshots
+  alone, source declarations and build success do not establish design parity.
+- Follow the workflow's smallest-useful-check and stopping rules. This gate does
+  not mandate a whole-app audit for each feature; shared-engine changes still
+  require their affected-consumer matrix. Report functional, design/interaction,
+  and device/release evidence separately, with unmeasured states explicit. Do not
+  generalize a passing selected journey into whole-feature consistency.
+
+### Existing implementation requirements
+
 - Expand the existing product instead of creating a disconnected replacement.
 - Reuse existing App Box, Page, gesture, edit, persistence, and transition
   engines before adding feature-specific behavior.

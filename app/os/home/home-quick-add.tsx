@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useCircleState } from "../circle-os-shell";
 import { getDateKey } from "../circle-os-model.js";
+import {RoutinePlanEditor} from '../routine-day-view';
 import { writingAttribution, type WritingCommand, type WritingDraftInput } from "../writing-model.js";
 import type { WritingContextValue } from "../writing-provider";
 
@@ -11,7 +12,8 @@ type Destination = typeof destinations[number];
 type NoteAttempt = { body: string; draft: Extract<WritingCommand, { type: "write-draft" }>; save?: WritingCommand };
 
 export function HomeQuickAdd({ writing }: { writing: WritingContextValue }) {
-  const { state, saveRoutineItem, saveHomeGoal, saveHomeLog } = useCircleState();
+  const { state, saveRoutineItem, saveHomeGoal, saveHomeLog,timetableEnabled } = useCircleState();
+  const [scheduleText,setScheduleText]=useState<{text:string;day:string}|null>(null);
   const [text, setText] = useState("");
   const [expanded, setExpanded] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -105,7 +107,7 @@ export function HomeQuickAdd({ writing }: { writing: WritingContextValue }) {
             action: trimmed, cue: "", identity: "", mode: destination === "Task" ? "once" : "ongoing", days: 1 });
           break;
         case "Goal": await saveHomeGoal(`goal-${id}`, trimmed); break;
-        case "Log": await saveHomeLog(`block-${id}`, trimmed, logDay, logHour, existingLog?.id); break;
+        case "Log": if(timetableEnabled){setScheduleText({text:trimmed,day:getDateKey()});close();return;} await saveHomeLog(`block-${id}`, trimmed, logDay, logHour, existingLog?.id); break;
       }
       recordId.current = "";
       noteAttempt.current = undefined;
@@ -125,6 +127,7 @@ export function HomeQuickAdd({ writing }: { writing: WritingContextValue }) {
   }
 
   return <>
+    {scheduleText!==null&&<RoutinePlanEditor day={scheduleText.day} item={null} initialText={scheduleText.text} taskOnly requireTime onClose={()=>setScheduleText(null)} onSaved={()=>setText('')}/>}
     <button ref={trigger} type="button" className="os-home-add os-home-glass" aria-label="Quick Add"
       onClick={() => {
         setClock(new Date());
@@ -167,7 +170,7 @@ export function HomeQuickAdd({ writing }: { writing: WritingContextValue }) {
             {destinations.map(option => <button key={option} type="button" aria-describedby={detail[option] ? `${menuId}-${option}` : undefined}
               onPointerDown={event => { if (document.activeElement === input.current) event.preventDefault(); }}
               onClick={() => void save(option)}>
-              {option}
+              {option==='Log'&&timetableEnabled?'Timetable':option}
             </button>)}
             {destinations.map(option => detail[option] && <span key={option} id={`${menuId}-${option}`} hidden>{detail[option]}</span>)}
           </div>

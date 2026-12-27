@@ -523,6 +523,15 @@ export function queueWeekGoalCompletion(scope: AccountScope, goal: WeekGoal) {
   });
 }
 
+export function queueOccurrenceCheck(scope: AccountScope, state: CircleState, kind: 'habit' | 'task', id: string, day: string) {
+  if (kind === 'habit') return queueSharedHabit(scope,state,id,day);
+  const completion=state.tasks.completions?.[`${day}:${id}`];
+  if(!completion || !state.tasks.items[id]) throw Error('The scheduled task is unavailable.');
+  const {sharedTaskRevision=0,...saved}=completion;
+  const record={completion:saved};
+  return queue(scope,recordKey(record),record,sharedTaskRevision,undefined,state.tasks.items[id].templateAdoptionId);
+}
+
 function queue(scope: AccountScope, key: string, record: Snapshot, expected: number,
   unchanged: (previous: Snapshot | undefined) => boolean | undefined = previous => same(previous, record), groupId?: string) {
   return transaction(scope, ledger => {

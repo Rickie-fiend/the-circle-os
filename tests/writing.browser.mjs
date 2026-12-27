@@ -13,6 +13,7 @@ const useProductionCSS=process.env.CIRCLE_PRODUCTION_CSS==="1";
 const productionBuildPath=process.env.CIRCLE_PRODUCTION_BUILD_PATH||".next";
 const hostedImprintReview = process.env.CIRCLE_TEST_HOSTED_IMPRINT === "1";
 const routineSyncFixture = process.env.CIRCLE_TEST_ROUTINE_SYNC === "1";
+const timetableFixture = process.env.CIRCLE_TEST_TIMETABLE === '1';
 const imprintAccount = hostedImprintReview ? true : "imprint";
 const imprintAssets = new Map(imprintVariants.flatMap(({bone,coordinates}) => [bone,coordinates]).map(asset => [`/${asset.path}`,asset]));
 const productionStylePaths = useProductionCSS ? [...new Set(["os", "os/home", "os/history", "os/mirror", "onboarding-preview/gratitude-study"].flatMap(route =>
@@ -123,6 +124,170 @@ if(sessionStorage.getItem("writing-fixture-ready"))window.api.mount();
 `;
 
 let server,browser,baseURL;
+for(const width of [390,320])test('Timetable approved visual polish at '+width,{timeout:90000,skip:!timetableFixture},async()=>isolated(width,async(page,context)=>{
+ const dashboard=page.locator('.os-today-dashboard'),preview=dashboard.getByRole('region',{name:'Timetable',exact:true});
+ const styles=locator=>locator.evaluate(el=>{const s=getComputedStyle(el);return Object.fromEntries(['fontFamily','fontSize','fontWeight','lineHeight','color','backgroundColor','boxShadow','borderRadius','paddingTop','paddingBottom'].map(key=>[key,s[key]]));});
+ const selected=await styles(dashboard.locator('.os-day-rail button[aria-pressed=true]')),plain=await styles(dashboard.locator('.os-day-rail button[aria-pressed=false]').first());
+ await preview.getByRole('button',{name:'Add timed task',exact:true}).click();let editor=page.locator('.os-plan-editor');
+ await expect(editor).toHaveCSS('gap','24px');await expect(editor.getByRole('heading',{name:'Add',exact:true})).toHaveCSS('font-size','28px');
+ await expect(editor.getByRole('button',{name:'Close editor',exact:true})).toHaveCSS('color','rgb(227, 107, 55)');
+ const hour=editor.getByRole('group',{name:'Start time',exact:true}).getByRole('listbox',{name:'Hour',exact:true});
+ await expect(hour).toHaveCSS('height','96px');await expect(hour.locator('.is-centred')).toHaveCSS('height','32px');await expect(hour.locator('.is-centred')).toHaveCSS('font-weight','700');await expect(hour.locator('button:not(.is-centred)').first()).toHaveCSS('font-weight','400');await expect(hour.locator('button:not(.is-centred)').first()).toHaveCSS('font-size','16px');
+ await expect(editor.locator('.os-time-wheels').first()).toHaveCSS('width','216px');
+ await hour.press('ArrowUp');await expect(hour.locator('[aria-selected=true]')).toHaveText('5');
+ await hour.evaluate(el=>{el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));el.scrollTop+=32;el.dispatchEvent(new Event('scroll'));});await expect(hour.locator('[aria-selected=true]')).toHaveText('6');
+ await editor.getByLabel('Action',{exact:true}).fill('On the glass');await editor.getByText('Add end time',{exact:true}).click();
+ await expect(editor.getByRole('group',{name:'End time',exact:true}).getByRole('listbox',{name:'Hour',exact:true})).toHaveCSS('height','96px');
+ for(const group of ['Start time','End time'])for(const list of await editor.getByRole('group',{name:group,exact:true}).getByRole('listbox').all())await expect.poll(()=>list.evaluate(el=>{const box=el.getBoundingClientRect(),chosen=el.querySelector('.is-centred').getBoundingClientRect();return Math.abs(chosen.y+chosen.height/2-box.y-box.height/2);})).toBeLessThan(.5);
+ await page.screenshot({path:'outputs/timetable-polish-wheels-'+width+'.png',fullPage:true});
+ await editor.locator('summary').filter({hasText:'Repeat · Once'}).click();const all=editor.getByRole('button',{name:'All',exact:true});await all.click();
+ await expect(editor.locator('.os-plan-weekdays button[aria-pressed=true]')).toHaveCount(8);await expect(all).toHaveCSS('color','rgb(227, 107, 55)');
+ const positions=await editor.locator('.os-plan-weekdays button').evaluateAll(buttons=>buttons.map(el=>{const r=el.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};}));assert.equal(positions[3].x,positions[7].x);assert.equal(positions[6].y,positions[7].y);assert.ok(positions.every(r=>r.width>=44&&r.height>=44));
+ await expect(editor.getByText('Add last date',{exact:true})).toHaveCount(0);await expect(editor.getByLabel('Last date',{exact:true})).toHaveCount(0);
+ assert.equal(await editor.locator('summary').first().evaluate(el=>getComputedStyle(el,'::after').display),'none');
+ await editor.getByRole('button',{name:'Wed',exact:true}).click();await expect(all).toHaveAttribute('aria-pressed','false');await all.click();await all.click();await expect(editor.locator('.os-plan-weekdays button[aria-pressed=true]')).toHaveCount(8);
+ await page.screenshot({path:'outputs/timetable-polish-editor-'+width+'.png',fullPage:true});
+ await editor.getByRole('button',{name:'Close editor',exact:true}).click();await preview.getByRole('button',{name:'Add timed task',exact:true}).click();editor=page.locator('.os-plan-editor');await expect(editor.getByLabel('Action',{exact:true})).toHaveValue('On the glass');await editor.getByRole('button',{name:'Add',exact:true}).click();await expect(editor).toHaveCount(0);
+ await expect(preview.locator('.os-timetable-entry')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+ const cutoff=await page.evaluate(async()=>{const {editRoutineOccurrence}=await import('/app/os/timetable-model.js');const plan=window.circle.state.routinePlans.find(p=>p.kind==='task'),date=new Date(window.circle.dateKey+'T12:00:00Z');date.setUTCDate(date.getUTCDate()+8);const until=date.toISOString().slice(0,10);await window.circle.saveRoutinePlan(editRoutineOccurrence(plan,{day:window.circle.dateKey,today:window.circle.dateKey,scope:'onward',changes:{until}}),undefined,plan);return until;});
+ await preview.locator('.os-plan-copy').click();editor=page.locator('.os-plan-editor');await expect(editor.getByLabel('Last date',{exact:true})).toHaveCount(0);await editor.getByLabel('Action',{exact:true}).fill('On the glass, revised');await editor.getByRole('button',{name:'Save',exact:true}).click();await expect(editor).toHaveCount(0);assert.equal(await page.evaluate(()=>window.circle.state.routinePlans.find(p=>p.kind==='task').versions.at(-1).until),cutoff);
+ await preview.locator('.os-day-section-title button').click();const timetable=page.locator('.os-timetable-page');
+ await expect(timetable.locator('.os-timetable-entry')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');await expect(timetable.locator('.os-day-rail button')).toHaveCount(7);
+ assert.deepEqual(await styles(timetable.locator('.os-day-rail button[aria-pressed=true]')),selected);assert.deepEqual(await styles(timetable.locator('.os-day-rail button[aria-pressed=false]').first()),plain);
+ for(const name of ['Previous week','Next week'])await expect(timetable.getByRole('button',{name,exact:true})).toHaveCSS('color','rgb(227, 107, 55)');
+ const rail=timetable.locator('.os-day-rail');await expect(rail).toHaveCSS('scrollbar-width','none');assert.equal(await rail.evaluate(el=>getComputedStyle(el,'::-webkit-scrollbar').display),'none');
+ if(width===320){assert.ok(await rail.evaluate(el=>el.scrollWidth>el.clientWidth));await rail.evaluate(el=>{el.scrollLeft=0;});await rail.scrollIntoViewIfNeeded();const box=await rail.boundingBox(),touch=await context.newCDPSession(page);await touchTravel(touch,Array.from({length:8},(_,i)=>({x:box.x+box.width-10-i*12,y:box.y+box.height/2})));assert.ok(await rail.evaluate(el=>el.scrollLeft>0));await expect(page.locator('.os-timetable-outer-title')).toHaveText('Timetable');}
+ await rail.evaluate(el=>{el.scrollLeft=0;});await rail.hover();await page.mouse.wheel(80,0);await expect.poll(()=>rail.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);await expect(page.locator('.os-timetable-outer-title')).toHaveText('Timetable');
+ await page.screenshot({path:'outputs/timetable-polish-week-'+width+'.png',fullPage:true});
+}));
+
+for (const width of [390,320]) test('Timetable day agenda and restored Routine at '+width,{timeout:150000,skip:!timetableFixture},async()=>isolated(width,async page=>{
+ const dashboard=page.locator('.os-today-dashboard');
+ const routine=dashboard.getByRole('region',{name:'Tasks and habits',exact:true});
+ await page.evaluate(async()=>{const {createRoutinePlan}=await import('/app/os/timetable-model.js');let seed=window.api.addHabitDefinition(window.api.createEmptyState(),'existing-timed-habit',{draft:true}).state;seed=window.api.updateHabitDefinitionParts(seed,'existing-timed-habit',{action:'An existing timed habit',cue:'After tea',identity:'Patient'});const plan=createRoutinePlan({id:'existing-habit-plan',kind:'habit',itemId:'existing-timed-habit',at:new Date().toISOString(),version:{from:window.circle.dateKey,action:'An existing timed habit',repeat:'once',weekdays:[],start:'06:00'}});await window.circle.saveRoutinePlan(plan,{id:crypto.randomUUID(),baseRevision:0,record:{habit:seed.habits.definitions['existing-timed-habit']}});});
+ await expect(routine.getByText('An existing timed habit',{exact:true})).toBeVisible();
+ await routine.getByRole('button',{name:'+ Add task',exact:true}).click();
+ const capture=routine.locator('form');
+ await capture.locator('textarea').fill('An ordinary task');
+ await capture.getByRole('button',{name:'Add',exact:true}).click();
+ await expect(routine.getByText('An ordinary task',{exact:true})).toBeVisible();
+ await expect(routine.getByRole('button',{name:'Add habit',exact:true})).toHaveCount(0);
+ const preview=dashboard.getByRole('region',{name:'Timetable',exact:true});
+ await preview.locator('.os-day-section-title button').click();
+ const timetable=page.locator('.os-timetable-page');
+ const today=await page.evaluate(()=>window.circle.dateKey);
+ await expect(timetable.getByText('An ordinary task',{exact:true})).toHaveCount(0);
+ await expect(timetable.getByText('An existing timed habit',{exact:true})).toHaveCount(0);
+ await expect(timetable.getByText('Nothing scheduled.',{exact:true})).toBeVisible();
+ const range=timetable.getByRole('button',{name:'Open calendar',exact:true});
+ await expect(range).toHaveCSS('font-size','16px');await expect(range).toHaveCSS('font-weight','700');
+ const originalRange=await range.textContent();
+ const forehead=await timetable.evaluate(el=>el.querySelector('.os-day-navigation').getBoundingClientRect().top-el.querySelector('.os-page-header-left button').getBoundingClientRect().bottom);assert.ok(Math.abs(forehead-24)<1,String(forehead));
+ const title=page.locator('.os-timetable-outer-title'),frame=page.locator('.os-log-open .os-log-session');
+ const t=await title.boundingBox(),f=await frame.boundingBox();
+ assert.ok(Math.abs(t.x-f.x)<1&&Math.abs(f.y-t.y-t.height-24)<2);
+ await expect(timetable).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+ await timetable.getByRole('button',{name:'Add timed task',exact:true}).click();
+ let editor=page.locator('dialog .os-plan-editor');
+ await expect(editor.getByRole('group',{name:'Type',exact:true})).toHaveCount(0);
+ await expect(editor.getByRole('group',{name:'Start time',exact:true})).toBeVisible();
+ const words='A complete title at 9:50 PM that wraps naturally across several lines without crossing an hour border';
+ await editor.getByLabel('Action',{exact:true}).fill(words);
+ await editor.getByRole('button',{name:'Add',exact:true}).click();
+ await expect(editor.getByRole('alert')).toHaveText('Choose a start time.');
+ async function timeValue(label,h,m,pm){const group=editor.getByRole('group',{name:label,exact:true});const lists=group.getByRole('listbox');for(const [i,target,total] of [[0,h,12],[1,m,60]]){const current=Number(await lists.nth(i).locator('.is-centred').textContent());for(let n=0;n<(target-current+total)%total;n++)await lists.nth(i).press('ArrowDown');}await lists.nth(2).getByRole('option',{name:pm?'PM':'AM',exact:true}).click();}
+ await timeValue('Start time',9,50,true);
+ await editor.getByText('Add end time',{exact:true}).click();await timeValue('End time',10,30,true);
+ await editor.getByRole('button',{name:'Close editor',exact:true}).click();
+ await expect(editor).toHaveCount(0);
+ await timetable.getByRole('button',{name:'Add timed task',exact:true}).click();editor=page.locator('dialog .os-plan-editor');
+ await expect(editor.getByLabel('Action',{exact:true})).toHaveValue(words);
+ await expect(editor.locator('summary').filter({hasText:'Ends 10:30 PM'})).toBeVisible();
+ await page.evaluate(()=>{window.originalRoutineTransaction=IDBDatabase.prototype.transaction;IDBDatabase.prototype.transaction=function(){throw Error('Synthetic local save failure');};});
+ await editor.getByRole('button',{name:'Add',exact:true}).click();await expect(editor.getByRole('alert')).toBeVisible();await expect(editor.getByLabel('Action',{exact:true})).toHaveValue(words);
+ await page.evaluate(()=>{IDBDatabase.prototype.transaction=window.originalRoutineTransaction;});
+ const metrics=await editor.evaluate(el=>{const panel=el.closest('dialog'),field=el.querySelector('textarea'),button=el.querySelector('button[type=submit]'),p=panel.getBoundingClientRect(),r=el.getBoundingClientRect(),s=getComputedStyle(field),b=getComputedStyle(button);return{inset:r.x-p.x-1,type:s.fontSize,weight:s.fontWeight,leading:s.lineHeight,placeholder:getComputedStyle(field,'::placeholder').fontSize,action:b.fontSize,height:button.getBoundingClientRect().height};});
+ assert.ok(Math.abs(metrics.inset-24)<1,JSON.stringify(metrics));assert.equal(metrics.type,'18px');assert.equal(metrics.weight,'700');assert.equal(metrics.placeholder,'18px');assert.equal(metrics.action,'18px');assert.ok(metrics.height>=52);
+ await editor.getByRole('button',{name:'Add',exact:true}).click();await expect.poll(async()=>await editor.count()?await editor.getByRole('alert').allTextContents():[]).toEqual([]);await expect(editor).toHaveCount(0);
+ await expect(timetable.locator('.os-plan-copy').filter({hasText:words})).toBeVisible();
+ await expect(timetable.locator('.os-plan-copy time')).toHaveText('9:50 PM – 10:30 PM');
+ const row=timetable.locator('.os-plan-copy').filter({hasText:words});await expect(row).toHaveCSS('font-size','18px');
+ const anchors=await row.evaluate(el=>{const frame=el.closest('.os-log-session').getBoundingClientRect(),row=el.closest('.os-plan-row'),face=row.querySelector('.os-checkbox-face').getBoundingClientRect(),target=row.querySelector('.os-row-tick').getBoundingClientRect(),r=el.getBoundingClientRect();return{left:r.left-frame.left-1,right:frame.right-face.right-1,width:target.width,height:target.height};});assert.ok(Math.abs(anchors.left-24)<1&&Math.abs(anchors.right-24)<1&&anchors.width>=44&&anchors.height>=44,JSON.stringify(anchors));
+ await page.screenshot({path:'outputs/timetable-day-long-title-'+width+'.png',fullPage:true});
+ assert.equal(await row.evaluate(el=>el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1),false);
+ await row.click();editor=page.locator('dialog .os-plan-editor');await editor.getByLabel('Action',{exact:true}).fill('Revised task');await editor.getByRole('button',{name:'Save',exact:true}).click();await expect(editor).toHaveCount(0);
+ await expect(timetable.locator('.os-plan-copy')).toHaveText('9:50 PM – 10:30 PMRevised task');
+ await timetable.getByRole('button',{name:'Add timed task',exact:true}).click();editor=page.locator('dialog .os-plan-editor');await editor.getByLabel('Action',{exact:true}).fill('Second task');await timeValue('Start time',9,55,true);await editor.getByRole('button',{name:'Add',exact:true}).click();await expect(editor).toHaveCount(0);
+ await expect(timetable.locator('.os-timetable-hour summary')).toHaveText('9:00 PM2 tasks+');
+ await expect(timetable.getByText('Revised task',{exact:true})).not.toBeVisible();await timetable.locator('.os-timetable-hour summary').click();await expect(timetable.getByText('Revised task',{exact:true})).toBeVisible();await expect(timetable.getByText('Second task',{exact:true})).toBeVisible();
+ await timetable.getByRole('button',{name:'Complete: Revised task',exact:true}).click();await expect(timetable.getByRole('button',{name:'Undo: Revised task',exact:true})).toHaveAttribute('aria-pressed','true');
+ await timetable.getByRole('button',{name:'Back',exact:true}).click();await expect(preview.getByText('Revised task',{exact:true})).toBeVisible();await expect(routine.getByText('Revised task',{exact:true})).toHaveCount(0);
+ await routine.getByRole('button',{name:'Complete: An ordinary task',exact:true}).click();await expect(routine.locator('summary')).toHaveText('Done · 1');await expect(routine.getByText(/Earlier/)).toHaveCount(0);
+ await preview.locator('.os-day-section-title button').click();await range.click();
+ const calendar=page.locator('.os-timetable-calendar');
+ const month=today.slice(0,7);await expect(calendar.getByRole('heading')).toBeVisible();
+ const calendarMetrics=await calendar.locator('.os-timetable-month-grid button').first().boundingBox();assert.ok(calendarMetrics.width>=43.99&&calendarMetrics.height>=44,JSON.stringify(calendarMetrics));
+ // Choose a different date in this month; the selected date becomes the middle of three date choices.
+ const target=month+'-31';const targetDate=new Date(target+'T12:00:00Z');
+ await calendar.getByRole('button',{name:targetDate.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}),exact:true}).click();
+ await expect(calendar).toHaveCount(0);await expect(range).toBeFocused();
+ await expect(timetable.locator('.os-day-rail button')).toHaveCount(7);await expect(timetable.locator('.os-day-rail button strong')).toHaveText(['28','29','30','31','1','2','3']);
+ await expect(timetable.locator('.os-day-rail button[aria-pressed=true] strong')).toHaveText('31');
+ assert.notEqual(await range.textContent(),originalRange);
+ const before=await timetable.locator('.os-day-week-controls').boundingBox();await timetable.getByRole('button',{name:'Return to today',exact:true}).click();const after=await timetable.locator('.os-day-week-controls').boundingBox();assert.ok(Math.abs(before.y-after.y)<1);
+ await page.screenshot({path:'outputs/timetable-day-agenda-'+width+'.png',fullPage:true});
+ assert.equal(await timetable.evaluate(el=>el.scrollWidth>el.clientWidth+1),false);
+},{clock:true}));
+
+test('Timetable repeat settings keep blocked moves recoverable',{timeout:90000,skip:!timetableFixture},async()=>isolated(390,async page=>{
+ await page.locator('.os-today-dashboard').getByRole('region',{name:'Timetable',exact:true}).getByRole('button',{name:'Add timed task',exact:true}).click();
+ let editor=page.locator('.os-plan-editor');
+ await editor.getByLabel('Action',{exact:true}).fill('A repeating task');
+ await editor.getByRole('group',{name:'Start time',exact:true}).getByRole('listbox',{name:'Hour',exact:true}).press('Enter');
+ await editor.locator('summary').filter({hasText:'Repeat · Once'}).click();
+ const today=await page.evaluate(()=>window.circle.dateKey),weekday=new Date(today+'T12:00:00Z').getUTCDay(),names=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+ await editor.getByRole('button',{name:names[weekday],exact:true}).click();await editor.getByRole('button',{name:'Add',exact:true}).click();await expect(editor).toHaveCount(0);
+ await page.locator('.os-timetable-preview .os-plan-copy').click();editor=page.locator('.os-plan-editor');await editor.locator('summary').filter({hasText:'Repeat · 1 days a week'}).click();
+ await editor.getByRole('button',{name:names[(weekday+2)%7],exact:true}).click();await expect(editor.getByLabel('Dates to change')).toHaveValue('onward');
+ await editor.getByText('Move this occurrence',{exact:true}).click();const destination=await page.evaluate(day=>{const date=new Date(day+'T12:00:00Z');date.setUTCDate(date.getUTCDate()+1);return date.toISOString().slice(0,10);},today);await editor.getByLabel('Move to date').fill(destination);await editor.getByLabel('Action',{exact:true}).fill('Repeat proposal');
+ await editor.getByRole('button',{name:'Save',exact:true}).click();await expect(editor.getByRole('alert')).toHaveText('Save repeat changes before moving this occurrence.');
+ await editor.getByRole('button',{name:'Close editor',exact:true}).click();await page.locator('.os-timetable-preview .os-plan-copy').click();editor=page.locator('.os-plan-editor');await expect(editor.getByLabel('Action',{exact:true})).toHaveValue('Repeat proposal');await expect(editor.getByLabel('Move to date')).toHaveValue(destination);
+ await editor.getByLabel('Move to date').fill('');await editor.getByRole('button',{name:'Save',exact:true}).click();await expect(editor).toHaveCount(0);assert.equal(await page.evaluate(()=>window.circle.state.routinePlans[0].versions.at(-1).weekdays.length),2);
+ await page.locator('.os-timetable-preview .os-plan-copy').click();editor=page.locator('.os-plan-editor');await editor.getByText('Move this occurrence',{exact:true}).click();await editor.getByLabel('Move to date').fill(destination);await editor.getByRole('button',{name:'Save',exact:true}).click();await expect(editor).toHaveCount(0);
+ await expect(page.locator('.os-today-dashboard .os-day-rail button[aria-pressed=true] strong')).toHaveText(String(Number(destination.slice(-2))));await expect(page.locator('.os-timetable-preview .os-plan-copy')).toContainText('Repeat proposal');await expect(page.locator('.os-timetable-preview .os-timetable-add')).toBeFocused();
+},{clock:true}));
+
+test('Timetable preserves combined moves, optional ends, Week handoffs and durable checks',{timeout:150000,skip:!timetableFixture},async()=>isolated(390,async page=>{
+ const today=await page.evaluate(()=>window.circle.dateKey);
+ const shift=(day,n)=>{const date=new Date(day+'T12:00:00Z');date.setUTCDate(date.getUTCDate()+n);return date.toISOString().slice(0,10);};
+ const future=shift(today,9),moved=shift(today,10);
+ await page.locator('.os-today-dashboard').getByRole('region',{name:'Timetable',exact:true}).locator('.os-day-section-title button').click();
+ const timetable=page.locator('.os-timetable-page');
+ async function select(day){await timetable.getByRole('button',{name:'Open calendar',exact:true}).click();const calendar=page.locator('.os-timetable-calendar');const from=new Date(today+'T12:00:00Z'),to=new Date(day+'T12:00:00Z'),delta=(to.getUTCFullYear()-from.getUTCFullYear())*12+to.getUTCMonth()-from.getUTCMonth();for(let i=0;i<Math.abs(delta);i++)await calendar.getByRole('button',{name:delta>0?'Next month':'Previous month',exact:true}).click();await calendar.getByRole('button',{name:to.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}),exact:true}).click();}
+ await select(future);await timetable.getByRole('button',{name:'Add timed task',exact:true}).click();let editor=page.locator('.os-plan-editor');
+ await editor.getByLabel('Action',{exact:true}).fill('A future appointment');await editor.getByRole('group',{name:'Start time',exact:true}).getByRole('listbox',{name:'Hour',exact:true}).press('ArrowDown');
+ await editor.getByRole('button',{name:'Add',exact:true}).click();await expect(editor).toHaveCount(0);
+ await timetable.locator('.os-plan-copy').click();editor=page.locator('.os-plan-editor');
+ await editor.getByLabel('Action',{exact:true}).fill('Moved appointment');await editor.getByRole('group',{name:'Start time',exact:true}).getByRole('listbox',{name:'Hour',exact:true}).press('ArrowDown');
+ await editor.getByText('Add end time',{exact:true}).click();await editor.getByRole('group',{name:'End time',exact:true}).getByRole('listbox',{name:'Hour',exact:true}).press('ArrowDown');await editor.getByRole('group',{name:'End time',exact:true}).getByRole('listbox',{name:'Hour',exact:true}).press('ArrowDown');await editor.getByRole('group',{name:'End time',exact:true}).getByRole('listbox',{name:'Hour',exact:true}).press('ArrowDown');
+ await editor.getByText('Move this occurrence',{exact:true}).click();await editor.getByLabel('Move to date').fill(moved);
+ await editor.getByRole('button',{name:'Close editor',exact:true}).click();await timetable.locator('.os-plan-copy').click();editor=page.locator('.os-plan-editor');
+ await expect(editor.getByLabel('Action',{exact:true})).toHaveValue('Moved appointment');await expect(editor.getByLabel('Move to date')).toHaveValue(moved);
+ await editor.getByRole('button',{name:'Save',exact:true}).click();await expect(editor).toHaveCount(0);
+ await expect(timetable.locator('.os-day-rail button[aria-pressed=true] strong')).toHaveText(String(Number(moved.slice(-2))));
+ await expect(timetable.locator('.os-plan-copy')).toHaveText('8:00 AM – 9:00 AMMoved appointment');
+ await timetable.getByRole('button',{name:'Open Week',exact:true}).click();
+ await page.locator('.os-week-planner').getByRole('button',{name:'Moved appointment',exact:true}).click();editor=page.locator('.os-plan-editor');
+ await editor.getByLabel('Action',{exact:true}).fill('Revised from Week');await editor.getByRole('button',{name:'Save',exact:true}).click();await expect(editor).toHaveCount(0);
+ await page.locator('.os-week-overview').getByRole('button',{name:'Open Timetable',exact:true}).click();
+ await expect(timetable.locator('.os-day-rail button[aria-pressed=true] strong')).toHaveText(String(Number(moved.slice(-2))));await expect(timetable.getByText('Revised from Week',{exact:true})).toBeVisible();
+ await timetable.locator('.os-plan-copy').click();editor=page.locator('.os-plan-editor');await editor.locator('summary').filter({hasText:'Ends 9 AM'}).click();await editor.getByRole('button',{name:'Remove end time',exact:true}).click();
+ await editor.getByText('Move this occurrence',{exact:true}).click();await editor.getByLabel('Move to date').fill(today);await editor.getByRole('button',{name:'Save',exact:true}).click();await expect(editor).toHaveCount(0);await expect(timetable.locator('.os-plan-copy time')).toHaveText('8:00 AM');
+ await timetable.getByRole('button',{name:'Complete: Revised from Week',exact:true}).click();await expect(timetable.getByRole('button',{name:'Undo: Revised from Week',exact:true})).toHaveAttribute('aria-pressed','true');await page.reload();await ready(page);
+ assert.equal(await page.evaluate(()=>Object.values(window.circle.state.tasks.completions).filter(c=>c.completed&&c.planned?.action==='Revised from Week').length),1);
+ await page.evaluate(()=>window.navigate('/os/history'));await expect(page.locator('.os-history-record').filter({hasText:'Revised from Week'})).toHaveCount(1);
+},{clock:true}));
+
 test('Week panel planning, atomic edit, alignment and filters', { timeout: 150000 }, async () => isolated(390, async page => {
   await page.getByRole('button', { name: 'Open Week', exact: true }).click();
   const week = page.locator('.os-week-overview'), planner = page.locator('.os-week-planner');
@@ -183,7 +348,8 @@ test('Week panel planning, atomic edit, alignment and filters', { timeout: 15000
   await expect(edit).toHaveCount(0);
   await week.getByRole('button',{name:'Week display options',exact:true}).click();
   const options=week.getByRole('group',{name:'Week display options'});
-  await expect(options.getByRole('button',{name:'History',exact:true})).toHaveCSS('color','rgb(241, 239, 232)');
+  await expect(options.getByRole('button',{name:'History',exact:true})).toHaveCount(0);
+  await expect(options.getByRole('button',{name:'Return to this week',exact:true})).toHaveCSS('color','rgb(241, 239, 232)');
   await expect(options.getByRole('button',{name:'Show all',exact:true})).toHaveCSS('color','rgb(241, 239, 232)');
   await expect(options.locator('hr')).toHaveCount(1);
   const groupGeometry=await options.evaluate(node=>{const all=node.querySelector('.os-week-filter-group > button'),task=node.querySelector('[aria-pressed]'),icon=task.querySelector('span');return {indent:icon.getBoundingClientRect().left-all.getBoundingClientRect().left,height:task.getBoundingClientRect().height};});
@@ -655,9 +821,10 @@ test('Letters notice priority, cross-page opening and long writing',{timeout:120
 before(async()=>{
   server=await createServer({configFile:false,cacheDir:"outputs/.vite-writing-tests",define:{"process.env":JSON.stringify({
     NODE_ENV:"development", NEXT_PUBLIC_CIRCLE_WRITING_SYNC:"enabled", NEXT_PUBLIC_CIRCLE_REFLECT_SYNC:process.env.CIRCLE_TEST_REFLECT_SYNC==='1'?'enabled':'disabled', CIRCLE_IMPRINT_HOSTED_REVIEW: hostedImprintReview ? "enabled" : "disabled",
-    CIRCLE_COMBINED_SYNC_PREVIEW_HOST: routineSyncFixture ? "127.0.0.1" : "",
+    CIRCLE_COMBINED_SYNC_PREVIEW_HOST: routineSyncFixture || timetableFixture ? "127.0.0.1" : "",
+    NEXT_PUBLIC_CIRCLE_TIMETABLE_REVIEW: timetableFixture ? 'enabled' : 'disabled',
   })},
-    plugins:[react(),{name:"writing-ui-fixture",resolveId(id){if(id==="virtual:writing-ui")return "\0writing-ui.tsx";},load(id){if(id==="\0writing-ui.tsx")return useProductionCSS?harness.replace('import "/app/globals.css";','').replace('import "/app/os/os-app.css";','').replace('import "/app/os/content-glass.css";',''):harness;if(useProductionCSS&&["/app/os/today/today.css", "/app/os/explore/explore.css", "/app/os/home/home-actions.css", "/app/os/history/history.css", "/app/os/reflect-letters.css"].some(path=>id.replaceAll("\\", "/").endsWith(path)))return "";},
+plugins:[react(),{name:"writing-ui-fixture",resolveId(id){if(id==="virtual:writing-ui")return "\0writing-ui.tsx";},load(id){if(id==="\0writing-ui.tsx")return useProductionCSS?harness.replace('import "/app/globals.css";','').replace('import "/app/os/os-app.css";','').replace('import "/app/os/content-glass.css";',''):harness;if(useProductionCSS&&["/app/os/routine-day-view.css", "/app/os/timetable-page.css", "/app/os/today/day-rail.css", "/app/os/today/today.css", "/app/os/explore/explore.css", "/app/os/home/home-actions.css", "/app/os/history/history.css", "/app/os/reflect-letters.css"].some(path=>id.replaceAll("\\", "/").endsWith(path)))return "";},
       configureServer(vite){vite.middlewares.use(async(request,response,next)=>{
         if(useProductionCSS&&request.url==="/fixture-production.css"){response.setHeader("Content-Type","text/css; charset=utf-8");response.end(productionStyles);return;}
         const pathname=request.url?.split("?")[0];
@@ -2528,6 +2695,34 @@ for (const reducedMotion of ["no-preference", "reduce"]) test(`Routine pickers u
   await expect(panel).toBeHidden();
   await expect(page.getByRole("button", { name: "Add to Routine", exact: true })).toBeFocused();
 }, { reducedMotion }));
+
+test('Timetable review remains off without its opt-in',{timeout:90000,skip:timetableFixture},async()=>isolated(390,async page=>{
+ assert.equal(await page.evaluate(()=>window.circle.timetableEnabled),false);
+ await expect(page.locator('.os-today-dashboard').getByRole('heading',{name:'Tasks & habits',exact:true})).toBeVisible();
+ await expect(page.locator('.os-today-dashboard').getByRole('heading',{name:'Log',exact:true})).toBeVisible();
+ await expect(page.locator('.os-routine-day-view')).toHaveCount(0);
+}));
+
+
+test('Timetable editor uses shared closing motion without losing a growing draft',{timeout:90000,skip:!timetableFixture},async()=>isolated(390,async page=>{
+ await page.getByRole('button',{name:'Open tools',exact:true}).click();
+ await page.getByRole('navigation',{name:'Tools',exact:true}).getByRole('button',{name:'Timetable',exact:true}).click();
+ const preview=page.locator('.os-timetable-page .os-timetable-agenda');
+ await preview.getByRole('button',{name:'Add timed task',exact:true}).click();
+ const words='A longer action that grows naturally while the panel is being closed. '.repeat(3);
+ await page.locator('.os-plan-editor').getByLabel('Action',{exact:true}).fill(words);
+ await page.locator('.os-plan-editor').getByRole('button',{name:'Close editor',exact:true}).click();
+ const samples=await page.evaluate(async()=>{const dialog=document.querySelector('dialog.os-routine-create-panel');if(!dialog)return[];const rows=[];for(let i=0;i<6;i++){await new Promise(requestAnimationFrame);rows.push({height:dialog.getBoundingClientRect().height,transform:getComputedStyle(dialog).transform,present:document.contains(dialog)});}return rows;});
+ assert.ok(samples.length>1,'closing has intermediate frames');
+ const heights=samples.filter(s=>s.present).map(s=>s.height);assert.ok(Math.max(...heights)-Math.min(...heights)<=1,JSON.stringify(samples));
+ assert.ok(new Set(samples.map(s=>s.transform)).size>1,'shared departure travels downward');
+ await expect(page.locator('.os-plan-editor')).toHaveCount(0);
+ await preview.getByRole('button',{name:'Add timed task',exact:true}).click();
+ await expect(page.locator('.os-plan-editor').getByLabel('Action',{exact:true})).toHaveValue(words);
+ await page.keyboard.press('Escape');await expect(page.locator('.os-plan-editor')).toHaveCount(0);
+ assert.equal(await page.evaluate(()=>window.circle.state.routinePlans.length),0);
+},{reducedMotion:'no-preference',clock:true}));
+
 
 test("Routine creation keeps a failed save available for one retry", { timeout: 90_000 }, async () => isolated(390, async page => {
   await openRoutineTool(page);
@@ -5741,10 +5936,11 @@ test('Feeling stale tab cannot overwrite a newer durable draft',{timeout:90000},
 
 test('Feelings day journal reads distinct notes with compact Today date controls',{timeout:90000},()=>isolated(390,async(page,context)=>{
   const cellStyle=locator=>locator.evaluate(el=>{const props=['borderRadius','backgroundColor','color','boxShadow','fontSize','fontWeight','lineHeight','paddingTop','paddingBottom','borderTopWidth'];const style=node=>Object.fromEntries(props.map(key=>[key,getComputedStyle(node)[key]]));return {button:style(el),weekday:style(el.querySelector('span')),date:style(el.querySelector('strong')),dot:getComputedStyle(el.querySelector('i')).backgroundColor};});
-  const todaySelectedStyle=await cellStyle(page.locator('.os-day-rail button[aria-pressed=true]'));
-  const todayPlainStyle=await cellStyle(page.locator('.os-day-rail button[aria-pressed=false]').first());
-  const todayRange=await page.locator('.os-day-range').textContent();
-  const dateStyle=await page.locator('.os-day-range').evaluate(el=>{const s=getComputedStyle(el);return [s.fontFamily,s.fontSize,s.fontWeight,s.lineHeight,s.color];});
+  const todaySelectedStyle=await cellStyle(page.locator('.os-today-dashboard .os-day-rail button[aria-pressed=true]'));
+  const todayPlainStyle=await cellStyle(page.locator('.os-today-dashboard .os-day-rail button[aria-pressed=false]').first());
+  const todayRange=await page.locator('.os-today-dashboard .os-day-range').textContent();
+  const dateStyle=await page.locator('.os-today-dashboard .os-day-range').evaluate(el=>{const s=getComputedStyle(el);return [s.fontFamily,s.fontSize,s.fontWeight,s.lineHeight,s.color];});
+  if(timetableFixture){await page.locator('.os-today-dashboard').getByRole('region',{name:'Timetable',exact:true}).locator('.os-day-section-title button').click();const range=page.locator('.os-timetable-page .os-day-range');await expect(range).toHaveText(todayRange);assert.deepEqual(await range.evaluate(el=>{const s=getComputedStyle(el);return [s.fontFamily,s.fontSize,s.fontWeight,s.lineHeight,s.color];}),dateStyle);}
   await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);
   const box=page.getByRole('region',{name:'Feelings',exact:true});
   await expect(box.locator('.os-feelings-range > span')).toHaveText(todayRange);
@@ -6575,6 +6771,8 @@ test("Routine task timing aligns with Habit and does not replay on swipe return"
   const habitSheet = await openRoutineCreate(page, "Habit");
   await habitSheet.getByPlaceholder("What will you do?").fill("Read");
   await chooseRoutineOption(habitSheet, "When", "Choose a time");
+  await expect(habitSheet.getByRole("listbox", { name: "Hour", exact: true })).toHaveCSS('height','132px');
+  await expect(habitSheet.getByRole("listbox", { name: "Hour", exact: true }).locator('.is-centred')).toHaveCSS('height','44px');
   await habitSheet.getByRole("listbox", { name: "Hour", exact: true }).press("Enter");
   await habitSheet.getByRole("button", { name: "Create habit" }).click();
   await expect(habitSheet).toBeHidden();

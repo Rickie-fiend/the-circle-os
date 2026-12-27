@@ -34,6 +34,15 @@ export function historyRecords(state, writing = []) {
   for(const goal of Object.values(state.goals?.items || {})) if(goal.scope==='week'&&goal.text?.trim()&&!rows.has('week:goal-'+goal.id))add({id:'week:goal-'+goal.id,type:'Week',title:goal.text,body:Object.values(state.goals.steps || {}).filter(step=>step.goalId===goal.id).map(step=>state.tasks.items[step.taskId]?.text || 'Task unavailable').join('\n'),day:goal.dateKey,legacyGoal:true});
   for(const phase of protocolPhaseRecords(state)) add({id:'phase:'+phase.id,type:'Protocol',title:phase.name || 'Protocol',day:phase.endDateKey || '',at:phase.endedAt || '',body:[phase.endedEarly?'Ended early':'Finished',phase.startDateKey&&phase.endDateKey?`${phase.startDateKey} — ${phase.endDateKey}`:'Dates unavailable',...phase.terms.map(t=>[t.text || t.action || '',(!phase.importedHistory||Number.isInteger(t.applicableDays))?`${t.keptDays}/${t.applicableDays ?? phase.days}`:'',t.wordingSource==='current'?'Earlier wording unavailable':''].filter(Boolean).join(' · '))].filter(Boolean).join('\n')});
   for(const edition of buildAthenaReading(state.athenaMemory).editions) {const body=Object.values(edition.pages || {}).flat().flatMap(p=>p.paragraphs?.length?p.paragraphs:p.text?[p.text]:[]).join('\n\n');if(edition.cover || body)add({id:'reading:'+edition.id,type:'Athena',title:edition.cover || 'Athena’s reading',body,at:edition.publishedAt || '',day:dayAt(edition.publishedAt)});}
+  // Dated Timetable snapshots own the words and planned time, including after
+  // a source rename, schedule change or archive. They share the existing ID.
+  for(const [kind,completions] of [['habit',state.habits?.completions],['task',state.tasks?.completions]]) {
+    for(const check of Object.values(completions||{})) {
+      if(!check.completed||!check.planned)continue;
+      const saved=check.planned,id=kind==='habit'?check.habitId:check.taskId;
+      add({id:`${kind}:${id}:${saved.day}`,type:'Routine',title:saved.action,day:saved.day,at:check.completedAt||'',time:saved.start||'',body:[saved.cue,saved.identity,saved.start?`Planned: ${saved.start}${saved.end?'–'+saved.end:''}`:''].filter(Boolean).join('\n')});
+    }
+  }
   return [...rows.values()];
 }
 export function filterHistory(rows, {type='All types',query='',sort='recent',start='',end=''}={}) {

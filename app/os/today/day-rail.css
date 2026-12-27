@@ -1,0 +1,21 @@
+/* Today and Timetable use one date-control layout and visual contract. */
+.circle-os :is(.os-today-dashboard,.os-timetable-page) .os-day-navigation { min-width:0; width:100%; }
+.circle-os :is(.os-today-dashboard,.os-timetable-page) .os-day-navigation .os-day-week-controls { display:flex; align-items:center; justify-content:space-between; gap:0; }
+.circle-os :is(.os-today-dashboard,.os-timetable-page) .os-day-navigation .os-day-week-controls button { min-width:44px; min-height:44px; border:0; border-radius:12px; padding:0; background:transparent; color:var(--c-orange); font:700 16px/1.4 var(--font-sans),sans-serif; }
+.circle-os :is(.os-today-dashboard,.os-timetable-page) .os-day-navigation .os-day-week-controls > button { display:flex; align-items:center; flex:0 0 44px; }
+.circle-os :is(.os-today-dashboard,.os-timetable-page) .os-day-navigation .os-day-week-controls > button:first-child { justify-content:flex-start; }
+.circle-os :is(.os-today-dashboard,.os-timetable-page) .os-day-navigation .os-day-week-controls > button:last-child { justify-content:flex-end; }
+.circle-os :is(.os-today-dashboard,.os-timetable-page) .os-day-navigation .os-day-range-group { display:flex; align-items:center; justify-content:center; flex:1; min-width:0; }
+.circle-os :is(.os-today-dashboard,.os-timetable-page) .os-day-navigation .os-day-week-controls .os-day-range-group .os-day-range { flex:1; min-width:0; text-align:center; overflow-wrap:anywhere; color:var(--c-bone); font:700 16px/1.4 var(--font-sans),sans-serif; }
+.circle-os :is(.os-today-dashboard,.os-timetable-page) .os-day-navigation .os-day-return-inline { display:grid; place-items:center; flex:0 0 44px; }
+.circle-os :is(.os-today-dashboard,.os-timetable-page) .os-day-navigation .os-day-rail { display:grid; grid-template-columns:repeat(7,minmax(44px,1fr)); gap:0; max-width:592px; margin-inline:auto; overflow-x:auto; scrollbar-width:none; overscroll-behavior-x:contain; }
+.circle-os :is(.os-today-dashboard,.os-timetable-page) .os-day-navigation .os-day-rail::-webkit-scrollbar { display:none; }
+.circle-os :is(.os-today-dashboard,.os-timetable-page) .os-day-navigation .os-day-rail button { display:grid; justify-items:center; gap:4px; min-width:44px; min-height:44px; padding:8px 0; border:0; border-radius:12px; background:transparent; color:var(--c-bone); font:700 18px/var(--os-card-label-line-height) var(--font-sans),sans-serif; }
+.circle-os :is(.os-today-dashboard,.os-timetable-page) .os-day-navigation .os-day-rail span { font-size:12px; }
+.circle-os :is(.os-today-dashboard,.os-timetable-page) .os-day-navigation .os-day-rail strong { font-size:18px; }
+.circle-os :is(.os-today-dashboard,.os-timetable-page) .os-day-navigation .os-day-rail button[aria-pressed=true] { background:var(--c-ink); box-shadow:inset 0 0 0 1px var(--c-orange); }
+.circle-os :is(.os-today-dashboard,.os-timetable-page) .os-day-navigation .os-day-rail i { display:block; width:4px; height:4px; border-radius:50%; }
+.circle-os :is(.os-today-dashboard,.os-timetable-page) .os-day-navigation .os-day-rail [aria-current=date] i { background:var(--c-orange); }
+@media(forced-colors:active) {
+  .circle-os :is(.os-today-dashboard,.os-timetable-page) .os-day-navigation .os-day-rail button[aria-pressed=true] { border:1px solid CanvasText; }
+}

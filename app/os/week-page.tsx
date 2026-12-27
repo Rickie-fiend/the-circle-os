@@ -19,7 +19,7 @@ export function WeekPage({
   onSelectDay, onHistory, onBack, onLog, onAddStep, onGoalText,
   onFinishGoalEdit, onStepText, onFinishStepEdit, onToggleGoal, onToggleStep,
   review, leavingTaskIds, fadingTaskIds, onClearGoal, onClearStep,
-  planner, previousGoals = false, previousGoalNavigation,
+  planner, previousGoals = false, previousGoalNavigation, logLabel='Log',
 }: {
   weekKey: string;
   goals: GoalView[];
@@ -49,6 +49,7 @@ export function WeekPage({
   planner?: ReactNode;
   previousGoals?: boolean;
   previousGoalNavigation?: ReactNode;
+  logLabel?: string;
 }) {
   const [expanded, setExpanded] = useState<string[]>([]);
   const [goalsOpen, setGoalsOpen] = useState(false);
@@ -149,7 +150,7 @@ export function WeekPage({
     headerLeft={<RoutineHeaderButton className="os-card-label" onClick={onBack}>Back</RoutineHeaderButton>}
     headerRight={previousGoals ? undefined : <RoutineHeaderButton aria-label="Week display options" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>…</RoutineHeaderButton>}
     heading={previousGoals ? <h2>Previous goals</h2> : undefined}
-    footer={review} footerNavigation={<RoutineSwipeCue back label="Log" onClick={onLog} />}>
+    footer={review} footerNavigation={<RoutineSwipeCue back label={logLabel} onClick={onLog} />}>
     <div className="os-week-overview-body" ref={body}>
       {!previousGoals && planner && cloneElement(planner as ReactElement<WeekPlannerProps>, { menuOpen, onMenuClose: () => setMenuOpen(false), onHistory })}
       {previousGoals && previousGoalNavigation}

@@ -15,6 +15,7 @@ import { TodayProtocol } from './today-protocol';
 import { TodaySectionTitle } from './section-title';
 import { NOTE_PIN_KEY, useDevicePreference } from './device-preferences';
 import './today.css';
+import {TimetablePreview} from '../timetable-page';
 
 export function TodayDashboard({ selected, onSelect, hidden, onOpen, onNote, onLog, onStartProtocol }: {
   selected: string; onSelect: (day: string) => void; hidden: boolean;
@@ -23,7 +24,7 @@ export function TodayDashboard({ selected, onSelect, hidden, onOpen, onNote, onL
   onLog: (day: string, button: HTMLButtonElement) => void;
   onStartProtocol: (button: HTMLButtonElement) => void;
 }) {
-  const { state, dateKey, ready, toggleRoutineHabit, changeTaskCompletion } = useCircleState();
+  const { state, dateKey, ready, toggleRoutineHabit, changeTaskCompletion, timetableError, timetableEnabled } = useCircleState();
   const writing = useWriting();
   const [pinned, setPinned] = useDevicePreference(NOTE_PIN_KEY);
   const [capture, setCapture] = useState<'task' | 'note' | 'log' | null>(null);
@@ -45,7 +46,7 @@ export function TodayDashboard({ selected, onSelect, hidden, onOpen, onNote, onL
       try { setPinned(''); } catch { /* Keep the fallback readable if storage is unavailable. */ }
     }
   }, [pinned, writing, setPinned]);
-  const items = ready ? dayItems(state, selected, dateKey) : [];
+  const items = ready ? dayItems(state, selected, dateKey).filter(item => !timetableEnabled || item.kind !== 'task' || !item.plannedStart) : [];
   const open = items.filter(item => !item.checked || settling.includes(`${item.kind}-${item.id}`));
   const done = items.filter(item => item.checked && !settling.includes(`${item.kind}-${item.id}`));
   const note = selectDayNote(writing?.history || [], selected, pinned);
@@ -73,10 +74,11 @@ export function TodayDashboard({ selected, onSelect, hidden, onOpen, onNote, onL
     </div>;
   }
   return <div ref={dashboard} className="os-today-dashboard" hidden={hidden} aria-label="Selected day">
+    {timetableError && <p role="alert">{timetableError}</p>}
     <DayRail selected={selected} today={dateKey} onSelect={onSelect} onWeek={button => onOpen('week', button)} />
     {!ready ? <p role="status">Opening your day…</p> : <>
       <section className="os-day-group" aria-label="Tasks and habits">
-        <TodaySectionTitle title="Tasks & habits" onOpen={button => onOpen('routine',button)} />
+        <TodaySectionTitle title={timetableEnabled?'Routine':'Tasks & habits'} onOpen={button => onOpen('routine',button)} />
         <div className="os-day-section os-content-glass">
         {open.length ? (all ? open : open.slice(0, 5)).map(row) : <p className="os-day-empty">{done.length ? 'All done for this day.' : 'Nothing planned.'}</p>}
         {open.length > 5 && <button type="button" onClick={() => setAll(!all)}>{all ? 'Show less' : `Show all ${open.length}`}</button>}
@@ -85,6 +87,10 @@ export function TodayDashboard({ selected, onSelect, hidden, onOpen, onNote, onL
         {capture === 'task' && <DayCapture key={writing?.owner || 'legacy'} kind="task" day={selected} onClose={() => setCapture(value => value === 'task' ? null : value)} />}
         </div>
       </section>
+      {timetableEnabled && <section className="os-day-group" aria-label="Timetable">
+        <TodaySectionTitle title="Timetable" onOpen={button => onLog(selected, button)}/>
+        <div className="os-day-section os-content-glass"><TimetablePreview day={selected} onDay={onSelect}/></div>
+      </section>}
       <TodayProtocol key={selected} day={selected} onOpen={button => onOpen('protocol',button)} onStart={onStartProtocol} />
       <section className="os-day-group" aria-label="Note">
         <TodaySectionTitle title="Note" onOpen={button => onOpen('note',button)} />
@@ -99,7 +105,7 @@ export function TodayDashboard({ selected, onSelect, hidden, onOpen, onNote, onL
         {capture === 'note' && <DayCapture key={writing?.owner || 'legacy'} kind="note" day={selected} onClose={() => setCapture(value => value === 'note' ? null : value)} />}
         </div>
       </section>
-      {selected <= dateKey && <section className="os-day-group" aria-label="Log">
+      {!timetableEnabled && selected <= dateKey && <section className="os-day-group" aria-label="Log">
         <TodaySectionTitle title="Log" onOpen={button => onLog(selected,button)} />
         <div className="os-day-section os-content-glass">
         {hours.length ? hours.map(time => {
