@@ -6,6 +6,7 @@ import { useLayoutEffect, useRef } from 'react';
 
 import { dayLabel, weekRangeLabel, WeekArrow, CurrentWeekIcon } from '../week-date-controls';
 import './day-rail.css';
+import '../day-cells.css';
 export { dayLabel } from '../week-date-controls';
 
 export function DayRail({ selected, today, onSelect, onWeek, rangeLabel = 'Open Week' }: { selected: string; today: string; onSelect: (day: string) => void; onWeek: (button: HTMLButtonElement) => void; rangeLabel?: string }) {

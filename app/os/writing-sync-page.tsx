@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useId, useState, type ReactNode } from "react";
 import { InfoPage } from "./app-session";
 import { useAppBack } from "./app-back";
 import { CreativeButton } from "./button-engine";
@@ -14,10 +14,11 @@ function CopyWords({ snapshot, descriptionId }: { snapshot: WritingSnapshot; des
     {version?.content.title ? <h2 id={descriptionId && `${descriptionId}-title`}>{version.content.title}</h2> : null}
     <p id={descriptionId}>{version?.content.body || "Empty writing"}</p></>;
 }
-export function WritingSyncPage({ onBack, notes, className = "", initialEntryId }: { onBack: () => void; notes: boolean; className?: string; initialEntryId?: string }) {
+export function WritingSyncPage({ onBack, notes, className = "", initialEntryId, onHeading }: { onBack: () => void; notes: boolean; className?: string; initialEntryId?: string; onHeading?: (title: string) => void }) {
   const sync = useWritingSync(), navigation = useAppBack<"list" | "review" | "history">(initialEntryId ? "review" : "list");
   const [review, setReview] = useState<{ id: string; bundle: WritingCloudBundle } | null>(() => initialEntryId && sync?.bundle ? { id: initialEntryId, bundle: structuredClone(sync.bundle) } : null);
   const [history, setHistory] = useState<{ label: string; snapshot: WritingSnapshot } | null>(null);
+  useLayoutEffect(() => { onHeading?.(navigation.side === 'history' ? 'Versions' : navigation.side === 'review' ? 'Review both copies' : 'Sync'); }, [navigation.side, onHeading]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [awaiting, setAwaiting] = useState<string | null>(null);

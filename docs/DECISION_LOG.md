@@ -1,5 +1,109 @@
 # Circle OS decision log
 
+## 2026-12-28 — Home Protocol stack
+
+Developer explicitly approved a shared HomeStack between Tasks and Goals,
+using the saved phase name and retaining Monk Mode for unnamed phases.
+Non-negotiables precede negotiables, marked by small faded N/N beside wording.
+Existing dated checks, Undo, sealed read-only terms, hidden empty state and
+top Feedback retry remain. No naming migration or new completion records.
+The Home contract and Design own implementation details; journey evidence
+records local verification separately from phone/hosted acceptance.
+
+## 2026-12-28 — Protocol subheading role
+
+Developer approved adding the 22px/700 subheading role and applying it only to
+Non-negotiable and Negotiable in Protocol setup/editing. The phase title stays
+28px/700 and tasks 18px/700. Other styling/behavior stays intact. The developer
+explicitly waived verification and checks for this follow-up; no fresh build,
+lint, browser or rendered measurement is claimed.
+
+## 2026-12-28 — Protocol setup/editing consolidation approved
+
+Developer selected duration below the phase title, always-visible term groups,
+28px group headings/18px terms and 24px heading-to-row gaps. Setup/editing alone
+become content-sized; running geometry stays intact. Cleared rows collapse at
+rest, with one blank entry per group. The reported three-row clear/refill Start
+failure is in scope, including account saves. All Protocol errors must use the
+top Feedback bar; this is the global rule, with an app-wide audit explicitly
+deferred. One Edit replaces Phases and the duplicate Edit. Active editing reuses
+the setup layout, preserving fixed duration, prospective terms, template locks,
+Done/End and history. Older-phase account saving moves to global History.
+
+## 2026-12-28 — Routine timed tasks follow their active window
+
+Developer confirmed and approved that timed tasks appear only while their
+scheduled time is active, then leave Routine at the end, in both Today's
+preview and the full Routine page. This replaces the full list's date-only
+inclusion and the preview's exclusion of every timed task. Reuse shared clock
+and time-window calculations, including optional ends and overnight attribution.
+Keep ordinary tasks, habits, Timetable inventory and dated evidence intact.
+The approved scope includes focused verification and repository records, with
+no deployment or persistence migration.
+
+## 2026-12-28 — Usability Slice 5 manual Protocol setup
+
+Approved correction: phase name is the first editable title inside the box,
+with only Monk Mode as placeholder and no visible field label. Negotiable's
+shared-style chevron precedes its label. Apply semantic title/field/label roles,
+single-owner spacing and measured rendered checks. AGENTS now explicitly warns
+against flattened form typography and native markers replacing shared chevrons.
+
+Developer approved direct manual setup, consecutive writing rows without Add
+buttons, optional Negotiable disclosure/name, seven-day default and a single
+acknowledged Start. Back preserves unfinished work. The developer explicitly
+replaced the proposed duration wrapping with one horizontal scrolling row and
+no visible scrollbar. Fixed-template previews/terms and running-phase rules
+retain their existing owners. Implementation, focused checks and owning-document
+updates are authorized locally; no release is requested.
+
+## 2026-12-28 — Timetable editor and Home consistency
+
+Developer approved centring Today's Timetable plus, removing Timetable scope
+and move controls, showing each chosen time once, collapsing optional end on
+removal, and grouping timing/repeat controls at 8px. Major sections and shared
+sheet anatomy remain unchanged. Home Now uses the existing HomeStack rather
+than a separate Routine card and omits the repeated Now/time line. Developer
+explicitly chose today and every future occurrence for repeating edits, with
+earlier dates preserved. Future versions/word-time overrides are replaced;
+old move provenance and completion evidence remain. Source, browser checks and
+owning/continuity document updates are approved; no new release is requested.
+
+## Usability Slice 4 two-box Routine approved
+
+Developer approved separate content-sized Habits and Tasks App Boxes, outside
+headings, one shared creation plus and an editor for wording, relevant settings
+and archival removal. This explicitly replaces the full-page minimum for the
+Routine overview only. Existing Page/session motion, source restrictions,
+canonical records, Week links, dated evidence and local acceptance remain owners.
+Pending shared sources keep their existing no-archive-before-acknowledgement
+restriction. Local implementation, focused checks and owning-document updates
+are approved. No deployment or backend migration is included.
+
+## Usability Slice 3 single-column Notes approved
+
+Developer approved one full-width Notes column, existing 2/4/6-line excerpt
+limits, retained title/time/pin roles and existing adding/open/edit/Back flows.
+Scope includes the card's pin-clearance CSS owner, focused tests using the
+current launcher and owning-document updates. Implementation remains local.
+
+## Usability Slice 2 outside headings approved
+
+Developer approved moving opened daily-tool and named supporting-page titles
+outside the stable App Box. Reuse Today/Explore typography and 24px spacing,
+preserve content titles and existing navigation actions, account for the title
+in focused geometry and verify affected consumers. Source, focused tests and
+owning-document updates are included. Changes remain local and uncommitted.
+
+## Slice 1 dates and keyboard approved
+
+Developer approved the reviewed first usability slice and added the Habits and
+Tasks preview keyboard issue to its scope. Shared day-cell sizing and hidden
+Feelings scrollbar, immediate Body focus for new Notes, shared nonmodal writing
+viewport handling, focused verification and owning-document updates are covered.
+Phone keyboard acceptance remains pending. Later slices need their reviewed
+implementation proposals.
+
 ## Timetable day agenda and Routine restoration — 2026-12-27
 
 Approved replacement of the earlier mixed Routine/Timetable layout: Today restores its original inline Add task flow, first-five/Show all list and checked-only Done disclosure. A separate compact Timetable card follows Routine. Timetable contains timed tasks only, in a full-width selected-day agenda; no habits, untimed tasks or empty hour grid. One entry wraps naturally; multiple entries starting in one hour expand together. Start is required, end optional, and actions read Add/Save. The complete Today seven-day selector is shared with Timetable, including selected styling and horizontal scrolling with a hidden scrollbar. Its week range opens a month calendar; selecting a date highlights it in that full week, including month/year boundaries. Timetable/Week titles remain outside the shared glass frame. Task rows sit directly on glass. The Timetable editor uses 24px anchors/major gaps, a centred 216px wheel group and an approved 32px number-row exception; other time wheels retain 44px rows. Neighbouring numbers are 16px/400, selected numbers 18px/700. Repeat adds All as the eighth cell below Wed and beside Sat; last-date editing is removed while saved cutoffs are preserved. The close cross and week arrows use brand Orange. The centred plus and shared CreationPanel/TimePicker/completion lifecycle apply. This supersedes the earlier split Add task/Add habit and combined Earlier & done design. Local review remains gated; no deployment or hosted activation is authorized. Verification and limits are in docs/USER_JOURNEY_TESTING.md.

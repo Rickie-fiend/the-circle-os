@@ -5,19 +5,22 @@ import { animateFrameHeight } from "../app-session";
 import { CreativeButton } from "../button-engine";
 import { CheckboxFace } from "../checkbox-face";
 import { useCircleState } from "../circle-os-shell";
-import { dayRecord, getDateKey, habitCompletionId, routineHabitVisible } from "../circle-os-model.js";
+import { dayRecord, getDateKey, habitCompletionId, routineHabitVisible, toggleProtocolRecordItem } from "../circle-os-model.js";
 import { goalById, goalStepForTask, stepsForDay, taskIsUnderDoneGoal } from "../goal-model.js";
 import { scheduleActive } from "../routine-schedule.js";
 import { plannedDayItems } from '../timetable-completion';
-import {RoutineDayView} from '../routine-day-view';
 import {useRoutineClock} from '../use-routine-clock';
 import {circleClock,planDayRows,todayTimetable} from '../timetable-model';
-import {shiftDay} from '../today/day-model';
+import {dayItems,dayProtocol,shiftDay} from '../today/day-model';
 import { useWriting } from "../writing-provider";
 import { HomeQuickAdd } from "./home-quick-add";
 import "./home-actions.css";
 
-type Item = { id: string; text: string; checked: boolean; check: (checked: boolean) => void };
+type Item = { id: string; text: string; checked: boolean; nonNegotiable?: boolean; disabled?: boolean; check: (checked: boolean) => void };
+
+function StackWords({item}:{item:Item}) {
+  return <span>{item.text}{item.nonNegotiable && <> <small className="os-home-term-kind" aria-label="Non-negotiable">N/N</small></>}</span>;
+}
 
 function HomeStack({ label, items, checkStyle = "habit" }: { label: string; items: Item[]; checkStyle?: "habit" | "task" }) {
   const [selection, setSelection] = useState("");
@@ -126,12 +129,12 @@ function HomeStack({ label, items, checkStyle = "habit" }: { label: string; item
       {items.length > 2 && <div className="os-home-rim os-home-rim-third os-home-glass" aria-hidden="true" />}
       {items.length > 1 && <div className="os-home-rim os-home-rim-second os-home-glass" aria-hidden="true" />}
       {moving && outgoing && <div key={`leaving-${outgoing.id}`} className="os-home-bar os-home-bar-outgoing"
-        aria-hidden="true" onAnimationEnd={event => { if (event.target === event.currentTarget) setOutgoing(undefined); }}><span>{outgoing.text}</span><span className="os-home-checkbox-placeholder" aria-pressed={outgoing.checked}><CheckboxFace /></span></div>}
+        aria-hidden="true" onAnimationEnd={event => { if (event.target === event.currentTarget) setOutgoing(undefined); }}><StackWords item={outgoing} /><span className="os-home-checkbox-placeholder" aria-pressed={outgoing.checked}><CheckboxFace /></span></div>}
       <div ref={currentBar} className="os-home-bar os-home-bar-current" key={visible.id}>
-        <span>{visible.text}</span>
+        <StackWords item={visible} />
         <CreativeButton aria-label={`${visible.checked ? "Undo" : "Complete"}: ${visible.text}`}
           aria-pressed={visible.checked} className={`os-row-tick os-row-tick-${checkStyle}`} keepMountedOnSuccess
-          disabled={moving}
+          disabled={moving || visible.disabled}
           onClick={() => visible.check(!visible.checked)} release="latch" role="habit" styleId="soft-clay" type="button" />
       </div>
     </div>
@@ -139,10 +142,28 @@ function HomeStack({ label, items, checkStyle = "habit" }: { label: string; item
 }
 
 export function HomeActions() {
-  const { state, ready, dateKey, toggleRoutineHabit, changeTaskCompletion, saveWeekGoalCompletion, timetableError,timetableEnabled } = useCircleState();
+  const { state, ready, dateKey, toggleRoutineHabit, changeTaskCompletion, saveWeekGoalCompletion, setOccurrenceCompletion, saveProtocolChange, timetableError,timetableEnabled } = useCircleState();
+  const [protocolPending,setProtocolPending]=useState(false);
+  const protocolSaving=useRef(false);
+  const [completionError,setCompletionError]=useState('');
   const clock=useRoutineClock();
   const writing = useWriting();
   if (!ready) return null;
+  const protocol=dayProtocol(state,dateKey,dateKey);
+  const protocolItems:Item[]=protocol ? ['non-negotiable','negotiable'].flatMap(kind=>protocol.terms.filter(term=>term.kind===kind).map(term=>({
+    id:term.id,text:term.text,checked:term.completed,nonNegotiable:kind==='non-negotiable',disabled:!protocol.editable || protocolPending,
+    check:()=>{
+      if(!protocol.editable || protocolSaving.current)return;
+      protocolSaving.current=true;setProtocolPending(true);
+      void saveProtocolChange(protocol.run.id,latest=>{
+        const current=dayProtocol(latest,dateKey,getDateKey());
+        if(!current?.editable || current.run.id!==protocol.run.id)return latest;
+        // Set the requested value, so retry cannot undo a successful check.
+        const item=current.terms.find(item=>item.id===term.id);
+        return item && item.completed===term.completed ? toggleProtocolRecordItem(latest,protocol.run.id,term.id,dateKey) : latest;
+      }).finally(()=>{protocolSaving.current=false;setProtocolPending(false);});
+    }
+  }))) : [];
   const completedTasks = new Set(dayRecord(state, dateKey).tasks.map(task => task.id));
   const managed=state.routinePlans || [], planned=plannedDayItems(state,dateKey,dateKey);
   const habits: Item[] = Object.values(state.habits.definitions)
@@ -173,12 +194,22 @@ export function HomeActions() {
   });
   const availablePlans=managed.filter(p=>p.kind==='habit'?state.habits.definitions[p.itemId]?.status==='active':state.tasks.items[p.itemId]&&state.tasks.items[p.itemId].status!=='archived'&&!taskIsUnderDoneGoal(state,p.itemId));
   const currentItems=todayTimetable(planDayRows(availablePlans,dateKey),circleClock(clock).minute,planDayRows(availablePlans,shiftDay(dateKey,-1))).now;
+  const now:Item[]=currentItems.filter(row=>row.kind==='task').map(row=>{
+    const item=dayItems(state,row.day,dateKey).find(item=>item.kind===row.kind&&item.id===row.itemId);
+    return {id:row.id,text:item?.text??row.action,checked:item?.checked??false,check:checked=>{
+      setCompletionError('');
+      void setOccurrenceCompletion({kind:row.kind,itemId:row.itemId,day:row.day,planId:row.planId},checked,item?.linked?'week':'routine')
+        .catch(cause=>setCompletionError(cause instanceof Error?cause.message:'Could not save. Try again.'));
+    }};
+  });
   return <>
-    {timetableEnabled&&currentItems.length>0&&<section className="os-home-category"><div className="os-home-category-heading"><h2>Now</h2></div><div className="os-day-section os-content-glass"><RoutineDayView day={dateKey} mode="now"/></div></section>}
     {timetableError && <p role="alert">{timetableError}</p>}
-    {Boolean(habits.length || tasks.length || goals.length) && <div className="os-home-stacks">
+    {completionError && <p role="alert">{completionError}</p>}
+    {Boolean((timetableEnabled&&now.length) || habits.length || tasks.length || protocolItems.length || goals.length) && <div className="os-home-stacks">
+      {timetableEnabled&&now.length>0&&<HomeStack label="Now" items={now} checkStyle="task" />}
       {habits.length > 0 && <HomeStack label="Habits" items={habits} />}
       {tasks.length > 0 && <HomeStack label="Tasks & Week steps" items={tasks} checkStyle="task" />}
+      {protocolItems.length > 0 && <HomeStack key={protocol!.run.id} label={protocol!.run.name.trim() || 'Monk Mode'} items={protocolItems} />}
       {goals.length > 0 && <HomeStack label="Goals" items={goals} />}
     </div>}
     {writing && <HomeQuickAdd writing={writing} />}

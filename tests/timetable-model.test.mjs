@@ -1,11 +1,35 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createRoutinePlan, changeRoutinePlan, moveRoutineOccurrence, routineOccurrence, planDayRows, todayTimetable, planMinute, circleClock } from '../app/os/timetable-model.js';
+import { createRoutinePlan, changeRoutinePlan, changeTimetableSeries, moveRoutineOccurrence, routineOccurrence, planDayRows, todayTimetable, planMinute, circleClock } from '../app/os/timetable-model.js';
 const day = '2026-12-28'; // Monday
 function plan(itemId = 'walk', extra = {}) {
   return createRoutinePlan({ id: 'plan-' + itemId, kind: 'habit', itemId, at: '2026-12-26T12:00:00Z',
     version: { from: day, action: 'Walk', repeat: 'weekly', weekdays: [1,3,5], start: '17:00', end: null, ...extra } });
 }
+test('whole-series edits replace all future overrides while preserving earlier terms and moves', () => {
+  let p=plan('series',{from:'2026-12-21',weekdays:[0,1,2,3,4,5,6]});
+  p=changeRoutinePlan(p,{day:'2026-12-27',today:'2026-12-21',scope:'date',changes:{action:'Earlier words'}});
+  p=changeRoutinePlan(p,{day:'2027-01-04',today:day,scope:'onward',changes:{action:'A later version'}});
+  p=changeRoutinePlan(p,{day:'2027-01-05',today:day,scope:'date',changes:{start:'19:00'}});
+  const original=structuredClone(p);
+  const next=changeTimetableSeries(p,{today:day,changes:{action:'New words',start:'18:00',end:null}});
+  assert.deepEqual(routineOccurrence(next,'2026-12-27'),routineOccurrence(p,'2026-12-27'));
+  for(const date of [day,'2026-12-30','2027-01-04','2027-01-05']){
+    assert.equal(routineOccurrence(next,date).action,'New words');assert.equal(routineOccurrence(next,date).start,'18:00');
+  }
+  assert.deepEqual(p,original);
+  const sparse=plan('sparse',{from:'2026-12-21',weekdays:[3]});
+  assert.equal(routineOccurrence(sparse,day),null);
+  assert.equal(routineOccurrence(changeTimetableSeries(sparse,{today:day,changes:{action:'Wednesday'}}),'2026-12-30').action,'Wednesday');
+  const future=plan('future',{from:'2027-01-04'});
+  assert.equal(changeTimetableSeries(future,{today:day,changes:{action:'Future'}}).versions[0].from,'2027-01-04');
+  const moved=moveRoutineOccurrence(sparse,{from:'2026-12-30',to:'2026-12-31',today:day});
+  const movedEdit=changeTimetableSeries(moved,{today:day,changes:{action:'Revised moved task',start:'20:00'}});
+  assert.equal(routineOccurrence(movedEdit,'2026-12-30'),null);
+  assert.equal(routineOccurrence(movedEdit,'2026-12-31').movedFrom,'2026-12-30');
+  assert.equal(routineOccurrence(movedEdit,'2026-12-31').action,'Revised moved task');
+});
+
 test('weekday plans include an inclusive last date and reject invalid input', () => {
   const p = plan('walk', { until: '2027-01-01' });
   assert.ok(routineOccurrence(p, day));

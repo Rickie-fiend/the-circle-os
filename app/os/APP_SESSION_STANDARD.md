@@ -1,6 +1,33 @@
 # Circle OS App Box and Page Standard
 
+## Home Protocol stack — 2026-12-28
+
+The approved Home category reuses HomeStack between Tasks & Week steps and
+Goals. Its saved phase-name heading falls back to Monk Mode. Required and
+optional dated terms share one stack; required terms come first with faded
+N/N. Check/Undo stays on the chosen card and uses existing Protocol saves,
+revalidating latest state/day. Pending/sealed checks are disabled; missing
+terms hide the category. Top Feedback owns failures/retry. Editing/sealing
+remain in the full tool. Shared browsing, targets and motion are unchanged.
+
 ## Timetable day agenda and Routine restoration — 2026-12-27
+
+Routine time-window correction (2026-12-28): preview and opened Routine consume
+one read-only timed-task filter. The shared minute/focus/visibility clock updates
+rows at start/end without navigation or reload. Start is inclusive, end exclusive;
+optional-end and overnight rules reuse timetableWindow. Overnight completion
+targets the original scheduled day, including after 06:00. Past terms stay
+read-only. Timetable/History use their unfiltered projections. Existing layout,
+typography, editor lifecycle and untimed/habit behavior remain the owners.
+
+Approved follow-up (2026-12-28): Timetable's Today plus is centred. The shared
+editor omits scope/move controls for timed tasks, groups start/end/repeat with
+8px internal gaps, shows end time only in its own summary, and collapses/focuses
+that summary when end time is removed. Existing 24px major spacing, sheet
+inset, focus/dismissal and compact wheel rules remain. Home Now reuses HomeStack
+inside the existing stack container, including item browsing and completion,
+and omits the extra Now/time line. Repeating Timetable edits apply from today
+through future dates even when opened on a future date; earlier terms remain.
 
 Approved replacement of the earlier mixed Routine/Timetable layout: Today restores its original inline Add task flow, first-five/Show all list and checked-only Done disclosure. A separate compact Timetable card follows Routine. Timetable contains timed tasks only, in a full-width selected-day agenda; no habits, untimed tasks or empty hour grid. One entry wraps naturally; multiple entries starting in one hour expand together. Start is required, end optional, and actions read Add/Save. The complete Today seven-day selector is shared with Timetable, including selected styling and horizontal scrolling with a hidden scrollbar. Its week range opens a month calendar; selecting a date highlights it in that full week, including month/year boundaries. Timetable/Week titles remain outside the shared glass frame. Task rows sit directly on glass. The Timetable editor uses 24px anchors/major gaps, a centred 216px wheel group and an approved 32px number-row exception; other time wheels retain 44px rows. Neighbouring numbers are 16px/400, selected numbers 18px/700. Repeat adds All as the eighth cell below Wed and beside Sat; last-date editing is removed while saved cutoffs are preserved. The close cross and week arrows use brand Orange. The centred plus and shared CreationPanel/TimePicker/completion lifecycle apply. This supersedes the earlier split Add task/Add habit and combined Earlier & done design. Local review remains gated; no deployment or hosted activation is authorized. Verification and limits are in docs/USER_JOURNEY_TESTING.md.
 
@@ -39,7 +66,7 @@ The [current composition](../../docs/TODAY_WEEK_REDESIGN.md) supersedes old Toda
 overview pairs. Opened tools retain their shared geometry and pairs. Today's
 Tasks & habits, Note and Log headings sit outside their boxes and open the same
 tools; returning restores their focus and selected-day scroll. Content titles,
-questions and opened-tool headings stay inside. Future days hide the whole Log
+questions stay inside. Opened tools use the outside-title rule below. Future days hide the whole Log
 group, including its heading. The shortcut uses the account menu's circular-dot
 ellipsis glyph and lists the existing six destinations. Eligible current/future wording
 edits inline. Save awaits local acknowledgement; Close/Escape retain proposals
@@ -165,6 +192,11 @@ evidence. Do not repeat unrelated geometry, motion or persistence checks.
 - **Edition:** a dated immutable authored Athena reading.
 
 Every Page reuses Header, Heading, Main Body, Sub Body and Footer.
+Opened daily tools place their tool name above the stable frame using
+ToolHeading, with a 24px gap and shared 28px/700 role. Named writing-support
+pages and Previous goals occupy that outside slot. Content titles/questions
+stay inside. Paired tools update the title from their committed Page state.
+The measured frame position supplies the focused minimum's viewport budget.
 The outer logo bar sits 24px before the first page item. Major page sections
 use 24px spacing. Opened tool frames keep their internal 24px content anchor
 and grow downward from it.
@@ -185,6 +217,8 @@ There are two existing contexts, not competing global height rules:
 - The six **opened full-page tools** share the focused viewport/safe-area-aware
   minimum, natural downward growth and Design's 24px content anchor. Their
   supporting views do not reinstate compact 480px/60dvh inner scrolling.
+  The approved two-box Routine overview below is the content-sized exception;
+  its transparent travel container has no rounded clipping or glass rim.
 - **Other compact/chapter/reading contexts** retain the existing shared default
   minimum and context tokens. Empty and short Pages rest equally within that
   context. Real content may grow downward; optional empty space does not.
@@ -328,6 +362,16 @@ Thoughts History shows the saved Circle-day date beside each entry's time.
 the [record contract](../../docs/PERSONAL_RECORDS_AND_ATHENA_PLAN.md) owns data.
 
 The signed-in Notes tool starts on the collection. A panel opens the full-page
+editor. Collection previews form one full-width column in newest-first order,
+including existing local recovery rows. Existing 2/4/6-line excerpt limits,
+pins, footer adding, Back save and scroll/focus recovery remain in force.
+The footer plus mounts a blank editor and focuses
+Body within the initiating tap. Title remains optional. Shared writing viewport
+handling also covers Today task capture and Habit/Task preview Action/Cue edits.
+Focus and keyboard resize position writing above the keyboard, and long writing
+only scrolls when its caret leaves the visible space. Draft recovery alone
+does not request focus. CreationPanel owns dialog fitting.
+The existing collection-to-saved-note path opens the full-page
 editor inside the same App Box. Back accepts one tap when the editor is visible,
 saves locally before returning to the collection, and restores focus to the
 panel when it is available. A short save stays silent. A longer wait or failed
@@ -358,13 +402,43 @@ Public/private publication, cache and delivery use the existing shared engines.
 
 ## Routine and Protocol
 
+Slice 4 gives the opened Routine overview two content-sized glass groups with
+outside Habits/Tasks headings. This is the explicit Routine-only exception to
+the focused full-page minimum. The transparent shared session continues to own
+Routine/Protocol travel. The old daily/source filters still choose its rows.
+One plus opens the shared creation flow. Row wording opens a complete editor;
+completion remains on the row. Ordinary records save wording, cue/time,
+identity and allowed schedule/date fields through one locally acknowledged
+revision. Timetable-managed records use RoutinePlanEditor and its retained
+opening occurrence through dismissal. Remove archives through the source owner,
+with pending shared source removal unavailable until acknowledgement.
+Close/Escape retains the account-separated draft. Failed saves retain fields
+and allow retry. Stale edits offer deliberate Use saved words. Templates and
+onboarding keep their source restrictions. Histories and completion snapshots
+retain their original attribution.
+
 Global History shows Routine completions; current-day Undo stays in Routine.
 Saved name, cue and result remain distinct. Missing original wording is
 not reconstructed. New habit accepts fields in any order; an action is required
 to become an active visible habit. Unnamed work remains a recoverable draft;
 leaving hides it and New habit reopens it. Deliberate clear archives saved work.
 
-Protocol shows the running phase, or home when none runs; Phases is its back.
+Protocol shows the running phase, or direct manual setup when none runs. Manual
+setup places its optional editable title first, with Monk Mode as placeholder
+and no visible field label, followed by durations and both always-visible term
+groups. Group subheadings use 22px/700; the phase title remains 28px/700 and tasks
+use 18px/700, with 24px before the first task.
+Setup/editing are content-sized with 24px before the action; running retains
+its full-page minimum. One Edit replaces Phases; global History keeps records
+and the explicit older-phase account-save action. Opening setup writes no phase.
+Writing reveals a trailing empty field without moving focus; cleared rows
+collapse on blur to one blank row per group. Back preserves setup. Durations scroll on
+one horizontal row without wrapping or a visible scrollbar. Start accepts the
+latest complete agreement and waits for local acknowledgement; failure retains
+the proposal for retry through the shared top Feedback bar. Blank trailing
+fields never become agreed terms. Active editing reuses this form with locked
+duration and protected template terms; Done keeps the existing prospective edit
+contract and End retains its explicit confirmation.
 Start phase reuses one draft, not a navigation-created duplicate. Durations
 remain 1/3/7/14/21 days. Separate editing changes wording from the next local
 06:00 Circle day; old dates keep their original terms. Closing a kept day seals

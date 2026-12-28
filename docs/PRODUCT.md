@@ -1,6 +1,29 @@
 # Circle OS product
 
+## Home Protocol stack — 2026-12-28
+
+Home now includes today's Protocol terms between Tasks & Week steps and Goals.
+The heading is the saved phase name, or Monk Mode. Non-negotiables (N/N) and
+negotiables share one stack. Check/Undo shares dated Protocol records; sealed
+terms are read only and missing phases are hidden. This supersedes the older
+unimplemented Home Protocol references below. Editing/sealing remain in Protocol.
+
 ## Timetable day agenda and Routine restoration — 2026-12-27
+
+Approved Routine visibility correction (2026-12-28): both Today's Routine preview
+and the opened Routine task list show timed tasks only during their scheduled
+window, including the start and excluding the end. They update automatically
+with the shared clock and on return to the app. An optional end uses the existing
+next-distinct-task-start/06:00 rule. Overnight tasks retain their scheduled day.
+Outside the window, even checked timed rows leave Routine; Timetable and saved
+completion/History records remain. Ordinary tasks and habits keep their existing
+rules. Other-date Routine browsing does not project today's active timed tasks.
+
+Approved follow-up (2026-12-28): repeating Timetable edits apply to today and
+every future occurrence, preserving earlier dates. Timetable no longer offers
+per-date scope or moving. Optional end time remains; removing it collapses the
+setting. Home Now uses the shared Habits/Tasks stack presentation and browsing,
+without another Now/time line above the task words.
 
 Approved replacement of the earlier mixed Routine/Timetable layout: Today restores its original inline Add task flow, first-five/Show all list and checked-only Done disclosure. A separate compact Timetable card follows Routine. Timetable contains timed tasks only, in a full-width selected-day agenda; no habits, untimed tasks or empty hour grid. One entry wraps naturally; multiple entries starting in one hour expand together. Start is required, end optional, and actions read Add/Save. The complete Today seven-day selector is shared with Timetable, including selected styling and horizontal scrolling with a hidden scrollbar. Its week range opens a month calendar; selecting a date highlights it in that full week, including month/year boundaries. Timetable/Week titles remain outside the shared glass frame. Task rows sit directly on glass. The Timetable editor uses 24px anchors/major gaps, a centred 216px wheel group and an approved 32px number-row exception; other time wheels retain 44px rows. Neighbouring numbers are 16px/400, selected numbers 18px/700. Repeat adds All as the eighth cell below Wed and beside Sat; last-date editing is removed while saved cutoffs are preserved. The close cross and week arrows use brand Orange. The centred plus and shared CreationPanel/TimePicker/completion lifecycle apply. This supersedes the earlier split Add task/Add habit and combined Earlier & done design. Local review remains gated; no deployment or hosted activation is authorized. Verification and limits are in docs/USER_JOURNEY_TESTING.md.
 
@@ -209,7 +232,8 @@ Protocol's separate word response retain their existing meaning. This does not
 implement Protocol/Deep Thoughts previews; the later Home stack refinement is
 recorded separately above.
 
-- **Notes:** the signed-in tool opens a two-column collection. Tap a preview
+- **Notes:** the signed-in tool opens a single-column collection, newest first.
+  Each full-width preview shows title, bounded excerpt and time/date. Tap a preview
   to open the full-page note or use the footer plus to write a new one. The
   editor saves silently after a pause and on Back. If a save fails, the
   editor keeps the open text and offers retry. Clearing an existing note
@@ -226,14 +250,26 @@ recorded separately above.
   Their History/Trash entry controls are consolidated in global History.
   Line access is temporarily hidden. Automatic writing
   Sparks are paused, with published content and unfinished runs preserved.
-- **Routine:** habits and tasks share existing completion/undo and archive
-  actions. An Orange clear cross archives a row without erasing prior evidence.
+- **Routine:** separate Habits and Tasks boxes share one adding flow and the
+  existing completion/undo and archive actions. Tapping wording opens an editor
+  for all permitted fields. Remove in that editor archives the source without
+  erasing prior evidence. Pending shared sources retain their existing removal
+  restriction until acknowledgement.
   Global History shows saved completions; current-day Undo remains in Routine. Saved name,
   time/location and result stay distinct. A checked habit shows the person's
   **Who this makes you** wording when provided. Today shows the saved action in
   completed habit previews and **All done for today** after all due items are
   complete and at least one item was checked off.
 - **Protocol:** draft/running phases keep their agreed terms and dated seals.
+  Setup and editing share a content-sized form: phase name, duration, then both
+  visible term groups with larger headings. One Edit opens the running phase's
+  editor; global History replaces the separate Phases screen. Cleared draft rows
+  collapse on blur. Errors use the shared top bar, retaining work for retry.
+  Manual setup opens directly, with consecutive writing rows, optional Negotiable
+  terms and an optional editable title first, showing Monk Mode as placeholder.
+  It has horizontally scrolling duration choices and one Start. Back keeps
+  unfinished work. Start accepts all authored fields together; empty rows do
+  not become terms. Local acknowledgement precedes the running view.
   Only the checkbox toggles a term; words are passive, remain Bone and visible
   without strikethrough. The December 20 clarification retires the old Orange
   word animation. Editing is separate; changed agreements begin

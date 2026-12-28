@@ -149,7 +149,7 @@ export function WeekPage({
   return <PageLayout className="os-log-page os-log-week os-week-overview" theme="dark" placement="content-flow"
     headerLeft={<RoutineHeaderButton className="os-card-label" onClick={onBack}>Back</RoutineHeaderButton>}
     headerRight={previousGoals ? undefined : <RoutineHeaderButton aria-label="Week display options" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>…</RoutineHeaderButton>}
-    heading={previousGoals ? <h2>Previous goals</h2> : undefined}
+    heading={undefined}
     footer={review} footerNavigation={<RoutineSwipeCue back label={logLabel} onClick={onLog} />}>
     <div className="os-week-overview-body" ref={body}>
       {!previousGoals && planner && cloneElement(planner as ReactElement<WeekPlannerProps>, { menuOpen, onMenuClose: () => setMenuOpen(false), onHistory })}

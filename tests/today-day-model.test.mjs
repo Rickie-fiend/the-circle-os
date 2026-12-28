@@ -1,7 +1,68 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createEmptyState, addTask, updateTask, setRoutineSchedule, completeTask, getDateKey } from '../app/os/circle-os-model.js';
-import { dayItems, dayProtocol, selectDayNote, shiftDay } from '../app/os/today/day-model.js';
+import { createEmptyState, addTask, updateTask, setRoutineSchedule, completeTask, getDateKey, addHabitDefinition, updateHabitDefinition } from '../app/os/circle-os-model.js';
+import { dayItems, routineDayItems, dayProtocol, selectDayNote, shiftDay } from '../app/os/today/day-model.js';
+import { createRoutinePlan } from '../app/os/timetable-model.js';
+import { setOccurrenceCompletion } from '../app/os/timetable-completion.js';
+
+const routineDate='2026-12-28';
+function timedRoutine(slots){
+ let state=setRoutineSchedule(updateTask(addTask(createEmptyState(),'ordinary').state,'ordinary','Any time'),'task','ordinary','once',1,routineDate);
+ state=updateHabitDefinition(addHabitDefinition(state,'habit').state,'habit','A habit');
+ state.routinePlans=[];
+ for(const [id,start,end,from=routineDate,kind='task'] of slots){
+  if(kind==='task')state=updateTask(addTask(state,id).state,id,id);
+  state.routinePlans.push(createRoutinePlan({id:'plan-'+id,kind,itemId:id,at:new Date(from+'T12:00:00').toISOString(),version:{from,action:id,repeat:'weekly',weekdays:[0,1,2,3,4,5,6],start,end}}));
+ }
+ return state;
+}
+const routineAt=(state,stamp,selected)=>{const now=new Date(stamp);return routineDayItems(state,selected||getDateKey(now),getDateKey(now),now);};
+
+test('Routine timed tasks enter at start and leave at end; ordinary tasks and timed habits remain unchanged',()=>{
+ const state=timedRoutine([['appointment','10:00','11:00'],['habit','15:00','16:00',routineDate,'habit']]);
+ const before=structuredClone(state);
+ for(const [clock,visible] of [['09:59',false],['10:00',true],['10:59',true],['11:00',false]]){
+  const rows=routineAt(state,routineDate+'T'+clock+':00');
+  assert.equal(rows.some(row=>row.id==='appointment'),visible,clock);
+  assert.ok(rows.some(row=>row.id==='ordinary'));assert.ok(rows.some(row=>row.id==='habit'));
+ }
+ assert.deepEqual(state,before);
+ assert.ok(dayItems(state,routineDate,routineDate).some(row=>row.id==='appointment'),'unfiltered Timetable projection retains the task');
+});
+
+test('Routine keeps overlaps and infers an optional end from the next timed task, not a habit',()=>{
+ const state=timedRoutine([['first','10:00',null],['overlap','10:00','13:00'],['next','12:00','13:00'],['habit','11:00','11:30',routineDate,'habit']]);
+ assert.deepEqual(routineAt(state,routineDate+'T11:30:00').filter(row=>row.kind==='task'&&row.plannedStart).map(row=>row.id),['first','overlap']);
+ assert.deepEqual(routineAt(state,routineDate+'T12:00:00').filter(row=>row.kind==='task'&&row.plannedStart).map(row=>row.id),['overlap','next']);
+});
+
+test('Routine handles midnight and the 06:00 boundary without losing the original occurrence day',()=>{
+ const previous=shiftDay(routineDate,-1);
+ const state=timedRoutine([['overnight','05:00','07:00',previous],['midnight','23:00','01:00',previous]]);
+ for(const stamp of [routineDate+'T05:59:00',routineDate+'T06:00:00',routineDate+'T06:59:00']){
+  const item=routineAt(state,stamp).find(row=>row.id==='overnight');assert.ok(item,stamp);assert.equal(item.plannedDay,previous);
+ }
+ assert.ok(!routineAt(state,routineDate+'T07:00:00').some(row=>row.id==='overnight'));
+ assert.ok(routineAt(state,routineDate+'T00:30:00').some(row=>row.id==='midnight'));
+ assert.ok(!routineAt(state,routineDate+'T01:00:00').some(row=>row.id==='midnight'));
+});
+
+test('Routine hides timed completions outside the window while retaining the dated evidence and browsing other days',()=>{
+ let state=timedRoutine([['appointment','10:00','11:00']]);
+ state={...setOccurrenceCompletion(state,state.routinePlans,{kind:'task',itemId:'appointment',day:routineDate,planId:'plan-appointment'},true,{id:'routine-window-check',at:new Date(routineDate+'T10:30:00').toISOString(),timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,origin:'routine'}),routinePlans:state.routinePlans};
+ const before=structuredClone(state);
+ assert.equal(routineAt(state,routineDate+'T10:30:00').find(row=>row.id==='appointment').checked,true);
+ assert.ok(!routineAt(state,routineDate+'T11:00:00').some(row=>row.id==='appointment'));
+ assert.equal(dayItems(state,routineDate,routineDate).find(row=>row.id==='appointment').checked,true);
+ for(const selected of [shiftDay(routineDate,-1),shiftDay(routineDate,1)])assert.ok(!routineAt(state,routineDate+'T10:30:00',selected).some(row=>row.id==='appointment'));
+ assert.deepEqual(state,before);
+});
+
+test('Routine start-only tasks stop at the Circle-day boundary',()=>{
+ const state=timedRoutine([['last','23:00',null]]);
+ assert.ok(routineAt(state,shiftDay(routineDate,1)+'T05:59:00').some(row=>row.id==='last'));
+ assert.ok(!routineAt(state,shiftDay(routineDate,1)+'T06:00:00').some(row=>row.id==='last'));
+});
 
 test('day note selection respects attribution before newest overall and device pin', () => {
   const note = (id, day, createdAt) => ({ id, kind: 'note', status: 'active', createdAt, attribution: { day }, content: { title: '', body: id } });

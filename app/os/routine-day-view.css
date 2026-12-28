@@ -1,6 +1,4 @@
 .circle-os .os-routine-day-view{min-width:0}
-.circle-os .os-timetable-outer-title{margin:0 0 24px;font:700 28px/1.2 var(--font-sans);letter-spacing:-.015em}
-.circle-os .os-log-section.os-log-open:has(.os-timetable-outer-title){--os-app-box-min-height:max(344px,calc(var(--os-focused-box-min-height) - 58px))}
 .circle-os .os-log-open .os-page-layout.os-timetable-page{background:transparent;box-shadow:none}
 .circle-os .os-timetable-page .os-page-heading:empty{display:none}
 .circle-os .os-plan-editor{display:grid;gap:16px;position:relative}
@@ -35,6 +33,7 @@
 .circle-os .os-plan-editor button,.circle-os .os-plan-editor summary{min-height:44px;min-width:44px;background:none;border:0;color:var(--c-bone);font:700 16px/1.4 var(--font-sans)}
 .circle-os .os-plan-editor textarea{width:100%;padding:12px;border:0;background:var(--c-ink);color:var(--c-bone);font:700 18px/1.3 var(--font-sans);border-radius:12px;resize:none}
 .circle-os .os-plan-editor fieldset{border:0;padding:0;margin:0;min-width:0}
+.circle-os .os-plan-settings{display:contents}
 .circle-os .os-plan-editor summary{display:flex;align-items:center;list-style:none}
 .circle-os .os-plan-editor summary::after{display:none}
 .circle-os .os-plan-editor summary::-webkit-details-marker{display:none}
@@ -58,6 +57,8 @@
 .circle-os .os-routine-create-panel.os-content-glass .os-plan-editor.os-timetable-editor{gap:24px}
 .circle-os .os-routine-create-panel.os-content-glass .os-timetable-editor h2{font:700 28px/1.2 var(--font-sans),sans-serif;letter-spacing:-.015em}
 .circle-os .os-routine-create-panel.os-content-glass .os-timetable-editor fieldset{gap:16px}
+.circle-os .os-routine-create-panel.os-content-glass .os-timetable-editor .os-timetable-settings{display:grid;gap:8px}
+.circle-os .os-routine-create-panel.os-content-glass .os-timetable-settings details{gap:8px}
 .circle-os .os-routine-create-panel.os-content-glass .os-timetable-editor summary::after{display:none}
 .circle-os .os-routine-create-panel.os-content-glass .os-timetable-editor>header>button{display:grid;place-items:center;padding:0;color:var(--c-orange)}
 .circle-os .os-routine-create-panel.os-content-glass .os-timetable-editor>.os-creative-button-shell{width:100%}

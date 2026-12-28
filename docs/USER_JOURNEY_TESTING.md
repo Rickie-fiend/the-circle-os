@@ -1,5 +1,495 @@
 # Circle OS user-journey test record
 
+## Home Protocol stack — 2026-12-28
+
+Approved scope: reuse HomeStack between Tasks & Week steps and Goals; saved
+phase heading with Monk Mode fallback, mixed dated terms (required first),
+faded N/N and shared Check/Undo. No naming/schema migration or deployment.
+
+Commands used installed Node
+`C:/Users/wickie''/AppData/Local/Author Software/nvm/installs/v24.22.1/node.exe`
+(the default shim is unavailable). Browser runs set CIRCLE_PRODUCTION_CSS=1
+and PLAYWRIGHT_BROWSERS_PATH to the user's installed ms-playwright cache.
+
+- `node node_modules/next/dist/bin/next build --webpack`: passed compile
+  (17.6s), application TypeScript (17.9s) and 35 routes.
+- `node node_modules/eslint/bin/eslint.js app/os/home/home-actions.tsx tests/writing.browser.mjs`:
+  passed with no diagnostics, including after fixture changes.
+- `node --test --test-name-pattern='^Home Protocol shared terms|^Home stacks and Quick Add at 390' tests/writing.browser.mjs`:
+  3/3 passed, 26.34s. Original Home/Quick Add regression passes.
+- Expanded failure/retry and cross-screen checks: final
+  `node --test --test-name-pattern='^Home Protocol shared terms at 390' tests/writing.browser.mjs`
+  passes, 54.02s total / 18.74s case. The expanded 320 case passed separately
+  in 2.86s. Two earlier 390 attempts exposed fixture races: retry/Undo checks
+  needed to wait for enabled controls and acknowledgement before continuing.
+  Corrected those waits; no runtime workaround was added. Synthetic storage
+  failures intentionally emitted local-save console errors.
+
+Measured/asserted with compiled CSS at 390/320: main wording 18px, marker
+16px and rgba(241,239,232,.55), left inset 24px, wrapping without horizontal
+overflow; shared checkbox helper checks 24px face, 7px corners and >=44px
+targets. Mixed input order renders required first. Check remains on its card,
+persists after reload, and Undo changes the same dated completion. Optional
+cards have no marker. Custom heading appears; sealed optional checkbox is
+disabled; initial missing-phase Home contains no category. At 390, failed
+save shows top Protocol Feedback; restored storage + Try again saves the check;
+Today reads it and Undo there updates Home. Existing shared engines own
+browsing; no motion/gesture engine was modified. Screenshot visually inspected:
+outputs/home-protocol-390.png; companion capture at 320.
+
+Functional and bounded design evidence only: physical phone/Safari, hosted
+transport/conflicts, full-tool interaction and 06:00 rollover were not freshly
+tested. No new optimization was justified. Pre-existing changes are preserved.
+
+## Protocol 22px subheading follow-up — checks waived, 2026-12-28
+
+Developer approved adding Design's 22px/700 subheading role and applying it to
+the two Protocol setup/editing group headings, retaining the 28px phase title
+and 18px tasks. Test expectations were updated for the new approved sizes.
+The developer explicitly requested no verification or checks. None were run;
+this final size change is unverified. Earlier passing measurements below refer
+to the earlier 28px group-heading state, not this follow-up.
+
+## Protocol setup and active editing consolidation — 2026-12-28
+
+Approved scope: duration below the editable phase title; always-visible term
+groups with 28px/700 headings and 18px/700 entries; 24px heading-to-first-row and
+content-to-action gaps. Setup/editing alone are content-sized. One Edit replaces
+Phases and the duplicate Edit. The active editor reuses ProtocolSetup with a
+locked duration, protected template terms and Done/End. Global History hosts
+the existing explicit older-phase account-save action. All Protocol tool errors
+use shared Feedback; Design/AGENTS record the global rule and defer its app-wide
+audit. No global frame, provider, schema or deployment configuration changed.
+
+Source findings: the previous renderer retained every cleared row in its draft
+array, rendering multiple placeholders. It now prunes cleared entries on blur
+and recovery, retaining one trailing empty entry per group. The save transform
+archives empty draft records and restores refilled draft slots before starting.
+This prevents meaningful words remaining attached to an archived draft slot.
+The user's original personal queue was not inspected; its precise original
+Start rejection is not claimed as diagnosed. The exact reported sequence now
+passes synthetic local and account-sync-review-gate journeys. Start/Done accept
+complete fields through existing model actions and durable acknowledgement.
+Local saves serialize through the existing queue so rapid writes cannot replace
+one another's pending acknowledgement. Form retry uses current fields; other
+Protocol failures use provider Feedback. Active wording retains dated versions.
+
+Verification: final Next webpack build passes compile/application TypeScript and
+35 routes. Scoped lint has zero errors and the existing shell unused `_` warning.
+Six compiled-CSS cases pass: setup/recovery/error retry at 390/320px, three-row
+clear/refill/Start and shared editor at both widths, adopted fixed-template terms,
+and normal Routine/Protocol travel. After the final local queue correction, all
+four persistence/editor cases pass again. Two source-CSS cases also passed with
+the account-sync review gate enabled; this is local synthetic evidence, not a
+hosted account exchange. One compiled attempt was started while build files
+were regenerating and failed before test startup; its post-build rerun passes.
+
+Measured at both widths: 28px title/placeholder and group headings; 18px term
+input; 24px left anchor, Back-to-title, duration-to-group, heading-to-first-task
+and last-content-to-footer gaps. Empty setup measures 639.1875px from actual
+content rather than a floor; adding three terms grows it by over 70px. A first
+compiled check caught doubled header spacing from an ancestor padding rule;
+the scoped override and final assertions correct it. Horizontal durations keep
+one row, hidden scrollbar and >=44px targets. Tests cover exactly three terms
+cleared to one placeholder, refill and Start, Done/name edits, today's original
+words versus tomorrow's new agreement, Back/reload draft recovery, blank-term
+exclusion and failed local writes. Injected IndexedDB/state-localStorage failure
+keeps fields and shows a retryable alert in `.os-feedback-bar`; no form alert
+is required. The synthetic failure intentionally logs local-state-save errors.
+One previously observed ResizeObserver notification recurred in the six-case
+run, without assertion failures; its cause remains separately untriaged.
+
+Inspected outputs/protocol-setup-390.png and protocol-content-sized captures.
+The error screenshot shows the top notice and the content-sized form. Physical
+phone/Safari/keyboard, real hosted conflict/transport, eligible older-phase offer
+interaction and comprehensive 06:00/seal journeys remain unverified. The older-
+phase action is moved by source reuse and compile checks, not a fresh migration
+acceptance. Existing history/evidence remains. No commit, push or deployment.
+
+## Routine timed-task visibility — 2026-12-28
+
+Developer approved active-window-only timed tasks in both Routine views, hiding
+them after the end. Root cause: the opened inventory converted every managed
+task scheduled on the date into an ordinary daily task; it never checked the
+clock. The preview's separate filter excluded all timed tasks, including active
+ones. routineDayItems now owns a shared read-only projection. It reuses
+timetableWindow, preserving inclusive start/exclusive end, next distinct timed
+task start or 06:00 for optional ends, overlap and explicit overnight ranges.
+Habits and untimed tasks retain their original projection; noncurrent date
+browsing does not borrow today's active timed tasks. No CSS or layout changed.
+
+TodayExperience and TodayDashboard subscribe to the existing useRoutineClock
+minute/focus/visibility engine. RoutineOverview receives the same occurrence
+rows used by the shell's inventory, preserving original overnight plannedDay
+for display, editor read-only protection and check/Undo. The preview also uses
+the existing setOccurrenceCompletion action with that date, catches save errors
+in its existing alert slot, and keeps ordinary overdue task editing available.
+Outside-window rows disappear without writing or deleting any task/evidence.
+
+Checks: 18 direct day-model/completion tests pass, including before/exact start/
+exact end, overlaps, optional ends, timed-habit separation, midnight, 06:00,
+original overnight day, retained completion snapshots, unchanged ordinary tasks
+and historical/future browsing. Application TypeScript passes; scoped ESLint
+has zero errors and the existing shell unused-variable warning. Two focused
+390px browser journeys pass with existing compiled production CSS: the first
+checks automatic start/end changes while full Routine stays open, matching
+preview visibility, focus refresh, active check, disappearance from Done after
+end, retained evidence and Timetable completion after reload. The second checks
+05:00–07:00 overnight visibility at 06:30 in both views, preview completion on
+the original date, full-page Undo and hiding at 07:00. Final review caught an
+overbroad editing-date condition; the corrected condition applies only to
+managed occurrences, and the first journey additionally checks that an ordinary
+overdue task remains editable. That corrected boundary journey passes again.
+
+The isolated fixtures use synthetic state and no external backend/model traffic;
+they do not change the normal localhost review session. CSS inputs are unchanged
+by this slice, so its production CSS snapshot is reused rather than rebuilding
+for a filtering-only change. Physical phone/background scheduling, Safari,
+normal-motion exit while editing, actual hosted/device sync and failed-write
+UI are not newly verified here. No performance optimization was justified and
+no commit, push, migration or deployment was performed. Other local usability
+and Protocol work remains preserved.
+
+## Protocol setup design correction — 2026-12-28
+
+Approved correction moves the optional phase name to the first content line,
+with only Monk Mode as placeholder and an accessible Protocol name. The title
+uses the 28px/700 heading role; term fields/labels use 18px/700. Negotiable has
+an explicit left-side 16px Bone chevron, 8px label gap and right/down states;
+native markers are hidden. PageLayout remains the single inset owner. Group
+labels no longer inherit record-label margins. AGENTS adds explicit rules for
+semantic field/placeholder roles and shared disclosure markers.
+
+Root cause: the earlier implementation used blanket form typography and a
+native summary marker rather than completing the semantic-role/reference map.
+It also remained unverified. Fresh measurement found the mobile-wide input/
+textarea/select rule at os-app.css reduced the title to 16px with !important.
+The approved correction uses scoped role overrides, without changing global
+tokens or other screens. The header includes its own padding; measure from
+the Back control edge, not the padded header container. The adopted-template
+test also needed tool-scoped selectors because Today contains the same title.
+
+The earlier browser loading block is resolved for these tests by granting the
+test process explicit local loopback access. Sandboxed HTTP requests timed out;
+the loopback-enabled probe returned 200 and browser journeys reached the app.
+Direct Vite OXC shell transformation passes. No server/account settings changed.
+
+Final Next webpack build passes compilation, application TypeScript and all
+35 routes; scoped ProtocolSetup lint passes. Two source-CSS journeys pass.
+Final compiled-CSS recheck passes all three selected Protocol cases (21548ms):
+direct setup at 390/320px and adopted-template fixed-term protection. The
+normal-motion Routine/Protocol case passed in the preceding compiled run
+(8247ms) and was not repeated after test-only fixes. Editable Protocol CSS is
+suppressed in compiled mode so those role checks use actual build output.
+
+Measurements at both widths: title and placeholder 28px/700, term input 18px,
+24px left content anchor, 24px Back-control-to-title and title-to-first-group
+gaps. Native marker is absent; chevron is 16px with 8px gap and the expected
+right/down transform. Duration controls are one overflowing horizontal row,
+with no visible scrollbar, no wrapping and targets at least 44px. Journeys
+also pass stable typing focus, trailing empty fields, retained name/duration/
+terms through Back/reload, full combined Start, storage-failure retention/retry,
+and blank-term exclusion. The synthetic failure intentionally logs two local
+state-save errors. Template check/Undo, read-only fixed terms and reload pass.
+
+Inspected outputs/protocol-setup-390.png; final screenshots are also available
+at outputs/protocol-setup-320.png (ignored local artifacts). Functional and
+rendered local correction checks pass; physical phone/Safari, actual keyboard,
+hosted transport and the remaining Slice 5 shared-account/06:00/seal coverage
+are separate. Earlier blocked attempts below remain historical evidence.
+No commit, push or deployment was made.
+
+## Usability Slice 5 manual Protocol setup — verification blocked
+
+Developer approved the reviewed Slice 5 and explicitly required horizontal
+duration scrolling with no wrapping or visible scrollbar. Local implementation
+adds ProtocolSetup inside the existing PageLayout, with consecutive stable-ID
+writing fields, optional Negotiable disclosure/name and one Start. It retains
+the account-local authored draft, including a device recovery copy; Back keeps
+it. Setup stays mounted while Start awaits local acknowledgement. Non-pilot
+starts use the existing local acknowledgement/rollback map. Running phases and
+template previews retain their separate rendering and record owners.
+
+Static evidence: the Next production build passes compilation, application
+TypeScript and all 35 routes. Scoped ESLint for protocol-page.tsx and
+protocol-setup.tsx passes after correcting ref reads during rendering. Earlier
+typing failures in the draft record boundary were fixed. One initial build
+attempt reported an existing build lock; the subsequent build completed.
+
+Browser evidence is NOT acceptance: the pre-implementation baseline timed out;
+the new 390px journey timed out repeatedly loading the synthetic Vite fixture
+at http://127.0.0.1:5173/os/today before setup assertions. Detailed TAP reports
+show page.goto exceeding 60000ms (one final attempt took 95046ms). An earlier
+interrupted attempt also reported a Vite/oxc transform error near the shell's
+closing markup; Next subsequently compiled that shell. The fixture cause is
+unresolved. Hanging teardown was interrupted; these runs are failures, not
+passing or skipped checks. No live personal account or hosted data was used.
+
+Added focused 390/320px journeys cover direct empty setup, retained typing focus,
+trailing blank fields, horizontal/no-scrollbar/no-wrap duration geometry, 44px
+duration targets, role/inset measurements, Back/reload recovery and combined
+Start. The 390px case injects both IndexedDB/localStorage state-write failure
+and retry. None of their UI assertions has fresh passing evidence yet.
+
+Next action: restore the fixture, rebuild final production CSS as necessary,
+run both new cases, inspect their screenshots and computed styles, then cover
+Negotiable/clearing, duplicate Start, shared-account queue behavior, protected
+template preview/adoption and running-phase/06:00/seal regressions. Compare
+Routine/Protocol travel with normal motion. Physical phone/Safari and real
+keyboard/transport acceptance remain separate. Slice 5 remains unverified;
+no commit, deployment or completion claim is made.
+
+## Local review mode and restored date labels — 2026-12-28
+
+Developer reported that localhost still displayed Test mode/New test session
+and that Today's date labels had turned Orange without approval. The existing
+Next development launcher used test authentication despite `.env.local` owning
+normal Supabase authentication. Replaced only that identified app launcher and
+its child with a hidden normal-account launcher at http://127.0.0.1:3000.
+Process-local Timetable/shared-task review gates remain enabled; authentication
+is Supabase. No browser storage, account, local records or cloud data were
+cleared. A fresh real-app browser context (no fixture initialization or sign-in)
+verified the normal email/password Sign in button and zero Test mode/New test
+session controls. Screenshot: `outputs/local-normal-sign-in.png`. The first
+probe expected a Sign in heading, but the actual heading is Welcome back;
+the corrected probe checks the real form. No authentication source was changed.
+
+The shared day-cell extraction lowered selector specificity. Today's broad
+button rule could then override the date cells with Orange. Restored the
+existing Bone/18px/700 cell rule's context specificity in `app/os/day-cells.css`;
+no new visual rule or date layout was introduced. Regression checks assert the
+actual Bone value rather than merely comparing two potentially wrong views.
+Both selected and unselected labels are checked across Today, Timetable and
+Feelings at 390/320px. Arrow Orange and existing selected frame/dot rules remain.
+
+Verification: the full 320px Today/Timetable/Feelings date journey passes with
+emitted production CSS. The 390px integration journey exceeded its 90-second
+budget under concurrent builds/HMR; it is not recorded as passing. A separate
+focused browser measurement using the actual emitted CSS and matching date-cell
+ancestor markup passes at both 390/320px: all 21 selected/unselected cells across
+the three contexts compute to Bone `rgb(241,239,232)`, 18px/700. This isolates the
+changed cascade from account/session and unrelated setup loading. It does not
+substitute for the timed-out 390px full journey. Whitespace checks pass.
+
+Full build initially
+compiled but stopped at a separate in-progress Protocol setup TypeScript error
+(`item` inferred as unknown in `protocol-setup.tsx`). That file was not edited
+for this correction. Concurrent build output replacement also interrupted one
+CSS snapshot attempt. The final focused checks use emitted Webpack production
+CSS copied in route-manifest order to `outputs/date-colour-compiled`, independent
+of incomplete prerendered HTML. These checks are isolated from the normal review
+server; they do not create a test account in the developer's browser. Physical
+phone/Safari and signed-in account acceptance remain separate; no deployment.
+
+## Usability Slice 4 two-box Routine
+
+Approved and implemented locally on 2026-12-28. RoutineOverview consumes the
+shell's original filtered inventory. ToolHeading owns headings; each shared
+glass group owns its single 24px inset. The transparent session retains Page
+travel but has no outer glass, full-page floor, rounded clipping or reflection.
+CreationPanel owns editor padding, focus and dismissal. Ordinary records use
+editTodayItem with a reviewed source snapshot; setup habits retain SetupHabitSave;
+managed occurrences use RoutinePlanEditor/saveRoutinePlan. Remove archives the
+source through its existing owner and remains absent for pending revision zero.
+
+Functional evidence: ten focused Chromium cases pass with compiled production
+CSS and the local Timetable review gate: two-box/editor journeys at 390/320px,
+failed-save/stale-source recovery, managed combined edits/completion/archive,
+ordinary task combined date/time/wording, normal-motion paired travel, outside
+heading regressions at 390/320px, existing combined Timetable/Week handoff and
+Habit/Task preview keyboard coverage. Two additional compiled-CSS cases pass
+with Timetable disabled: regular combined editing and failed-save/stale recovery.
+Storage failure injects failure in both IndexedDB state and its localStorage
+fallback, retains proposed words, then accepts retry after storage is restored.
+Managed acknowledgement uses the actual shared sync request adapter with synthetic
+inventory; this is not hosted transport evidence. Moving a task to tomorrow saves
+its wording/time/date together and removes it from today's filtered inventory.
+
+Design/interaction evidence: group widths are 342px at 390px and 272px at 320px;
+each has 24px padding and a 24px heading-to-box gap. Headings measure 28px/700
+with no uppercase transform; Action inputs measure 18px/700, Cue 16px, and the
+editor content starts 24px inside the panel's 1px rim. Measured Action, editor
+Back/Save/Details, resting copy, completion, plus and outer Back targets are at
+least 44px in both dimensions. Combined drafts survive closing/reopening and
+save action, cue, identity and finite duration. Completed habits show identity
+and Undo restores action/cue. A 224-character unbroken task wraps without document
+horizontal overflow or a nested vertical scroller. Normal-motion RAF samples
+retain the session document top and positive height through both paired directions;
+Escape restores plus focus and reopening recovers the creation draft.
+
+The first checks exposed real defects that were corrected: a committed Save
+button blocked retry, an ancestor heading rule forced small uppercase titles,
+managed cues/identity read stale canonical words, competing-source saves could
+appear accepted, and unequal outside heading bands shifted paired travel. Final
+screenshot review also caught the old transparent frame's rounded clipping and
+reflection. After removing those, a fresh production build passes compile,
+application TypeScript and all 35 routes; three affected compiled-CSS cases
+(both widths and normal motion) pass. Adding explicit target measurements then
+passes both width cases again. That last run emitted one ResizeObserver loop
+notification without failed assertions; its cause is untriaged. Scoped ESLint
+has zero errors and the existing shell unused `_` warning; standalone application
+TypeScript also passes. No measured performance problem justified optimization.
+
+Final local screenshots: `outputs/routine-two-boxes-page-390.png` and
+`outputs/routine-two-boxes-page-320.png` (ignored artifacts). These checks cover
+selected synthetic desktop Chromium journeys, not every source/template state.
+Physical Android keyboard, phone/Safari appearance and touch acceptance, actual
+two-device/account transport and release/deployment remain unverified. Existing
+completed/linked-source rules were preserved in source; the pending-source
+restriction is asserted, but every protected-source permutation was not retested.
+Changes remain uncommitted and undeployed.
+
+## Timetable editor and Home consistency — 2026-12-28
+
+Developer approved the concrete cleanup and confirmed that the affected control
+is the Today preview plus, and repeating edits mean today and every future
+occurrence with earlier dates preserved. Home Now now renders the existing
+HomeStack inside the same container as Habits and Tasks. CreationPanel owns
+the single inset, focus, dismissal and growth; TimePicker retains the approved
+32px Timetable rows. Local Timetable CSS owns plus centring and the 8px timing/
+repeat settings group. No shared geometry or HomeStack engine was changed.
+
+Functional evidence: twelve direct Timetable model/completion checks pass,
+including whole-series changes across later versions/date overrides, a day
+without a scheduled occurrence, a future-created series, preserved earlier
+terms and existing move provenance. The SQL sync test accepts this new save
+shape and confirms preserved earlier terms and changed today/future terms,
+alongside its existing acknowledgement/owner/atomicity assertions. Six focused
+compiled-CSS browser cases pass across the final targeted runs: compact editor/
+Home parity at 390/320, approved visual polish at 390/320, combined-series draft
+recovery/future-date edit/past read-only, and combined wording/time/optional-end/
+Week handoff/completion reload/History. Home browsing covers two current tasks
+using both the shared position button and keyboard, with durable completion.
+
+Measured design invariants at both phone widths: preview plus target is at
+least 44px in each direction; target and glyph centres are within 0.5px of
+their containing centre. Sheet visible inset is 24–25px including border;
+major form gap remains 24px and the settings group computes to 8px. Compact
+wheels remain 216px wide with a 96px viewport and 32px rows. Home Now and Tasks
+have equal computed glass background, padding, radius and font family; task
+words compute to 18px/700, and shared checkbox targets remain at least 44px.
+No redundant time element remains in Home Now. End removal hides its picker
+and focuses Add end time. Scope/move controls are absent; earlier-date fields
+and Save are disabled. Existing polish cases cover Orange close/arrows,
+weekday selection, hidden rail scrollbars, transparent task rows and recovery.
+Inspected `outputs/timetable-compact-editor-390.png` and
+`outputs/timetable-home-stack-320.png`; screenshots complement measurements.
+
+Production Next Webpack build/application TypeScript pass; after the final
+past-date save guard, application TypeScript and scoped ESLint pass again.
+CSS inputs were unchanged by that guard. A concurrent local build replaced
+`.next` during a rerun; the final cases use the completed build's HTML/CSS
+snapshot in `outputs/timetable-review-build` through
+`CIRCLE_PRODUCTION_BUILD_PATH`. Test setup failures were obsolete focus and
+restored-view expectations and one incorrectly nested heading locator; they
+were corrected, not masked with retries. No performance change was justified.
+
+Limits: isolated synthetic accounts/Chromium, not physical phone/Safari or new
+hosted verification. Dedicated Home failed-write and overnight interaction
+cases were not measured in this slice; direct completion/time tests retain
+overnight coverage. No commit, push, deployment or backend migration. Existing
+unrelated usability edits remain in the same working tree; the root checkout
+also retains its separate, older-than-hosted code baseline.
+
+## Usability Slice 3 single-column Notes
+
+Developer approved the reviewed single-column proposal. The collection renders
+its existing sorted rows once in newest-first order, replacing alternating
+columns. One CSS grid owns the 4px gap. Card CSS owns 12px padding and 44px
+trailing pin clearance. The former Today padding override was overridden by
+compiled import order and has been removed. No persistence contract changed.
+
+Next Webpack production build passes compilation, application TypeScript and
+35 routes. Scoped writing-pages ESLint passes. Compiled-CSS collection cases
+use installed Node v24.22.1, PLAYWRIGHT_BROWSERS_PATH and
+CIRCLE_PRODUCTION_CSS=1. The outdated launcher/two-column collection test was
+replaced with current-entry 390/320px journeys for this bounded collection scope.
+Final result is 2/2 passing in 23.81 seconds. Inspected the 320px screenshot
+at outputs/notes-single-column-320.png. Both widths have zero nested vertical
+scrollers. The failure fixture holds device writes unavailable until explicit
+retry. Reload recovery already reopens Notes from its hash, so the test now
+respects that entry state instead of requesting the hidden Today launcher.
+Earlier unrelated lifecycle assertions in that obsolete test are not fresh
+verification of global History/Trash or other tools.
+
+Measured card widths are 292px at 390 and 222px at 320, aligned at x=49 within
+the frame's 24px inset plus border. Cards have 4px gaps, 12px top/left padding,
+44px right clearance, 18px title/16px excerpt/12px metadata and 44x44px pin
+targets. Existing 2/4/6-line clamps remain, including no excerpt for title-only
+notes and Untitled for body-only notes. Empty creation, offline acceptance,
+newest-first order, pin/unpin, edit/Back/focus and failed-save retry/reload are
+covered by the focused journeys. Device keyboard/Safari and older-record
+compatibility remain outside this new evidence.
+
+## Usability Slice 2 outside tool headings
+
+Developer approved shared outside headings for opened tools and named supporting
+pages. ToolHeading owns the 28px/700 Bone heading and 24px title gap. The shell
+measures the actual frame offset for the focused height budget, replacing the
+Timetable-only 58px subtraction. Writing page callbacks provide committed
+supporting-page titles. Existing content titles and navigation actions remain.
+
+Next Webpack production build passes application TypeScript and all 35 routes.
+Scoped ESLint has zero errors and the existing shell unused-variable warning.
+Initial compiled-CSS six-tool matrices pass at 390/320px, with the Notes
+normal-motion Body-focus/save/return journey also passing. Measured heading
+alignment is 0px from the frame's outer edge, title gap is 24px and inner
+padding is 24px. Short Notes/Deep Thoughts/Routine/Protocol frames are 601px
+at both widths. Populated legacy Log grows to 1383.59px and Week to 757px.
+Timetable's empty frame measures 601px. No horizontal document overflow.
+
+Final gated compiled-CSS run passes 3/3 for both expanded heading matrices
+and the existing combined edit/move/Week-handoff/durable-check journey. Earlier
+two Timetable polish cases also pass. The default Log matrices plus Notes
+normal-motion focus/save case pass 3/3. These are separate bounded selections,
+not a full historical-suite run.
+
+Expanded checks cover Notes/Deep Thoughts and Routine/Protocol footer handoffs,
+Protocol draft entry, Notes authored title/body and accepted Back save. Header
+controls retain 16px/700 metrics and 44px layout targets. An initial gated
+matrix used Log instead of Timetable in its menu selector. A later sample caught
+the existing arrival scale at 43.824px during animation. The matrix now waits
+for finite animations to settle before target measurements. Timetable's two
+approved polish journeys pass at 390/320px with updated heading selectors.
+
+Phone/Safari, all populated Protocol lifecycle states, full supporting-copy/
+confirmation journeys and normal-motion intermediate frame samples remain
+outside this bounded evidence. Prior phone keyboard qualifications also remain.
+Changes are local and uncommitted.
+
+## Usability Slice 1 dates and writing keyboard
+
+Developer approved Slice 1 plus Habits/Tasks preview keyboard handling.
+New Notes focus Body during the initiating click. Shared writing-viewport
+handling uses a styled text mirror for caret position and scrolls the document
+when the active field/caret leaves the visual viewport. CreationPanel retains
+modal fitting. Shared day-cells.css owns Today/Timetable/Feelings cell styling.
+
+Next Webpack production build, application TypeScript and 35 routes pass.
+Scoped ESLint has zero errors and the existing shell unused-variable warning.
+Default tsconfig checking encounters the existing missing cloudflare:workers
+declaration in db/index.ts. The production tsconfig.vercel.json build passes.
+Initial source-CSS checks pass 2/2. Final compiled-CSS selection passes 5/5
+using Node v24.22.1, installed PLAYWRIGHT_BROWSERS_PATH,
+CIRCLE_PRODUCTION_CSS=1 and CIRCLE_TEST_TIMETABLE=1. Names selected are
+Timetable approved visual polish, Habit and Task previews, Writing keyboard
+viewport and Feelings day journal.
+
+Invariants measured include equal Today/Feelings cell widths at 390px, 44px
+floor at 320px, hidden scrollbar, computed selected/unselected styling, touch
+scroll without Page turning, 24px journal anchors and zero nested scrollers.
+Journal heights are 626.58/627.36px at 390/320px. Notes normal-motion tap
+focuses Body within the original event. Simulated 350px visual viewport keeps
+short writing visible. Back retains accepted writing. Habit/Task Action/Cue
+focus, simulated keyboard visibility, close/reopen drafts and Save pass.
+Timetable's 390/320px polish journeys also pass.
+
+The old Notes collection test fails at its retired os-today-previews launcher.
+The new focused Notes case uses the current launcher. Actual Android keyboard,
+installed-app, Safari, long-caret positioning and deliberate scrolling remain
+unverified on device. Viewport tests simulate keyboard geometry in Chromium.
+Changes remain uncommitted. No deployment was performed.
+
 ## Timetable week selector and editor polish — 2026-12-27
 
 Push preparation follow-up: the developer accepted the visual result and asked

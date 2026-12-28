@@ -8,4 +8,5 @@ export function dayProtocol(state: CircleState, day: string, today: string): {
   terms: (ProtocolItemView & {wordingSource?: string})[]; editable: boolean; missingWording: boolean;
 } | null;
 export function dayItems(state: CircleState, day: string, today: string): DayItem[];
+export function routineDayItems(state: CircleState, day: string, today: string, now: Date): DayItem[];
 export function selectDayNote(history: WritingHistoryEntry[], day: string, pinnedId?: string): WritingHistoryEntry | undefined;

@@ -10933,16 +10933,14 @@ body:has(.os-splash) .os-header .os-account-control { visibility: hidden; }
 .circle-os .os-note-open:has(.os-note-glass-session) > .os-note-tool-back { display: none; }
 .circle-os .os-note-open .os-writing-bounded.os-writing-page { max-height: none; overflow: visible; grid-template-rows: var(--os-page-rows); }
 .circle-os .os-note-open .os-writing-bounded.os-writing-page > .os-page-body { overflow: visible; overscroll-behavior-y: auto; }
-.circle-os .os-notes-columns,
-.circle-os .os-notes-column { display: grid; gap: var(--space-1); align-items: start; }
-.circle-os .os-notes-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.circle-os .os-notes-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); align-items: start; }
 .circle-os .os-notes-item { min-width: 0; }
 .circle-os .os-notes-panel {
   display: grid;
   gap: var(--space-1);
   width: 100%;
   min-height: var(--touch-min);
-  padding: var(--space-3);
+  padding: var(--space-3) var(--touch-min) var(--space-3) var(--space-3);
   color: var(--c-bone);
   text-align: left;
   overflow-wrap: anywhere;

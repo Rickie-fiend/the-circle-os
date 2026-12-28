@@ -15,6 +15,7 @@ import { CreativeButton } from './button-engine';
 import { FeelingDial } from '../onboarding-preview/feeling-dial';
 import '../onboarding-preview/onboarding-preview.css';
 import './reflect-feelings.css';
+import './day-cells.css';
 import { weekRangeLabel, WeekArrow, CurrentWeekIcon } from './week-date-controls';
 
 const dateLabel = (day: string) => new Date(day+'T12:00:00').toLocaleDateString('en',{day:'numeric',month:'short',year:'numeric'});

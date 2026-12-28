@@ -1,0 +1,6 @@
+.circle-os .os-tool-heading {
+  margin: 0 0 24px;
+  color: var(--c-bone);
+  font: 700 28px/1.2 var(--font-sans), sans-serif;
+  letter-spacing: -.015em;
+}

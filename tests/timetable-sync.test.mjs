@@ -3,7 +3,7 @@ import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { A, B, asAccount } from './helpers/writing-cloud.mjs';
 import { sharedTaskDatabase, exchangeSharedTask } from './helpers/shared-task-sync.mjs';
-import { createRoutinePlan } from '../app/os/timetable-model.js';
+import { createRoutinePlan, changeTimetableSeries, routineOccurrence } from '../app/os/timetable-model.js';
 export async function fixture() {
  const db=await sharedTaskDatabase({rollback:true});
  await db.exec(await readFile(new URL('../supabase/migrations/20261226090000_timetable_sync.sql',import.meta.url),'utf8'));
@@ -53,5 +53,15 @@ test('timetable SQL saves item and plan atomically, retries exactly and isolates
   await exchange(db,A,{id:crypto.randomUUID(),baseRevision:0,record:{routinePlan:historical,creation:child}});
   const rewritten=structuredClone(historical);rewritten.versions[0].action='Rewritten';
   await assert.rejects(exchange(db,A,{id:crypto.randomUUID(),baseRevision:1,record:{routinePlan:rewritten}}),/immutable/);
+  const {today,past,future}=(await db.query("select ((now() at time zone 'UTC')-interval '6 hours')::date::text today, ((now() at time zone 'UTC')-interval '7 days 6 hours')::date::text past, ((now() at time zone 'UTC')+interval '7 days'-interval '6 hours')::date::text future")).rows[0];
+  const series=createRoutinePlan({id:'whole-series',kind:'task',itemId:'series-task',at:new Date().toISOString(),version:{from:past,action:'Before',repeat:'weekly',weekdays:[0,1,2,3,4,5,6],start:'08:00'}});
+  series.versions.push({...series.versions[0],from:future,action:'Later override'});
+  const seriesCreation=creation();seriesCreation.record.task.id='series-task';
+  await exchange(db,A,{id:crypto.randomUUID(),baseRevision:0,record:{routinePlan:series,creation:seriesCreation}});
+  const revised=changeTimetableSeries(series,{today,changes:{action:'After',start:'09:00',end:null}});
+  assert.equal((await exchange(db,A,{id:crypto.randomUUID(),baseRevision:1,record:{routinePlan:revised}})).status,'accepted');
+  const saved=(await exchange(db,A)).find(row=>row.record.routinePlan.id==='whole-series').record.routinePlan;
+  assert.equal(routineOccurrence(saved,past).action,'Before');
+  assert.equal(routineOccurrence(saved,today).action,'After');assert.equal(routineOccurrence(saved,future).action,'After');
  }finally{await db.close();}
 });

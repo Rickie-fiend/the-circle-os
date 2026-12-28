@@ -12,13 +12,7 @@
 .circle-os .os-feelings-range { display:flex; align-items:center; justify-content:center; min-width:0; }
 .circle-os .os-feelings-range button { flex:0 0 44px; }
 .circle-os .os-feelings-days { position:relative; display:flex; gap:0; overflow-x:auto; max-width:100%; margin-top:16px; padding:4px 0; scroll-padding:4px; }
-.circle-os .os-feelings-days > button { display:grid; justify-items:center; gap:4px; flex:1 0 44px; padding:8px 0; border:0; border-radius:12px; background:transparent; color:var(--c-bone); font:700 18px/var(--os-card-label-line-height) var(--font-sans),sans-serif; }
-.circle-os .os-feelings-days > button > span:first-child { font-size:12px; }
-.circle-os .os-feelings-days > button > strong { font-size:18px; }
 .circle-os .os-feelings-days > button:disabled { opacity:.5; }
-.circle-os .os-feelings-days > button[aria-pressed=true] { background:var(--c-ink); box-shadow:inset 0 0 0 1px var(--c-orange); }
-.circle-os .os-feelings-days i { display:block; width:4px; height:4px; border-radius:50%; background:transparent; }
-.circle-os .os-feelings-days [aria-current=date] i { background:var(--c-orange); }
 .circle-os .os-feelings .os-feelings-empty { margin:24px 0 0; color:rgb(241 239 232 / .65); }
 .circle-os .os-feelings-journal { margin-top:24px; }
 .circle-os .os-feelings-moment + .os-feelings-moment { border-top:1px solid rgb(241 239 232 / .18); padding-top:16px; margin-top:16px; }

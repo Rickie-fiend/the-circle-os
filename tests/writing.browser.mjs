@@ -124,10 +124,97 @@ if(sessionStorage.getItem("writing-fixture-ready"))window.api.mount();
 `;
 
 let server,browser,baseURL;
+test('Routine timed tasks share start and end boundaries in preview and full page',{timeout:180000,skip:!timetableFixture},()=>isolated(390,async page=>{
+ await page.clock.setSystemTime(new Date('2026-12-28T09:59:40+07:00'));await page.reload();await ready(page);
+ await page.evaluate(async()=>{
+  const {createRoutinePlan}=await import('/app/os/timetable-model.js');
+  window.circle.updateState(state=>{state=window.api.updateTask(window.api.addTask(state,'window-ordinary').state,'window-ordinary','Anytime task');state=window.api.updateTask(window.api.addTask(state,'window-overdue').state,'window-overdue','Overdue anytime task');return window.api.setRoutineSchedule(state,'task','window-overdue','once',1,'2026-12-27');});
+  for(const [id,start,end] of [['Window task','10:00','10:02'],['Future task','12:00','13:00'],['Ended task','08:00','09:00']]){
+   const initial=window.api.updateTask(window.api.addTask(window.api.createEmptyState(),id).state,id,id);
+   await window.circle.saveRoutinePlan(createRoutinePlan({id:'plan-'+id,kind:'task',itemId:id,at:new Date().toISOString(),version:{from:window.circle.dateKey,action:id,repeat:'once',weekdays:[],start,end}}),{id:crypto.randomUUID(),baseRevision:0,record:{task:initial.tasks.items[id]}});
+  }
+ });
+ const preview=page.locator('.os-today-dashboard').getByRole('region',{name:'Tasks and habits',exact:true});
+ for(const words of ['Window task','Future task','Ended task'])await expect(preview.getByText(words,{exact:true})).toHaveCount(0);
+ await expect(preview.getByText('Anytime task',{exact:true})).toBeVisible();
+ await expect(preview.getByRole('button',{name:'Overdue anytime task',exact:true})).toBeEnabled();
+ await expect(page.locator('.os-timetable-preview').getByText('Future task',{exact:true})).toBeVisible();
+ await openRoutineTool(page);const full=page.locator('.os-routine-overview');
+ await expect(full.getByText('Window task',{exact:true})).toHaveCount(0);await expect(full.getByText('Anytime task',{exact:true})).toBeVisible();
+ await page.clock.runFor(21000);await expect(full.getByText('Window task',{exact:true})).toBeVisible();await expect(full.getByText('Future task',{exact:true})).toHaveCount(0);
+ await page.locator('.os-routine-open').getByRole('button',{name:'Back',exact:true}).click();await expect(preview.getByText('Window task',{exact:true})).toBeVisible();
+ await openRoutineTool(page);await page.clock.runFor(120000);await expect(full.getByText('Window task',{exact:true})).toHaveCount(0);await expect(full.getByText('Anytime task',{exact:true})).toBeVisible();
+ await page.locator('.os-routine-open').getByRole('button',{name:'Back',exact:true}).click();await expect(preview.getByText('Window task',{exact:true})).toHaveCount(0);
+ await page.clock.setSystemTime(new Date('2026-12-28T10:01:00+07:00'));await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await expect(preview.getByText('Window task',{exact:true})).toBeVisible();
+ await preview.getByRole('button',{name:'Complete: Window task',exact:true}).click();await expect(preview.locator('.os-day-done')).toContainText('Done');
+ await page.clock.setSystemTime(new Date('2026-12-28T10:02:00+07:00'));await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await expect(preview.getByText('Window task',{exact:true})).toHaveCount(0);
+ const saved=await page.evaluate(()=>window.circle.state.tasks.completions[window.circle.dateKey+':Window task']);assert.equal(saved.completed,true);assert.equal(saved.planned.action,'Window task');
+ await page.reload();await ready(page);await expect(preview.getByText('Window task',{exact:true})).toHaveCount(0);await expect(page.locator('.os-timetable-preview').getByRole('button',{name:'Undo: Window task',exact:true})).toHaveAttribute('aria-pressed','true');
+},{clock:true}));
+
+test('Routine overnight visibility retains the original completion day across both views',{timeout:120000,skip:!timetableFixture},()=>isolated(390,async page=>{
+ await page.clock.setSystemTime(new Date('2026-12-28T06:30:00+07:00'));await page.reload();await ready(page);
+ await page.evaluate(async()=>{const {createRoutinePlan}=await import('/app/os/timetable-model.js');const initial=window.api.updateTask(window.api.addTask(window.api.createEmptyState(),'overnight-window').state,'overnight-window','Overnight window');await window.circle.saveRoutinePlan(createRoutinePlan({id:'overnight-plan',kind:'task',itemId:'overnight-window',at:new Date().toISOString(),version:{from:'2026-12-27',action:'Overnight window',repeat:'once',weekdays:[],start:'05:00',end:'07:00'}}),{id:crypto.randomUUID(),baseRevision:0,record:{task:initial.tasks.items['overnight-window']}});});
+ const preview=page.locator('.os-today-dashboard').getByRole('region',{name:'Tasks and habits',exact:true});await expect(preview.getByText('Overnight window',{exact:true})).toBeVisible();
+ await preview.getByRole('button',{name:'Complete: Overnight window',exact:true}).click();await expect.poll(()=>page.evaluate(()=>window.circle.state.tasks.completions['2026-12-27:overnight-window']?.completed)).toBe(true);assert.equal(await page.evaluate(()=>window.circle.state.tasks.completions['2026-12-28:overnight-window']),undefined);
+ await openRoutineTool(page);const full=page.locator('.os-routine-overview');await expect(full.getByRole('button',{name:'Undo: Overnight window',exact:true})).toBeVisible();await full.getByRole('button',{name:'Undo: Overnight window',exact:true}).click();await expect(full.getByRole('button',{name:'Complete: Overnight window',exact:true})).toBeVisible();
+ await page.clock.setSystemTime(new Date('2026-12-28T07:00:00+07:00'));await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await expect(full.getByText('Overnight window',{exact:true})).toHaveCount(0);
+ await page.locator('.os-routine-open').getByRole('button',{name:'Back',exact:true}).click();await expect(preview.getByText('Overnight window',{exact:true})).toHaveCount(0);
+ assert.equal(await page.evaluate(()=>window.circle.state.tasks.completions['2026-12-27:overnight-window'].completed),false);
+},{clock:true}));
+
+for(const width of [390,320])test('Shared date labels retain Bone at '+width,{timeout:90000,skip:!timetableFixture},async()=>isolated(width,async page=>{
+ const labels=async locator=>{
+  await expect(locator).toHaveCount(7);
+  const styles=await locator.evaluateAll(cells=>cells.map(el=>{const s=getComputedStyle(el);return {color:s.color,size:s.fontSize,weight:s.fontWeight};}));
+  assert.ok(styles.every(s=>s.color==='rgb(241, 239, 232)'&&s.size==='18px'&&s.weight==='700'),JSON.stringify(styles));
+ };
+ await labels(page.locator('.os-today-dashboard .os-day-rail button'));
+ await page.screenshot({path:'outputs/today-bone-dates-'+width+'.png',fullPage:true});
+ await page.locator('.os-today-dashboard').getByRole('region',{name:'Timetable',exact:true}).locator('.os-day-section-title button').click();
+ await labels(page.locator('.os-timetable-page .os-day-rail button'));
+ await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);
+ await labels(page.locator('.os-feelings .os-feelings-days button'));
+}));
+
+for(const width of [390,320])test('Timetable compact editor and Home stack parity at '+width,{timeout:120000,skip:!timetableFixture},async()=>isolated(width,async page=>{
+ await page.clock.setSystemTime(new Date('2026-12-28T08:30:00+07:00'));await page.reload();await ready(page);
+ const preview=page.locator('.os-timetable-preview'),plus=preview.getByRole('button',{name:'Add timed task',exact:true});
+ const center=await plus.evaluate(el=>{const b=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect(),s=el.querySelector('span').getBoundingClientRect();return{offset:Math.abs(b.x+b.width/2-p.x-p.width/2),glyph:Math.abs(s.x+s.width/2-b.x-b.width/2),width:b.width,height:b.height};});
+ assert.ok(center.offset<.5&&center.glyph<.5&&center.width>=44&&center.height>=44,JSON.stringify(center));
+ await plus.click();let editor=page.locator('.os-plan-editor');
+ await expect(editor.locator('.os-timetable-settings')).toHaveCSS('gap','8px');
+ const inset=await editor.evaluate(el=>el.getBoundingClientRect().x-el.closest('dialog').getBoundingClientRect().x);assert.ok(inset>=24&&inset<=25,String(inset));
+ await editor.getByLabel('Action',{exact:true}).fill('A comfortably wrapping timed task with a complete title');
+ await editor.getByRole('group',{name:'Start time',exact:true}).getByRole('listbox',{name:'Hour',exact:true}).press('Enter');
+ await editor.getByText('Add end time',{exact:true}).click();await editor.getByRole('group',{name:'End time',exact:true}).getByRole('listbox',{name:'Hour',exact:true}).press('ArrowDown');
+ assert.doesNotMatch(await editor.locator('.os-timetable-settings > details > summary').first().textContent(),/–/);
+ await editor.getByRole('button',{name:'Remove end time',exact:true}).click();
+ await expect(editor.getByRole('group',{name:'End time',exact:true})).not.toBeVisible();await expect(editor.getByText('Add end time',{exact:true})).toBeFocused();
+ await editor.locator('summary').filter({hasText:'Repeat · Once'}).click();await editor.getByRole('button',{name:'All',exact:true}).click();
+ await editor.getByRole('button',{name:'Add',exact:true}).click();await expect(editor).toHaveCount(0);await expect(plus).toBeFocused();
+ await preview.locator('.os-plan-copy').click();editor=page.locator('.os-plan-editor');await expect(editor.getByLabel('Dates to change')).toHaveCount(0);await expect(editor.getByText('Move this occurrence',{exact:true})).toHaveCount(0);
+ await page.screenshot({path:'outputs/timetable-compact-editor-'+width+'.png',fullPage:true});
+ await editor.getByRole('button',{name:'Close editor',exact:true}).click();
+ await page.evaluate(()=>window.circle.updateState(state=>{state=window.api.updateHabitDefinition(window.api.addHabitDefinition(state,'parity-habit').state,'parity-habit','Habit reference');return window.api.updateTask(window.api.addTask(state,'parity-task').state,'parity-task','Task reference');}));
+ await page.evaluate(async()=>{const {createRoutinePlan}=await import('/app/os/timetable-model.js');const initial=window.api.updateTask(window.api.addTask(window.api.createEmptyState(),'second-current').state,'second-current','Another current task');await window.circle.saveRoutinePlan(createRoutinePlan({id:'second-current-plan',kind:'task',itemId:'second-current',at:new Date().toISOString(),version:{from:window.circle.dateKey,action:'Another current task',repeat:'once',weekdays:[],start:'06:00'}}),{id:crypto.randomUUID(),baseRevision:0,record:{task:initial.tasks.items['second-current']}});});
+ await page.getByRole('link',{name:'Home',exact:true}).click();const home=page.getByRole('main',{name:'Home'}),now=home.getByRole('region',{name:'Now',exact:true}),tasks=home.getByRole('region',{name:'Tasks & Week steps',exact:true});
+ await expect(now.locator('time')).toHaveCount(0);await expect(now.locator('.os-home-stack')).toBeVisible();
+ await expect(now.locator('.os-home-stack')).toHaveAttribute('data-depth','2');await now.getByRole('button',{name:'Next now item, 1 of 2',exact:true}).click();await expect(now.getByText('Another current task',{exact:true})).toBeVisible();await now.getByRole('group').press('ArrowUp');await expect(now.getByText('A comfortably wrapping timed task with a complete title',{exact:true})).toBeVisible();
+ const metrics=locator=>locator.evaluate(el=>{const s=getComputedStyle(el);return Object.fromEntries(['paddingTop','paddingLeft','paddingRight','borderRadius','backgroundImage','fontFamily'].map(k=>[k,s[k]]));});
+ assert.deepEqual(await metrics(now.locator('.os-home-bar')),await metrics(tasks.locator('.os-home-bar')));
+ await expect(now.locator('.os-home-bar > span').first()).toHaveCSS('font-size','18px');await expect(now.locator('.os-home-bar > span').first()).toHaveCSS('font-weight','700');
+ await expectPanelGlassCheckbox(now.getByRole('button',{name:/^Complete:/}));
+ await page.screenshot({path:'outputs/timetable-home-stack-'+width+'.png',fullPage:true});
+ await now.getByRole('button',{name:/^Complete:/}).click();await expect(now.getByRole('button',{name:/^Undo:/})).toHaveAttribute('aria-pressed','true');
+ await page.reload();await ready(page);await page.getByRole('link',{name:'Home',exact:true}).click();await expect(page.getByRole('region',{name:'Now',exact:true}).getByRole('button',{name:/^Undo:/})).toHaveAttribute('aria-pressed','true');
+},{clock:true}));
+
 for(const width of [390,320])test('Timetable approved visual polish at '+width,{timeout:90000,skip:!timetableFixture},async()=>isolated(width,async(page,context)=>{
  const dashboard=page.locator('.os-today-dashboard'),preview=dashboard.getByRole('region',{name:'Timetable',exact:true});
  const styles=locator=>locator.evaluate(el=>{const s=getComputedStyle(el);return Object.fromEntries(['fontFamily','fontSize','fontWeight','lineHeight','color','backgroundColor','boxShadow','borderRadius','paddingTop','paddingBottom'].map(key=>[key,s[key]]));});
  const selected=await styles(dashboard.locator('.os-day-rail button[aria-pressed=true]')),plain=await styles(dashboard.locator('.os-day-rail button[aria-pressed=false]').first());
+ assert.equal(selected.color,'rgb(241, 239, 232)');assert.equal(plain.color,'rgb(241, 239, 232)');
  await preview.getByRole('button',{name:'Add timed task',exact:true}).click();let editor=page.locator('.os-plan-editor');
  await expect(editor).toHaveCSS('gap','24px');await expect(editor.getByRole('heading',{name:'Add',exact:true})).toHaveCSS('font-size','28px');
  await expect(editor.getByRole('button',{name:'Close editor',exact:true})).toHaveCSS('color','rgb(227, 107, 55)');
@@ -156,8 +243,8 @@ for(const width of [390,320])test('Timetable approved visual polish at '+width,{
  assert.deepEqual(await styles(timetable.locator('.os-day-rail button[aria-pressed=true]')),selected);assert.deepEqual(await styles(timetable.locator('.os-day-rail button[aria-pressed=false]').first()),plain);
  for(const name of ['Previous week','Next week'])await expect(timetable.getByRole('button',{name,exact:true})).toHaveCSS('color','rgb(227, 107, 55)');
  const rail=timetable.locator('.os-day-rail');await expect(rail).toHaveCSS('scrollbar-width','none');assert.equal(await rail.evaluate(el=>getComputedStyle(el,'::-webkit-scrollbar').display),'none');
- if(width===320){assert.ok(await rail.evaluate(el=>el.scrollWidth>el.clientWidth));await rail.evaluate(el=>{el.scrollLeft=0;});await rail.scrollIntoViewIfNeeded();const box=await rail.boundingBox(),touch=await context.newCDPSession(page);await touchTravel(touch,Array.from({length:8},(_,i)=>({x:box.x+box.width-10-i*12,y:box.y+box.height/2})));assert.ok(await rail.evaluate(el=>el.scrollLeft>0));await expect(page.locator('.os-timetable-outer-title')).toHaveText('Timetable');}
- await rail.evaluate(el=>{el.scrollLeft=0;});await rail.hover();await page.mouse.wheel(80,0);await expect.poll(()=>rail.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);await expect(page.locator('.os-timetable-outer-title')).toHaveText('Timetable');
+ if(width===320){assert.ok(await rail.evaluate(el=>el.scrollWidth>el.clientWidth));await rail.evaluate(el=>{el.scrollLeft=0;});await rail.scrollIntoViewIfNeeded();const box=await rail.boundingBox(),touch=await context.newCDPSession(page);await touchTravel(touch,Array.from({length:8},(_,i)=>({x:box.x+box.width-10-i*12,y:box.y+box.height/2})));assert.ok(await rail.evaluate(el=>el.scrollLeft>0));await expect(page.locator('.os-log-open .os-tool-heading')).toHaveText('Timetable');}
+ await rail.evaluate(el=>{el.scrollLeft=0;});await rail.hover();await page.mouse.wheel(80,0);await expect.poll(()=>rail.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);await expect(page.locator('.os-log-open .os-tool-heading')).toHaveText('Timetable');
  await page.screenshot({path:'outputs/timetable-polish-week-'+width+'.png',fullPage:true});
 }));
 
@@ -183,7 +270,7 @@ for (const width of [390,320]) test('Timetable day agenda and restored Routine a
  await expect(range).toHaveCSS('font-size','16px');await expect(range).toHaveCSS('font-weight','700');
  const originalRange=await range.textContent();
  const forehead=await timetable.evaluate(el=>el.querySelector('.os-day-navigation').getBoundingClientRect().top-el.querySelector('.os-page-header-left button').getBoundingClientRect().bottom);assert.ok(Math.abs(forehead-24)<1,String(forehead));
- const title=page.locator('.os-timetable-outer-title'),frame=page.locator('.os-log-open .os-log-session');
+ const title=page.locator('.os-log-open .os-tool-heading'),frame=page.locator('.os-log-open .os-log-session');
  const t=await title.boundingBox(),f=await frame.boundingBox();
  assert.ok(Math.abs(t.x-f.x)<1&&Math.abs(f.y-t.y-t.height-24)<2);
  await expect(timetable).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
@@ -239,7 +326,7 @@ for (const width of [390,320]) test('Timetable day agenda and restored Routine a
  assert.equal(await timetable.evaluate(el=>el.scrollWidth>el.clientWidth+1),false);
 },{clock:true}));
 
-test('Timetable repeat settings keep blocked moves recoverable',{timeout:90000,skip:!timetableFixture},async()=>isolated(390,async page=>{
+test('Timetable series edits keep combined drafts without scope or move controls',{timeout:90000,skip:!timetableFixture},async()=>isolated(390,async page=>{
  await page.locator('.os-today-dashboard').getByRole('region',{name:'Timetable',exact:true}).getByRole('button',{name:'Add timed task',exact:true}).click();
  let editor=page.locator('.os-plan-editor');
  await editor.getByLabel('Action',{exact:true}).fill('A repeating task');
@@ -248,19 +335,23 @@ test('Timetable repeat settings keep blocked moves recoverable',{timeout:90000,s
  const today=await page.evaluate(()=>window.circle.dateKey),weekday=new Date(today+'T12:00:00Z').getUTCDay(),names=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
  await editor.getByRole('button',{name:names[weekday],exact:true}).click();await editor.getByRole('button',{name:'Add',exact:true}).click();await expect(editor).toHaveCount(0);
  await page.locator('.os-timetable-preview .os-plan-copy').click();editor=page.locator('.os-plan-editor');await editor.locator('summary').filter({hasText:'Repeat · 1 days a week'}).click();
- await editor.getByRole('button',{name:names[(weekday+2)%7],exact:true}).click();await expect(editor.getByLabel('Dates to change')).toHaveValue('onward');
- await editor.getByText('Move this occurrence',{exact:true}).click();const destination=await page.evaluate(day=>{const date=new Date(day+'T12:00:00Z');date.setUTCDate(date.getUTCDate()+1);return date.toISOString().slice(0,10);},today);await editor.getByLabel('Move to date').fill(destination);await editor.getByLabel('Action',{exact:true}).fill('Repeat proposal');
- await editor.getByRole('button',{name:'Save',exact:true}).click();await expect(editor.getByRole('alert')).toHaveText('Save repeat changes before moving this occurrence.');
- await editor.getByRole('button',{name:'Close editor',exact:true}).click();await page.locator('.os-timetable-preview .os-plan-copy').click();editor=page.locator('.os-plan-editor');await expect(editor.getByLabel('Action',{exact:true})).toHaveValue('Repeat proposal');await expect(editor.getByLabel('Move to date')).toHaveValue(destination);
- await editor.getByLabel('Move to date').fill('');await editor.getByRole('button',{name:'Save',exact:true}).click();await expect(editor).toHaveCount(0);assert.equal(await page.evaluate(()=>window.circle.state.routinePlans[0].versions.at(-1).weekdays.length),2);
- await page.locator('.os-timetable-preview .os-plan-copy').click();editor=page.locator('.os-plan-editor');await editor.getByText('Move this occurrence',{exact:true}).click();await editor.getByLabel('Move to date').fill(destination);await editor.getByRole('button',{name:'Save',exact:true}).click();await expect(editor).toHaveCount(0);
- await expect(page.locator('.os-today-dashboard .os-day-rail button[aria-pressed=true] strong')).toHaveText(String(Number(destination.slice(-2))));await expect(page.locator('.os-timetable-preview .os-plan-copy')).toContainText('Repeat proposal');await expect(page.locator('.os-timetable-preview .os-timetable-add')).toBeFocused();
+ await expect(editor.getByLabel('Dates to change')).toHaveCount(0);await expect(editor.getByText('Move this occurrence',{exact:true})).toHaveCount(0);
+ await editor.getByRole('button',{name:names[(weekday+2)%7],exact:true}).click();await editor.getByLabel('Action',{exact:true}).fill('Repeat proposal');
+ await editor.getByRole('button',{name:'Close editor',exact:true}).click();await page.locator('.os-timetable-preview .os-plan-copy').click();editor=page.locator('.os-plan-editor');await expect(editor.getByLabel('Action',{exact:true})).toHaveValue('Repeat proposal');
+ await editor.getByRole('button',{name:'Save',exact:true}).click();await expect(editor).toHaveCount(0);assert.equal(await page.evaluate(()=>window.circle.state.routinePlans[0].versions.at(-1).weekdays.length),2);
+ await expect(page.locator('.os-timetable-preview .os-plan-copy')).toContainText('Repeat proposal');await expect(page.locator('.os-timetable-preview .os-plan-copy')).toBeFocused();
+ await page.locator('.os-today-dashboard').getByRole('region',{name:'Timetable',exact:true}).locator('.os-day-section-title button').click();await page.locator('.os-timetable-page').getByRole('button',{name:'Next week',exact:true}).click();
+ await page.locator('.os-timetable-page .os-plan-copy').click();editor=page.locator('.os-plan-editor');await editor.getByLabel('Action',{exact:true}).fill('Whole series from a future date');await editor.getByRole('button',{name:'Save',exact:true}).click();await expect(editor).toHaveCount(0);
+ assert.equal(await page.evaluate(async day=>{const {routineOccurrence}=await import('/app/os/timetable-model.js');return routineOccurrence(window.circle.state.routinePlans[0],day).action;},today),'Whole series from a future date');
+ await page.evaluate(async()=>{const {createRoutinePlan}=await import('/app/os/timetable-model.js');const d=new Date(window.circle.dateKey+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-7);const initial=window.api.updateTask(window.api.addTask(window.api.createEmptyState(),'past-series').state,'past-series','Earlier terms');await window.circle.saveRoutinePlan(createRoutinePlan({id:'past-series-plan',kind:'task',itemId:'past-series',at:new Date().toISOString(),version:{from:d.toISOString().slice(0,10),action:'Earlier terms',repeat:'weekly',weekdays:[0,1,2,3,4,5,6],start:'07:00'}}),{id:crypto.randomUUID(),baseRevision:0,record:{task:initial.tasks.items['past-series']}});});
+ for(let i=0;i<2;i++)await page.locator('.os-timetable-page').getByRole('button',{name:'Previous week',exact:true}).click();
+ await page.locator('.os-timetable-page .os-plan-copy').click();editor=page.locator('.os-plan-editor');await expect(editor.getByLabel('Action',{exact:true})).toBeDisabled();await expect(editor.getByRole('button',{name:'Save',exact:true})).toBeDisabled();await editor.getByRole('button',{name:'Close editor',exact:true}).click();
 },{clock:true}));
 
-test('Timetable preserves combined moves, optional ends, Week handoffs and durable checks',{timeout:150000,skip:!timetableFixture},async()=>isolated(390,async page=>{
+test('Timetable preserves combined edits, optional ends, Week handoffs and durable checks',{timeout:150000,skip:!timetableFixture},async()=>isolated(390,async page=>{
  const today=await page.evaluate(()=>window.circle.dateKey);
  const shift=(day,n)=>{const date=new Date(day+'T12:00:00Z');date.setUTCDate(date.getUTCDate()+n);return date.toISOString().slice(0,10);};
- const future=shift(today,9),moved=shift(today,10);
+ const future=shift(today,9);
  await page.locator('.os-today-dashboard').getByRole('region',{name:'Timetable',exact:true}).locator('.os-day-section-title button').click();
  const timetable=page.locator('.os-timetable-page');
  async function select(day){await timetable.getByRole('button',{name:'Open calendar',exact:true}).click();const calendar=page.locator('.os-timetable-calendar');const from=new Date(today+'T12:00:00Z'),to=new Date(day+'T12:00:00Z'),delta=(to.getUTCFullYear()-from.getUTCFullYear())*12+to.getUTCMonth()-from.getUTCMonth();for(let i=0;i<Math.abs(delta);i++)await calendar.getByRole('button',{name:delta>0?'Next month':'Previous month',exact:true}).click();await calendar.getByRole('button',{name:to.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}),exact:true}).click();}
@@ -270,20 +361,22 @@ test('Timetable preserves combined moves, optional ends, Week handoffs and durab
  await timetable.locator('.os-plan-copy').click();editor=page.locator('.os-plan-editor');
  await editor.getByLabel('Action',{exact:true}).fill('Moved appointment');await editor.getByRole('group',{name:'Start time',exact:true}).getByRole('listbox',{name:'Hour',exact:true}).press('ArrowDown');
  await editor.getByText('Add end time',{exact:true}).click();await editor.getByRole('group',{name:'End time',exact:true}).getByRole('listbox',{name:'Hour',exact:true}).press('ArrowDown');await editor.getByRole('group',{name:'End time',exact:true}).getByRole('listbox',{name:'Hour',exact:true}).press('ArrowDown');await editor.getByRole('group',{name:'End time',exact:true}).getByRole('listbox',{name:'Hour',exact:true}).press('ArrowDown');
- await editor.getByText('Move this occurrence',{exact:true}).click();await editor.getByLabel('Move to date').fill(moved);
+ await expect(editor.getByText('Move this occurrence',{exact:true})).toHaveCount(0);
  await editor.getByRole('button',{name:'Close editor',exact:true}).click();await timetable.locator('.os-plan-copy').click();editor=page.locator('.os-plan-editor');
- await expect(editor.getByLabel('Action',{exact:true})).toHaveValue('Moved appointment');await expect(editor.getByLabel('Move to date')).toHaveValue(moved);
+ await expect(editor.getByLabel('Action',{exact:true})).toHaveValue('Moved appointment');await expect(editor.getByLabel('Move to date')).toHaveCount(0);
  await editor.getByRole('button',{name:'Save',exact:true}).click();await expect(editor).toHaveCount(0);
- await expect(timetable.locator('.os-day-rail button[aria-pressed=true] strong')).toHaveText(String(Number(moved.slice(-2))));
+ await expect(timetable.locator('.os-day-rail button[aria-pressed=true] strong')).toHaveText(String(Number(future.slice(-2))));
  await expect(timetable.locator('.os-plan-copy')).toHaveText('8:00 AM – 9:00 AMMoved appointment');
  await timetable.getByRole('button',{name:'Open Week',exact:true}).click();
  await page.locator('.os-week-planner').getByRole('button',{name:'Moved appointment',exact:true}).click();editor=page.locator('.os-plan-editor');
  await editor.getByLabel('Action',{exact:true}).fill('Revised from Week');await editor.getByRole('button',{name:'Save',exact:true}).click();await expect(editor).toHaveCount(0);
  await page.locator('.os-week-overview').getByRole('button',{name:'Open Timetable',exact:true}).click();
- await expect(timetable.locator('.os-day-rail button[aria-pressed=true] strong')).toHaveText(String(Number(moved.slice(-2))));await expect(timetable.getByText('Revised from Week',{exact:true})).toBeVisible();
+ await expect(timetable.locator('.os-day-rail button[aria-pressed=true] strong')).toHaveText(String(Number(future.slice(-2))));await expect(timetable.getByText('Revised from Week',{exact:true})).toBeVisible();
  await timetable.locator('.os-plan-copy').click();editor=page.locator('.os-plan-editor');await editor.locator('summary').filter({hasText:'Ends 9 AM'}).click();await editor.getByRole('button',{name:'Remove end time',exact:true}).click();
- await editor.getByText('Move this occurrence',{exact:true}).click();await editor.getByLabel('Move to date').fill(today);await editor.getByRole('button',{name:'Save',exact:true}).click();await expect(editor).toHaveCount(0);await expect(timetable.locator('.os-plan-copy time')).toHaveText('8:00 AM');
- await timetable.getByRole('button',{name:'Complete: Revised from Week',exact:true}).click();await expect(timetable.getByRole('button',{name:'Undo: Revised from Week',exact:true})).toHaveAttribute('aria-pressed','true');await page.reload();await ready(page);
+ await expect(editor.getByText('Add end time',{exact:true})).toBeFocused();await expect(editor.getByRole('group',{name:'End time',exact:true})).not.toBeVisible();
+ await editor.getByRole('button',{name:'Save',exact:true}).click();await expect(editor).toHaveCount(0);await expect(timetable.locator('.os-plan-copy time')).toHaveText('8:00 AM');
+ await page.clock.setSystemTime(new Date(future+'T08:30:00+07:00'));await page.reload();await ready(page);
+ const restored=page.locator(':is(.os-timetable-preview,.os-timetable-page)');await restored.getByRole('button',{name:'Complete: Revised from Week',exact:true}).click();await expect(restored.getByRole('button',{name:'Undo: Revised from Week',exact:true})).toHaveAttribute('aria-pressed','true');await page.reload();await ready(page);
  assert.equal(await page.evaluate(()=>Object.values(window.circle.state.tasks.completions).filter(c=>c.completed&&c.planned?.action==='Revised from Week').length),1);
  await page.evaluate(()=>window.navigate('/os/history'));await expect(page.locator('.os-history-record').filter({hasText:'Revised from Week'})).toHaveCount(1);
 },{clock:true}));
@@ -824,7 +917,7 @@ before(async()=>{
     CIRCLE_COMBINED_SYNC_PREVIEW_HOST: routineSyncFixture || timetableFixture ? "127.0.0.1" : "",
     NEXT_PUBLIC_CIRCLE_TIMETABLE_REVIEW: timetableFixture ? 'enabled' : 'disabled',
   })},
-plugins:[react(),{name:"writing-ui-fixture",resolveId(id){if(id==="virtual:writing-ui")return "\0writing-ui.tsx";},load(id){if(id==="\0writing-ui.tsx")return useProductionCSS?harness.replace('import "/app/globals.css";','').replace('import "/app/os/os-app.css";','').replace('import "/app/os/content-glass.css";',''):harness;if(useProductionCSS&&["/app/os/routine-day-view.css", "/app/os/timetable-page.css", "/app/os/today/day-rail.css", "/app/os/today/today.css", "/app/os/explore/explore.css", "/app/os/home/home-actions.css", "/app/os/history/history.css", "/app/os/reflect-letters.css"].some(path=>id.replaceAll("\\", "/").endsWith(path)))return "";},
+plugins:[react(),{name:"writing-ui-fixture",resolveId(id){if(id==="virtual:writing-ui")return "\0writing-ui.tsx";},load(id){if(id==="\0writing-ui.tsx")return useProductionCSS?harness.replace('import "/app/globals.css";','').replace('import "/app/os/os-app.css";','').replace('import "/app/os/content-glass.css";',''):harness;if(useProductionCSS&&["/app/os/protocol-setup.css","/app/os/routine-day-view.css", "/app/os/timetable-page.css", "/app/os/today/day-rail.css", "/app/os/today/today.css", "/app/os/explore/explore.css", "/app/os/home/home-actions.css", "/app/os/history/history.css", "/app/os/reflect-letters.css"].some(path=>id.replaceAll("\\", "/").endsWith(path)))return "";},
       configureServer(vite){vite.middlewares.use(async(request,response,next)=>{
         if(useProductionCSS&&request.url==="/fixture-production.css"){response.setHeader("Content-Type","text/css; charset=utf-8");response.end(productionStyles);return;}
         const pathname=request.url?.split("?")[0];
@@ -926,6 +1019,7 @@ for(const width of [320,390]) test(`global History navigation, filters and writi
   await screen.getByRole('button',{name:'Open History',exact:true}).click();await expect(screen.getByRole('button',{name:/History fixture/})).toBeVisible();
   await expect.poll(()=>screen.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
   if(width===390){
+    await expect(check).toBeEnabled();
     await page.evaluate(async()=>{const e=window.writing.history.find(r=>r.content.title==='History fixture');await window.writing.commit({owner:window.writing.owner,operationId:crypto.randomUUID(),at:new Date().toISOString(),type:'trash',entryId:e.id,expectedGeneration:e.generation});});
     await screen.getByRole('button',{name:'Open Trash',exact:true}).click();await screen.getByRole('button',{name:/History fixture/}).click();
     await screen.getByRole('button',{name:'Delete forever',exact:true}).click();await screen.getByRole('button',{name:'Keep in Trash',exact:true}).click();await expect(screen.getByRole('button',{name:'Restore',exact:true})).toBeVisible();
@@ -937,10 +1031,10 @@ for(const width of [320,390]) test(`global History navigation, filters and writi
 async function open(page){await page.goto(`${baseURL}/os/today`,{waitUntil:"domcontentloaded",timeout:60_000});await page.waitForFunction(()=>Boolean(window.api),{},{timeout:60_000});}
 test('adopted Protocol template renders on the real Protocol page and keeps fixed terms',{timeout:90000},async()=>isolated(390,async page=>{
  await page.evaluate(async()=>{const{startProtocolTemplate}=await import('/app/os/protocol-template-adoption.js');const{createTemplateDraft}=await import('/app/os/admin/template-model.js');const template=createTemplateDraft('protocol').template;template.title='Adopted reading';template.items[0].action='Read one page';window.circle.updateState(s=>startProtocolTemplate({...s,protocol:{...s.protocol,runs:{}}},{template,sourceId:'synthetic',version:1,operationId:'real-page-fixture',days:3,answers:{}}).state);});
- await openRoutineTool(page,'Protocol');await expect(page.getByText('Adopted reading',{exact:true})).toBeVisible();await expect(page.getByText('Day 1 of 3',{exact:true})).toBeVisible();
- await page.getByRole('button',{name:'Keep: Read one page',exact:true}).click();await expect(page.getByRole('button',{name:'Undo: Read one page',exact:true})).toBeVisible();
- await page.getByRole('button',{name:'Edit',exact:true}).click();await expect(page.getByRole('textbox',{name:'Protocol name',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'End',exact:true})).toBeVisible();await expect(page.getByRole('textbox',{name:/Edit Non-negotiable/})).toHaveCount(0);await expect(page.getByRole('button',{name:/Add a non-negotiable/})).toHaveCount(0);
- await page.reload();await ready(page);await openRoutineTool(page,'Protocol');await expect(page.getByText('Adopted reading',{exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Undo: Read one page',exact:true})).toBeVisible();
+ const tool=page.locator('.os-routine-open .os-protocol');await openRoutineTool(page,'Protocol');await expect(tool.getByText('Adopted reading',{exact:true})).toBeVisible();await expect(tool.getByText('Day 1 of 3',{exact:true})).toBeVisible();
+ await tool.getByRole('button',{name:'Keep: Read one page',exact:true}).click();await expect(tool.getByRole('button',{name:'Undo: Read one page',exact:true})).toBeVisible();
+ await tool.getByRole('button',{name:'Edit',exact:true}).click();await expect(tool.getByRole('textbox',{name:'Protocol name',exact:true})).toBeVisible();await expect(tool.getByRole('button',{name:'End',exact:true})).toBeVisible();await expect(tool.getByRole('textbox',{name:/Edit Non-negotiable/})).toHaveCount(0);await expect(tool.getByRole('button',{name:/Add a non-negotiable/})).toHaveCount(0);
+ await page.reload();await ready(page);await openRoutineTool(page,'Protocol');await expect(tool.getByText('Adopted reading',{exact:true})).toBeVisible();await expect(tool.getByRole('button',{name:'Undo: Read one page',exact:true})).toBeVisible();
 }));
 test('Routine and Week open without legacy setup completion and preserve unfinished runs', { timeout: 90000 }, async () => isolated(390, async page => {
   const saved = await page.evaluate(() => {
@@ -1077,6 +1171,35 @@ async function touchTravel(session, points, cancelled = false) {
   }
   await session.send("Input.dispatchTouchEvent", { type: cancelled ? "touchCancel" : "touchEnd", touchPoints: [] });
 }
+
+for(const width of [390,320])test(`Home Protocol shared terms at ${width}px`,{timeout:90000},async()=>isolated(width,async page=>{
+  await page.getByRole('link',{name:'Home',exact:true}).click();
+  await expect(page.locator('.os-home-category')).toHaveCount(0);
+  await page.evaluate(()=>window.circle.updateState(s=>{const a=window.api;s=a.startProtocolDraft(s,'home-phase').state;for(const [id,kind,text] of [['extra','negotiable','Walk outside'],['required','non-negotiable','Read a long page and write down one thing I noticed today']]){s=a.addProtocolItem(s,'home-phase',kind,id).state;s=a.updateProtocolItem(s,'home-phase',id,text);}return a.beginProtocolRun(s,'home-phase',a.getDateKey());}));
+  const category=page.getByRole('region',{name:'Monk Mode',exact:true}),stack=category.getByRole('group');
+  const check=stack.getByRole('button',{name:/Complete: Read/});
+  await expectPanelGlassCheckbox(check);
+  await expect(stack.locator('.os-home-term-kind')).toHaveCSS('color','rgba(241, 239, 232, 0.55)');
+  await expect(stack.locator('.os-home-term-kind')).toHaveCSS('font-size','16px');
+  await expect(stack.locator('.os-home-bar-current > span')).toHaveCSS('font-size','18px');
+  const metrics=await stack.locator('.os-home-bar-current').evaluate(el=>({padding:getComputedStyle(el).paddingLeft,width:el.getBoundingClientRect().width,scroll:el.scrollWidth}));assert.equal(metrics.padding,'24px');assert.ok(metrics.scroll<=metrics.width+1);
+  await check.click();await expect(stack.getByRole('button',{name:/Undo: Read/})).toHaveAttribute('aria-pressed','true');
+  assert.equal(await page.evaluate(()=>window.circle.state.protocol.completions[window.api.getDateKey()+':required'].completed),true);
+  await page.reload();await expect(page.getByRole('button',{name:/Undo: Read/})).toBeVisible();
+  await page.getByRole('button',{name:/Undo: Read/}).click();await expect(check).toHaveAttribute('aria-pressed','false');
+  if(width===390){
+    await page.evaluate(()=>{window.savedPut=IDBObjectStore.prototype.put;window.savedStorage=Storage.prototype.setItem;IDBObjectStore.prototype.put=function(...args){if(this.name==='state')throw Error('Synthetic state failure');return window.savedPut.apply(this,args);};Storage.prototype.setItem=function(key,value){if(key.includes('circle-os-state-v2'))throw Error('Synthetic quota');return window.savedStorage.call(this,key,value);};});
+    await check.click();await expect(page.getByText('Could not save Protocol. Try again.',{exact:true})).toBeVisible();
+    await page.evaluate(()=>{IDBObjectStore.prototype.put=window.savedPut;Storage.prototype.setItem=window.savedStorage;});
+    await page.getByRole('button',{name:'Try again',exact:true}).click();await expect(stack.getByRole('button',{name:/Undo: Read/})).toHaveAttribute('aria-pressed','true');
+    await page.getByRole('link',{name:'Today',exact:true}).click();await expect(page.getByRole('button',{name:/Undo: Read/})).toHaveAttribute('aria-pressed','true');
+    await expect(page.getByRole('button',{name:/Undo: Read/})).toBeEnabled();await page.getByRole('button',{name:/Undo: Read/}).click();await expect(page.getByRole('button',{name:/Keep: Read/})).toHaveAttribute('aria-pressed','false');await page.getByRole('link',{name:'Home',exact:true}).click();await expect(check).toHaveAttribute('aria-pressed','false');
+  }
+  await category.screenshot({path:`outputs/home-protocol-${width}.png`});
+  await category.getByRole('button',{name:/Next monk mode item/}).click();await expect(stack.getByRole('button',{name:'Complete: Walk outside'})).toBeVisible();await expect(stack.locator('.os-home-bar-current .os-home-term-kind')).toHaveCount(0);
+  await page.evaluate(()=>window.circle.updateState(s=>{const a=window.api;s=a.renameProtocolRun(s,'home-phase','Quiet days');s=a.toggleProtocolRecordItem(s,'home-phase','required',a.getDateKey());return a.sealProtocolDay(s,a.getDateKey());}));
+  await expect(page.getByRole('region',{name:'Quiet days',exact:true}).getByRole('button',{name:'Complete: Walk outside'})).toBeDisabled();
+}));
 
 for (const width of [360, 390, 416]) test(`Home stacks and Quick Add at ${width}px`, { timeout: 90_000 }, async () => isolated(width, async (page, context) => {
   await page.clock.setSystemTime(new Date("2026-12-08T05:55:00+07:00"));
@@ -3208,12 +3331,8 @@ for (const width of [320, 390, 416]) test(`Orange square checkbox consumers at $
 
 async function openRoutineTool(page, name = "Routine") {
   if (!(await page.locator(".os-routine-open").isVisible())) {
-    await page.locator('.os-today-dashboard').getByRole("button", { name: 'Tasks & habits', exact: true }).click();
-    if (name === 'Protocol') {
-      const record = page.locator('.os-habit-session.is-history');
-      if (await record.isVisible()) await record.getByRole('button', { name:'Back', exact:true }).click();
-      await page.locator('.os-habit-session').getByRole('button', { name: 'Open Protocol', exact: true }).click();
-    }
+    await page.getByRole('button',{name:'Open tools',exact:true}).click();
+    await page.getByRole('navigation',{name:'Tools',exact:true}).getByRole('button',{name,exact:true}).click();
   }
   await expect(page.locator(".os-routine-open")).toBeVisible();
 }
@@ -4497,89 +4616,287 @@ test("baseline legacy placeholder report is reproducible without touching owner 
 },{account:false}));
 
 const notePage=page=>page.locator(".os-writing-page.os-note-page");
-for(const [width,height] of [[360,740],[390,844],[416,844]])test(`Notes collection and full-page writing at ${width}x${height}`,{timeout:90_000},async()=>isolated(width,async(page,context)=>{
-  if (width === 390) {
-    await page.evaluate(()=>window.circle.updateState(state=>{
-      const {profileCase}=state.profile;
-      const answers=[...profileCase.survey.answers,{questionId:"checkin-note",kind:"note",answer:"Synthetic older check-in note"}];
-      return {...state,profile:{...state.profile,profileCase:{...profileCase,survey:{...profileCase.survey,answers}}}};
-    }));
-    await expect.poll(()=>page.evaluate(()=>window.writing.view?.sources.some(source=>source.sourceSystem==="existing"&&source.id==="checkin-note"))).toBe(true);
+for(const width of [390,320])test('Protocol clear all refill and shared editing at '+width,{timeout:120000},()=>isolated(width,async page=>{
+  await openRoutineTool(page,'Protocol');const setup=page.locator('.os-protocol-setup');
+  await expect(setup.locator('details')).toHaveCount(0);
+  await expect(setup.getByRole('heading',{name:'Non-negotiable',exact:true})).toHaveCSS('font-size','22px');
+  const measure=()=>setup.evaluate(el=>{const label=el.querySelector('section h2'),row=el.querySelector('section textarea'),last=el.querySelector('fieldset').lastElementChild,footer=el.querySelector('.os-page-footer');return {labelGap:row.getBoundingClientRect().top-label.getBoundingClientRect().bottom,footerGap:footer.getBoundingClientRect().top-last.getBoundingClientRect().bottom,height:el.getBoundingClientRect().height};});
+  const empty=await measure();assert.equal(empty.labelGap,24);assert.ok(empty.footerGap<=25,JSON.stringify(empty));
+  for(let i=1;i<=3;i++)await setup.getByRole('textbox',{name:'Non-negotiable '+i,exact:true}).fill('Term '+i);
+  assert.ok((await measure()).height>empty.height+70,'content grows the box downward');
+  for(let i=3;i>=1;i--){await setup.getByRole('textbox',{name:'Non-negotiable '+i,exact:true}).fill('');await setup.getByLabel('Protocol name',{exact:true}).click();}
+  await expect(setup.getByRole('textbox',{name:/^Non-negotiable /})).toHaveCount(1);
+  await setup.getByRole('textbox',{name:'Non-negotiable 1',exact:true}).fill('A fresh agreement');
+  await setup.getByRole('button',{name:'Start',exact:true}).click();await expect(setup).toHaveCount(0);
+  const tool=page.locator('.os-routine-open .os-protocol');await expect(tool.getByRole('button',{name:'Phases',exact:true})).toHaveCount(0);
+  await tool.getByRole('button',{name:'Edit',exact:true}).click();await expect(setup).toBeVisible();
+  await expect(setup.getByRole('heading',{name:'Negotiable',exact:true})).toHaveCSS('font-size','22px');
+  await expect(setup.getByRole('group',{name:'How many days',exact:true})).toContainText('agreed on day one');
+  await setup.getByLabel('Protocol name',{exact:true}).fill('Changed name');
+  await setup.getByRole('textbox',{name:'Non-negotiable 1',exact:true}).fill('Tomorrow agreement');
+  await setup.getByRole('button',{name:'Done',exact:true}).click();
+  await expect(setup).toHaveCount(0);await expect(tool.getByText('Changed name',{exact:true})).toBeVisible();
+  const terms=await page.evaluate(()=>{const s=window.circle.state,run=window.api.activeProtocolRun(s),day=window.circle.dateKey,next=new Date(day+'T12:00:00Z');next.setUTCDate(next.getUTCDate()+1);return [window.api.protocolTermsForDate(s,run,day).map(t=>t.text),window.api.protocolTermsForDate(s,run,next.toISOString().slice(0,10)).map(t=>t.text)];});
+  assert.deepEqual(terms,[['A fresh agreement'],['Tomorrow agreement']]);
+  console.log('Protocol content geometry',width,empty);await page.screenshot({path:'outputs/protocol-content-sized-'+width+'.png',fullPage:true});
+},{feedback:true}));
+for(const width of [390,320])test('Protocol direct setup and horizontal durations at '+width,{timeout:120000},()=>isolated(width,async page=>{
+  await openRoutineTool(page,'Protocol');
+  const setup=page.locator('.os-protocol-setup');await expect(setup).toBeVisible();
+  const title=setup.getByRole('textbox',{name:'Protocol name',exact:true});
+  await expect(title).toHaveAttribute('placeholder','Monk Mode');await expect(title).toHaveValue('');
+  await expect(title).toHaveCSS('font-size','28px');await expect(title).toHaveCSS('font-weight','700');
+  assert.equal(await title.evaluate(el=>getComputedStyle(el,'::placeholder').fontSize),'28px');
+  assert.ok(await title.evaluate(el=>el===el.parentElement.firstElementChild));
+  const layout=await title.evaluate(el=>{const page=el.closest('.os-page-layout'),header=page.querySelector('.os-page-header button'),group=page.querySelector('section');return{headerGap:el.getBoundingClientRect().top-header.getBoundingClientRect().bottom,sectionGap:group.getBoundingClientRect().top-page.querySelector('.os-protocol-setup-days').getBoundingClientRect().bottom,placeholder:getComputedStyle(el,'::placeholder').fontWeight};});
+  console.log('Protocol setup geometry',width,layout);assert.equal(layout.headerGap,24);assert.equal(layout.sectionGap,24);assert.equal(layout.placeholder,'700');
+  await expect(setup.locator('details')).toHaveCount(0);
+  assert.equal(await page.evaluate(()=>Object.keys(window.circle.state.protocol.runs).length),0);
+  const first=setup.getByRole('textbox',{name:'Non-negotiable 1',exact:true});
+  await first.fill('Write one line');await expect(first).toBeFocused();
+  await expect(first).toHaveCSS('font-size','18px');
+  const inset=await first.evaluate(el=>el.getBoundingClientRect().left-el.closest('.os-page-layout').getBoundingClientRect().left);
+  assert.equal(inset,24);
+  await expect(setup.getByRole('textbox',{name:'Non-negotiable 2',exact:true})).toHaveValue('');
+  await setup.getByLabel('Protocol name',{exact:true}).fill('Quiet mornings');
+  const days=setup.getByRole('group',{name:'How many days',exact:true});
+  const geometry=await days.evaluate(el=>{const s=getComputedStyle(el),buttons=[...el.querySelectorAll('button')],r=buttons.map(b=>b.getBoundingClientRect());return {wrap:s.flexWrap,scrollbar:s.scrollbarWidth,webkit:getComputedStyle(el,'::-webkit-scrollbar').display,overflow:el.scrollWidth>el.clientWidth,oneRow:r.every(b=>b.top===r[0].top),targets:r.every(b=>b.width>=44&&b.height>=44)};});
+  assert.deepEqual(geometry,{wrap:'nowrap',scrollbar:'none',webkit:'none',overflow:true,oneRow:true,targets:true});
+  await days.getByRole('button',{name:'21 days',exact:true}).click();
+  await expect(days.getByRole('button',{name:'21 days',exact:true})).toHaveAttribute('aria-pressed','true');
+  await setup.getByRole('button',{name:'Back',exact:true}).click();await openRoutineTool(page,'Protocol');
+  await expect(first).toHaveValue('Write one line');await expect(setup.getByLabel('Protocol name',{exact:true})).toHaveValue('Quiet mornings');
+  await page.reload();await ready(page);await openRoutineTool(page,'Protocol');
+  await expect(first).toHaveValue('Write one line');
+  if(width===390){
+    await expect.poll(()=>page.evaluate(async()=>Object.values((await window.api.loadCircleState(window.api.getAccountScope())).protocol.runs)[0]?.days)).toBe(21);
+    await page.evaluate(()=>{window.protocolPut=IDBObjectStore.prototype.put;window.protocolSet=Storage.prototype.setItem;IDBObjectStore.prototype.put=function(...args){if(this.name==='state')throw Error('Synthetic full storage');return window.protocolPut.apply(this,args);};Storage.prototype.setItem=function(key,...args){if(key.includes('circle-os-state-v2'))throw Error('Synthetic full storage');return window.protocolSet.call(this,key,...args);};});
+    await setup.getByRole('button',{name:'Start',exact:true}).click();
+    await expect(page.locator('.os-feedback-bar').getByRole('alert')).toContainText('Could not');await expect(first).toHaveValue('Write one line');
+    await page.evaluate(()=>{IDBObjectStore.prototype.put=window.protocolPut;Storage.prototype.setItem=window.protocolSet;});await page.waitForTimeout(350);
   }
-  const entry=page.locator(".os-today-previews").getByRole("button",{name:"Notes",exact:true});
-  await expect(notePage(page)).toBeHidden();await expect(entry).toBeVisible();
-  await entry.click();await expect(page.locator(".os-note-open")).toBeVisible();assert.equal(await page.evaluate(()=>location.hash),"#note");
-  await expect(page.locator(".os-today-previews")).toBeHidden();await expect(page.locator(".os-nav")).toBeHidden();
-  const box=notePage(page),frame=page.locator(".os-note-open .os-checkin-session"),body=box.getByRole("textbox",{name:"Write a note",exact:true});
-  await expect.poll(()=>frame.evaluate(el=>el.getBoundingClientRect().height)).toBe(height-174);
-  const floor=await frame.evaluate(el=>el.getBoundingClientRect().height);
-  const thought=await thoughts(page);const thoughtMetrics=await thought.evaluate(el=>({height:el.closest(".os-swipe-session").getBoundingClientRect().height,gap:el.querySelector(".os-deep-thought-question").getBoundingClientRect().top-el.querySelector(".os-page-header-left").getBoundingClientRect().bottom}));
-  assert.equal(thoughtMetrics.height,floor);assert.equal(thoughtMetrics.gap,24);
-  await frame.evaluate(el=>el.dispatchEvent(new WheelEvent("wheel",{deltaX:-500,deltaY:0,bubbles:true,cancelable:true})));await expect(box.getByRole("heading",{name:"Notes",exact:true})).toBeVisible();
-  const add=box.getByRole("button",{name:"Add note",exact:true});
-  const goBack=box.getByRole("button",{name:"Back",exact:true});
-  await expect(goBack).toHaveText("←");
-  const arrow = goBack.locator(".os-routine-back-icon");
-  await expect(arrow).toHaveCSS("background-image", /^linear-gradient\(90deg, rgb\(227, 107, 55\)/);
-  await expect(add).toHaveCSS("font-size", "16px");
-  await expect(add).toHaveCSS("font-weight", "700");
-  for (const button of [goBack, add]) {
-    const target = await button.boundingBox();
-    assert.ok(target.width >= 44 && target.height >= 44);
+  await page.screenshot({path:'outputs/protocol-setup-'+width+'.png',fullPage:true});
+  await setup.getByRole('button',{name:'Start',exact:true}).click();
+  await expect(setup).toHaveCount(0);
+  const runs=await page.evaluate(()=>Object.values(window.circle.state.protocol.runs));
+  assert.equal(runs.length,1);assert.equal(runs[0].status,'active');assert.equal(runs[0].name,'Quiet mornings');assert.equal(runs[0].days,21);
+  assert.equal(Object.values(runs[0].items).filter(item=>item.status==='active').length,1);
+},{feedback:true}));
+for(const width of [390,320])test('Routine two boxes and complete editor saves at '+width,{timeout:90000},()=>isolated(width,async page=>{
+  await openRoutineTool(page);
+  const overview=page.locator('.os-routine-overview');
+  await expect(page.locator('.os-routine-two-box .os-habit-session')).toHaveCSS('border-radius','0px');
+  await expect(page.locator('.os-routine-two-box .os-habit-session > .os-app-window')).toHaveCSS('border-radius','0px');
+  assert.equal(await page.locator('.os-routine-two-box .os-habit-session').evaluate(el=>getComputedStyle(el,'::after').content),'none');
+  for(const title of ['Habits','Tasks']) {
+    await expect(overview.getByRole('heading',{name:title,exact:true})).toHaveCSS('font-size','28px');
+    await expect(overview.getByRole('heading',{name:title,exact:true})).toHaveCSS('text-transform','none');
   }
-  const panel=title=>box.locator(".os-notes-panel").filter({hasText:title});
-  await expect(box.locator(".os-notes-collection")).toBeEmpty();
-  await expect(add).toHaveText("+");await add.click();await expect(body).toBeVisible();
-  await goBack.click();await expect(box.locator(".os-notes-collection")).toBeEmpty();
-  await add.click();await expect(box.getByRole("textbox",{name:"Note title",exact:true})).toBeFocused();
-  await frame.screenshot({path:`outputs/note-full-page-empty-${width}.png`});
-  await box.getByRole("textbox",{name:"Note title",exact:true}).fill("A full page for writing");await body.fill("My words stay here when I return.");await accepted(page,"My words stay here when I return.");await body.blur();
-  await frame.screenshot({path:`outputs/note-full-page-written-${width}.png`});
-  const long=Array(40).fill("Long writing grows the page downward.").join("\n");await body.fill(long);await accepted(page,long);
-  const metrics=await box.evaluate(el=>({height:el.closest(".os-swipe-session").getBoundingClientRect().height,scrollers:[...el.querySelectorAll("*")].filter(n=>["auto","scroll"].includes(getComputedStyle(n).overflowY)&&n.scrollHeight>n.clientHeight+1).length,gap:el.querySelector("textarea").getBoundingClientRect().top-el.querySelector(".os-page-header-left").getBoundingClientRect().bottom}));
-  assert.ok(metrics.height>floor+400);assert.equal(metrics.scrollers,0);assert.equal(metrics.gap,24);
-  await goBack.click();await expect(panel("A full page for writing")).toBeFocused();
-  await expect(box.getByRole("button",{name:/Move.*to Trash/})).toHaveCount(0);
-  await context.setOffline(true);
-  await add.click();await expect(body).toHaveValue("");
-  await box.getByRole("textbox",{name:"Note title",exact:true}).fill("Second note");await body.fill("A short note still gives enough words to fill two preview lines.");await goBack.click();
-  await expect(panel("Second note")).toBeVisible();
-  await context.setOffline(false);
-  await add.click();await box.getByRole("textbox",{name:"Note title",exact:true}).fill("Newest note");await body.fill("A longer note preview, spread across enough lines to check the column height. ".repeat(3));await goBack.click();
-  await expect(panel("Newest note")).toBeVisible();
-  const layout=await box.locator(".os-notes-columns").evaluate(grid=>{
-    const [left,right]=grid.children;
-    const [first,third]=left.querySelectorAll(".os-notes-panel");const second=right.querySelector(".os-notes-panel");
-    const a=first.getBoundingClientRect(),b=second.getBoundingClientRect(),c=third.getBoundingClientRect();
-    const previews=[first,second,third].map(panel=>{
-      const body=panel.querySelector("[data-note-preview-lines]");
-      const style=getComputedStyle(body);
-      return {limit:Number(style.webkitLineClamp),lines:Math.round(body.getBoundingClientRect().height/parseFloat(style.lineHeight)),type:[getComputedStyle(panel.querySelector("strong")).fontSize,style.fontSize,getComputedStyle(panel.querySelector("time")).fontSize]};
-    });
-    return {first:first.querySelector("strong").textContent,second:second.querySelector("strong").textContent,gaps:[b.left-a.right,b.top-a.top,c.top-a.bottom],previews};
+  await expect(overview.getByText('No habits yet',{exact:true})).toBeVisible();
+  await expect(overview.getByText('No tasks yet',{exact:true})).toBeVisible();
+  await expect(overview.getByRole('button',{name:'Add to Routine',exact:true})).toHaveCount(1);
+  await page.evaluate(()=>window.circle.updateState(s=>{
+    const a=window.api;
+    s=a.updateHabitDefinitionParts(a.addHabitDefinition(s,'slice4-habit').state,'slice4-habit',{action:'Read a page',cue:'After tea',identity:'A reader'});
+    return a.updateTask(a.addTask(s,'slice4-task').state,'slice4-task','Call the library');
+  }));
+  await overview.getByRole('button',{name:'Read a page After tea',exact:true}).click();
+  const editor=page.locator('.os-routine-item-editor');
+  for(const control of [editor.getByLabel('Action',{exact:true}),editor.getByRole('button',{name:'Back',exact:true}),editor.getByRole('button',{name:'Save',exact:true}),editor.getByText('Details',{exact:true})]) {
+    const rect=await control.boundingBox();assert.ok(rect.width>=44&&rect.height>=44,JSON.stringify(rect));
+  }
+  await editor.getByLabel('Action',{exact:true}).fill('Read two pages');
+  await expect(editor.getByLabel('Action',{exact:true})).toHaveCSS('font-size','18px');
+  await expect(editor.getByLabel('Action',{exact:true})).toHaveCSS('font-weight','700');
+  const actionInset=await editor.getByLabel('Action',{exact:true}).evaluate(input=>input.getBoundingClientRect().left-input.closest('dialog').getBoundingClientRect().left);
+  assert.ok(Math.abs(actionInset-25)<1);
+  await editor.getByText('Details',{exact:true}).click();
+  await editor.getByLabel('Cue',{exact:true}).fill('After breakfast');
+  await expect(editor.getByLabel('Cue',{exact:true})).toHaveCSS('font-size','16px');
+  await editor.getByLabel('Who this makes you',{exact:true}).fill('A careful reader');
+  await editor.getByLabel('Repeat',{exact:true}).selectOption('daily');
+  await editor.getByLabel('Number of days',{exact:true}).fill('5');
+  await editor.getByRole('button',{name:'Back',exact:true}).click();
+  await overview.getByRole('button',{name:'Read a page After tea',exact:true}).click();
+  await expect(editor.getByLabel('Action',{exact:true})).toHaveValue('Read two pages');
+  await editor.getByRole('button',{name:'Save',exact:true}).click();
+  await expect(editor).toHaveCount(0);
+  const habit=await page.evaluate(()=>window.circle.state.habits.definitions['slice4-habit']);
+  assert.equal(habit.action,'Read two pages');assert.equal(habit.cue,'After breakfast');assert.equal(habit.identity,'A careful reader');assert.equal(habit.schedule.days,5);
+  await overview.getByRole('button',{name:'Complete: Read two pages',exact:true}).click();
+  await expect(overview.getByText('A careful reader',{exact:true})).toBeVisible();
+  await page.waitForTimeout(350);
+  await overview.getByRole('button',{name:'Undo: Read two pages',exact:true}).click();
+  await expect(overview.getByRole('button',{name:'Complete: Read two pages',exact:true})).toHaveAttribute('aria-pressed','false');
+  for(const control of [overview.getByRole('button',{name:'Read two pages After breakfast',exact:true}),overview.getByRole('button',{name:'Complete: Read two pages',exact:true}),overview.getByRole('button',{name:'Add to Routine',exact:true}),page.locator('.os-routine-tool-back button')]) {
+    const rect=await control.boundingBox();assert.ok(rect.width>=44&&rect.height>=44,JSON.stringify(rect));
+  }
+  await overview.getByRole('button',{name:'Call the library',exact:true}).click();
+  await editor.getByRole('button',{name:'Remove',exact:true}).click();
+  await expect(editor).toHaveCount(0);
+  assert.equal(await page.evaluate(()=>window.circle.state.tasks.items['slice4-task'].status),'archived');
+  const metrics=await overview.evaluate(el=>[...el.querySelectorAll('.os-routine-group')].map(box=>{const r=box.getBoundingClientRect(),heading=box.previousElementSibling.getBoundingClientRect();return {padding:getComputedStyle(box).paddingLeft,gap:r.top-heading.bottom,width:r.width};}));
+  assert.deepEqual(metrics.map(m=>m.padding),['24px','24px']);assert.deepEqual(metrics.map(m=>m.gap),[24,24]);
+  console.log('Routine two boxes',width,metrics);
+  await page.evaluate(()=>window.circle.updateState(s=>window.api.updateTask(window.api.addTask(s,'routine-long').state,'routine-long','Longword'.repeat(28))));
+  await expect(overview.getByRole('button',{name:'Longword'.repeat(28),exact:true})).toBeVisible();
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  assert.equal(await overview.evaluate(el=>[...el.querySelectorAll('*')].filter(node=>['auto','scroll'].includes(getComputedStyle(node).overflowY)&&node.scrollHeight>node.clientHeight+1).length),0);
+  await overview.screenshot({path:'outputs/routine-two-boxes-'+width+'.png'});
+  await page.locator('.os-routine-open .os-habit-session').screenshot({path:'outputs/routine-two-boxes-frame-'+width+'.png'});
+  await page.screenshot({path:'outputs/routine-two-boxes-page-'+width+'.png',fullPage:true});
+}));
+
+test('Routine editor retains failed saves and resolves stale drafts deliberately',{timeout:120000},()=>isolated(390,async page=>{
+  await page.evaluate(()=>window.circle.updateState(s=>window.api.updateTask(window.api.addTask(s,'routine-retry').state,'routine-retry','Original task')));
+  await expect.poll(()=>page.evaluate(async()=>!!(await window.api.loadCircleState(window.api.getAccountScope())).tasks.items['routine-retry'])).toBe(true);
+  await openRoutineTool(page);
+  const overview=page.locator('.os-routine-overview');
+  await overview.getByRole('button',{name:'Original task',exact:true}).click();
+  const editor=page.locator('.os-routine-item-editor');
+  await editor.getByLabel('Action',{exact:true}).fill('Retained task');
+  await page.evaluate(()=>{window.routineOriginalPut=IDBObjectStore.prototype.put;window.routineOriginalSet=Storage.prototype.setItem;Storage.prototype.setItem=function(key,...args){if(key.includes('circle-os-state-v2'))throw new DOMException('Synthetic full device','QuotaExceededError');return window.routineOriginalSet.call(this,key,...args);};IDBObjectStore.prototype.put=function(...args){if(this.name==='state')throw new DOMException('Synthetic full device','QuotaExceededError');return window.routineOriginalPut.apply(this,args);};});
+  await editor.getByRole('button',{name:'Save',exact:true}).click();
+  await expect(editor.getByRole('alert')).toContainText('Could not save');
+  await expect(editor.getByLabel('Action',{exact:true})).toHaveValue('Retained task');
+  await page.waitForTimeout(350);
+  await page.evaluate(()=>{IDBObjectStore.prototype.put=window.routineOriginalPut;Storage.prototype.setItem=window.routineOriginalSet;});
+  await editor.getByRole('button',{name:'Save',exact:true}).click();
+  await expect(editor).toHaveCount(0);
+  await overview.getByRole('button',{name:'Retained task',exact:true}).click();
+  await editor.getByLabel('Action',{exact:true}).fill('Unaccepted proposal');
+  await page.evaluate(()=>window.circle.updateState(s=>window.api.updateTask(s,'routine-retry','A newer saved task')));
+  await editor.getByRole('button',{name:'Save',exact:true}).click();
+  await expect(editor.getByRole('alert')).toContainText('changed');
+  assert.equal(await page.evaluate(()=>window.circle.state.tasks.items['routine-retry'].text),'A newer saved task');
+  await editor.getByRole('button',{name:'Use saved words',exact:true}).click();
+  await expect(editor.getByLabel('Action',{exact:true})).toHaveValue('A newer saved task');
+}));
+
+test('Routine managed editor saves combined fields and archives through the same panel',{timeout:120000,skip:!timetableFixture},()=>isolated(390,async page=>{
+  await page.evaluate(async()=>{
+    const {createRoutinePlan}=await import('/app/os/timetable-model.js');
+    let seed=window.api.addHabitDefinition(window.api.createEmptyState(),'routine-managed',{draft:true}).state;
+    seed=window.api.updateHabitDefinitionParts(seed,'routine-managed',{action:'Managed reading',cue:'After tea',identity:'A reader'});
+    const plan=createRoutinePlan({id:'routine-managed-plan',kind:'habit',itemId:'routine-managed',at:new Date().toISOString(),version:{from:window.circle.dateKey,action:'Managed reading',cue:'After tea',identity:'A reader',repeat:'once',weekdays:[],start:'06:00'}});
+    await window.circle.saveRoutinePlan(plan,{id:crypto.randomUUID(),baseRevision:0,record:{habit:seed.habits.definitions['routine-managed']}});
   });
-  assert.deepEqual([layout.first,layout.second,layout.gaps],["Newest note","Second note",[4,0,4]]);
-  assert.deepEqual(layout.previews,[4,2,6].map(limit=>({limit,lines:limit,type:["18px","16px","12px"]})));
-  await expect(box.getByText("Synthetic older check-in note",{exact:true})).toHaveCount(0);
-  await expect(panel("Newest note").locator("time")).toHaveText(/\d:\d\d (AM|PM)/);
-  await panel("A full page for writing").click();
-  await expect(box.getByRole("button",{name:"New Note",exact:true})).toHaveCount(0);
-  await box.getByRole("button",{name:"Move note to Trash",exact:true}).click();
-  await expect(panel("A full page for writing")).toHaveCount(0);
-  await box.getByRole("button",{name:"Trash",exact:true}).click();await row(box,"A full page for writing").click();await box.getByRole("button",{name:"Restore",exact:true}).click();
-  await panel("A full page for writing").click();await expect(body).toHaveValue(long);
-  await expect(box.getByRole("button",{name:"Line",exact:true})).toHaveCount(0);
-  await expect(box.getByRole("button",{name:"Show a Line",exact:true})).toHaveCount(0);
-  await expect(page.locator(".os-line-page")).toHaveCount(0);
-  await goBack.click();await goBack.click();await expect(entry).toBeVisible();await expect(box).toBeHidden();
-  await entry.click();await page.reload();await ready(page);await expect(panel("A full page for writing")).toBeVisible();await expect(panel("Second note")).toBeVisible();
-  await goBack.click();await openRoutineTool(page);const routine=page.locator(".os-habit-session");await expect.poll(async()=>(await routine.boundingBox()).height).toBe(floor);assert.ok(Math.abs((await routine.boundingBox()).height-floor)<1);
-  await routine.evaluate(el=>el.dispatchEvent(new WheelEvent("wheel",{deltaX:500,deltaY:0,bubbles:true,cancelable:true})));await expect(routine.locator(".os-protocol-home")).toBeVisible();
-  const protocolMetrics=await routine.locator(".os-protocol-home").evaluate(el=>({height:el.closest(".os-swipe-session").getBoundingClientRect().height,gap:el.querySelector(".os-protocol-past").getBoundingClientRect().top-el.querySelector(".os-page-header-left").getBoundingClientRect().bottom}));assert.equal(protocolMetrics.height,floor);assert.equal(protocolMetrics.gap,24);
-  await routine.getByRole("button",{name:"Back",exact:true}).click();await entry.click();
-  await page.goBack();await expect(entry).toBeVisible();await expect(page.locator(".os-note-open")).toHaveCount(0);
-  console.log("Full-page Note",width,height,JSON.stringify({floor,...metrics,thoughtMetrics,protocolMetrics}));
-},{height}));
+  await openRoutineTool(page);
+  const overview=page.locator('.os-routine-overview');
+  await overview.getByRole('button',{name:'Managed reading After tea',exact:true}).click();
+  const editor=page.locator('.os-plan-editor');
+  await expect(editor.getByRole('button',{name:'Remove',exact:true})).toHaveCount(0);
+  await editor.getByLabel('Action',{exact:true}).fill('Revised reading');
+  await editor.getByText('Habit details',{exact:true}).click();
+  await editor.getByLabel('Cue',{exact:true}).fill('After breakfast');
+  await editor.getByLabel('Who this makes you',{exact:true}).fill('Patient');
+  await editor.getByText('6 AM',{exact:true}).click();
+  await editor.getByRole('group',{name:'Start time',exact:true}).getByRole('listbox',{name:'Hour',exact:true}).press('ArrowDown');
+  await editor.getByRole('button',{name:'Close editor',exact:true}).click();
+  await overview.getByRole('button',{name:'Managed reading After tea',exact:true}).click();
+  await expect(editor.getByLabel('Action',{exact:true})).toHaveValue('Revised reading');
+  await editor.getByRole('button',{name:'Save',exact:true}).click();
+  await expect(editor).toHaveCount(0);
+  const occurrence=await page.evaluate(async()=>{const {routineOccurrence}=await import('/app/os/timetable-model.js');return routineOccurrence(window.circle.state.routinePlans.find(p=>p.itemId==='routine-managed'),window.circle.dateKey);});
+  assert.equal(occurrence.action,'Revised reading');assert.equal(occurrence.cue,'After breakfast');assert.equal(occurrence.identity,'Patient');assert.equal(occurrence.start,'07:00');
+  await page.evaluate(async()=>{
+    const {syncSharedTasks,readSharedTaskSync,projectSharedTasks}=await import('/app/os/shared-task-sync-store.ts');
+    const habit={...window.circle.state.habits.definitions['routine-managed']};
+    delete habit.sharedHabitRevision;delete habit.sharedHabitDraft;
+    const scope=window.api.getAccountScope();
+    await syncSharedTasks(scope,async()=>new Response(JSON.stringify([{record:{habit},revision:1}]),{headers:{'Content-Type':'application/json'}}));
+    const ledger=await readSharedTaskSync(scope);
+    window.circle.updateState(s=>projectSharedTasks(s,ledger));
+  });
+  await overview.getByRole('button',{name:'Complete: Revised reading',exact:true}).click();
+  await expect(overview.getByRole('button',{name:'Undo: Revised reading',exact:true})).toHaveAttribute('aria-pressed','true');
+  await page.waitForTimeout(350);
+  await overview.getByRole('button',{name:'Undo: Revised reading',exact:true}).click();
+  await expect(overview.getByRole('button',{name:'Complete: Revised reading',exact:true})).toHaveAttribute('aria-pressed','false');
+  await overview.getByRole('button',{name:'Revised reading After breakfast',exact:true}).click();
+  await editor.getByRole('button',{name:'Remove',exact:true}).click();
+  await expect(editor).toHaveCount(0);
+  assert.equal(await page.evaluate(()=>window.circle.state.habits.definitions['routine-managed'].status),'archived');
+}));
+
+test('Routine task date and time save with wording in one revision',{timeout:90000},()=>isolated(390,async page=>{
+  await page.evaluate(()=>window.circle.updateState(s=>window.api.updateTask(window.api.addTask(s,'routine-date').state,'routine-date','Original appointment')));
+  await openRoutineTool(page);
+  const overview=page.locator('.os-routine-overview');
+  await overview.getByRole('button',{name:'Original appointment',exact:true}).click();
+  const editor=page.locator('.os-routine-item-editor');
+  await editor.getByLabel('Action',{exact:true}).fill('Revised appointment');
+  await editor.getByText('Details',{exact:true}).click();
+  const tomorrow=await page.evaluate(()=>{const date=new Date(window.circle.dateKey+'T12:00:00Z');date.setUTCDate(date.getUTCDate()+1);return date.toISOString().slice(0,10);});
+  await editor.getByLabel('Start date',{exact:true}).fill(tomorrow);
+  await editor.getByLabel('When',{exact:true}).selectOption('time');
+  await editor.getByRole('group',{name:'Planned time',exact:true}).getByRole('listbox',{name:'Hour',exact:true}).press('ArrowDown');
+  await editor.getByRole('button',{name:'Save',exact:true}).click();
+  await expect(editor).toHaveCount(0);
+  const task=await page.evaluate(()=>window.circle.state.tasks.items['routine-date']);
+  assert.equal(task.id,'routine-date');assert.equal(task.text,'Revised appointment');assert.equal(task.cue,'At 07:00');assert.equal(task.schedule.start,tomorrow);
+  await expect(overview.getByText('Revised appointment',{exact:true})).toHaveCount(0);
+}));
+
+test('Routine normal motion preserves travel and creation draft dismissal',{timeout:90000},()=>isolated(390,async page=>{
+  await openRoutineTool(page);
+  const frame=page.locator('.os-routine-open .os-habit-session'),overview=page.locator('.os-routine-overview');
+  await logSettled(frame);
+  await frame.evaluate(el=>{window.routineTravel=[];window.recordRoutineTravel=true;const sample=()=>{if(!window.recordRoutineTravel)return;const r=el.getBoundingClientRect();window.routineTravel.push({top:r.top+scrollY,height:r.height});requestAnimationFrame(sample);};requestAnimationFrame(sample);});
+  await page.locator('.os-routine-open .os-routine-swipe-cue button:visible').click();
+  await expect(page.locator('.os-tool-heading:visible')).toHaveText('Protocol');await logSettled(frame);
+  await page.locator('.os-routine-open .os-routine-swipe-cue button:visible').click();
+  await expect(overview).toBeVisible();await logSettled(frame);
+  const samples=await page.evaluate(()=>{window.recordRoutineTravel=false;return window.routineTravel;});
+  assert.ok(samples.length>3);assert.ok(samples.every(sample=>sample.height>0&&Math.abs(sample.top-samples[0].top)<1));
+  const add=overview.getByRole('button',{name:'Add to Routine',exact:true});
+  await add.click();const field=page.getByRole('textbox',{name:'What will you do?',exact:true});
+  await field.fill('A recoverable creation draft');await field.press('Escape');
+  await expect(field).toHaveCount(0);await expect(add).toBeFocused();
+  await add.click();await expect(field).toHaveValue('A recoverable creation draft');
+},{reducedMotion:'no-preference'}));
+
+for(const width of [390,320])test('Notes collection and full-page writing at '+width+'px',{timeout:90000},()=>isolated(width,async(page,context)=>{
+  await page.locator('.os-today-dashboard').getByRole('button',{name:'Note',exact:true}).click();
+  const box=notePage(page),add=box.getByRole('button',{name:'Add note',exact:true}),back=box.getByRole('button',{name:'Back',exact:true});
+  const title=box.getByRole('textbox',{name:'Note title',exact:true}),body=box.getByRole('textbox',{name:'Write a note',exact:true});
+  await expect(box.locator('.os-notes-collection')).toBeEmpty();
+  await add.click();await expect(body).toBeFocused();await back.click();
+  await expect(box.locator('.os-notes-collection')).toBeEmpty();
+  await context.setOffline(true);
+  for(const [heading,text] of [['Long','A long preview sentence. '.repeat(30)],['Medium','A medium preview sentence. '.repeat(8)],['Short','A short note.'],['Title only',''],['','Body only.']]){
+    await add.click();await title.fill(heading);await body.fill(text);await back.click();
+  }
+  await context.setOffline(false);
+  const panels=box.locator('.os-notes-panel');
+  await expect(panels.locator('strong')).toHaveText(['Untitled','Title only','Short','Medium','Long']);
+  const metrics=await panels.evaluateAll(cards=>cards.map((card,i)=>{
+    const r=card.getBoundingClientRect(),s=getComputedStyle(card),body=card.querySelector('[data-note-preview-lines]'),pin=card.parentElement.querySelector('button[aria-label="Pin note"]').getBoundingClientRect();
+    return {width:r.width,left:r.left,gap:i?r.top-cards[i-1].getBoundingClientRect().bottom:4,padding:[s.paddingTop,s.paddingLeft,s.paddingRight],type:[getComputedStyle(card.querySelector('strong')).fontSize,body?getComputedStyle(body).fontSize:null,getComputedStyle(card.querySelector('time')).fontSize],limit:body?Number(getComputedStyle(body).webkitLineClamp):null,pin:[pin.width,pin.height]};
+  }));
+  for(const [i,m] of metrics.entries()){
+    assert.ok(Math.abs(m.width-(width-98))<1,JSON.stringify(m));assert.equal(m.left,metrics[0].left);assert.equal(m.gap,4);
+    assert.deepEqual(m.padding,['12px','12px','44px']);assert.deepEqual(m.type,['18px',i===1?null:'16px','12px']);
+    assert.equal(m.limit,[2,null,2,4,6][i]);assert.ok(m.pin[0]>=44&&m.pin[1]>=44);
+  }
+  console.log('Notes single column',width,metrics);
+  const item=box.locator('.os-notes-item').filter({hasText:'Medium'});
+  await item.getByRole('button',{name:'Pin note',exact:true}).click();await expect(item.getByRole('button',{name:'Unpin note',exact:true})).toHaveAttribute('aria-pressed','true');
+  await item.getByRole('button',{name:'Unpin note',exact:true}).click();
+  await panels.filter({hasText:'Long'}).click();await body.fill('Edited words');await back.click();
+  await expect(panels.filter({hasText:'Long'})).toBeFocused();await expect(panels.filter({hasText:'Long'})).toContainText('Edited words');
+  await add.click();await title.fill('Retry note');
+  await page.evaluate(()=>{window.notesOriginalPut=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(value,...args){if(this.name==='writing')throw new DOMException('Synthetic full device','QuotaExceededError');return window.notesOriginalPut.call(this,value,...args);};});
+  await body.fill('Keep these words');await back.click();await expect(body).toHaveValue('Keep these words');
+  await expect(page.getByRole('alert')).toContainText('Note not saved');
+  await page.evaluate(()=>{IDBObjectStore.prototype.put=window.notesOriginalPut;});
+  await page.getByRole('button',{name:'Try again',exact:true}).click();await expect(panels.filter({hasText:'Retry note'})).toBeVisible();
+  await page.reload();await ready(page);
+  if(!await page.locator('.os-note-open').isVisible()) await page.locator('.os-today-dashboard').getByRole('button',{name:'Note',exact:true}).click();
+  await expect(panels).toHaveCount(6);
+  assert.equal(await box.evaluate(el=>[...el.querySelectorAll('*')].filter(n=>['auto','scroll'].includes(getComputedStyle(n).overflowY)&&n.scrollHeight>n.clientHeight+1).length),0);
+  await box.screenshot({path:'outputs/notes-single-column-'+width+'.png'});
+},{feedback:true}));
 async function options(box,name){if(name==="History"&&await box.getAttribute("class").then(value=>value.includes("os-writing-bounded"))){await box.getByRole("button",{name:"History",exact:true}).click();return;}await box.getByRole("button",{name:"Writing options",exact:true}).click();await box.getByRole("button",{name,exact:true}).click();}
 async function saved(page,count=1){await expect.poll(()=>page.evaluate(async()=>Object.keys((await window.api.load()).entries).length)).toBe(count);}
 async function accepted(page,body){await expect.poll(()=>page.evaluate(async body=>Object.values((await window.api.load()).entries).some(entry=>entry.versions.at(-1).content.body===body),body)).toBe(true);await expect.poll(()=>page.evaluate(()=>window.writing.status)).toBe("ready");}
@@ -5934,11 +6251,113 @@ test('Feeling stale tab cannot overwrite a newer durable draft',{timeout:90000},
   await current.getByRole('button',{name:'Use saved draft',exact:true}).click();await expect(current.getByRole('textbox',{name:'Note — optional',exact:true})).toHaveValue('Words saved by another tab');await current.getByRole('button',{name:'Back',exact:true}).click();
 }));
 
+for(const width of [390,320]) test('Outside tool headings preserve frame and content geometry at '+width,{timeout:120000},()=>isolated(width,async page=>{
+  for(const name of ['Notes','Deep Thoughts','Routine','Protocol','Log','Week']) {
+    await page.evaluate(()=>window.goto('/os/home'));
+    await page.getByRole('navigation',{name:'Circle OS',exact:true}).getByRole('link',{name:'Today',exact:true}).click();
+    await page.getByRole('button',{name:'Open tools',exact:true}).click();
+    await page.getByRole('navigation',{name:'Tools',exact:true}).getByRole('button',{name:name==='Log'&&timetableFixture?'Timetable':name,exact:true}).click();
+    if(name==='Routine'){
+      const routine=page.locator('.os-routine-overview');
+      await expect(routine.getByRole('heading',{name:'Habits',exact:true})).toBeVisible();
+      await expect(routine.getByRole('heading',{name:'Tasks',exact:true})).toBeVisible();
+      await page.locator('.os-routine-open .os-routine-swipe-cue button:visible').click();
+      await expect(page.locator('.os-tool-heading:visible')).toHaveText('Protocol');
+      await page.locator('.os-routine-open .os-routine-swipe-cue button:visible').click();
+      await expect(routine).toBeVisible();
+      continue;
+    }
+    const title=page.locator('.os-tool-heading:visible');
+    const expected=name==='Log'&&timetableFixture?'Timetable':name;
+    await expect(title).toHaveText(expected);
+    await page.waitForFunction(()=>![...document.getAnimations()].some(animation=>animation.playState==='running'&&animation.effect?.getTiming().iterations!==Infinity));
+    await expect(title).toHaveCSS('font-size','28px');
+    await expect(title).toHaveCSS('font-weight','700');
+    const metrics=await title.evaluate(el=>{
+      const section=el.closest('.os-note-open,.os-routine-open,.os-log-open');
+      const frame=section.querySelector('.os-swipe-session');
+      const t=el.getBoundingClientRect(),f=frame.getBoundingClientRect();
+      const current=frame.querySelector('.os-app-page.current .os-page-layout');
+      return {left:t.left-f.left,gap:f.top-t.bottom,height:f.height,padding:current&&getComputedStyle(current).paddingLeft,overflow:document.documentElement.scrollWidth>innerWidth};
+    });
+    assert.ok(Math.abs(metrics.left)<1,JSON.stringify({name,...metrics}));
+    assert.ok(Math.abs(metrics.gap-24)<1,JSON.stringify({name,...metrics}));
+    assert.equal(metrics.padding,'24px');
+    assert.ok(metrics.height>=344);
+    assert.equal(metrics.overflow,false);
+    const targets=await page.locator('.os-app-page.current:visible .os-page-header button:visible').evaluateAll(nodes=>nodes.map(node=>{const r=node.getBoundingClientRect(),s=getComputedStyle(node);return {text:node.textContent,width:r.width,height:r.height,size:s.fontSize,weight:s.fontWeight};}));
+    for(const target of targets){assert.ok(target.width>=43.99&&target.height>=43.99,JSON.stringify({name,target}));assert.equal(target.size,'16px');assert.equal(target.weight,'700');}
+    console.log('Outside heading',width,name,metrics);
+    if(name==='Notes'){
+      await page.getByRole('button',{name:'Add note',exact:true}).click();
+      await expect(title).toHaveText('Notes');
+      await page.getByRole('textbox',{name:'Note title',exact:true}).fill('Content title stays inside');
+      await page.getByRole('textbox',{name:'Write a note',exact:true}).fill('Retained writing');
+      await page.locator('.os-note-page').getByRole('button',{name:'Back',exact:true}).click();
+      await expect(page.locator('.os-notes-panel').filter({hasText:'Retained writing'})).toBeVisible();
+      await page.locator('.os-note-open .os-routine-swipe-cue button:visible').click();
+      await expect(title).toHaveText('Deep Thoughts');
+      await page.locator('.os-note-open .os-routine-swipe-cue button:visible').click();
+      await expect(title).toHaveText('Notes');
+    }
+    if(name==='Routine'){
+      await page.locator('.os-routine-open .os-routine-swipe-cue button:visible').click();
+      await expect(title).toHaveText('Protocol');
+      await page.locator('.os-routine-open .os-routine-swipe-cue button:visible').click();
+      await expect(title).toHaveText('Routine');
+    }
+    if(name==='Protocol'){
+      await page.getByRole('button',{name:'Start a phase',exact:true}).click();
+      await expect(title).toHaveText('Protocol');
+      await expect(page.getByRole('textbox',{name:'Protocol name',exact:true})).toBeVisible();
+    }
+  }
+}));
+
+test('Habit and Task previews keep Action and Cue above the keyboard',{timeout:90000},()=>isolated(390,async page=>{
+  await page.evaluate(()=>window.circle.updateState(s=>{
+    const a=window.api;
+    s=a.updateHabitDefinitionParts(a.addHabitDefinition(s,'keyboard-habit').state,'keyboard-habit',{action:'Read ten pages',cue:'After breakfast',identity:'A reader'});
+    return a.updateTask(a.addTask(s,'keyboard-task').state,'keyboard-task','Book the dentist');
+  }));
+  const dashboard=page.locator('.os-today-dashboard');
+  for(const name of ['Book the dentist','After breakfast']){
+    await dashboard.getByRole('button',{name,exact:true}).click();
+    const form=dashboard.getByRole('form',{name:'Edit item',exact:true});
+    const field=form.getByRole('textbox',{name:name==='After breakfast'?'Cue':'Action',exact:true});
+    await expect(field).toBeFocused();
+    await page.evaluate(()=>{Object.defineProperty(visualViewport,'height',{configurable:true,value:350});visualViewport.dispatchEvent(new Event('resize'));});
+    await expect.poll(()=>field.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=visualViewport.offsetTop&&r.bottom<=visualViewport.offsetTop+visualViewport.height;})).toBe(true);
+    await field.fill(name+' updated');
+    await form.getByRole('button',{name:'Close edit'}).click();
+    await dashboard.getByRole('button',{name,exact:true}).click();
+    await expect(field).toHaveValue(name+' updated');
+    await form.getByRole('button',{name:'Save',exact:true}).click();
+  }
+}));
+
+test('Writing keyboard viewport keeps preview fields visible and Notes starts on Body',{timeout:90000},()=>isolated(390,async page=>{
+  await page.getByRole('region',{name:'Note',exact:true}).getByRole('button',{name:'Note',exact:true}).click();
+  const add=page.getByRole('button',{name:'Add note',exact:true});
+  await add.scrollIntoViewIfNeeded();
+  await page.evaluate(()=>document.addEventListener('click',event=>{if(event.target.closest('.os-notes-add'))window.bodyFocusedDuringTap=document.activeElement?.getAttribute('aria-label')==='Write a note';}));
+  await add.tap();
+  assert.equal(await page.evaluate(()=>window.bodyFocusedDuringTap),true);
+  const body=page.getByRole('textbox',{name:'Write a note',exact:true});
+  await expect(body).toBeFocused();
+  await page.evaluate(()=>{Object.defineProperty(visualViewport,'height',{configurable:true,value:350});visualViewport.dispatchEvent(new Event('resize'));});
+  await body.fill('A recoverable keyboard note');
+  await expect.poll(()=>body.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=visualViewport.offsetTop&&r.bottom<=visualViewport.offsetTop+visualViewport.height;})).toBe(true);
+  await page.getByRole('button',{name:'Back',exact:true}).click();
+  await expect(page.locator('.os-notes-panel').filter({hasText:'A recoverable keyboard note'})).toBeVisible();
+}, {reducedMotion:'no-preference'}));
+
 test('Feelings day journal reads distinct notes with compact Today date controls',{timeout:90000},()=>isolated(390,async(page,context)=>{
   const cellStyle=locator=>locator.evaluate(el=>{const props=['borderRadius','backgroundColor','color','boxShadow','fontSize','fontWeight','lineHeight','paddingTop','paddingBottom','borderTopWidth'];const style=node=>Object.fromEntries(props.map(key=>[key,getComputedStyle(node)[key]]));return {button:style(el),weekday:style(el.querySelector('span')),date:style(el.querySelector('strong')),dot:getComputedStyle(el.querySelector('i')).backgroundColor};});
   const todaySelectedStyle=await cellStyle(page.locator('.os-today-dashboard .os-day-rail button[aria-pressed=true]'));
   const todayPlainStyle=await cellStyle(page.locator('.os-today-dashboard .os-day-rail button[aria-pressed=false]').first());
   const todayRange=await page.locator('.os-today-dashboard .os-day-range').textContent();
+  const todayCellWidth=await page.locator('.os-today-dashboard .os-day-rail button').first().evaluate(el=>el.getBoundingClientRect().width);
   const dateStyle=await page.locator('.os-today-dashboard .os-day-range').evaluate(el=>{const s=getComputedStyle(el);return [s.fontFamily,s.fontSize,s.fontWeight,s.lineHeight,s.color];});
   if(timetableFixture){await page.locator('.os-today-dashboard').getByRole('region',{name:'Timetable',exact:true}).locator('.os-day-section-title button').click();const range=page.locator('.os-timetable-page .os-day-range');await expect(range).toHaveText(todayRange);assert.deepEqual(await range.evaluate(el=>{const s=getComputedStyle(el);return [s.fontFamily,s.fontSize,s.fontWeight,s.lineHeight,s.color];}),dateStyle);}
   await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);
@@ -5952,6 +6371,9 @@ test('Feelings day journal reads distinct notes with compact Today date controls
     await page.setViewportSize({width,height:844});
     if(width===390){await page.reload();await ready(page);await page.evaluate(()=>window.goto('/os/mirror'));await ready(page);}
     await expect(box.locator('.os-feelings-moment')).toHaveCount(4);
+    const cellWidth=await box.locator('.os-feelings-days button').first().evaluate(el=>el.getBoundingClientRect().width);
+    assert.ok(Math.abs(cellWidth-(width===390?todayCellWidth:44))<1);
+    await expect(box.locator('.os-feelings-days')).toHaveCSS('scrollbar-width','none');
     assert.deepEqual(await box.locator('.os-feelings-days button > span:first-child').allTextContents(),['Mon','Tue','Wed','Thu','Fri','Sat','Sun']);
     assert.deepEqual(await cellStyle(box.locator('.os-feelings-days button[aria-pressed=true]')),todaySelectedStyle);
     assert.deepEqual(await cellStyle(box.locator('.os-feelings-days button[aria-pressed=false]').first()),todayPlainStyle);

@@ -5,7 +5,8 @@ import { useCircleState } from '../circle-os-shell';
 import { useWriting } from '../writing-provider';
 import { CreativeButton } from '../button-engine';
 import type { TodayTool } from './today-previews';
-import { dayItems, selectDayNote } from './day-model.js';
+import { dayItems, routineDayItems, selectDayNote } from './day-model.js';
+import { useRoutineClock } from '../use-routine-clock';
 import { DayRail, dayLabel } from './day-rail';
 import { DayCapture } from './day-capture';
 import { NoteActions } from './note-actions';
@@ -24,7 +25,9 @@ export function TodayDashboard({ selected, onSelect, hidden, onOpen, onNote, onL
   onLog: (day: string, button: HTMLButtonElement) => void;
   onStartProtocol: (button: HTMLButtonElement) => void;
 }) {
-  const { state, dateKey, ready, toggleRoutineHabit, changeTaskCompletion, timetableError, timetableEnabled } = useCircleState();
+  const { state, dateKey, ready, toggleRoutineHabit, changeTaskCompletion, setOccurrenceCompletion, timetableError, timetableEnabled } = useCircleState();
+  const routineClock=useRoutineClock();
+  const [checkError,setCheckError]=useState('');
   const writing = useWriting();
   const [pinned, setPinned] = useDevicePreference(NOTE_PIN_KEY);
   const [capture, setCapture] = useState<'task' | 'note' | 'log' | null>(null);
@@ -46,7 +49,7 @@ export function TodayDashboard({ selected, onSelect, hidden, onOpen, onNote, onL
       try { setPinned(''); } catch { /* Keep the fallback readable if storage is unavailable. */ }
     }
   }, [pinned, writing, setPinned]);
-  const items = ready ? dayItems(state, selected, dateKey).filter(item => !timetableEnabled || item.kind !== 'task' || !item.plannedStart) : [];
+  const items = ready ? (timetableEnabled?routineDayItems(state,selected,dateKey,routineClock):dayItems(state,selected,dateKey)) : [];
   const open = items.filter(item => !item.checked || settling.includes(`${item.kind}-${item.id}`));
   const done = items.filter(item => item.checked && !settling.includes(`${item.kind}-${item.id}`));
   const note = selectDayNote(writing?.history || [], selected, pinned);
@@ -61,20 +64,24 @@ export function TodayDashboard({ selected, onSelect, hidden, onOpen, onNote, onL
     return <div className={`os-day-item${settling.includes(`${item.kind}-${item.id}`) ? ' is-settling' : ''}`} key={`${item.kind}-${item.id}`}>
       <CreativeButton type="button" className={`os-row-tick os-row-tick-${item.kind}`} role="habit" styleId="soft-clay" release="latch" keepMountedOnSuccess
         aria-label={`${item.checked ? 'Undo' : 'Complete'}: ${item.text}`} aria-pressed={item.checked} disabled={!current}
-        onClick={() => {
+        onClick={async () => {
+          setCheckError('');
           const key = `${item.kind}-${item.id}`;
           if (!item.checked && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
             setSettling(previous => [...previous, key]);
             window.setTimeout(() => setSettling(previous => previous.filter(value => value !== key)), 300);
           }
-          if (item.kind === 'habit') toggleRoutineHabit(item.id, !item.checked);
-          else changeTaskCompletion(item.id, !item.checked, item.linked ? 'week' : 'routine');
+          try {
+            if(item.planId)await setOccurrenceCompletion({kind:item.kind,itemId:item.id,planId:item.planId,day:item.plannedDay||selected},!item.checked,item.linked?'week':'routine');
+            else if (item.kind === 'habit') toggleRoutineHabit(item.id, !item.checked);
+            else changeTaskCompletion(item.id, !item.checked, item.linked ? 'week' : 'routine');
+          }catch(cause){setCheckError(cause instanceof Error?cause.message:'Could not save. Try again.');}
         }} />
-      <InlineItem item={item} editable={selected >= dateKey && !item.checked} />
+      <InlineItem item={item} editable={(item.planId?(item.plannedDay||selected):selected) >= dateKey && !item.checked} />
     </div>;
   }
   return <div ref={dashboard} className="os-today-dashboard" hidden={hidden} aria-label="Selected day">
-    {timetableError && <p role="alert">{timetableError}</p>}
+    {(timetableError||checkError) && <p role="alert">{timetableError||checkError}</p>}
     <DayRail selected={selected} today={dateKey} onSelect={onSelect} onWeek={button => onOpen('week', button)} />
     {!ready ? <p role="status">Opening your day…</p> : <>
       <section className="os-day-group" aria-label="Tasks and habits">

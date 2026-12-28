@@ -3,6 +3,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { InfoPage } from "./app-session";
 import { useRouter } from "next/navigation";
+import { flushSync } from "react-dom";
 import { useAppBack } from "./app-back";
 import { CreativeButton, ButtonRewardBackdrop } from "./button-engine";
 import { isDeepThoughtRewardEligible } from "./deep-thought-model.js";
@@ -27,6 +28,7 @@ type Props = {
   placeholder?: string;
   onLabel?: (source: HTMLElement) => void;
   onExit?: () => void;
+  onHeading?: (title: string) => void;
   navigation?: ReactNode;
   onBusyChange?: (busy: boolean) => void;
   onSent?: () => void;
@@ -63,11 +65,14 @@ function NoteExcerpt({ body }: { body: string }) {
 
 /** The live buffer is independent of provider refreshes. Commands are queued per
  * editor; only this editor's accepted Save may advance its optimistic base. */
-function WritingPage({ writing, kind, source = null, placeholder = "Write what comes up...", onLabel, onExit, navigation, onBusyChange, onSent, onAdmin, onClear, embedded = false, onNextQuestion, nextQuote, onQuoteNavigation, onQuoteReaction, initialEntryId, returnToGlobalHistory = false }: Props & { writing: WritingContextValue }) {
+function WritingPage({ writing, kind, source = null, placeholder = "Write what comes up...", onLabel, onExit, onHeading, navigation, onBusyChange, onSent, onAdmin, onClear, embedded = false, onNextQuestion, nextQuote, onQuoteNavigation, onQuoteReaction, initialEntryId, returnToGlobalHistory = false }: Props & { writing: WritingContextValue }) {
   const router = useRouter();
   const collection = isNote(kind);
   const back = useAppBack<Page>(collection ? "history" : "editor");
   const sync = useWritingSync();
+  const supportTitles: Partial<Record<Page, string>> = { drafts: 'Drafts', conflict: 'Review both copies', versions: 'Versions', delete: 'Delete forever?', 'trash-detail': 'In Trash' };
+  const outerTitle = supportTitles[back.side] || (kind === 'note' ? 'Notes' : 'Deep Thoughts');
+  useLayoutEffect(() => { if (back.side !== 'sync' && back.side !== 'copies') onHeading?.(outerTitle); }, [onHeading, outerTitle, back.side]);
   const noteNavigation = isNote(kind) || (kind === "deep-thought" && !embedded);
   const [quote, setQuote] = useState<Quote | null>(null);
   const [openingQuote, setOpeningQuote] = useState(false);
@@ -141,7 +146,7 @@ function WritingPage({ writing, kind, source = null, placeholder = "Write what c
     if (!collection) return;
     if (back.side === "editor" && !back.flipping) {
       window.scrollTo(0, 0);
-      if (focusNewNote.current) textareas.current?.querySelector("textarea")?.focus({ preventScroll: true });
+      if (focusNewNote.current) textareas.current?.querySelector<HTMLTextAreaElement>('[aria-label="Write a note"]')?.focus({ preventScroll: true });
       focusNewNote.current = false;
     } else if (back.side === "history" && !back.flipping && collectionReturn.current) {
       const { scroll, entry } = collectionReturn.current;
@@ -348,11 +353,12 @@ function WritingPage({ writing, kind, source = null, placeholder = "Write what c
     }
     back.flip("history", undefined, departure.source, true);
   }
-  function newNote(element: HTMLElement) {
+  function newNote() {
     if (back.phase === "leaving") return;
     collectionReturn.current = { scroll: window.scrollY, entry: null };
     focusNewNote.current = true;
-    publish(null); setFresh(true); setNotice(""); setError(""); go("editor", element);
+    flushSync(() => { publish(null); setFresh(true); setNotice(""); setError(""); back.reset("editor"); });
+    textareas.current?.querySelector<HTMLTextAreaElement>('[aria-label="Write a note"]')?.focus({ preventScroll: true });
   }
   function openEntry(entry: WritingHistoryEntry, element: HTMLElement) {
     if (noteNavigation && entry.status === "active") { setSelected(entry.id); editEntry(entry, element); return; }
@@ -454,7 +460,7 @@ function WritingPage({ writing, kind, source = null, placeholder = "Write what c
   let body: ReactNode;
   let footer: ReactNode;
   let heading = "";
-  if (back.side === "sync" || back.side === "copies") return <WritingSyncPage initialEntryId={back.side === "copies" ? selected || undefined : undefined} notes={isNote(kind)} className={`${isNote(kind) ? "os-note-page" : kind === "deep-thought" ? "os-thoughts-page os-deep-thoughts-page" : "os-thoughts-page"} ${back.className}`} onBack={() => {
+  if (back.side === "sync" || back.side === "copies") return <WritingSyncPage onHeading={onHeading} initialEntryId={back.side === "copies" ? selected || undefined : undefined} notes={isNote(kind)} className={`${isNote(kind) ? "os-note-page" : kind === "deep-thought" ? "os-thoughts-page os-deep-thoughts-page" : "os-thoughts-page"} ${back.className}`} onBack={() => {
     const target = live.current;
     const latest = [...writing.history, ...writing.trash].find(entry => entry.id === target?.draft.entryId);
     // A reviewed cloud choice may replace this editor's already-saved copy.
@@ -531,8 +537,8 @@ function WritingPage({ writing, kind, source = null, placeholder = "Write what c
       const noteConflict = [...entries, ...trashed].some(entry => sync?.bundle?.cloud.conflicts[entry.id] && !sync.bundle.cloud.choices?.[entry.id]);
       body = <div className="os-info-page-main os-notes-collection">
         {noteConflict && sync?.online && <Feedback message="Choose a note copy." action={{ label: "Review", run: () => go("sync") }} />}
-        {rows.length ? <div className="os-notes-columns">{[0, 1].map(column => <div className="os-notes-column" key={column}>
-          {rows.filter((_, index) => index % 2 === column).map(row => <div className="os-notes-item" key={row.key}><NoteActions entryId={row.key} disabled={disabled || !entries.some(entry => entry.id === row.key)} onOpen={button => row.open(button)}>
+        {rows.length ? <div className="os-notes-list">
+          {rows.map(row => <div className="os-notes-item" key={row.key}><NoteActions entryId={row.key} disabled={disabled || !entries.some(entry => entry.id === row.key)} onOpen={button => row.open(button)}>
             <button type="button" className="os-notes-panel" data-note-entry={row.key} disabled={back.phase === "leaving"} onClick={event => {
               collectionReturn.current = { scroll: window.scrollY, entry: row.key };
               row.open(event.currentTarget);
@@ -542,9 +548,9 @@ function WritingPage({ writing, kind, source = null, placeholder = "Write what c
               <time dateTime={row.at}>{row.day === today ? time.format(new Date(row.at)) : shortDate.format(new Date(`${row.day}T12:00:00Z`))}</time>
             </button>
           </NoteActions></div>)}
-        </div>)}</div> : null}
+        </div> : null}
       </div>;
-      footer = <div className="os-notes-footer">{error || writing.error || notice ? status : null}<button className="os-notes-add" type="button" aria-label="Add note" disabled={disabled || back.phase === "leaving"} onClick={event => newNote(event.currentTarget)}>+</button></div>;
+      footer = <div className="os-notes-footer">{error || writing.error || notice ? status : null}<button className="os-notes-add" type="button" aria-label="Add note" disabled={disabled || back.phase === "leaving"} onClick={newNote}>+</button></div>;
     }
   } else if (back.side === "drafts") {
     heading = "Drafts";
@@ -590,7 +596,7 @@ function WritingPage({ writing, kind, source = null, placeholder = "Write what c
             void finishNoteBack();
           }}>Back</HeaderButton>}
         headerAction={list ? undefined : <div className="os-note-header-actions">{editingSaved && session && <NoteActions entryId={session.draft.entryId} disabled={disabled} />}<button type="button" className="os-card-label os-notes-bin" aria-label="Move note to Trash" disabled={!ready || trashingNote || back.flipping || (!editingSaved && !shown.title.trim() && !shown.body.trim())} onClick={() => void trashOpenNote()}><TrashIcon /></button></div>}
-        heading={list ? <h2 className="os-writing-heading">Notes</h2> : undefined}
+        heading={undefined}
         footer={list && navigation ? <div className="os-writing-footer-navigation">{footer}{navigation}</div> : footer}>
         <div className="os-note-content" ref={noteContent}>{body}</div>
       </InfoPage>;
@@ -599,7 +605,7 @@ function WritingPage({ writing, kind, source = null, placeholder = "Write what c
     const returnLabel = returnPage === "trash" || returnPage === "trash-detail" ? "Trash" : returnPage === "history" ? collection ? "Notes" : "History" : labelFor(kind);
     const left = back.side === "editor" ? <HeaderButton className="os-card-label" type="button" data-os-note-header-text aria-label={isNote(kind) ? "Show a Line" : "Show a Quote"} disabled={!ready || openingQuote || (isNote(kind) ? !onLabel : !nextQuote)} onClick={event => { const element = event.currentTarget; if (!isNote(kind)) { void openQuote(element); return; } void save().then(accepted => { if (accepted && mounted.current) onLabel?.(element); }); }}>{isNote(kind) ? labelFor(kind) : "Quote"}</HeaderButton> : <HeaderButton reflectionDirection="back" className="os-card-label os-writing-back" type="button" onClick={event => go(returnPage, event.currentTarget)}><span aria-hidden="true">‹</span> {returnLabel}</HeaderButton>;
     const right = returnToGlobalHistory && back.side === "editor" && kind === "deep-thought" ? <button type="button" className="os-card-label os-notes-bin" aria-label="Move Deep Thought to Trash" disabled={!ready || trashingNote || back.flipping} onClick={() => void trashOpenNote()}><TrashIcon /></button> : undefined;
-    return <InfoPage className={`os-writing-page os-writing-bounded ${isNote(kind) ? "os-note-page" : "os-thoughts-page os-deep-thoughts-page"} ${back.className}`} header={back.side === "editor" && (isNote(kind) || returnToGlobalHistory) && onExit ? <RoutineHeaderButton className="os-card-label" onClick={onExit}>Back</RoutineHeaderButton> : left} headerAction={right} heading={heading ? <h2 className="os-writing-heading">{heading}</h2> : undefined} footer={back.side === "editor" && navigation ? <div className="os-writing-footer-navigation">{footer}{navigation}</div> : footer}><div className="os-note-content" ref={noteContent}>{body}</div></InfoPage>;
+    return <InfoPage className={`os-writing-page os-writing-bounded ${isNote(kind) ? "os-note-page" : "os-thoughts-page os-deep-thoughts-page"} ${back.className}`} header={back.side === "editor" && (isNote(kind) || returnToGlobalHistory) && onExit ? <RoutineHeaderButton className="os-card-label" onClick={onExit}>Back</RoutineHeaderButton> : left} headerAction={right} heading={!onHeading && heading ? <h2 className="os-writing-heading">{heading}</h2> : undefined} footer={back.side === "editor" && navigation ? <div className="os-writing-footer-navigation">{footer}{navigation}</div> : footer}><div className="os-note-content" ref={noteContent}>{body}</div></InfoPage>;
   }
   if (embedded) return <section className="athena-reading-reply-form os-writing-embedded" aria-label="Reading answer"><div className="os-writing-embedded-header">{headerLeft}{menuButton}</div>{heading ? <h3>{heading}</h3> : null}{body}{footer}</section>;
   return <InfoPage className={`os-writing-page ${isNote(kind) ? "os-note-page" : "os-thoughts-page"} ${back.className}`} header={headerLeft} headerAction={menuButton} heading={heading || undefined} footer={footer}>{body}</InfoPage>;

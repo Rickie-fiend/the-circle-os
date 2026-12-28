@@ -2,6 +2,7 @@ import { habitHistoryRecord, habitCompletionId, routineHabitVisible, protocolDay
 import { goalStepForTask, taskIsUnderDoneGoal } from '../goal-model.js';
 import { scheduleActive } from '../routine-schedule.js';
 import { plannedDayItems } from '../timetable-completion.js';
+import { circleClock, timetableWindow } from '../timetable-model.js';
 
 export function shiftDay(day, offset) {
   const date = new Date(`${day}T12:00:00Z`);
@@ -60,6 +61,25 @@ export function dayItems(state, day, today) {
     if (!managed.has(`habit:${historical.id}`) && !habits.some(item => item.id === historical.id)) habits.push({ id: historical.id, kind: 'habit', text: historical.parts?.action || historical.text, cue: historical.parts?.cue || '', checked: true, overdue: false });
   }
   return [...habits, ...tasks, ...plannedDayItems(state,day,today)];
+}
+
+// Routine asks about timed tasks only while their dated window is active.
+// Timetable and History continue to use the unfiltered day projection.
+export function routineDayItems(state, day, today, now) {
+  const items = dayItems(state, day, today);
+  const timedTask = item => item.kind === 'task' && Boolean(item.plannedStart);
+  const clock = circleClock(now);
+  if (day !== clock.day) return items.filter(item => !timedTask(item));
+  const current = items.filter(timedTask);
+  const previous = plannedDayItems(state, shiftDay(day, -1), today).filter(timedTask);
+  const slot = item => ({ start: item.plannedStart, end: item.plannedEnd ?? null });
+  function active(item, rows, offset = 0) {
+    const window = timetableWindow(slot(item), rows.map(slot));
+    const minute = clock.minute + offset;
+    return window && window.start <= minute && minute < window.end;
+  }
+  return [...items.filter(item => !timedTask(item) || active(item, current)),
+    ...previous.filter(item => active(item, previous, 1440))];
 }
 
 export function selectDayNote(history, day, pinnedId) {

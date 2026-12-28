@@ -15,6 +15,7 @@ export function planForDay(plan: RoutinePlan, day: string): RoutineOccurrence | 
 export function routineOccurrence(plan: RoutinePlan, day: string): RoutineOccurrence | null;
 export function changeRoutinePlan(plan: RoutinePlan, input: { day: string; scope: 'date' | 'onward'; changes: Partial<Omit<PlanVersion, 'from'>>; today: string }): RoutinePlan;
 export function moveRoutineOccurrence(plan: RoutinePlan, input: { from: string; to: string; today: string }): RoutinePlan;
+export function changeTimetableSeries(plan: RoutinePlan, input: { today: string; changes: Partial<Omit<PlanVersion, 'from'>> }): RoutinePlan;
 export function editRoutineOccurrence(plan: RoutinePlan, input: {day: string; today: string; scope: 'date'|'onward'; changes: Partial<Omit<PlanVersion,'from'>>; moveTo?: string}): RoutinePlan;
 export function planDayRows(plans: RoutinePlan[], day: string, checks?: Record<string, { completed: boolean; completedAt: string | null }>): PlanRow[];
 export function timetableWindow(row: RoutineOccurrence, rows: RoutineOccurrence[]): { start: number; end: number } | null;

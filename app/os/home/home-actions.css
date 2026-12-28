@@ -91,6 +91,7 @@
   overflow-wrap: anywhere;
 }
 .os-home-bar > span:first-child { flex: 1; min-width: 0; font-size: 18px; font-weight: 700; line-height: 1.3; }
+.circle-os .os-home-term-kind { font-size: 16px; font-weight: 400; color: rgb(241 239 232 / .55); white-space: nowrap; }
 .os-home-checkbox-placeholder { display: grid; place-items: center; flex: 0 0 44px; height: 44px; }
 .os-home-stack[data-moving="true"] .os-home-bar { height: 100%; min-height: 0; overflow: hidden; }
 .os-home-stack[data-growing="true"] .os-home-bar-current { height: 100%; min-height: 0; overflow: hidden; }

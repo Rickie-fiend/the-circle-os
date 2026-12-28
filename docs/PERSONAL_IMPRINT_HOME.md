@@ -16,6 +16,18 @@ Circle-day boundary; a pre-06:00 greeting remains Good evening. An absent name
 leaves a plain greeting. The artwork keeps its existing Home handoff and spacing.
 This does not define a new Today redesign or change personal evidence.
 
+## Home Protocol stack — 2026-12-28
+
+Approved and implemented locally: one Protocol stack follows Tasks & Week steps
+and precedes Goals. Its passive heading uses the saved phase name, falling back
+to Monk Mode. Today's dated non-negotiables precede negotiables in the same stack;
+16px/400 N/N beside required wording uses 55% Bone, matching setup placeholders.
+HomeStack owns glass, spacing, type, targets, focus, browsing and motion. Existing
+Protocol saves own dated Check/Undo. Checking stays on the card; words stay Bone.
+No applicable terms means no stack. Sealed terms remain visible and disabled.
+Pending saves disable checks; failure/retry uses the provider's top Feedback.
+Editing and sealing remain in the tool. No naming or storage migration occurs.
+
 ## Home stacks and Quick Add — 2026-12-08
 
 The developer chose these two designs for Home. The [work plan](WORK_PLAN.md#home-today-and-daily-tool-review-order) links this design, and [UX ideas](UX_IDEAS.md) holds the other proposals.

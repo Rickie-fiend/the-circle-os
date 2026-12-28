@@ -1,17 +1,56 @@
 # Circle OS UX ideas
 
+## Current plan status — local usability updates, 2026-12-28
+
+This summary reconciles saved discussions with baseline `57f2ce9`, local approved
+Slices 1–4 and dated journey evidence. Local browser verification does not establish
+phone or live deployment acceptance. Later decisions and owning contracts take
+priority over the historical discussions below.
+
+| Area | Current status and remaining work |
+| --- | --- |
+| December 27 usability plan | Slices 1–4 separately approved and implemented locally: dates/keyboard, outside headings, single-column Notes and two-box Routine. Pending proposals: Slice 5 Protocol setup, Slice 6 Home Protocol, Slice 7 opened readers and Slice 8 affected-surface review. Physical-phone acceptance remains open; no publication is authorized. |
+| Feelings | Weekly day journal, individual score/time/note entries, Quiet orbit, recoverable drafts and immediate optional-note focus are implemented. Slice 1 shares Today's 1:1 date sizing and hides the scrollbar while retaining scrolling. Android keyboard acceptance remains open. Month/Day is deferred and must be reconciled with the journal. |
+| Gratitude | Wave/pause, Month river/Week lanes/Day circle, tap-and-slide selection and optional saved notes/readback are implemented. Earlier requests to choose these visuals or design note entry are superseded. |
+| Feelings/Gratitude sync | Backend, existing signed-in saved-record upload, exact retries, retained note copies/main-note choice and same-owner saved-source access for Athena are implemented. Production activation at `efbfcd3` is recorded; physical two-phone recovery, keyboard and Safari acceptance remain open. Drafts stay local; source access does not generate an Athena response. |
+| Letters | Device-only composer, drafts, sealing, current-local 06:00 availability, received readers and shared notice are implemented. Cloud recovery, cross-device enforcement, explicit sharing, account-deletion integration and physical-device acceptance remain separate. |
+| Direction/discovery panels | What matters to me and What I'm learning and their opened views were removed by approval on December 20. Records remain; no readable archive is required. Earlier discovery/Keep in Reflect ideas do not approve restoring these panels. |
+| Looking back / live Athena | Looking back remains deferred with selection unresolved. Athena conversation/preview/live generation remain planned under Athena Foundation; the app uses existing prepared readings. |
+| History/Trash and earlier Today/Week | Bounded implementations have dated evidence below. Non-writing Trash/Restore was dropped. Older creation-panel, pin-color and checked-word proposals do not override later inline-entry, retained pin-color and Protocol Bone-word decisions. |
+| Timetable | Day agenda, restored Today Routine and polish are implemented with local checks and developer visual acceptance recorded. Commit/push is recorded in continuity documents; hosted Timetable activation and physical-phone/Safari acceptance remain separate. |
+| Imprint wait | A development-only synthetic Canvas/worker study and progress variations exist. Phone timing/visual choice remain pending; this does not replace the production Imprint. |
+| Other older ideas | Log improvements, further Home shortcuts, palette/themes and other Today/writing ideas remain discussion unless a later bounded decision adopts them. They are not a second ordered work queue. |
+
+Source checks included `reflect-feelings.tsx/css`, `reflect-gratitude.tsx`,
+`reflect-sync-runner.tsx` and its shell mount, `mirror/page.tsx`,
+`protocol-page.tsx`, Notes collection CSS and `catalog/read/page.tsx`.
+Notes now has one full-width collection column; Routine has separate Habits/Tasks
+boxes and complete editors. Protocol still has a Start a phase entry; the catalog
+reader still has an Admin wrapper, loose Back links and Chapter complete paragraph.
+Those remaining redesigns need separate proposals and approval. Source inspection
+does not establish rendered design parity; see each slice's local browser evidence.
+
+See the owning evidence for
+[Reflect activation](USER_JOURNEY_TESTING.md#reflect-production-activation--2026-12-26),
+[Gratitude notes](USER_JOURNEY_TESTING.md#gratitude-note-placement-and-timed-offer--2026-12-26),
+[Feelings journal](USER_JOURNEY_TESTING.md#compact-feelings-day-journal--2026-12-26),
+[Timetable polish](USER_JOURNEY_TESTING.md#timetable-week-selector-and-editor-polish--2026-12-27)
+and [Imprint study](USER_JOURNEY_TESTING.md#fast-imprint-study--2026-12-27).
+[Architecture](PRODUCTION_ARCHITECTURE.md#feelings-and-gratitude-account-backend--2026-12-26)
+owns sync state; [Manual Review](MANUAL_REVIEW_QUEUE.md#reflect-activation-candidate-two-physical-phones--2026-12-26)
+owns the deferred two-phone checklist. This reconciliation changes documentation
+only and grants no application, activation or publication approval.
+
 ## Timetable day agenda and Routine restoration — 2026-12-27
 
 Approved replacement of the earlier mixed Routine/Timetable layout: Today restores its original inline Add task flow, first-five/Show all list and checked-only Done disclosure. A separate compact Timetable card follows Routine. Timetable contains timed tasks only, in a full-width selected-day agenda; no habits, untimed tasks or empty hour grid. One entry wraps naturally; multiple entries starting in one hour expand together. Start is required, end optional, and actions read Add/Save. The complete Today seven-day selector is shared with Timetable, including selected styling and horizontal scrolling with a hidden scrollbar. Its week range opens a month calendar; selecting a date highlights it in that full week, including month/year boundaries. Timetable/Week titles remain outside the shared glass frame. Task rows sit directly on glass. The Timetable editor uses 24px anchors/major gaps, a centred 216px wheel group and an approved 32px number-row exception; other time wheels retain 44px rows. Neighbouring numbers are 16px/400, selected numbers 18px/700. Repeat adds All as the eighth cell below Wed and beside Sat; last-date editing is removed while saved cutoffs are preserved. The close cross and week arrows use brand Orange. The centred plus and shared CreationPanel/TimePicker/completion lifecycle apply. This supersedes the earlier split Add task/Add habit and combined Earlier & done design. Local review remains gated; no deployment or hosted activation is authorized. Verification and limits are in docs/USER_JOURNEY_TESTING.md.
 
 ## Circle OS usability and consistency plan — saved for later, 2026-12-27
 
-**Status: saved proposal; implementation is not approved.** The developer
-approved saving this discussion on 2026-12-27. This section preserves the agreed
-direction and proposed implementation defaults. It does not replace current
-Design/Page rules, authorize product edits, change the work queue, or authorize
-publication or activation. Resume with a bounded, concrete proposal for manual
-review under AGENTS.md. Existing uncommitted Timetable work must be preserved.
+**Status: Slices 1–4 separately approved and implemented locally.** Remaining
+slices require bounded proposals and manual approval under AGENTS.md. The saved
+discussion does not approve those edits or publication/activation. Current
+Design/Page rules and owning records apply. Preserve existing uncommitted work.
 
 ### Goal and order
 
@@ -26,6 +65,13 @@ writing. Notes/Routine/Protocol redesign means their full opened tools, not thei
 Today previews, except for explicitly discussed shared behavior and headings.
 
 ### Feelings dates and mobile keyboard
+
+Slice 1 is approved and implemented locally, including Habits/Tasks preview
+keyboard handling. Shared date-cell styling, immediate new-Note Body focus and
+writing viewport handling have five passing compiled-CSS journeys. Android
+installed-app and long-caret acceptance remain pending. See
+[evidence](USER_JOURNEY_TESTING.md#usability-slice-1-dates-and-writing-keyboard).
+The bullets below remain the device-review contract.
 
 - Hide Feelings' scrollbar while preserving horizontal scrolling.
 - Use Today's date-control sizing at 1:1, including typography, padding,
@@ -46,6 +92,11 @@ Today previews, except for explicitly discussed shared behavior and headings.
 
 ### Page and tool titles outside App Boxes
 
+Slice 2 is approved and locally implemented for the six opened tool families,
+Timetable and named writing/Week supporting pages. Shared outside headings and
+measured frame budgeting have focused browser evidence. See
+[Slice 2 evidence](USER_JOURNEY_TESTING.md#usability-slice-2-outside-tool-headings).
+
 Move page/tool names outside using the established Today/Explore heading
 treatment. Keep individual note titles, Protocol phase names, Chapter/Article
 titles and questions inside with their content. Preserve existing title actions;
@@ -54,6 +105,11 @@ headings and their reserved space. Record this broader rule in the design owners
 only when its implementation scope is reviewed and approved.
 
 ### Full Notes collection
+
+Slice 3 is approved and locally implemented as one newest-first full-width
+column. Existing excerpt limits, pin actions and writing lifecycle are retained.
+Card padding now owns its trailing pin clearance. Verification is recorded in
+[Slice 3 evidence](USER_JOURNEY_TESTING.md#usability-slice-3-single-column-notes).
 
 - Replace two columns with one full-width column showing enough body text to
   make previews useful, plus authored title and date/time. Full notes still open
@@ -70,6 +126,13 @@ only when its implementation scope is reviewed and approved.
 
 ### Full Routine page
 
+Slice 4 is approved and implemented locally. Separate content-sized boxes reuse
+the existing filtered inventory, shared creation panel and domain saves. Complete
+editors retain drafts, reject stale sources and keep failed proposals open. Managed
+occurrences reuse the Timetable editor; pending revision-zero source removal stays
+unavailable until acknowledgement. Verification and device limits are recorded in
+[Slice 4 evidence](USER_JOURNEY_TESTING.md#usability-slice-4-two-box-routine).
+
 - Proposed layout: separate Habits and Tasks App Boxes with headings outside,
   content-sized boxes, and no additional glass frame around both. This is a
   deliberate replacement of Routine's single-frame geometry, requiring a scoped
@@ -84,6 +147,22 @@ only when its implementation scope is reviewed and approved.
   relevant Timetable fields; reuse existing domain actions and editor lifecycle.
 
 ### Full Protocol page
+
+The approved consolidation supersedes the disclosure layout: duration sits below
+the phase title; both term groups are always visible, with 22px subheadings and
+24px before their first row. Setup/editing are content-sized. One Edit replaces
+Phases; global History retains records and older-phase account saving. Local
+deletion/refill, top-bar errors and shared editor checks are recorded in
+[evidence](USER_JOURNEY_TESTING.md#protocol-setup-and-active-editing-consolidation--2026-12-28).
+Earlier proposal bullets below are historical where this decision supersedes them.
+
+Slice 5 is approved for local implementation. Developer correction: the five
+durations remain on one horizontally scrollable row with no visible scrollbar;
+they must not wrap. Verification status belongs in Current Task/Journey Testing.
+The approved design correction places the editable Monk Mode placeholder title
+first, removes its visible field label and gives Negotiable a left shared-style
+chevron. Local compiled-CSS correction checks now pass; remaining Slice 5 and
+physical-device coverage is qualified in Journey Testing.
 
 Target flow: **Open Protocol -> write terms -> choose duration if needed -> Start.**
 The goal is cleaner presentation and fewer steps, not additional controls.
@@ -104,6 +183,11 @@ The goal is cleaner presentation and fewer steps, not additional controls.
   term-entry behavior to protected fixed-template terms.
 
 ### Protocol on Home
+
+Approved and implemented locally on 2026-12-28. The heading uses the saved name
+or Monk Mode; required terms carry faded N/N. See the
+[current Home contract](PERSONAL_IMPRINT_HOME.md#home-protocol-stack--2026-12-28).
+The earlier pending Slice 6 status is superseded by this result.
 
 - Put a Protocol stack after Tasks and before Goals, reusing existing Home stack
   appearance, position control, gestures and motion.
@@ -759,9 +843,10 @@ The developer chose the [interactive Today and Week design](TODAY_WEEK_REDESIGN.
 
 ## Reflect expansion and discussion history
 
-The current agreed planning direction is recorded below. The older discussion is
-retained afterward as history. [Product](PRODUCT.md#the-experience) owns delivered
-behavior: the existing two-panel overview has not been replaced by this save.
+The December 18–20 discussion is retained below as history, with later
+implementation notes. The current-status summary above and
+[Product](PRODUCT.md#the-experience) distinguish delivered behavior from proposals.
+The original two-panel overview is no longer the current composition.
 
 ### Agreed Reflect direction — 2026-12-19
 
@@ -1066,6 +1151,12 @@ archive route or History type is added. Athena's current readings panel stays.
 Other Reflect features remain planning only.
 
 #### Choices still needed before an implementation proposal
+
+**Reconciliation, December 27:** this is the historical December 20–21 list.
+Dial acceptance, Gratitude visuals/wave/retry, optional notes and the
+Feelings/Gratitude backend have subsequent implementation evidence. The journal
+supersedes Feelings chart-selection discussion. Use the current-status summary
+for remaining scopes; do not restart completed items from this historical list.
 
 - The device-only letter baseline is implemented under the December 21 approval.
   Remaining letter scopes are cloud recovery, cross-device enforcement, explicit

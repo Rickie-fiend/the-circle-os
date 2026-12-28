@@ -150,6 +150,12 @@ if verification is blocked, record the gap and remind the developer.
 
 ## Design rules
 
+- All errors use the shared top Feedback bar, including validation and failed
+  writes. Focus the affected field when useful; do not duplicate an inline error.
+  The approved Protocol implementation applies this now; the app-wide audit is
+  a separate task. Setup/editing Protocol frames are content-sized by approval;
+  its running view retains the focused minimum.
+
 - Preserve the Circle identity: Whole. Human. Alive.
 - Use Geist inside functional app surfaces. Use Cormorant Garamond only for
   outer editorial headings.
@@ -183,6 +189,11 @@ if verification is blocked, record the gap and remind the developer.
 ## Implementation rules
 
 ### Prevent design and interaction drift
+
+- Blanket form selectors must not flatten titles, primary wording and supporting
+  text into one style. Map each field and placeholder to its semantic Design role.
+- Replace native disclosure markers when Design specifies a shared chevron.
+  Verify its side, spacing and collapsed/expanded states against the reference.
 
 The Timetable audit on 2026-12-27 found that shared-component reuse alone did
 not establish consistency: nested padding doubled the inset, broad prose/mobile

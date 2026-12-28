@@ -1,30 +1,39 @@
 # Session handoff
 
-**Imprint sample progress:** Both selected study forms now offer fictional
-before/one/several-area states. Focused browser and lint checks pass; phone
-review and timing remain pending. See the fast Imprint journey evidence.
+Home Protocol stack, 2026-12-28: the developer explicitly approved implementation,
+focused verification and repository records after clarifying that unnamed phases
+keep Monk Mode. Work remains on main at 57f2ce9. The pre-existing working tree
+contains substantial Routine, Timetable, Protocol and other edits; all were
+preserved. Nothing was staged, committed, pushed or deployed.
 
-**Imprint variations:** Three synthetic Canvas variations are available for
-phone review on the separate Wi-Fi study server. Scoped lint and isolated
-390px Chromium selection/reduced-motion checks pass; Android measurements and
-visual choice remain open. See the fast Imprint journey evidence below.
+HomeActions reuses HomeStack between Tasks & Week steps and Goals. The heading
+uses the saved phase name, with Monk Mode as fallback. Today's dated terms are
+ordered non-negotiables then negotiables within the same stack. Required terms
+carry inline N/N at 16px/400 and 55% Bone. Existing glass, wrapping wording,
+counters, gestures, guarded travel and focus remain shared. StackWords renders
+the marker on active and outgoing cards. There is no extra navigation or editor.
 
-**Fast Imprint study follow-up, 2026-12-27.** Developer approved a local
-baseline, isolated prototype, verification and records. A synthetic real-worker
-baseline took 32,753ms; detailed breakdown and limits are in
-[journey evidence](USER_JOURNEY_TESTING.md#fast-imprint-study--2026-12-27).
-The development-only Canvas study has scoped ESLint success but no browser or
-phone acceptance: Next reports an existing dev lock while localhost:3000 did not
-respond. Next action: restore an authorized local review server, inspect the
-study and test timing/reduced motion, then measure on Android. No product Imprint,
-personal data, deployment or activation changed. Existing uncommitted work remains.
+Checks reuse dayProtocol, toggleProtocolRecordItem and saveProtocolChange. The
+latest state and Circle day are revalidated before saving. Pending checks are
+disabled; the requested state is guarded so retry cannot invert an accepted
+check. Checking stays on the card. Wording remains Bone. Sealed terms remain
+visible and disabled; absent terms hide the stack. Editing and sealing stay
+inside Protocol. No schema, name migration or generated personal data changed.
 
-## Timetable day agenda and Routine restoration — 2026-12-27
+The Next webpack production build passed compilation, application TypeScript
+and 35 routes. Compiled-CSS browser checks passed at 390/320, measuring 18px
+wording, 16px faded metadata, 24px inset, wrapping and shared checkbox targets.
+They cover unnamed/custom names, mixed ordering, Check/Undo, reload, optional
+terms and sealed disabling. The expanded 390 case passed synthetic write
+failure/top Feedback retry and Today-to-Home Undo. The existing 390 Home/Quick
+Add regression also passed. Early expanded attempts needed pending-save waits
+in the fixture; detailed commands, results and limits live in
+[the journey record](USER_JOURNEY_TESTING.md#home-protocol-stack--2026-12-28).
 
-The developer approved implementation after the day-agenda preview, then specified Add/Save labels and Today/Feelings' full-week date range with tap-to-calendar. This supersedes the previous mixed Routine and split task/habit capture design.
-
-Timetable uses the existing glass App Box with an outside title and full-width timed-task entries directly on glass. The approved follow-up replaces the three-day strip with Today's complete seven-day selector, including selected styling, hidden-scrollbar overflow and calendar access. Touch/wheel scrolling stays within the rail. The editor has 24px major gaps, compact 216px/32px-row time wheels, Orange close/week arrows, All weekdays and no last-date control. Existing saved cutoffs remain. Start is required; end is optional. Same-hour groups expand inline, and Week/moves retain dates. Today keeps original Add task/Done and a separate three-entry Timetable preview. IDs, records and local-first storage are unchanged.
-
-Production build/TypeScript and focused browser journeys at 390/320px pass, including failed-save retry, complete draft recovery, combined move/edit, Week return, completion reload/History and normal-motion dismissal. Seventeen direct model/completion/review checks pass. Scoped ESLint has zero errors and the existing shell unused-variable warning. Detailed invariants, compiled-CSS measurements, setup failures and limits are in [journey evidence](USER_JOURNEY_TESTING.md#timetable-day-agenda-and-routine-restoration--2026-12-27).
-
-The developer accepted the visuals and explicitly requested committing/pushing every outstanding non-ignored change to Rickie-fiend/the-circle-os main. Pre-push fetch found local HEAD and fork/main equal at efbfcd3; a fresh 18-test model/completion/review/SQL sync run passes. The commit includes Timetable, the separate Imprint study, current documents, reference attachments and tracked debug output. Credential-pattern scanning found no matches in changed text files. Existing ignored build/test output stays local. Confirm the resulting commit and remote equality from Git; no force push or activation change is authorized. Physical phone/Safari, live transport and hosted activation remain separate. The existing review server at http://127.0.0.1:3000/os/today responds with the revised Timetable. No server restart or direct deployment was performed.
+Home, Design, Product, UX Ideas and Decision Log record the approved change.
+Prior Protocol consolidation evidence, the waived typography verification,
+existing release gates and other continuity remain in the
+[archive](archive/2026-12-28-before-home-protocol.md). This task does not certify
+physical-phone/Safari, hosted transport, full-tool journeys or 06:00 rollover.
+Next action is developer review on normal localhost; publication needs a separate
+request. No optimization was justified by a measured problem in this slice.

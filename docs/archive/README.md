@@ -1,5 +1,13 @@
 # Documentation archive
 
+- [Before Home Protocol, 2026-12-28](2026-12-28-before-home-protocol.md): prior Protocol consolidation, typography waiver and continuing device/release gaps.
+
+- [Before Protocol consolidation, 2026-12-28](2026-12-28-before-protocol-consolidation.md): Routine timed-task review and prior Protocol correction evidence/limits.
+
+- [Continuity before Protocol Slice 5, 2026-12-28](2026-12-28-before-protocol-slice-5.md): Slice 4 completion evidence and earlier uncommitted work/device qualifications.
+
+- [Continuity before Routine Slice 4 completion, 2026-12-28](2026-12-28-before-routine-slice-4.md): preserves Slices 1–3, concurrent Timetable cleanup, Imprint study and prior release qualifications.
+
 - [Reflect release snapshot before Timetable implementation, 2026-12-26](2026-12-26-pre-timetable-handoff.md): previous Current Task and Handoff, retaining release evidence and deferred physical-phone acceptance.
 
 - [Gratitude notes before account backend, 2026-12-26](2026-12-26-gratitude-notes-before-backend.md): note placement, five-second offer and verification snapshot.

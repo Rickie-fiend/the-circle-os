@@ -1,0 +1,30 @@
+/* One cell contract, measured against Today's outer content width. */
+.circle-os :is(.os-day-navigation .os-day-rail, .os-feelings .os-feelings-days) {
+  display: grid;
+  grid-template-columns: repeat(7, max(44px, calc(min(592px, 100vw - 48px) / 7)));
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.circle-os :is(.os-day-navigation .os-day-rail, .os-feelings .os-feelings-days)::-webkit-scrollbar { display: none; }
+.circle-os :is(.os-today-dashboard .os-day-navigation .os-day-rail, .os-timetable-page .os-day-navigation .os-day-rail, .os-feelings .os-feelings-days) > button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--c-bone);
+  font: 700 18px/var(--os-card-label-line-height) var(--font-sans), sans-serif;
+}
+.circle-os :is(.os-day-navigation .os-day-rail, .os-feelings .os-feelings-days) > button > span:first-child { font-size: 12px; }
+.circle-os :is(.os-day-navigation .os-day-rail, .os-feelings .os-feelings-days) > button > strong { font-size: 18px; }
+.circle-os :is(.os-day-navigation .os-day-rail, .os-feelings .os-feelings-days) > button[aria-pressed=true] { background: var(--c-ink); box-shadow: inset 0 0 0 1px var(--c-orange); }
+.circle-os :is(.os-day-navigation .os-day-rail, .os-feelings .os-feelings-days) i { display: block; width: 4px; height: 4px; border-radius: 50%; }
+.circle-os :is(.os-day-navigation .os-day-rail, .os-feelings .os-feelings-days) [aria-current=date] i { background: var(--c-orange); }
+@media (forced-colors: active) {
+  .circle-os :is(.os-day-navigation .os-day-rail, .os-feelings .os-feelings-days) > button[aria-pressed=true] { border: 1px solid CanvasText; }
+}

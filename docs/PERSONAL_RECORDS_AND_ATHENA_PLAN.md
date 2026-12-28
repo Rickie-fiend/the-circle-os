@@ -2,6 +2,22 @@
 
 ## Timetable implementation in progress — 2026-12-26
 
+Routine visibility correction (2026-12-28): hiding a task outside its time window
+is a read-only projection, never deletion, completion or rescheduling. Preview
+and full Routine share the filter; Timetable and History retain the dated task
+and completion snapshots. An active overnight row carries its original
+plannedDay into both check and Undo, rather than using the new Circle day.
+Clock ticks, focus/visibility refresh and date browsing create no evidence.
+
+Whole-series Timetable edit follow-up (2026-12-28): timed-task editors omit the
+scope selector and move control. An existing repeating task is edited from the
+current Circle day, including when opened on a later date. Today's and later
+versions/word-time overrides take the new terms; earlier versions/exceptions
+remain unchanged. A future-created series does not gain earlier occurrences.
+Existing removed/moved receipts and moved-to dates remain; added occurrences
+retain their once-only scheduling. Dated completion snapshots remain separate.
+Routine's untimed/habit editors retain their existing scoped/move behavior.
+
 Local completion follow-up (2026-12-27): unfinished dated occurrences may move to today/future, including from an earlier date. Keep the original expectation and moved-to receipt; moving a repeat does not shift its series. A checked source or destination blocks a move. Earlier dates otherwise remain read only. Managed Routine/Week edits save personal plans without changing canonical Imprint/template definitions. Conflict choices retain both reviewed copies and preserve accepted earlier terms. History projects original dated completion words/time once, including archived sources. Browsing still creates no evidence.
 
 The developer approved replacing active Log with Timetable, including the clean
@@ -385,7 +401,18 @@ filter, not deletion or a change to completion/correction permissions.
 
 Explicit Begin in Protocol records the agreed terms, start Circle day and
 duration. Drafts stay local. Each accepted phase revision carries its term
-versions, dated checks and seals together. A final seal and phase completion
+versions, dated checks and seals together. Approved usability Slice 5 renames
+the manual action Start and accepts the complete latest setup together. Opening
+the manual form creates no phase; authored unfinished setup stays local and
+Back retains it. Empty trailing UI rows are not agreed terms. This does not
+change fixed-template adoption or the Circle day boundary. Each revision keeps
+its existing phase identity.
+The setup/editor consolidation retains the same run and item identities for
+authored terms. Clearing visible draft rows does not remove dated evidence.
+Active edits commit together through the existing next-Circle-day term versions;
+template terms and duration remain protected. Local writes wait for durable
+acknowledgement through the existing serialized queue; failures retain the form.
+A final seal and phase completion
 arrive together. An edit takes effect the next Circle day and the original
 term snapshots stay in history. A saved early ending or archive follows the
 same phase identity. Opening a restored phase makes no new evidence.

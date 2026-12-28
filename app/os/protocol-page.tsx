@@ -9,6 +9,7 @@ import { PROTOCOL_DURATIONS } from "./circle-os-model.js";
 import { useAppBack } from "./app-back";
 import { RoutineHeaderButton } from "./routine-controls";
 import { TemplateSource } from './template-source';
+import { ProtocolSetup } from './protocol-setup';
 
 export type ProtocolItemView = {
   id: string;
@@ -87,6 +88,7 @@ export function ProtocolKeptPage({ seal, onClose }: { seal: ProtocolSealView; on
 }
 
 type ProtocolPageProps = {
+  manualGoalId?: string;
   previewMode?: boolean;
   previewAction?: ReactNode;
   navigation?: ReactNode;
@@ -120,7 +122,7 @@ type ProtocolHistoryImportProps = {
   onConfirm: () => Promise<boolean>;
 };
 
-function ProtocolHistoryImport({ account, eligible, pending, conflicts, rolledBack, onConfirm }: ProtocolHistoryImportProps) {
+export function ProtocolHistoryImport({ account, eligible, pending, conflicts, rolledBack, onConfirm }: ProtocolHistoryImportProps) {
   const [reviewing, setReviewing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -306,6 +308,7 @@ function ProtocolHome({
  * padding, and its header runs into the edge of the App Box.
  */
 export function ProtocolPage({
+  manualGoalId,
   previewMode = false,
   previewAction,
   navigation,
@@ -314,7 +317,6 @@ export function ProtocolPage({
   historyImport,
   canBegin,
   editingItemId,
-  saveEditsOnBlur = false,
   onStart,
   onBack,
   onRename,
@@ -334,11 +336,18 @@ export function ProtocolPage({
   // were agreed before it began and the days do not come back. It asks once.
   const [confirmingEnd, setConfirmingEnd] = useState(false);
   const [editing, setEditing] = useState(false);
-  const [nameDraft, setNameDraft] = useState<string | null>(null);
+  const [setupPending, setSetupPending] = useState(false);
   const [rewarding, setRewarding] = useState(false);
   const protocolBack = useAppBack<"phase" | "home">("phase");
   const confirmTimer = useRef<number | null>(null);
   const rewardTimer = useRef<number | null>(null);
+
+  const [phaseId, setPhaseId] = useState(protocol?.run.id);
+  if (phaseId !== protocol?.run.id) {
+    setPhaseId(protocol?.run.id);
+    setEditing(false);
+    setConfirmingEnd(false);
+  }
 
   useEffect(
     () => () => {
@@ -382,6 +391,8 @@ export function ProtocolPage({
     setEditing(false);
   }
 
+  if (!previewMode && (!protocol || protocol.isDraft || (setupPending && !editing))) return <ProtocolSetup navigation={navigation} onBack={onBack} onPending={setSetupPending} goalId={manualGoalId} />;
+
   if (!protocol) {
     return (
       <ProtocolHome
@@ -397,29 +408,6 @@ export function ProtocolPage({
 
   const { run, day, isDraft, isOver, keptAll, sealed, nonNegotiable, negotiable } = protocol;
 
-  if (run.status === "active" && protocolBack.side === "home") {
-    return (
-      <ProtocolHome
-        navigation={navigation}
-        onBack={onBack}
-        className={protocolBack.className}
-        currentPhase={{
-          name: run.name,
-          day,
-          days: run.days,
-          keptToday: [...nonNegotiable, ...negotiable].filter((item) => item.completed).length,
-          termsToday: nonNegotiable.length + negotiable.length,
-        }}
-        onArchiveRecord={onArchiveRecord}
-        onReturnToPhase={(event) =>
-          protocolBack.flip("phase", undefined, event.currentTarget)
-        }
-        phaseRecords={phaseRecords}
-        historyImport={historyImport}
-        running
-      />
-    );
-  }
 
   if (isDraft) {
     return (
@@ -544,104 +532,9 @@ export function ProtocolPage({
 
   // Protocol names the daily front. Phases names the back. Editing is an action
   // on the front rather than pretending to be another side of the App.
-  const runningLabel = (
-    <RoutineHeaderButton
-      aria-pressed={false}
-      className="os-card-label os-protocol-mode-toggle"
-      onClick={(event: MouseEvent<HTMLButtonElement>) =>
-        protocolBack.flip("home", undefined, event.currentTarget)
-      }
-      type="button"
-    >
-      Phases
-    </RoutineHeaderButton>
-  );
+  const runningLabel = <RoutineHeaderButton onClick={() => setEditing(true)}>Edit</RoutineHeaderButton>;
 
-  if (editing) {
-    return (
-      <PageLayout
-        className="os-protocol os-protocol-draft os-protocol-editing"
-        footerNavigation={navigation}
-        headerLeft={<RoutineHeaderButton className="os-card-label" onClick={finishEditing}>Back</RoutineHeaderButton>}
-        placement="identity-stack"
-        headerRight={
-          <RoutineHeaderButton
-            className={`os-new-habit os-protocol-editor-end${
-              confirmingEnd ? " is-confirming" : ""
-            }`}
-            onClick={endRun}
-            type="button"
-          >
-            {confirmingEnd ? "Tap again" : "End"}
-          </RoutineHeaderButton>
-        }
-        theme="orange"
-        footer={
-          <div className="os-protocol-footer">
-            <span className="os-protocol-progress">
-              Day {day} of {run.days}
-            </span>
-            <CreativeButton
-              className="os-protocol-begin"
-              onClick={finishEditing}
-              sizing="content"
-              styleId="default"
-              type="button"
-            >
-              Done
-            </CreativeButton>
-          </div>
-        }
-      >
-        <div className="os-page-main os-protocol-identity">
-          <input
-            aria-label="Protocol name"
-            className="os-app-page-heading os-protocol-name-edit"
-            data-os-app-heading
-            maxLength={60}
-            onChange={(event) => saveEditsOnBlur ? setNameDraft(event.target.value) : onRename(event.target.value)}
-            onBlur={() => {
-              if (nameDraft === null) return;
-              onRename(nameDraft);
-              setNameDraft(null);
-            }}
-            placeholder="Monk Mode"
-            value={nameDraft ?? run.name}
-          />
-          {/* Length is not offered. The day counter and the ending are
-              arithmetic on it, and a run that can be shortened when it gets
-              hard is not a protocol. */}
-          <p className="os-protocol-invite os-protocol-length-note">
-            {run.days} days, agreed on day one.
-            {" "}{run.sourceTemplate ? "Terms from this template stay fixed." : "Term changes start next Circle day at 06:00."}
-          </p>
-        </div>
-
-        <div className="os-page-sub os-app-page-stacks os-protocol-terms">
-          {run.sourceTemplate ? <ProtocolPreviewTerms items={protocol.editorNonNegotiable ?? nonNegotiable} label="Non-negotiable" /> : <ProtocolDraftGroup
-            items={protocol.editorNonNegotiable ?? nonNegotiable}
-            saveEditsOnBlur={saveEditsOnBlur}
-            editingItemId={editingItemId}
-            kind="non-negotiable"
-            label="Non-negotiable"
-            onAddItem={onAddItem}
-            onChangeItem={onChangeItem}
-            onFinishItemEdit={onFinishItemEdit}
-          />}
-          {run.sourceTemplate ? <ProtocolPreviewTerms items={protocol.editorNegotiable ?? negotiable} label="Negotiable" /> : <ProtocolDraftGroup
-            items={protocol.editorNegotiable ?? negotiable}
-            saveEditsOnBlur={saveEditsOnBlur}
-            editingItemId={editingItemId}
-            kind="negotiable"
-            label="Negotiable"
-            onAddItem={onAddItem}
-            onChangeItem={onChangeItem}
-            onFinishItemEdit={onFinishItemEdit}
-          />}
-        </div>
-      </PageLayout>
-    );
-  }
+  if (editing) return <ProtocolSetup key={run.id} editing fixedTerms={!!run.sourceTemplate} navigation={navigation} onBack={finishEditing} onPending={setSetupPending} endAction={<RoutineHeaderButton disabled={setupPending} onClick={endRun}>{confirmingEnd ? 'Tap again' : 'End'}</RoutineHeaderButton>} />;
 
   return (
     <PageLayout
@@ -689,7 +582,6 @@ export function ProtocolPage({
           <p className="os-app-page-heading os-protocol-name" data-os-app-heading>
             {run.name}
           </p>
-          {!previewMode && <button className="os-new-habit" type="button" onClick={() => setEditing(true)}>Edit</button>}
         </div>
         {!previewMode && <TemplateSource source={run.sourceTemplate} />}
       </div>

@@ -1,13 +1,23 @@
 # Circle Design Guide
 
+## Home Protocol stack — 2026-12-28
+
+The approved Protocol category reuses HomeStack's existing geometry, glass,
+18px/700 wording, passive 16px/700 heading and 44px controls. Required terms
+carry inline N/N at 16px/400 in 55% Bone, matching Protocol placeholders.
+The marker appears on incoming/outgoing cards. Wording remains Bone after
+completion. Sealed terms stay visible with disabled controls. See the
+[Home contract](docs/PERSONAL_IMPRINT_HOME.md#home-protocol-stack--2026-12-28).
+
 ## Timetable day agenda and Routine restoration — 2026-12-27
 
 Approved replacement of the earlier mixed Routine/Timetable layout: Today restores its original inline Add task flow, first-five/Show all list and checked-only Done disclosure. A separate compact Timetable card follows Routine. Timetable contains timed tasks only, in a full-width selected-day agenda; no habits, untimed tasks or empty hour grid. One entry wraps naturally; multiple entries starting in one hour expand together. Start is required, end optional, and actions read Add/Save. The complete Today seven-day selector is shared with Timetable, including selected styling and horizontal scrolling with a hidden scrollbar. Its week range opens a month calendar; selecting a date highlights it in that full week, including month/year boundaries. Timetable/Week titles remain outside the shared glass frame. Task rows sit directly on glass. The Timetable editor uses 24px anchors/major gaps, a centred 216px wheel group and an approved 32px number-row exception; other time wheels retain 44px rows. Neighbouring numbers are 16px/400, selected numbers 18px/700. Repeat adds All as the eighth cell below Wed and beside Sat; last-date editing is removed while saved cutoffs are preserved. The close cross and week arrows use brand Orange. The centred plus and shared CreationPanel/TimePicker/completion lifecycle apply. This supersedes the earlier split Add task/Add habit and combined Earlier & done design. Local review remains gated; no deployment or hosted activation is authorized. Verification and limits are in docs/USER_JOURNEY_TESTING.md.
 
 Reviewed 2026-12-20. Approved visual contract; Product owns meaning and the Page
 standard owns interaction. Today's four outside section headings are approved;
-History/Trash and Reflect overview also use the scoped outside-title contract below. Broader title
-changes and new focus behavior remain proposals in UX Ideas.
+History/Trash, Reflect overview and opened daily tools use outside titles under
+their reviewed scopes. Opened-tool title placement is owned by the shared tool
+contract below.
 Historical wording is preserved in the
 [design snapshot](docs/archive/2026-12-18-doc-cleanup/DESIGN.md).
 
@@ -67,6 +77,16 @@ directly. Local rules do not change shared tool geometry or Note pin colors.
 
 ## Today and Week
 
+Timetable editor/Home cleanup (2026-12-28): the Today preview plus has a centred
+44px target and centred artwork. The editor groups start, optional end and
+repeat with 8px internal gaps, retaining 24px major sections and the shared
+sheet's sole inset. The start summary shows only start time; the end summary
+owns end time. Removing end time collapses its disclosure and focuses its
+summary. Timetable omits scope and move controls. Home's Now uses the same
+HomeStack as Habits and Tasks, inside the same stack container: glass, gutters,
+word wrapping, checkbox, position control and browsing are shared. It shows
+task words without an extra Now/time line.
+
 Timetable consistency correction (2026-12-27): CreationPanel alone owns the 24px
 editor inset. Action fields use 18px/700 and 1.3 leading while reading, editing
 and showing placeholders, including under mobile input rules; their existing
@@ -76,9 +96,11 @@ week navigation occupies its own stable row, including off-today views. Its
 month calendar has seven 44px date targets; on narrow sheets those targets may
 enter the side gutters while heading/month arrows keep their 24px anchors.
 Editing omits locked type choices. One-time items omit irrelevant scope choices;
-repeat scope sits with the editable settings. Required time is exposed on entry;
+Routine repeat scope sits with the editable settings; Timetable uses the
+whole-series rule above without that selector. Required time is exposed on entry;
 optional end/last dates stay collapsed and summarize chosen values. Move this
-occurrence stays a deliberate disclosure. Conflict review shows relevant current/
+occurrence stays a deliberate disclosure in Routine editors, and is omitted
+from Timetable editors. Conflict review shows relevant current/
 future differences, including cues, identity and moves; earlier plans remain
 disclosed. Routine retains its clear/source-detail controls. Shared frame, type,
 colour, gesture and motion tokens are unchanged.
@@ -102,7 +124,7 @@ Today sections use shared glass, 24px padding and natural content growth. Tasks
 the box's outer left edge at the 24px shell gutter on phones. Keep 24px from
 each heading row to its box and between section groups. The headings still
 open their tools with at least 44px targets. Content titles and questions stay
-inside; opened tools retain their current anatomy. Reflect overview uses the approved outside titles below. Today's shortcut
+inside; opened tools use the shared outside-title contract. Reflect overview uses the approved outside titles below. Today's shortcut
 uses the account menu's circular-dot ellipsis glyph and type metrics, keeping
 its Orange color, 60px target and six tool destinations plus global History.
 Note preview titles use 28px/700
@@ -178,6 +200,15 @@ disabled during travel. This is scoped to Home stacks, not shared tool frames.
 
 ## Quick capture
 
+Approved Slice 1 adds shared visual-viewport handling to Notes and Today
+Habit/Task preview writing. Deliberate entry positions the active field in the
+visible space above the keyboard. Long text follows its caret only when it
+leaves that space. Document scrolling and natural App Box growth remain the
+layout owners. CreationPanel retains its modal viewport fitting.
+Feelings, Today and Timetable share day-cell styling in day-cells.css. Cell
+width follows Today's outer content width, with a 44px floor. Feelings scrolls
+inside its narrower panel with a hidden scrollbar.
+
 Today capture is inline, replacing the reviewed slide-up panels. Task, Note
 Body and Activity focus immediately. The + is hidden while its entry is open.
 Task/activity have Add and Enter submission, stay ready for another item, and
@@ -213,11 +244,13 @@ at the top. Its entrance leaves the page in place. The action has a 44px
 minimum target, and the bar can grow for enlarged text. A network action is
 available while online. The bar follows the active dialog when its message
 comes from that dialog. Respect reduced motion, reduced transparency and
-forced colors. Field corrections belong beside the relevant inputs. Empty
+forced colors. All errors, including field validation, use this top bar; focus
+the relevant input when useful, without a second inline error. Empty
 collections and histories keep their existing presentation. Notices without an
 action expire after four seconds. An actionable notice stays until resolved;
-active progress stays while its operation is active. Input corrections stay
-beside their fields until corrected.
+active progress stays while its operation is active. Actionable errors stay
+until resolved. The app-wide error-placement audit is deferred; Protocol applies
+this rule in its approved scope now.
 
 ## Template answer controls — 2026-11-14
 
@@ -323,6 +356,7 @@ record's date stamp uses metadata. Icons and artwork retain their control sizes.
 | Role | Size / weight | Rule |
 | --- | --- | --- |
 | Heading | 28px / 700 | 1.2 leading, -0.015em tracking |
+| Subheading | 22px / 700 | 1.2 leading, -0.015em tracking; adopted for Protocol setup/editing term groups |
 | Primary wording and action labels | 18px / 700 | Compact task leading 1.3 |
 | Prose | 18px / 400 | 1.5 leading |
 | Navigation | 16px / 700 | 1.4 leading, sentence case |
@@ -350,6 +384,34 @@ reviewed slices and verify the affected roles/states under the workflow.
 
 ## Shared tool contract - 2026-11-11
 
+Manual Protocol setup and active editing use a content-sized glass frame that
+grows downward, with no focused full-page floor or reserved space before the
+action. Running Protocol retains its focused minimum. This is a scoped exception.
+The sole
+24px inset remains owned by PageLayout. The first content line is the optional
+editable phase title, using only “Monk Mode” as its placeholder, with no visible
+field label. Both title and placeholder use the heading role. Non-negotiable
+writing follows the duration row, which sits immediately below the phase name.
+Both term groups stay visible, without disclosures. Their subheadings are 22px/700,
+terms 18px/700, with 24px heading-to-first-term gaps and 8px between rows.
+Major sections and the content-to-action gap are 24px. Duration
+uses one non-wrapping horizontal row, hidden scrollbar, 12px rounded selection
+cells and at least 44px targets. The selection matches Today's Ink/Orange-rim
+date treatment. Scrolling that row must not turn the paired Page. One Start
+accepts the entire agreement; Back retains setup. Fixed-template previews and
+running phases retain their existing presentation and behavior.
+
+Approved Slice 4 exception for the full Routine overview: Habits and Tasks each
+have a content-sized shared-glass App Box, with 28px/700 outside headings and
+24px title gaps. Each group owns its sole 24px inset. Their common Page/session
+is transparent and carries no full-page minimum or enclosing glass face.
+One Back precedes the groups, one creation plus follows them, and the existing
+footer opens Protocol. Running Protocol and the other opened-tool contexts retain
+their focused geometry. Resting rows have 18px/700 actions, 16px/400 cues and
+the shared 44px completion target. Tapping wording opens the existing modal
+CreationPanel lifecycle. Optional details stay collapsed. Clear and Schedule
+controls move into that editor. Source links remain accessible.
+
 Applies to Note, Deep Thoughts, Routine, Protocol, Log and Week, including
 History, Trash, Record, phases, details, corrections, confirmations and writing
 sync. Routine is the reference. Use the functional app typography roles above.
@@ -364,6 +426,15 @@ each have at least 44px width and height without overlapping targets.
 Tool collection/history headings use this heading role rather than legacy
 compact-page leading. Home Quick Add field errors use 16px/400, 1.5 leading
 and wrap within the composer; they retain their existing local presentation.
+
+Opened Notes, Deep Thoughts, Routine, Protocol, Log/Timetable and Week use the
+shared ToolHeading outside the frame. Bone Geist 28px/700 with 1.2 leading and
+-.015em tracking aligns with the frame's outer left edge, 24px above it. The
+outer wrapper owns this gap. PageLayout owns its 24px inner anchor. Existing
+named writing-support pages and Previous goals use the same outside slot.
+Authored note/day/phase titles and questions stay inside. Navigation actions
+keep their shared controls. The shell measures the frame's actual document
+position for the focused height budget, including outside title space.
 
 ### Spacing and geometry
 
@@ -388,6 +459,7 @@ and wrap within the composer; they retain their existing local presentation.
   and task cross/Add step plus at 44px; task words/Add step label at 64px.
   Goal-group gap is 24px, task/add gaps 8px and goal-to-task gap 12px.
 - One focused minimum is measured against bottom navigation and safe areas.
+  The approved two-box Routine overview above is content-sized instead.
   Short pages share it; real content grows downward with natural page scrolling.
   The retired 480px/60dvh writing/history cap does not apply to opened tools.
   Preserve frame width, top edge, radius and material during Page changes.
@@ -493,16 +565,16 @@ The [Page standard](app/os/APP_SESSION_STANDARD.md) distinguishes those contexts
   Continue/Confirm action. Short inputs do not manufacture extra height.
   Existing editable short/long question and declaration contexts retain their
   approved 29px main / 18px body scale until separately changed.
-- **Notes:** use two columns of compact glass panels within one App Box. The
-  newest two align at the top, newest on the left. Each column stacks with
-  a 4px gap between panels, and the columns are 4px apart. Panels use 12px
-  padding and the shared 12px action radius. Show the title at 18px/700, the
+- **Notes:** use one full-width column of glass previews within one App Box,
+  newest first, with a 4px gap between cards. Panels use 12px padding with
+  44px trailing clearance for the pin target, owned by the card rule, and the
+  shared 12px action radius. Show the title at 18px/700, the
   body excerpt at 16px/400 with 1.5 leading, and the time or date at 12px/400.
   Preview up to two lines for bodies of 120 characters or fewer, four for
   121–400, and six above 400. Clip longer previews with an ellipsis. Today's
   items show the time. Earlier items show a short date such as `Nov 25`.
-  Trash sits at the collection's top right, and the centered Orange plus
-  sits in its footer. The full-page note has an Orange bin at the top right.
+  The centered Orange plus sits in the collection footer. Trash is reached
+  through global History. The full-page note has an Orange bin at the top right.
   An empty collection uses the same frame and action layout.
 - **Deep Thoughts:** Quote/History, question/answer and Send or Save changes;
   Next question is deliberate.

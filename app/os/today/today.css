@@ -38,7 +38,6 @@
 .circle-os .os-note-actions-trigger { position: absolute; top: 0; right: 0; min-width: 44px; z-index: 2; }
 .circle-os .os-note-header-actions { display: flex; align-items: center; gap: 8px; }
 .circle-os .os-note-header-actions > .os-note-actions { min-width: 44px; height: 44px; }
-.circle-os .os-notes-panel { padding-right: 44px; }
 .circle-os .os-day-note-preview { width: 100%; display: grid; gap: 8px; padding: 8px 44px 8px 0 !important; color: var(--c-bone) !important; }
 .circle-os .os-day-note-preview :is(strong, span) { white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .circle-os .os-note-actions-popover { position: absolute; top: 44px; right: 0; padding: 8px; background: var(--c-ink); border: 1px solid var(--c-charcoal); box-shadow: 0 12px 32px #0006; border-radius: 16px; z-index: 10; min-width: 160px; max-width: 100%; }

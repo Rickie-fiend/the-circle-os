@@ -11,6 +11,7 @@
 .circle-os .os-timetable-hour[open] summary > span:last-child { transform:rotate(45deg); }
 .circle-os .os-timetable-receipt { font:400 16px/1.4 var(--font-sans); }
 .circle-os .os-timetable-agenda > .os-timetable-add { display:block; align-self:center; margin:24px auto 0; min-height:44px; min-width:44px; border:0; padding:0; background:none; color:var(--c-orange); font:700 16px/1.4 var(--font-sans); }
+.circle-os .os-today .os-today-dashboard .os-timetable-preview > button.os-timetable-add { display:grid; place-items:center; width:44px; height:44px; padding:0; margin-inline:auto; text-align:center; }
 .circle-os .os-timetable-page .os-timetable-add { margin-top:auto; padding-top:24px; min-height:68px; }
 .circle-os .os-today-dashboard .os-timetable-preview button.os-plan-copy { padding:0; text-align:left; font:700 18px/1.3 var(--font-sans); color:var(--c-bone); }
 .circle-os .os-today-dashboard .os-timetable-preview button.os-plan-disclosure { padding:0; font:700 16px/1.4 var(--font-sans); color:var(--c-bone); }

@@ -1,5 +1,43 @@
 # Circle OS architecture
 
+## Manual Protocol setup and editing — usability Slice 5
+
+ProtocolSetup renders the existing PageLayout for setup and active editing.
+Opening alone creates no run. Authored setup changes keep one existing local
+draft and an account-scoped device recovery copy. Start composes name, duration
+and terms through existing Protocol model actions, then reuses saveProtocolChange.
+Local Protocol saves serialize through the existing save queue and use its
+acknowledgement/rollback map; the UI holds the form while acceptance is pending.
+Editor changes are accepted together on Done through existing prospective model
+actions. Cleared rows are pruned on blur; blank draft records are archived and
+refilled draft slots are restored before Start. Shared starts retain the existing
+phase queue. Tool errors use Feedback; the form owns retry with its current
+fields, while other Protocol actions use the provider's notice. The old live
+Phases navigation is removed. Global History hosts the existing explicit older-
+phase account-save component. Template snapshot, dated terms, checks and seal
+owners remain unchanged. Journey Testing owns the bounded evidence.
+
+## Routine overview editor — usability Slice 4
+
+The approved time-window correction uses routineDayItems for both the preview
+and opened Routine's managed task inventory. TodayExperience supplies that same
+dated occurrence projection to RoutineOverview. useRoutineClock owns minute,
+focus and visibility refresh; timetableWindow owns optional ends/overnights.
+Preview managed checks now call the existing occurrence action with plannedDay.
+No persistence schema, sync protocol, account configuration or layout changed.
+
+RoutineOverview consumes the shell's existing filtered Habit/Task IDs and keeps
+the shared Routine/Protocol session. Each group paints its own shared glass.
+RoutineItemEditor keeps owner-scoped device drafts and uses the existing
+CreationPanel focus, viewport and dismissal lifecycle. editTodayItem accepts an
+optional reviewed source snapshot and complete field proposal for ordinary
+records. The existing queue/local-write acknowledgement handles the combined
+record and exact rollback on failure. Setup habits retain SetupHabitSave.
+Managed items retain RoutinePlanEditor/saveRoutinePlan and original occurrence
+identity through closing. Source archival uses existing owner queues and omits
+the action for unacknowledged revision-zero sources. No transport, schema or
+runtime activation changed. Evidence belongs in User Journey Testing.
+
 ## Timetable saving foundation — 2026-12-26, local verification only
 
 Consistency follow-up (2026-12-27): `editRoutineOccurrence` composes the existing

@@ -62,6 +62,23 @@ export function changeRoutinePlan(plan, { day, scope, changes, today }) {
   // Later explicit series changes and single-date exceptions remain intentional.
   return { ...plan, versions: [...plan.versions.filter(entry => entry.from !== day), version].sort((a,b) => a.from.localeCompare(b.from)) };
 }
+// Whole-series edits replace today's and future terms while retaining dated history.
+export function changeTimetableSeries(plan, { today, changes }) {
+  requireDay(today);
+  const from = plan.versions[0].from > today ? plan.versions[0].from : today;
+  const version = { ...(planVersionForDay(plan, from) || plan.versions[0]), ...structuredClone(changes), from };
+  validateVersion(version);
+  const exceptions = Object.fromEntries(Object.entries(plan.exceptions).map(([day, exception]) => {
+    if (day < today || exception.removed) return [day, exception];
+    const next = { ...exception };
+    for (const key of Object.keys(changes)) {
+      if (exception.added && ['repeat', 'weekdays', 'until'].includes(key)) continue;
+      next[key] = structuredClone(changes[key]);
+    }
+    return [day, next];
+  }));
+  return { ...plan, versions: [...plan.versions.filter(entry => entry.from < from), version], exceptions };
+}
 export function moveRoutineOccurrence(plan, { from, to, today }) {
   requireDay(from); requireDay(to); requireDay(today);
   if (to < today || from === to) throw Error('Choose today or a future date.');

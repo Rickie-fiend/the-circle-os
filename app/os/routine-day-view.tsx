@@ -7,7 +7,7 @@ import {CreationPanel} from './creation-panel';
 import {CreativeButton} from './button-engine';
 import {TimePicker} from './time-picker';
 import {dayItems,shiftDay,type DayItem} from './today/day-model';
-import {circleClock,createRoutinePlan,editRoutineOccurrence,todayTimetable,validPlanDay,routineOccurrence,planVersionForDay,type RoutinePlan,type PlanRow} from './timetable-model';
+import {circleClock,createRoutinePlan,editRoutineOccurrence,changeTimetableSeries,todayTimetable,validPlanDay,routineOccurrence,planVersionForDay,type RoutinePlan,type PlanRow} from './timetable-model';
 import {createEmptyState,addTask,updateTask,addHabitDefinition,updateHabitDefinitionParts} from './circle-os-model.js';
 import {useDevicePreference} from './today/device-preferences';
 import './routine-day-view.css';
@@ -105,12 +105,12 @@ export function RoutineDayView({day:requestedDay,mode='preview',itemKey}:{day:st
  </div>;
 }
 
-export function RoutinePlanEditor({day,item,onClose,requireTime,initialText='',onSaved,inline=false,taskOnly=false}:{
- day:string;item:Row|null;onClose:()=>void;requireTime:boolean;initialText?:string;onSaved?:(day:string)=>void;inline?:boolean;taskOnly?:boolean;
+export function RoutinePlanEditor({day,item,onClose,requireTime,initialText='',onSaved,inline=false,taskOnly=false,onRemove}:{
+ day:string;item:Row|null;onClose:()=>void;requireTime:boolean;initialText?:string;onSaved?:(day:string)=>void;inline?:boolean;taskOnly?:boolean;onRemove?:()=>Promise<void>;
 }){
  const {state,saveRoutinePlan,dateKey}=useCircleState();
  const timetableEditor=taskOnly||Boolean(item?.kind==='task'&&item.start);
- const titleId=useId(),actionField=useRef<HTMLTextAreaElement>(null),timeDetails=useRef<HTMLDetailsElement>(null);
+ const titleId=useId(),actionField=useRef<HTMLTextAreaElement>(null),timeDetails=useRef<HTMLDetailsElement>(null),endDetails=useRef<HTMLDetailsElement>(null);
  const pending=useRef(false),acceptedDay=useRef<string|null>(null);
  const [closing,setClosing]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [timeOpen,setTimeOpen]=useState(timetableEditor);
@@ -141,7 +141,7 @@ export function RoutinePlanEditor({day,item,onClose,requireTime,initialText='',o
   const frame=requestAnimationFrame(()=>actionField.current?.closest('form')?.querySelector('.os-plan-quick-actions')?.scrollIntoView({block:'nearest'}));
   return()=>cancelAnimationFrame(frame);
  },[inlineEntry,draft.id]);
- const past=day<dateKey,moving=Boolean(draft.moveTo&&draft.moveTo!==day);
+ const past=day<dateKey,moving=!timetableEditor&&Boolean(draft.moveTo&&draft.moveTo!==day);
  const repeatChanged=JSON.stringify([...draft.weekdays].sort())!==JSON.stringify([...originalWeekdays].sort())||draft.until!==originalUntil;
  const hasSeries=effective?.repeat==='weekly'||draft.weekdays.length>0;
  const configured=Boolean(draft.start||draft.end||draft.weekdays.length||draft.until||draft.cue||draft.identity);
@@ -157,6 +157,7 @@ export function RoutinePlanEditor({day,item,onClose,requireTime,initialText='',o
   if(pending.current||closing)return;
   pending.current=true;setBusy(true);setError('');
   try{
+   if(timetableEditor&&past)throw Error('Past plans stay unchanged.');
    const savingDraft={...draft,kind,weekdays:kind!==draft.kind?(kind==='habit'?[0,1,2,3,4,5,6]:[]):draft.weekdays};
    const version={from:day,action:savingDraft.action.trim(),cue:draft.cue,identity:draft.identity,
     repeat:savingDraft.weekdays.length?'weekly' as const:'once' as const,weekdays:savingDraft.weekdays,
@@ -166,14 +167,16 @@ export function RoutinePlanEditor({day,item,onClose,requireTime,initialText='',o
     throw Error('Choose a start time.');
    }
    if(moving&&repeatChanged)throw Error('Save repeat changes before moving this occurrence.');
-   if(plan&&repeatChanged&&draft.scope==='date'&&!moving)throw Error('Choose this date onward to change repeat settings.');
+   if(!timetableEditor&&plan&&repeatChanged&&draft.scope==='date'&&!moving)throw Error('Choose this date onward to change repeat settings.');
    let next:RoutinePlan;
    if(plan){
     const checks=plan.kind==='habit'?state.habits.completions:state.tasks.completions;
     if(item?.checked||checks?.[day+':'+plan.itemId]?.completed)throw Error('Completed items cannot move or change.');
     const occurrenceChanges={action:version.action,cue:version.cue,identity:version.identity,start:version.start,end:version.end};
     const changes=moving||draft.scope==='date'?occurrenceChanges:{...occurrenceChanges,repeat:version.repeat,weekdays:version.weekdays,until:version.until};
-    next=editRoutineOccurrence(plan,{day,today:circleClock().day,scope:draft.scope,changes,moveTo:draft.moveTo});
+    next=timetableEditor&&effective?.repeat==='weekly'
+     ?changeTimetableSeries(plan,{today:circleClock().day,changes:{...occurrenceChanges,repeat:version.repeat,weekdays:version.weekdays,until:version.until}})
+     :editRoutineOccurrence(plan,{day,today:circleClock().day,scope:timetableEditor?'onward':draft.scope,changes:timetableEditor?{...occurrenceChanges,repeat:version.repeat,weekdays:version.weekdays,until:version.until}:changes,moveTo:timetableEditor?undefined:draft.moveTo});
    }else{
     if(day<circleClock().day)throw Error('Choose today or a future date.');
     next=createRoutinePlan({id:'plan-'+kind+'-'+draft.id,kind,itemId:draft.id,version,at:new Date().toISOString()});
@@ -208,22 +211,25 @@ export function RoutinePlanEditor({day,item,onClose,requireTime,initialText='',o
    <fieldset disabled={busy||closing||past}>
     <textarea ref={actionField} autoFocus={inlineEntry} data-os-padded-editor data-creation-focus aria-label="Action" placeholder="What would you like to do?" rows={1} maxLength={240} value={draft.action} onChange={event=>change({action:event.target.value})} onKeyDown={event=>{if(inlineEntry&&event.key==='Enter'&&!event.shiftKey&&!event.nativeEvent.isComposing){event.preventDefault();if(draft.action.trim()){if(configured)setDetailsOpen(true);else void save();}}}}/>
     {inlineEntry?<><button type="button" onClick={()=>setDetailsOpen(true)}>Plan details</button>{configured&&<p>{draft.start?time(draft.start)+' · ':''}{draft.weekdays.length===7?'Every day':draft.weekdays.length?draft.weekdays.length+' days a week':'Once'}{draft.until?' · Until '+draft.until:''}{draft.cue?' · '+draft.cue:''}{draft.identity?' · '+draft.identity:''}</p>}</>:<>
-    {plan&&hasSeries&&!moving&&<label>Change<select aria-label="Dates to change" value={draft.scope} onChange={event=>change({scope:event.target.value as 'date'|'onward'})}><option value="date">This date</option><option value="onward">This date onward</option></select></label>}
-    <details name={!item?'routine-setting-'+titleId:undefined} ref={timeDetails} open={timeOpen} onToggle={event=>setTimeOpen(event.currentTarget.open)}><summary>{draft.start?time(draft.start)+(draft.end?'–'+time(draft.end):''):requireTime?'Set start time':'Add time'}</summary>
+    {plan&&hasSeries&&!moving&&!timetableEditor&&<label>Change<select aria-label="Dates to change" value={draft.scope} onChange={event=>change({scope:event.target.value as 'date'|'onward'})}><option value="date">This date</option><option value="onward">This date onward</option></select></label>}
+    <div className={timetableEditor?'os-timetable-settings':'os-plan-settings'}>
+    <details name={!item?'routine-setting-'+titleId:undefined} ref={timeDetails} open={timeOpen} onToggle={event=>setTimeOpen(event.currentTarget.open)}><summary>{draft.start?time(draft.start)+(!timetableEditor&&draft.end?'–'+time(draft.end):''):requireTime?'Set start time':'Add time'}</summary>
      <TimePicker compact={timetableEditor} label="Start time" value={draft.start} onChange={start=>change({start})}/>
-     <details><summary>{draft.end?'Ends '+time(draft.end):'Add end time'}</summary><TimePicker compact={timetableEditor} label="End time" value={draft.end} onChange={end=>change({end})}/>{draft.end&&<button type="button" onClick={()=>change({end:''})}>Remove end time</button>}</details>
+     <details ref={endDetails}><summary>{draft.end?'Ends '+time(draft.end):'Add end time'}</summary><TimePicker compact={timetableEditor} label="End time" value={draft.end} onChange={end=>change({end})}/>{draft.end&&<button type="button" onClick={()=>{change({end:''});if(timetableEditor&&endDetails.current){endDetails.current.open=false;endDetails.current.querySelector('summary')?.focus();}}}>Remove end time</button>}</details>
      {draft.start&&!requireTime&&<button type="button" onClick={()=>change({start:'',end:''})}>Remove time</button>}
     </details>
     {!item?.linked&&!moving&&<details name={!item?'routine-setting-'+titleId:undefined}><summary>Repeat · {draft.weekdays.length===7?'Every day':draft.weekdays.length?draft.weekdays.length+' days a week':'Once'}{draft.until?' · Until '+draft.until:''}</summary>
      <div className="os-plan-weekdays">{['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((name,index)=><button key={name} type="button" aria-pressed={draft.weekdays.includes(index)} onClick={()=>change({weekdays:draft.weekdays.includes(index)?draft.weekdays.filter(d=>d!==index):[...draft.weekdays,index],scope:plan?'onward':draft.scope})}>{name}</button>)}{timetableEditor&&<button type="button" aria-pressed={draft.weekdays.length===7} onClick={()=>change({weekdays:[0,1,2,3,4,5,6],scope:plan?'onward':draft.scope})}>All</button>}</div>
      {!timetableEditor&&draft.weekdays.length>0&&<details><summary>{draft.until?'Until '+draft.until:'Add last date'}</summary><input type="date" aria-label="Last date" min={day} value={draft.until} onChange={event=>change({until:event.target.value,scope:plan?'onward':draft.scope})}/></details>}
     </details>}
+    </div>
     {!taskOnly&&draft.kind==='habit'&&<details name={!item?'routine-setting-'+titleId:undefined}><summary>Habit details</summary><label>Cue<input value={draft.cue} maxLength={120} onChange={event=>change({cue:event.target.value})}/></label><label>Who this makes you<input value={draft.identity} maxLength={120} onChange={event=>change({identity:event.target.value})}/></label></details>}
     </>}
    </fieldset>
-   {plan&&<details open={draft.moveTo?true:undefined}><summary>Move this occurrence</summary><label>New date<input type="date" aria-label="Move to date" min={dateKey} value={draft.moveTo} disabled={busy||closing} onChange={event=>change({moveTo:event.target.value})}/></label>{moving&&<p>Move changes only this occurrence.</p>}</details>}
+   {plan&&!timetableEditor&&<details open={draft.moveTo?true:undefined}><summary>Move this occurrence</summary><label>New date<input type="date" aria-label="Move to date" min={dateKey} value={draft.moveTo} disabled={busy||closing} onChange={event=>change({moveTo:event.target.value})}/></label>{moving&&<p>Move changes only this occurrence.</p>}</details>}
    {error&&<p role="alert">{error}</p>}
-   {inlineEntry?configured?<CreativeButton type="button" styleId="default" onClick={()=>setDetailsOpen(true)}>Continue plan</CreativeButton>:<div className="os-plan-quick-actions">{(['task','habit'] as const).map(kind=><CreativeButton key={kind} type="button" styleId="default" disabled={busy||!draft.action.trim()} keepMountedOnSuccess onClick={()=>void save(kind)}>Add {kind}</CreativeButton>)}</div>:<CreativeButton type="submit" styleId="default" sizing="content" disabled={busy||closing||!draft.action.trim()} keepMountedOnSuccess>{item?'Save':'Add'}</CreativeButton>}
+   {onRemove && <button type="button" disabled={busy||closing} onClick={async()=>{if(pending.current)return;pending.current=true;setBusy(true);try{await onRemove();setClosing(true);}catch(cause){setError(cause instanceof Error?cause.message:'Could not remove. Try again.');}finally{pending.current=false;setBusy(false);}}}>Remove</button>}
+   {inlineEntry?configured?<CreativeButton type="button" styleId="default" onClick={()=>setDetailsOpen(true)}>Continue plan</CreativeButton>:<div className="os-plan-quick-actions">{(['task','habit'] as const).map(kind=><CreativeButton key={kind} type="button" styleId="default" disabled={busy||!draft.action.trim()} keepMountedOnSuccess onClick={()=>void save(kind)}>Add {kind}</CreativeButton>)}</div>:<CreativeButton type="submit" styleId="default" sizing="content" disabled={busy||closing||!draft.action.trim()||(timetableEditor&&past)} keepMountedOnSuccess>{item?'Save':'Add'}</CreativeButton>}
   </form>;
  return inlineEntry?form:<CreationPanel labelledBy={titleId} closing={closing} onClose={inline?()=>{setClosing(false);setDetailsOpen(false);}:finish} onDismiss={close}>{form}</CreationPanel>;
 }
