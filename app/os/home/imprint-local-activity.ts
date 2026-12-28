@@ -73,7 +73,12 @@ export function projectLocalImprint(
   }
   const includeTask = (imprint: TaskImprintRecord | undefined, completed: boolean, source: string) => {
     if (!imprint) return;
-    for (const use of imprint.firstUses) include(taskImprintGroup(use.origin), use.day, use.at, use.timeZone);
+    for (const use of imprint.firstUses) {
+      // Early Timetable clients omitted timing on these anchors. Keep their
+      // records intact; only known times can anchor Imprint's age calculation.
+      if (!use.at || !use.timeZone || !Number.isFinite(Date.parse(use.at))) continue;
+      include(taskImprintGroup(use.origin), use.day, use.at, use.timeZone);
+    }
     if (completed) include(taskImprintGroup(imprint.origin), imprint.day, imprint.at, imprint.timeZone, source);
   };
   for (const [key, task] of Object.entries(tasks?.items ?? {})) {

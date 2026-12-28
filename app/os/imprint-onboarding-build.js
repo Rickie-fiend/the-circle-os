@@ -3,6 +3,16 @@ const protectedPreviewHost = "the-circle-os-git-paing-branch-circle-os.vercel.ap
 const productionHost = "the-circle-os-ashen.vercel.app";
 
 /** @param {Record<string, string | undefined>} env */
+export function timetableProductionHost(env) {
+  if (!env.CIRCLE_TIMETABLE_PRODUCTION) return "";
+  if (env.CIRCLE_TIMETABLE_PRODUCTION !== "1" ||
+      env.CIRCLE_COMBINED_SYNC_PRODUCTION !== "1") {
+    throw new Error("Timetable production requires its explicit switch and production account sync.");
+  }
+  return combinedSyncProductionHost(env);
+}
+
+/** @param {Record<string, string | undefined>} env */
 export function validateReflectSyncBuild(env) {
   if (!env.NEXT_PUBLIC_CIRCLE_REFLECT_SYNC) return false;
   if (env.NEXT_PUBLIC_CIRCLE_REFLECT_SYNC !== 'enabled') throw new Error('Reflect sync must be unset or enabled.');

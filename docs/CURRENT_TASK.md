@@ -1,5 +1,10 @@
 # Current task
 
+Release requested: developer authorized committing all local work, merging the
+newer fork/main hosted activation, pushing to Rickie-fiend/the-circle-os main
+and deploying on Vercel. New tests and verification are explicitly waived;
+the developer will review. Prior verification below is historical, before merge.
+
 Approved Home Protocol stack is implemented and locally verified. Saved phase
 name (Monk Mode fallback) heads one stack between Tasks & Week steps and Goals.
 Required terms precede optional terms and carry faded N/N. Shared dated

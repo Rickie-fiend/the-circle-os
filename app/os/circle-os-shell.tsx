@@ -4,6 +4,7 @@ import Link from "next/link";
 import { readTimetableSync, syncTimetablePlans, timetablePlans, queueTimetablePlan, chooseTimetableCopy, type TimetableRecord, type TimetableLedger } from './timetable-sync-store';
 import { changeRoutinePlan, moveRoutineOccurrence, routineOccurrence, circleClock } from './timetable-model';
 import { TimetablePage } from './timetable-page';
+import { isTimetableEnabled } from './timetable-pilot';
 import { setOccurrenceCompletion as completeOccurrence, type OccurrenceTarget } from './timetable-completion';
 import { queueOccurrenceCheck } from './shared-task-sync-store';
 import type { RoutinePlan } from './timetable-model';
@@ -1249,7 +1250,7 @@ function ScopedCircleStateProvider({ children, scope }: { children: ReactNode; s
   const stateRef = useRef(state);
   const sharedTaskSaves = useRef(Promise.resolve());
   const sharedTaskPilot = scope.kind === "account" && typeof window !== "undefined" && isSharedTaskSyncPilot(window.location.hostname);
-  const timetableReview = sharedTaskPilot && process.env.NEXT_PUBLIC_CIRCLE_TIMETABLE_REVIEW === 'enabled' && ['localhost','127.0.0.1'].includes(window.location.hostname);
+  const timetableReview = sharedTaskPilot && isTimetableEnabled(window.location.hostname);
   const [routinePlans,setRoutinePlans] = useState<RoutinePlan[]>([]);
   const [timetableError,setTimetableError] = useState('');
   const [timetableCopies,setTimetableCopies] = useState<TimetableLedger>({});

@@ -4,6 +4,7 @@ import { createEmptyState,addTask,updateTask } from '../app/os/circle-os-model.j
 import { createRoutinePlan } from '../app/os/timetable-model.js';
 import { setOccurrenceCompletion,plannedDayItems } from '../app/os/timetable-completion.js';
 import {dayItems} from '../app/os/today/day-model.js';
+import {projectLocalImprint} from '../app/os/home/imprint-local-activity.ts';
 const day='2026-12-28';
 process.env.TZ='UTC';
 function fixture(){let state=updateTask(addTask(createEmptyState(),'walk').state,'walk','Original task');
@@ -35,6 +36,7 @@ test('dated task check and Undo share one record and preserve future repeats and
  const older={...next,tasks:{...next.tasks,completions:{...next.tasks.completions,['2026-12-25:walk']:{id:'2026-12-25:walk',taskId:'walk',dateKey:'2026-12-25',completed:true,text:'Earlier wording',completedAt:'2026-12-25T17:00:00Z'}}},routinePlans:[plan]};
  assert.equal(dayItems(older,'2026-12-25',day).find(row=>row.id==='walk').text,'Earlier wording');
  assert.equal(next.tasks.completions[day+':walk'].planned.start,'17:00');
+ assert.deepEqual(next.tasks.completions[day+':walk'].imprint.firstUses,[{origin:'routine',day,at:'2026-12-28T17:00:00Z',timeZone:'UTC'}]);
  assert.equal(setOccurrenceCompletion(next,[plan],target,true,action()),next);
  const undo=setOccurrenceCompletion(next,[plan],target,false,action());
  assert.equal(undo.tasks.completions[day+':walk'].completed,false);
@@ -46,6 +48,21 @@ test('dated task check and Undo share one record and preserve future repeats and
  const stopped=structuredClone(plan);stopped.versions[0].weekdays=[3];
  assert.equal(plannedDayItems({...next,routinePlans:[stopped]},day,day)[0].checked,true);
  assert.equal(setOccurrenceCompletion(next,[stopped],target,false,action()).tasks.completions[day+':walk'].completed,false);
+});
+
+test('Timetable check-off supplies complete Imprint timing and tolerates older partial anchors',()=>{
+ const {state,plan}=fixture();
+ const next=setOccurrenceCompletion(state,[plan],target,true,action());
+ const before=structuredClone(next);
+ const days=projectLocalImprint(next.habits.completions,next.tasks);
+ assert.equal(days.length,1);assert.equal(days[0].group,'routine');assert.ok(Number.isFinite(days[0].fadeAt));
+ assert.deepEqual(next,before,'Projection never rewrites the completion');
+ const legacy=structuredClone(next);legacy.tasks.completions[day+':walk'].imprint.firstUses=[{origin:'routine',day}];
+ const old=structuredClone(legacy);
+ assert.equal(projectLocalImprint(legacy.habits.completions,legacy.tasks).length,1,'Known completion time still contributes');
+ assert.deepEqual(legacy,old,'Missing historical times are not invented');
+ legacy.tasks.completions[day+':walk'].completed=false;
+ assert.deepEqual(projectLocalImprint(legacy.habits.completions,legacy.tasks),[],'Unknown anchors cannot invent colour age');
 });
 test('one-time Week-linked check preserves the link and untimed tasks remain visible',()=>{
  const {state,plan}=fixture();

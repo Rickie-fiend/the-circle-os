@@ -490,6 +490,96 @@ installed-app, Safari, long-caret positioning and deliberate scrolling remain
 unverified on device. Viewport tests simulate keyboard geometry in Chromium.
 Changes remain uncommitted. No deployment was performed.
 
+## Timetable hosted activation — 2026-12-28
+
+Developer requested hosted activation, real sync verification and push. Work is
+isolated from newer uncommitted usability slices in
+`work/timetable-hosted-activation`, starting at pushed 57f2ce9. The release changes
+only the guarded activation, Timetable proxy arguments, tests and owning records.
+
+CircleOS Server was inspected before DDL: shared-task RPC/source tables existed,
+Timetable tables/RPC did not. Repository migration 20261226090000 installs as
+hosted `20261228010235 timetable_sync`; no existing personal rows were rewritten.
+RLS is enabled on all three private tables. Anonymous/authenticated direct table
+reads are denied. Only authenticated callers have RPC execution; anonymous and
+service-role execution are denied. The RPC retains its verified active-session
+and exact-owner check.
+
+Before release, `scripts/check-timetable-live.mjs --write` passed 18 real
+Auth/RPC/browser-ledger checks using two disposable confirmed accounts: empty
+inventory, anonymous/other-owner/revoked-session denial, invalid source rollback,
+atomic source/plan save, exact retry, reused-ID rejection, combined word/time
+revision, stale revision conflict, offline reload, lost-response retry,
+second-browser restore, competing-copy retention and explicit choice, and browser
+account isolation. Both users were deleted. Independent SQL confirms zero users,
+source heads, timetable heads, receipts and versions for those exact IDs.
+
+Production switch CIRCLE_TIMETABLE_PRODUCTION=1 was saved/read back only for the
+Vercel Production target. The build derives the exact Ashen hostname only after
+the existing main/production Imprint/Supabase/account-sync checks pass. Disabled
+and wrong configurations fail the new guard test. The provider and route use
+the same host helper. The route now strips timetableInventory before forwarding
+owner/operation; passing the selector to PostgREST would have selected a missing
+RPC signature. The compiled enabled route test passes inventory/operation,
+signed-out denial, no-store response, upstream-error privacy and unknown-host
+denial. Production build/application TypeScript and scoped lint pass. Eighteen
+foundation tests plus the guard test pass; compiled route adds one separate
+check. The two existing browser-store completion/retry/conflict journeys pass.
+
+Local build setup note: the isolated worktree resolves shared dependencies from
+the parent repository and emits a multiple-lockfile tracing-root warning. Passing
+--env-file directly to Next initially broke worker NODE_OPTIONS; a parent process
+loaded the ignored environment and spawned Next without that exec argument.
+No credentials are printed, committed, copied into browser fixtures or exposed
+to the client. The hosted runner gives the browser only ordinary account sessions.
+
+Production deployment, real hosted editor/second-browser checks and final cleanup
+are pending after the code push. The runner's --app mode verifies the deployed
+proxy, signs into the real hosted UI with a disposable account, saves through the
+editor, restores in a fresh browser and checks dated completion. Physical phones
+remain a separate acceptance step. Rollback unsets the production switch and
+rebuilds while retaining schema and saved records.
+
+Deployment 9412c88 reached READY as dpl_938jBAvzbnmjKmNpHJK42XEn2PUg and owns
+the Ashen alias. Real editor cloud acceptance and restoration in a second hosted
+browser passed. Two integration failures were investigated before acceptance:
+minimal synthetic source fixtures lacked the timestamps used by task sorting;
+the runner now uses the app's canonical task factory. A real completion defect
+then surfaced: Timetable's first-use anchors omitted at/timeZone, causing
+Imprint's fade calculation to throw after completion or cloud restoration.
+The writer now includes both fields; the reader ignores incomplete old anchors
+and uses known active completion times without inventing missing history or
+rewriting records. A regression covers new and older partial anchors, and all
+12 related Task/Routine/Protocol/Chapter/Log Imprint checks pass. Production
+build/TypeScript pass. The correction is awaiting push and a full hosted rerun.
+All failed-run temporary accounts were removed by the runner.
+
+Final accepted hosted run: application b36e5d1 is READY as
+dpl_5EzJ7EePNa2vc2NhcddfdZmUreWe and owns the Ashen alias. The runner's --app
+mode passes all 25 checks with no client errors. It uses canonical task records
+and Asia/Bangkok consistently for the Circle day, ledger operations and both
+hosted browser contexts. Ordinary Supabase sessions authenticate the actual UI;
+the test completes only the disposable account's synthetic onboarding through
+the normal owner-scoped setup RPC. No administrator credentials enter browsers.
+
+Verified on the real site: Today displays Timetable and recovers saved plans;
+the editor creates a task with start/end time and receives an accepted cloud
+receipt; a fresh browser context restores it; completion uploads and restores
+as Undo in the other context; full Timetable opens with seven dates. The broader
+run also repeats empty/anonymous/other-owner/revoked-session denial, atomic
+source creation, rollback, exact retry, conflict retention/choice, offline reload
+and lost-response recovery through the deployed /os/shared-task-sync endpoint.
+Screenshot: outputs/timetable-production-live.png (synthetic records only).
+
+The runner deleted both accounts. Independent SQL confirms zero tested Auth
+users, timetable heads/receipts/versions, task sources/completions and setup rows;
+there are zero remaining timetable-UUID@example.com test accounts from any run.
+The first-use writer regression and valid-data consumers pass 12 Task/Routine/
+Protocol/Chapter/Log Imprint checks. No personal record or unrelated local
+usability slice was changed. Physical devices remain separate acceptance; two
+fresh browser contexts are not claimed as two-phone proof. Final evidence-only
+commits retain the tested application code.
+
 ## Timetable week selector and editor polish — 2026-12-27
 
 Push preparation follow-up: the developer accepted the visual result and asked

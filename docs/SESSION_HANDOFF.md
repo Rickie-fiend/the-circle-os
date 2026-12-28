@@ -1,5 +1,14 @@
 # Session handoff
 
+Release update: developer authorized all local changes to be committed and
+pushed to Rickie-fiend/the-circle-os main with a production Vercel deployment.
+Commit 1ef50dc captures local work. Merge preserves fork/main hosted Timetable
+activation and its Imprint fix. Overlapping documents combine both histories;
+the import keeps the hosted gate without restoring the unused plannedDayItems.
+No new tests/build/browser verification is requested; developer will review.
+Earlier local-only status below is historical. Remote release continuity is
+[archived](archive/2026-12-28-hosted-release-before-usability-merge.md).
+
 Home Protocol stack, 2026-12-28: the developer explicitly approved implementation,
 focused verification and repository records after clarifying that unnamed phases
 keep Monk Mode. Work remains on main at 57f2ce9. The pre-existing working tree

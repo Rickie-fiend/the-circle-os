@@ -1,6 +1,20 @@
 # Personal records and Athena evidence contract
 
-## Timetable implementation in progress — 2026-12-26
+## Timetable account release — 2026-12-28
+
+Hosted activation is explicitly authorized on the Ashen production site.
+The additive migration is installed on CircleOS Server; owner/session denial,
+atomic source/plan creation, exact retry, competing-copy retention, browser
+recovery and cleanup have real hosted evidence. No personal record was migrated
+or rewritten. The existing local-first ledger and dated completion contracts
+below remain authoritative. Live deployed-editor saving, fresh-browser recovery,
+completion upload/recovery and full Timetable entry pass in the 25-check hosted
+run on b36e5d1; physical two-phone acceptance remains separate. Timetable
+first-use metadata includes the actual accepted timestamp and timezone. Older
+partial anchors cannot supply an invented colour age: the reader preserves them
+and only uses known timings, including the active completion's own timestamp.
+
+### Earlier local implementation — 2026-12-26/27
 
 Routine visibility correction (2026-12-28): hiding a task outside its time window
 is a read-only projection, never deletion, completion or rescheduling. Preview
@@ -49,7 +63,8 @@ The subsequent approved saving foundation adds account-scoped IndexedDB retentio
 atomic source/plan creation, exact receipts, accepted snapshot history and conflict
 copy retention. An additive locally tested SQL migration verifies source ownership
 and leaves onboarding/template sources intact. Existing clients cannot overwrite
-the separately stored timetable plans. These changes are not hosted or activated.
+the separately stored timetable plans. That evidence was local; current hosted
+status is recorded above.
 See Architecture and User Journey Testing for the transport contract and evidence.
 
 Shared occurrence actions and source/day projection are now integrated behind a

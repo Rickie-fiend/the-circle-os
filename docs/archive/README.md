@@ -1,5 +1,7 @@
 # Documentation archive
 
+- [Hosted release before usability merge](2026-12-28-hosted-release-before-usability-merge.md): preserved remote handoff while combining all approved local updates.
+
 - [Before Home Protocol, 2026-12-28](2026-12-28-before-home-protocol.md): prior Protocol consolidation, typography waiver and continuing device/release gaps.
 
 - [Before Protocol consolidation, 2026-12-28](2026-12-28-before-protocol-consolidation.md): Routine timed-task review and prior Protocol correction evidence/limits.

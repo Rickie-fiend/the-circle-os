@@ -38,7 +38,40 @@ identity through closing. Source archival uses existing owner queues and omits
 the action for unacknowledged revision-zero sources. No transport, schema or
 runtime activation changed. Evidence belongs in User Journey Testing.
 
-## Timetable saving foundation — 2026-12-26, local verification only
+
+## Timetable hosted activation — 2026-12-28
+
+The developer explicitly authorized enabling Timetable on the Ashen production
+site, verifying hosted sync and pushing the release. CircleOS Server migration
+`20261228010235 timetable_sync` installs repository migration
+`20261226090000_timetable_sync.sql`; do not apply the repository timestamp again.
+All three private tables have RLS and no direct authenticated/anonymous access.
+Only authenticated callers may execute the owner/session-checked public RPC.
+Eighteen real Auth/RPC/browser-ledger checks pass with disposable accounts;
+independent SQL confirms both accounts and all owned test rows were removed.
+
+`CIRCLE_TIMETABLE_PRODUCTION=1` is saved/read back for Vercel Production only.
+`timetableProductionHost` requires production account sync, writing sync and the
+existing exact-main/production Imprint/Supabase guard before embedding the Ashen
+hostname. The provider and Timetable API share `isTimetableEnabled`; local review
+retains its explicit switch. The proxy strips the UI-only timetableInventory
+selector before forwarding only owner/operation to Supabase. Compiled route
+tests verify that forwarding, authentication, private responses and host denial.
+Build/TypeScript pass. The corrected application commit b36e5d1 is READY as
+dpl_5EzJ7EePNa2vc2NhcddfdZmUreWe and owns the Ashen alias. All 25 real hosted
+Auth/proxy/browser/UI checks pass, including editor cloud acknowledgement,
+fresh-browser task restore, completion upload/recovery and full Timetable entry.
+There are no client errors in the accepted run. Completion first-use anchors
+include at/timeZone; the reader ignores older incomplete anchors without
+inventing history or rewriting records. Twelve related Imprint regressions pass.
+Both temporary accounts and all owned setup/source/plan/receipt/version rows
+were independently confirmed deleted. Later evidence-only commits retain this
+application behavior; check Vercel/Git for the current documentation commit.
+
+Rollback unsets the production switch and rebuilds; keep the additive schema
+and records. Physical two-phone acceptance remains separate.
+
+### Historical local foundation — 2026-12-26/27
 
 Consistency follow-up (2026-12-27): `editRoutineOccurrence` composes the existing
 move/date-edit transforms before `saveRoutinePlan` queues one accepted plan.
@@ -68,7 +101,7 @@ device copies stay local beside the accepted head. Queued work survives reload;
 only exact operation/revision acknowledgements remove pending operations.
 
 Local PGlite/Chromium verification passed; evidence is in User Journey Testing.
-The migration has not been installed on a hosted database. The subsequent dated
+The migration was initially local-only; hosted installation is recorded above. The subsequent dated
 check-off integration invokes this store only with shared-task sync configured,
 `NEXT_PUBLIC_CIRCLE_TIMETABLE_REVIEW=enabled`, and localhost/127.0.0.1. The provider
 reads plans into view-only context metadata; canonical source definitions stay in
