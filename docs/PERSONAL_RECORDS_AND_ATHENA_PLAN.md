@@ -8,7 +8,10 @@ atomic source/plan creation, exact retry, competing-copy retention, browser
 recovery and cleanup have real hosted evidence. No personal record was migrated
 or rewritten. The existing local-first ledger and dated completion contracts
 below remain authoritative. Live deployed-editor acceptance is pending in the
-current release work; physical two-phone acceptance remains separate.
+current release work; physical two-phone acceptance remains separate. Timetable
+first-use metadata includes the actual accepted timestamp and timezone. Older
+partial anchors cannot supply an invented colour age: the reader preserves them
+and only uses known timings, including the active completion's own timestamp.
 
 ### Earlier local implementation — 2026-12-26/27
 

@@ -50,6 +50,20 @@ editor, restores in a fresh browser and checks dated completion. Physical phones
 remain a separate acceptance step. Rollback unsets the production switch and
 rebuilds while retaining schema and saved records.
 
+Deployment 9412c88 reached READY as dpl_938jBAvzbnmjKmNpHJK42XEn2PUg and owns
+the Ashen alias. Real editor cloud acceptance and restoration in a second hosted
+browser passed. Two integration failures were investigated before acceptance:
+minimal synthetic source fixtures lacked the timestamps used by task sorting;
+the runner now uses the app's canonical task factory. A real completion defect
+then surfaced: Timetable's first-use anchors omitted at/timeZone, causing
+Imprint's fade calculation to throw after completion or cloud restoration.
+The writer now includes both fields; the reader ignores incomplete old anchors
+and uses known active completion times without inventing missing history or
+rewriting records. A regression covers new and older partial anchors, and all
+12 related Task/Routine/Protocol/Chapter/Log Imprint checks pass. Production
+build/TypeScript pass. The correction is awaiting push and a full hosted rerun.
+All failed-run temporary accounts were removed by the runner.
+
 ## Timetable week selector and editor polish — 2026-12-27
 
 Push preparation follow-up: the developer accepted the visual result and asked

@@ -18,7 +18,12 @@ hostname. The provider and Timetable API share `isTimetableEnabled`; local revie
 retains its explicit switch. The proxy strips the UI-only timetableInventory
 selector before forwarding only owner/operation to Supabase. Compiled route
 tests verify that forwarding, authentication, private responses and host denial.
-Build/TypeScript pass. Production deployment and live editor checks are next.
+Build/TypeScript pass. Initial deployment 9412c88 is READY on the Ashen alias;
+real editor saving and second-browser task restoration pass. Completion exposed
+missing at/timeZone in Timetable first-use anchors. The writer supplies those
+fields and the Imprint reader ignores older incomplete anchors without changing
+records. The correction passes 12 related regression checks and the production
+build; its deployed completion rerun is pending.
 
 Rollback unsets the production switch and rebuilds; keep the additive schema
 and records. Physical two-phone acceptance remains separate.

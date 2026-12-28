@@ -38,7 +38,7 @@ export function setOccurrenceCompletion(state, plans, target, completed, action)
   const firstUses=previous?.imprint?.firstUses ?? [];
   const origin=action.origin || 'routine';
   const imprint={...previous?.imprint,operation:action.id,origin,day:row.day,at:action.at,timeZone:action.timeZone,
-    firstUses:completed&&!firstUses.some(use=>use.origin===origin&&use.day===row.day)?[...firstUses,{origin,day:row.day}]:firstUses};
+    firstUses:completed&&!firstUses.some(use=>use.origin===origin&&use.day===row.day)?[...firstUses,{origin,day:row.day,at:action.at,timeZone:action.timeZone}]:firstUses};
   return {...state,tasks:{...state.tasks,completions:{...state.tasks.completions,[key]:{...common,taskId:row.itemId,text:completed?row.action:previous.text,imprint}}}};
 }
 

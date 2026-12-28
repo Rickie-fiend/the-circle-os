@@ -4,6 +4,7 @@ import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {createServer} from 'vite';
 import {chromium,expect} from '@playwright/test';
 import {createRoutinePlan} from '../app/os/timetable-model.js';
+import {createEmptyState,addTask,updateTask} from '../app/os/circle-os-model.js';
 
 assert.ok(process.argv.includes('--write'),'Hosted synthetic writes require --write.');
 const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,secret=process.env.SUPABASE_SECRET_KEY;
@@ -44,7 +45,9 @@ async function accepted(response,name){assert.ok(response.ok,`${name}: HTTP ${re
 function makePlan(action){
   const now=new Date(),day=new Date(now.getTime()-6*3600000).toISOString().slice(0,10),id='synthetic-'+randomUUID();
   const plan=createRoutinePlan({id:'plan-'+id,kind:'task',itemId:id,at:now.toISOString(),version:{from:day,action,repeat:'once',weekdays:[],start:'21:50',end:null}});
-  const creation={id:randomUUID(),baseRevision:0,record:{task:{id,text:action,status:'open',completedAt:null,schedule:{mode:'once',start:day,end:null,days:null}}}};
+  const source=updateTask(addTask(createEmptyState(),id).state,id,action).tasks.items[id];
+  source.schedule={mode:'once',start:day,end:null,days:null};
+  const creation={id:randomUUID(),baseRevision:0,record:{task:source}};
   return {plan,creation,operation:{id:randomUUID(),baseRevision:0,timeZone:'UTC',record:{routinePlan:plan,creation}}};
 }
 try{
@@ -103,7 +106,10 @@ try{
     async function appDevice(){
       const context=await browser.newContext({viewport:{width:390,height:844},timezoneId:'UTC',reducedMotion:'reduce'});contexts.push(context);
       await context.addInitScript(({session,storageKey,app})=>{if(location.origin===app)localStorage.setItem(storageKey,JSON.stringify(session));},{session:a.session,storageKey:'circle-os-auth:'+new URL(url).host+':session',app});
-      const page=await context.newPage();await page.goto(app+'/os/today');await page.locator('.os-timetable-preview').waitFor({timeout:60000});return page;
+      const page=await context.newPage();
+      page.on('pageerror',error=>{report.clientErrors??=[];report.clientErrors.push(error.stack||error.message);console.log('Hosted client error: '+(error.stack||error.message));});
+      page.on('console',message=>{if(message.type()==='error'&&/TypeError|RangeError|Minified React error|maximum update/i.test(message.text())){report.clientErrors??=[];report.clientErrors.push(message.text());console.log('Hosted render error: '+message.text());}});
+      await page.goto(app+'/os/today');await page.locator('.os-timetable-preview').waitFor({timeout:60000});return page;
     }
     const page=await appDevice();ok(true,'Hosted signed-in Today shows Timetable');
     const preview=page.getByRole('region',{name:'Timetable',exact:true});await expect(preview.getByText('Revised hosted appointment',{exact:true})).toBeVisible({timeout:30000});

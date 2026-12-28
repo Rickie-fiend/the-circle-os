@@ -10,8 +10,11 @@ cleanup of both temporary users and their records. The production switch is
 saved/read back. Guarded production build/TypeScript, compiled-route argument
 and privacy checks, scoped lint and the existing store browser journeys pass.
 
-Next: push the activation, verify Vercel owns the exact commit, run the hosted
-editor/fresh-browser/completion checks, verify cleanup and record the result.
+Initial activation 9412c88 is READY. The real hosted editor saves and restores
+tasks in a second browser. A completion/Imprint timestamp defect found by that
+journey is corrected with 12 passing regression checks and a passing production
+build. Next: push that correction, repeat hosted completion/recovery, verify
+cleanup and record the result.
 See [hosted evidence](USER_JOURNEY_TESTING.md#timetable-hosted-activation--2026-12-28).
 Physical phone/Safari and two-phone acceptance remain separate; prior Imprint
 study qualifications remain in Session Handoff and the dated journey records.
