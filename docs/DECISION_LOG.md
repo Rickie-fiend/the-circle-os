@@ -1,5 +1,15 @@
 # Circle OS decision log
 
+## 2026-12-28 — Enable hosted Timetable on the production site
+
+The developer explicitly requested enabling Timetable on Vercel, verifying hosted
+sync and pushing the changes. Approve the additive timetable migration on CircleOS
+Server and an exact-host production switch, retaining owner/session checks and
+local-first queues. Use disposable confirmed accounts for hosted verification
+and verify cleanup. Newer uncommitted usability work is excluded from this release
+by using an isolated checkout of pushed main. No personal evidence migration or
+unrelated interface changes are included. Physical-phone acceptance stays open.
+
 ## Timetable day agenda and Routine restoration — 2026-12-27
 
 Approved replacement of the earlier mixed Routine/Timetable layout: Today restores its original inline Add task flow, first-five/Show all list and checked-only Done disclosure. A separate compact Timetable card follows Routine. Timetable contains timed tasks only, in a full-width selected-day agenda; no habits, untimed tasks or empty hour grid. One entry wraps naturally; multiple entries starting in one hour expand together. Start is required, end optional, and actions read Add/Save. The complete Today seven-day selector is shared with Timetable, including selected styling and horizontal scrolling with a hidden scrollbar. Its week range opens a month calendar; selecting a date highlights it in that full week, including month/year boundaries. Timetable/Week titles remain outside the shared glass frame. Task rows sit directly on glass. The Timetable editor uses 24px anchors/major gaps, a centred 216px wheel group and an approved 32px number-row exception; other time wheels retain 44px rows. Neighbouring numbers are 16px/400, selected numbers 18px/700. Repeat adds All as the eighth cell below Wed and beside Sat; last-date editing is removed while saved cutoffs are preserved. The close cross and week arrows use brand Orange. The centred plus and shared CreationPanel/TimePicker/completion lifecycle apply. This supersedes the earlier split Add task/Add habit and combined Earlier & done design. Local review remains gated; no deployment or hosted activation is authorized. Verification and limits are in docs/USER_JOURNEY_TESTING.md.

@@ -1,6 +1,16 @@
 # Personal records and Athena evidence contract
 
-## Timetable implementation in progress — 2026-12-26
+## Timetable account release — 2026-12-28
+
+Hosted activation is explicitly authorized on the Ashen production site.
+The additive migration is installed on CircleOS Server; owner/session denial,
+atomic source/plan creation, exact retry, competing-copy retention, browser
+recovery and cleanup have real hosted evidence. No personal record was migrated
+or rewritten. The existing local-first ledger and dated completion contracts
+below remain authoritative. Live deployed-editor acceptance is pending in the
+current release work; physical two-phone acceptance remains separate.
+
+### Earlier local implementation — 2026-12-26/27
 
 Local completion follow-up (2026-12-27): unfinished dated occurrences may move to today/future, including from an earlier date. Keep the original expectation and moved-to receipt; moving a repeat does not shift its series. A checked source or destination blocks a move. Earlier dates otherwise remain read only. Managed Routine/Week edits save personal plans without changing canonical Imprint/template definitions. Conflict choices retain both reviewed copies and preserve accepted earlier terms. History projects original dated completion words/time once, including archived sources. Browsing still creates no evidence.
 
@@ -33,7 +43,8 @@ The subsequent approved saving foundation adds account-scoped IndexedDB retentio
 atomic source/plan creation, exact receipts, accepted snapshot history and conflict
 copy retention. An additive locally tested SQL migration verifies source ownership
 and leaves onboarding/template sources intact. Existing clients cannot overwrite
-the separately stored timetable plans. These changes are not hosted or activated.
+the separately stored timetable plans. That evidence was local; current hosted
+status is recorded above.
 See Architecture and User Journey Testing for the transport contract and evidence.
 
 Shared occurrence actions and source/day projection are now integrated behind a

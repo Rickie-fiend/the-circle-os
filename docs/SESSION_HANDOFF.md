@@ -19,12 +19,33 @@ respond. Next action: restore an authorized local review server, inspect the
 study and test timing/reduced motion, then measure on Android. No product Imprint,
 personal data, deployment or activation changed. Existing uncommitted work remains.
 
-## Timetable day agenda and Routine restoration — 2026-12-27
+## Timetable hosted activation — 2026-12-28
 
-The developer approved implementation after the day-agenda preview, then specified Add/Save labels and Today/Feelings' full-week date range with tap-to-calendar. This supersedes the previous mixed Routine and split task/habit capture design.
+The developer accepted the UI, pushed 57f2ce9, then explicitly requested enabling
+Timetable on the Ashen production site, verifying hosted sync and pushing the
+release. Newer uncommitted usability work exists in the main checkout; this task
+uses the isolated codex/timetable-hosted-activation checkout so those edits stay
+untouched. The approved glass/editor/day agenda is unchanged.
 
-Timetable uses the existing glass App Box with an outside title and full-width timed-task entries directly on glass. The approved follow-up replaces the three-day strip with Today's complete seven-day selector, including selected styling, hidden-scrollbar overflow and calendar access. Touch/wheel scrolling stays within the rail. The editor has 24px major gaps, compact 216px/32px-row time wheels, Orange close/week arrows, All weekdays and no last-date control. Existing saved cutoffs remain. Start is required; end is optional. Same-hour groups expand inline, and Week/moves retain dates. Today keeps original Add task/Done and a separate three-entry Timetable preview. IDs, records and local-first storage are unchanged.
+CircleOS Server migration 20261228010235 installs the repository's additive
+Timetable migration. RLS/private-table grants and authenticated-only RPC access
+were independently checked. Eighteen real Auth/RPC/browser-ledger checks pass,
+including source rollback/atomic creation, retries, conflicts, offline recovery,
+second-browser restore, account isolation and session revocation. Both temporary
+users and their owned source/plan/receipt/version rows were independently
+confirmed removed. No personal evidence was changed.
 
-Production build/TypeScript and focused browser journeys at 390/320px pass, including failed-save retry, complete draft recovery, combined move/edit, Week return, completion reload/History and normal-motion dismissal. Seventeen direct model/completion/review checks pass. Scoped ESLint has zero errors and the existing shell unused-variable warning. Detailed invariants, compiled-CSS measurements, setup failures and limits are in [journey evidence](USER_JOURNEY_TESTING.md#timetable-day-agenda-and-routine-restoration--2026-12-27).
+CIRCLE_TIMETABLE_PRODUCTION=1 is configured only for Vercel Production. The
+build requires the existing exact-main/production Imprint/Supabase/account-sync
+configuration before embedding the Ashen hostname. Client/provider and route
+reuse that host guard. The proxy now removes the timetableInventory selector
+before the RPC call. Production build/TypeScript, compiled endpoint privacy and
+argument checks, scoped lint and both existing browser-ledger journeys pass.
+[Detailed evidence](USER_JOURNEY_TESTING.md#timetable-hosted-activation--2026-12-28)
+owns commands, results and setup qualifications.
 
-The developer accepted the visuals and explicitly requested committing/pushing every outstanding non-ignored change to Rickie-fiend/the-circle-os main. Pre-push fetch found local HEAD and fork/main equal at efbfcd3; a fresh 18-test model/completion/review/SQL sync run passes. The commit includes Timetable, the separate Imprint study, current documents, reference attachments and tracked debug output. Credential-pattern scanning found no matches in changed text files. Existing ignored build/test output stays local. Confirm the resulting commit and remote equality from Git; no force push or activation change is authorized. Physical phone/Safari, live transport and hosted activation remain separate. The existing review server at http://127.0.0.1:3000/os/today responds with the revised Timetable. No server restart or direct deployment was performed.
+Next: push the release, confirm READY deployment/alias commit, exercise the real
+hosted editor and completion across fresh browser contexts, delete/independently
+verify temporary accounts, then record the result. Physical phones remain a
+separate acceptance step. Rollback unsets the production switch and rebuilds;
+retain schema and records. No force push or unrelated UI edits are included.

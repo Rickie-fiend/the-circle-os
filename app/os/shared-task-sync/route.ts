@@ -1,5 +1,6 @@
 import { catalogAccount } from "../catalog/server";
 import { isProtocolHistoryImportPilot, isSharedTaskSyncPilot } from "../shared-task-sync-pilot";
+import { isTimetableEnabled } from "../timetable-pilot";
 
 export async function POST(request: Request) {
   const { hostname } = new URL(request.url);
@@ -16,6 +17,7 @@ export async function POST(request: Request) {
     const payload = JSON.parse(body);
     const record = payload?.operation?.record;
     const historyPlan = payload?.protocolHistoryPlan === true;
+    if (payload?.timetableInventory === true && !isTimetableEnabled(hostname)) return new Response(null, { status: 404 });
     if (payload?.timetableInventory === true && (historyPlan || payload?.weekGoalInventory === true)) return new Response(null, { status: 400 });
     if ((record?.protocolHistory || historyPlan) && !isProtocolHistoryImportPilot(hostname)) return new Response(null, { status: 404 });
     if (bytes > 65536 && !record?.group && !record?.protocolPhase && !record?.protocolChanges && !record?.protocolHistory) {
@@ -23,7 +25,9 @@ export async function POST(request: Request) {
     }
     const weekGoals = payload?.weekGoalInventory === true || Boolean(record?.weekGoalCompletion);
     const rpc = payload?.timetableInventory === true ? "circle_timetable_sync" : weekGoals ? "circle_week_goal_sync" : historyPlan ? "circle_protocol_history_plan" : "circle_shared_task_sync";
-    const rpcBody = historyPlan || payload?.weekGoalInventory === true ? JSON.stringify({ owner: payload.owner }) : body;
+    const rpcBody = payload?.timetableInventory === true
+      ? JSON.stringify({ owner: payload.owner, operation: payload.operation ?? null })
+      : historyPlan || payload?.weekGoalInventory === true ? JSON.stringify({ owner: payload.owner }) : body;
     const response = await fetch(`${url}/rest/v1/rpc/${rpc}`, {
       method: "POST", headers, body: rpcBody,
       cache: "no-store", redirect: "error",

@@ -1,5 +1,55 @@
 # Circle OS user-journey test record
 
+## Timetable hosted activation — 2026-12-28
+
+Developer requested hosted activation, real sync verification and push. Work is
+isolated from newer uncommitted usability slices in
+`work/timetable-hosted-activation`, starting at pushed 57f2ce9. The release changes
+only the guarded activation, Timetable proxy arguments, tests and owning records.
+
+CircleOS Server was inspected before DDL: shared-task RPC/source tables existed,
+Timetable tables/RPC did not. Repository migration 20261226090000 installs as
+hosted `20261228010235 timetable_sync`; no existing personal rows were rewritten.
+RLS is enabled on all three private tables. Anonymous/authenticated direct table
+reads are denied. Only authenticated callers have RPC execution; anonymous and
+service-role execution are denied. The RPC retains its verified active-session
+and exact-owner check.
+
+Before release, `scripts/check-timetable-live.mjs --write` passed 18 real
+Auth/RPC/browser-ledger checks using two disposable confirmed accounts: empty
+inventory, anonymous/other-owner/revoked-session denial, invalid source rollback,
+atomic source/plan save, exact retry, reused-ID rejection, combined word/time
+revision, stale revision conflict, offline reload, lost-response retry,
+second-browser restore, competing-copy retention and explicit choice, and browser
+account isolation. Both users were deleted. Independent SQL confirms zero users,
+source heads, timetable heads, receipts and versions for those exact IDs.
+
+Production switch CIRCLE_TIMETABLE_PRODUCTION=1 was saved/read back only for the
+Vercel Production target. The build derives the exact Ashen hostname only after
+the existing main/production Imprint/Supabase/account-sync checks pass. Disabled
+and wrong configurations fail the new guard test. The provider and route use
+the same host helper. The route now strips timetableInventory before forwarding
+owner/operation; passing the selector to PostgREST would have selected a missing
+RPC signature. The compiled enabled route test passes inventory/operation,
+signed-out denial, no-store response, upstream-error privacy and unknown-host
+denial. Production build/application TypeScript and scoped lint pass. Eighteen
+foundation tests plus the guard test pass; compiled route adds one separate
+check. The two existing browser-store completion/retry/conflict journeys pass.
+
+Local build setup note: the isolated worktree resolves shared dependencies from
+the parent repository and emits a multiple-lockfile tracing-root warning. Passing
+--env-file directly to Next initially broke worker NODE_OPTIONS; a parent process
+loaded the ignored environment and spawned Next without that exec argument.
+No credentials are printed, committed, copied into browser fixtures or exposed
+to the client. The hosted runner gives the browser only ordinary account sessions.
+
+Production deployment, real hosted editor/second-browser checks and final cleanup
+are pending after the code push. The runner's --app mode verifies the deployed
+proxy, signs into the real hosted UI with a disposable account, saves through the
+editor, restores in a fresh browser and checks dated completion. Physical phones
+remain a separate acceptance step. Rollback unsets the production switch and
+rebuilds while retaining schema and saved records.
+
 ## Timetable week selector and editor polish — 2026-12-27
 
 Push preparation follow-up: the developer accepted the visual result and asked
