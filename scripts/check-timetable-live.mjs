@@ -11,6 +11,7 @@ const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPAB
 assert.equal(url,'https://gcqmblrkpfvjnewzdycj.supabase.co','Only CircleOS Server is allowed');
 assert.ok(key&&secret,'Hosted test credentials are required');
 const app=process.argv.includes('--app')?'https://the-circle-os-ashen.vercel.app':null;
+const testZone='Asia/Bangkok';
 const report={target:'CircleOS Server',app,accounts:[],checks:[],passed:false,cleanup:false};
 const accounts=[];let browser,server;const contexts=[];
 await mkdir('outputs',{recursive:true});
@@ -43,12 +44,13 @@ async function exchange(account,operation=null,owner=account.id){
 }
 async function accepted(response,name){assert.ok(response.ok,`${name}: HTTP ${response.status}`);return response.json();}
 function makePlan(action){
-  const now=new Date(),day=new Date(now.getTime()-6*3600000).toISOString().slice(0,10),id='synthetic-'+randomUUID();
+  const now=new Date(),parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:testZone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(now.getTime()-6*3600000)).map(p=>[p.type,p.value]));
+  const day=parts.year+'-'+parts.month+'-'+parts.day,id='synthetic-'+randomUUID();
   const plan=createRoutinePlan({id:'plan-'+id,kind:'task',itemId:id,at:now.toISOString(),version:{from:day,action,repeat:'once',weekdays:[],start:'21:50',end:null}});
   const source=updateTask(addTask(createEmptyState(),id).state,id,action).tasks.items[id];
   source.schedule={mode:'once',start:day,end:null,days:null};
   const creation={id:randomUUID(),baseRevision:0,record:{task:source}};
-  return {plan,creation,operation:{id:randomUUID(),baseRevision:0,timeZone:'UTC',record:{routinePlan:plan,creation}}};
+  return {plan,creation,operation:{id:randomUUID(),baseRevision:0,timeZone:testZone,record:{routinePlan:plan,creation}}};
 }
 try{
   for(let i=0;i<2;i++){
@@ -70,7 +72,7 @@ try{
   assert.deepEqual(await accepted(await exchange(a,seed.operation),'Exact retry'),first);ok(true,'Exact retry deduplicated');
   const changed=structuredClone(seed.operation);changed.record.routinePlan.versions[0].action='Reused words';ok(!(await exchange(a,changed)).ok,'Changed operation ID rejected');
   const next=structuredClone(seed.plan);next.versions[0].start='22:15';next.versions[0].end='23:00';next.versions[0].action='Revised hosted appointment';
-  const update={id:randomUUID(),baseRevision:1,timeZone:'UTC',record:{routinePlan:next}};
+  const update={id:randomUUID(),baseRevision:1,timeZone:testZone,record:{routinePlan:next}};
   assert.equal((await accepted(await exchange(a,update),'Revised schedule')).revision,2);ok(true,'Words/start/end revision retained');
   assert.equal((await accepted(await exchange(a,{...update,id:randomUUID()}),'Stale schedule')).status,'conflict');ok(true,'Stale revision returns conflict');
   assert.deepEqual(await accepted(await exchange(b),'Other account inventory'),[]);ok(!(await exchange(b,null,a.id)).ok,'Other account owner denied');
@@ -81,7 +83,7 @@ try{
   const origin='http://127.0.0.1:'+server.httpServer.address().port;
   let lose=false;
   async function device(){
-    const context=await browser.newContext({timezoneId:'UTC'});contexts.push(context);const page=await context.newPage();
+    const context=await browser.newContext({timezoneId:testZone});contexts.push(context);const page=await context.newPage();
     await page.exposeFunction('hostedExchange',async body=>{const payload=JSON.parse(body),reply=await accepted(await exchange(a,payload.operation),'Browser transport');if(lose){lose=false;throw Error('Synthetic lost response');}return reply;});
     await page.goto(origin+'/__timetable__');await page.waitForFunction(()=>window.api);await page.evaluate(id=>window.api.activateAccountScope(id),a.id);return page;
   }
@@ -101,10 +103,10 @@ try{
 
   if(app){
     const {generateReliefFixture}=await import('../tests/helpers/imprint-setup-fixture.mjs');const {draft,art}=await generateReliefFixture();
-    draft.habit.confirmed={action:'Synthetic setup habit',cue:'After breakfast'};draft.feelingSaved=true;draft.imprintFinished=true;draft.feelingAttribution={at:new Date().toISOString(),day:seed.plan.versions[0].from,timeZone:'UTC'};
+    draft.habit.confirmed={action:'Synthetic setup habit',cue:'After breakfast'};draft.feelingSaved=true;draft.imprintFinished=true;draft.feelingAttribution={at:new Date().toISOString(),day:seed.plan.versions[0].from,timeZone:testZone};
     const setup=await accepted(await rpc('circle_imprint_setup',{owner:a.id,operation:{id:randomUUID(),baseRevision:0,kind:'complete',draft,artwork:art}},a),'Temporary account setup');assert.equal(setup.status,'accepted');
     async function appDevice(){
-      const context=await browser.newContext({viewport:{width:390,height:844},timezoneId:'UTC',reducedMotion:'reduce'});contexts.push(context);
+      const context=await browser.newContext({viewport:{width:390,height:844},timezoneId:testZone,reducedMotion:'reduce'});contexts.push(context);
       await context.addInitScript(({session,storageKey,app})=>{if(location.origin===app)localStorage.setItem(storageKey,JSON.stringify(session));},{session:a.session,storageKey:'circle-os-auth:'+new URL(url).host+':session',app});
       const page=await context.newPage();
       page.on('pageerror',error=>{report.clientErrors??=[];report.clientErrors.push(error.stack||error.message);console.log('Hosted client error: '+(error.stack||error.message));});

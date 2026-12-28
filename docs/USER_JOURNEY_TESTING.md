@@ -64,6 +64,32 @@ rewriting records. A regression covers new and older partial anchors, and all
 build/TypeScript pass. The correction is awaiting push and a full hosted rerun.
 All failed-run temporary accounts were removed by the runner.
 
+Final accepted hosted run: application b36e5d1 is READY as
+dpl_5EzJ7EePNa2vc2NhcddfdZmUreWe and owns the Ashen alias. The runner's --app
+mode passes all 25 checks with no client errors. It uses canonical task records
+and Asia/Bangkok consistently for the Circle day, ledger operations and both
+hosted browser contexts. Ordinary Supabase sessions authenticate the actual UI;
+the test completes only the disposable account's synthetic onboarding through
+the normal owner-scoped setup RPC. No administrator credentials enter browsers.
+
+Verified on the real site: Today displays Timetable and recovers saved plans;
+the editor creates a task with start/end time and receives an accepted cloud
+receipt; a fresh browser context restores it; completion uploads and restores
+as Undo in the other context; full Timetable opens with seven dates. The broader
+run also repeats empty/anonymous/other-owner/revoked-session denial, atomic
+source creation, rollback, exact retry, conflict retention/choice, offline reload
+and lost-response recovery through the deployed /os/shared-task-sync endpoint.
+Screenshot: outputs/timetable-production-live.png (synthetic records only).
+
+The runner deleted both accounts. Independent SQL confirms zero tested Auth
+users, timetable heads/receipts/versions, task sources/completions and setup rows;
+there are zero remaining timetable-UUID@example.com test accounts from any run.
+The first-use writer regression and valid-data consumers pass 12 Task/Routine/
+Protocol/Chapter/Log Imprint checks. No personal record or unrelated local
+usability slice was changed. Physical devices remain separate acceptance; two
+fresh browser contexts are not claimed as two-phone proof. Final evidence-only
+commits retain the tested application code.
+
 ## Timetable week selector and editor polish — 2026-12-27
 
 Push preparation follow-up: the developer accepted the visual result and asked

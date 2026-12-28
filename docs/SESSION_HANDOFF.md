@@ -44,11 +44,14 @@ argument checks, scoped lint and both existing browser-ledger journeys pass.
 [Detailed evidence](USER_JOURNEY_TESTING.md#timetable-hosted-activation--2026-12-28)
 owns commands, results and setup qualifications.
 
-Initial activation 9412c88 is READY and owns the Ashen alias. Real editor saving
-and second-browser task recovery pass. The hosted journey found incomplete
-Timetable first-use timing; the writer and tolerant reader correction passes
-12 related Imprint checks and production build/TypeScript. Next: push the fix,
-repeat deployed completion/recovery and independently verify cleanup. Failed-run
-temporary users were removed. Physical phones remain a
+Application b36e5d1 is READY as dpl_5EzJ7EePNa2vc2NhcddfdZmUreWe and owns the
+Ashen alias. All 25 hosted Auth/proxy/browser/UI checks pass with zero client
+errors: real editor save/cloud acknowledgement, fresh-browser task recovery,
+completion upload/recovery and full seven-day Timetable. The writer and tolerant
+reader correction for incomplete first-use timing passes 12 related Imprint
+regressions and production build/TypeScript. Independent SQL confirms zero test
+users and owned setup/source/plan/receipt/version rows; failed-run users were
+also removed. Final evidence-only commits do not alter the application. Next is
+developer use and physical-phone review. Physical phones remain a
 separate acceptance step. Rollback unsets the production switch and rebuilds;
 retain schema and records. No force push or unrelated UI edits are included.

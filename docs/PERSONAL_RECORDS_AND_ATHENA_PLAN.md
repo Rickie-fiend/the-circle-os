@@ -7,8 +7,9 @@ The additive migration is installed on CircleOS Server; owner/session denial,
 atomic source/plan creation, exact retry, competing-copy retention, browser
 recovery and cleanup have real hosted evidence. No personal record was migrated
 or rewritten. The existing local-first ledger and dated completion contracts
-below remain authoritative. Live deployed-editor acceptance is pending in the
-current release work; physical two-phone acceptance remains separate. Timetable
+below remain authoritative. Live deployed-editor saving, fresh-browser recovery,
+completion upload/recovery and full Timetable entry pass in the 25-check hosted
+run on b36e5d1; physical two-phone acceptance remains separate. Timetable
 first-use metadata includes the actual accepted timestamp and timezone. Older
 partial anchors cannot supply an invented colour age: the reader preserves them
 and only uses known timings, including the active completion's own timestamp.

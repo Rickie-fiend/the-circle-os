@@ -1,5 +1,16 @@
 # Circle OS bugs and verification gaps
 
+## Hosted Timetable activation and completion — 2026-12-28
+
+Verified hosted: exact-host activation, proxy selector stripping and the missing
+at/timeZone in Timetable task first-use anchors. The writer now saves complete
+timing; the Imprint reader ignores incomplete older anchors without inventing
+history. The final 25-check hosted run on b36e5d1 covers real editor/cloud save,
+fresh-browser task recovery, completion upload/recovery and full Timetable,
+with no client errors and independently verified fixture cleanup. Twelve
+related Imprint regressions pass. [Evidence](docs/USER_JOURNEY_TESTING.md#timetable-hosted-activation--2026-12-28).
+Physical phone/Safari acceptance remains separate.
+
 ## Timetable day agenda and Routine restoration — 2026-12-27
 
 Replaced the cramped/mixed view with a timed-task-only day agenda, optional end time, stable shared week range and month calendar. Today Routine has its original task entry and Done list, plus a separate Timetable preview. Removed the old narrow-header wrapping rule that created a second empty header row. Required-time, draft/retry, combined move/edit and shared-glass/type measurements are covered in [journey evidence](docs/USER_JOURNEY_TESTING.md#timetable-day-agenda-and-routine-restoration--2026-12-27). Physical phone and developer visual acceptance remain open.
